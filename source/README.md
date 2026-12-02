@@ -1,8 +1,9 @@
 # Source of The Web Within II (build 17)
 
 The code that builds the app in the folder above. The raw datasets are **not** in this repository (many are large and
-carry their own licences); `datasets/DATASETS.md` lists every one with its source, and `datasets/download_datasets.sh`
-fetches them.
+carry their own licences); `datasets/DATASETS.md` lists every one with its source, `datasets/datasets.tsv` gives the
+download addresses, `datasets/get_everything.sh` fetches them (it is written for a folder laid out like the project's
+own `Cosmic_Web/`, with `data/`, `papers/` and `scripts/`), and `datasets/READING_LIST.md` lists the papers.
 
 ```
 web-within/      the twelve-world zoom

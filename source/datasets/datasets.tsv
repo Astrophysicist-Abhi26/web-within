@@ -1,0 +1,93 @@
+# destination (under Cosmic_Web)	url (alternatives separated by |)	mode	note
+data/06_solar_system/opal_hst/opal_readme.txt	https://archive.stsci.edu/hlsps/opal/hlsp_opal_hst_wfc3-uvis_jupiter-saturn-uranus-neptune_all_v1_readme.txt	get	
+data/06_solar_system/opal_hst/opal_jupiter_2025a.tif	https://archive.stsci.edu/hlsps/opal/cycle32/jupiter/hlsp_opal_hst_wfc3-uvis_jupiter-2025a_f395n-f502n-f631n_v1_globalmap.tif	get	
+data/06_solar_system/opal_hst/opal_saturn_2026a.tif	https://archive.stsci.edu/hlsps/opal/cycle33/saturn/hlsp_opal_hst_wfc3-uvis_saturn-2026a_f395n-f502n-f631n_v1_globalmap.tif	get	
+data/06_solar_system/opal_hst/opal_uranus_2026a.tif	https://archive.stsci.edu/hlsps/opal/cycle34/uranus/hlsp_opal_hst_wfc3-uvis_uranus-2026a_f657n-f547m-f467m_v1_globalmap.tif	get	
+data/06_solar_system/opal_hst/opal_neptune_2026a.tif	https://archive.stsci.edu/hlsps/opal/cycle33/neptune/hlsp_opal_hst_wfc3-uvis_neptune-2026a_f467m-f547m-f657n_v1_globalmap.tif	get	
+data/07_earth/earth_viirs_noaa20_20261126.jpg	https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&CRS=EPSG:4326&BBOX=-90,-180,90,180&FORMAT=image/jpeg&STYLES=&WIDTH=8192&HEIGHT=4096&TIME=2026-11-26&LAYERS=VIIRS_NOAA20_CorrectedReflectance_TrueColor	get	
+data/07_earth/earth_viirs_snpp_20261126.jpg	https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&CRS=EPSG:4326&BBOX=-90,-180,90,180&FORMAT=image/jpeg&STYLES=&WIDTH=8192&HEIGHT=4096&TIME=2026-11-26&LAYERS=VIIRS_SNPP_CorrectedReflectance_TrueColor	get	
+data/07_earth/earth_bmng_200411_21600.jpg	https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-topography-bathymetry/november/world.topo.bathy.200411.3x21600x10800.jpg	get	
+data/07_earth/earth_blackmarble_2016_3km.jpg	https://assets.science.nasa.gov/content/dam/science/esd/eo/images/imagerecords/144000/144898/BlackMarble_2016_3km.jpg	get	
+data/07_earth/earth_gebco_elev_21600.jpg	https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/topography/gebco_08_rev_elev_21600x10800.jpg	get	
+data/07_earth/earth_gebco_bath_21600.jpg	https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bathymetry/gebco_08_rev_bath_21600x10800.jpg	get	
+data/06_solar_system/rings/rings_rss_rev007_x43_tau01km.lbl	https://pds-rings.seti.org/holdings/volumes/CORSS_8xxx/CORSS_8001/data/Rev007/Rev007E/Rev007E_RSS_2005_123_X43_E/RSS_2005_123_X43_E_TAU_01KM.LBL	get	
+data/06_solar_system/rings/rings_rss_rev007_x43_tau01km.tab	https://pds-rings.seti.org/holdings/volumes/CORSS_8xxx/CORSS_8001/data/Rev007/Rev007E/Rev007E_RSS_2005_123_X43_E/RSS_2005_123_X43_E_TAU_01KM.TAB	get	
+data/06_solar_system/mission_maps/titan_iss_4km.tif	https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Titan_ISS_P19658_Mosaic_Global_4km.tif	get	
+data/06_solar_system/mission_maps/iapetus_783m.tif	https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Iapetus_Cassini_Voyager_mosaic_global_783m.tif	get	
+data/06_solar_system/mission_maps/ceres_dawn_20ppd.tif	https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Ceres_Dawn_FC_DLR_global_20ppd_Oct2015.tif	get	
+data/06_solar_system/mission_maps/phobos_hrsc_dem_2ppd.tif	https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Phobos_ME_HRSC_DEM_Global_2ppd.tif	get	
+data/06_solar_system/mission_maps/moon_lola_albedo_10ppd.tif	https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Lunar_LRO_LOLA_Albedo_Global_10ppd.tif	get	
+data/06_solar_system/mission_maps/moon_lola_ldem_16.lbl	https://pds-geosciences.wustl.edu/lro/lro-l-lola-3-rdr-v1/lrolol_1xxx/data/lola_gdr/cylindrical/img/ldem_16.lbl	get	
+data/06_solar_system/mission_maps/moon_lola_ldem_16.img	https://pds-geosciences.wustl.edu/lro/lro-l-lola-3-rdr-v1/lrolol_1xxx/data/lola_gdr/cylindrical/img/ldem_16.img	get	
+data/06_solar_system/mission_maps/moon_lola_ldem_64.lbl	https://pds-geosciences.wustl.edu/lro/lro-l-lola-3-rdr-v1/lrolol_1xxx/data/lola_gdr/cylindrical/img/ldem_64.lbl	get	
+data/06_solar_system/mission_maps/mars_mola_megdr_32ppd.lbl	https://pds-geosciences.wustl.edu/mgs/mgs-m-mola-5-megdr-l3-v1/mgsl_300x/meg032/megt90n000fb.lbl	get	
+data/06_solar_system/mission_maps/venus_magellan_c3mdir.tif	https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Venus_Magellan_C3-MDIR_Colorized_Global_Mosaic_4641m.tif	get	
+data/06_solar_system/mission_maps/venus_magellan_topo_4641m.tif	https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Venus_Magellan_Topography_Global_4641m_v02.tif	get	
+data/06_solar_system/small_bodies/sbdb_comets.json	https://ssd-api.jpl.nasa.gov/sbdb_query.api?full-prec=1&sb-kind=c&fields=spkid,full_name,q,e,i,om,w,tp,epoch,M1,K1,class,prefix	get	
+data/06_solar_system/small_bodies/sbdb_numbered_0.json	https://ssd-api.jpl.nasa.gov/sbdb_query.api?full-prec=1&sb-kind=a&sb-ns=n&fields=spkid,pdes,name,a,e,i,om,w,ma,epoch,H,diameter,albedo,rot_per,class,condition_code&limit=200000&limit-from=0	get	
+data/06_solar_system/small_bodies/sbdb_numbered_1.json	https://ssd-api.jpl.nasa.gov/sbdb_query.api?full-prec=1&sb-kind=a&sb-ns=n&fields=spkid,pdes,name,a,e,i,om,w,ma,epoch,H,diameter,albedo,rot_per,class,condition_code&limit=200000&limit-from=200000	get	
+data/06_solar_system/small_bodies/sbdb_numbered_2.json	https://ssd-api.jpl.nasa.gov/sbdb_query.api?full-prec=1&sb-kind=a&sb-ns=n&fields=spkid,pdes,name,a,e,i,om,w,ma,epoch,H,diameter,albedo,rot_per,class,condition_code&limit=200000&limit-from=400000	get	
+data/06_solar_system/small_bodies/sbdb_numbered_3.json	https://ssd-api.jpl.nasa.gov/sbdb_query.api?full-prec=1&sb-kind=a&sb-ns=n&fields=spkid,pdes,name,a,e,i,om,w,ma,epoch,H,diameter,albedo,rot_per,class,condition_code&limit=200000&limit-from=600000	get	
+data/06_solar_system/small_bodies/sbdb_numbered_4.json	https://ssd-api.jpl.nasa.gov/sbdb_query.api?full-prec=1&sb-kind=a&sb-ns=n&fields=spkid,pdes,name,a,e,i,om,w,ma,epoch,H,diameter,albedo,rot_per,class,condition_code&limit=200000&limit-from=800000	get	
+data/06_solar_system/small_bodies/sbdb_unnumbered_0.json	https://ssd-api.jpl.nasa.gov/sbdb_query.api?full-prec=1&sb-kind=a&sb-ns=u&fields=spkid,pdes,name,a,e,i,om,w,ma,epoch,H,diameter,albedo,rot_per,class,condition_code&limit=200000&limit-from=0	get	
+data/06_solar_system/small_bodies/sbdb_unnumbered_1.json	https://ssd-api.jpl.nasa.gov/sbdb_query.api?full-prec=1&sb-kind=a&sb-ns=u&fields=spkid,pdes,name,a,e,i,om,w,ma,epoch,H,diameter,albedo,rot_per,class,condition_code&limit=200000&limit-from=200000	get	
+data/06_solar_system/small_bodies/sbdb_unnumbered_2.json	https://ssd-api.jpl.nasa.gov/sbdb_query.api?full-prec=1&sb-kind=a&sb-ns=u&fields=spkid,pdes,name,a,e,i,om,w,ma,epoch,H,diameter,albedo,rot_per,class,condition_code&limit=200000&limit-from=400000	get	
+data/06_solar_system/small_bodies/sbdb_unnumbered_3.json	https://ssd-api.jpl.nasa.gov/sbdb_query.api?full-prec=1&sb-kind=a&sb-ns=u&fields=spkid,pdes,name,a,e,i,om,w,ma,epoch,H,diameter,albedo,rot_per,class,condition_code&limit=200000&limit-from=600000	get	
+data/06_solar_system/mission_maps/mars_mola_megdr_32ppd.img	https://pds-geosciences.wustl.edu/mgs/mgs-m-mola-5-megdr-l3-v1/mgsl_300x/meg032/megt90n000fb.img	big	large
+data/06_solar_system/mission_maps/mars_viking_color_925m.tif	https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Mars_Viking_ClrMosaic_global_925m.tif	big	large
+data/06_solar_system/mission_maps/mercury_messenger_md3color_64ppd.tif	https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Mercury_MESSENGER_MDIS_Basemap_MD3Color_Mosaic_Global_64ppd.tif	big	large
+data/06_solar_system/mission_maps/moon_kaguya_tc_ortho_64ppd.tif	https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Lunar_Kaguya_TC_Ortho_Global_64ppd_v02.tif	big	large
+data/06_solar_system/mission_maps/moon_lola_ldem_64.img	https://pds-geosciences.wustl.edu/lro/lro-l-lola-3-rdr-v1/lrolol_1xxx/data/lola_gdr/cylindrical/img/ldem_64.img	big	large
+data/06_solar_system/mission_maps/mercury_messenger_dem_665m.tif	https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Mercury_Messenger_USGS_DEM_Global_665m_v2.tif	big	large
+data/06_solar_system/mission_maps/io_color_1km.tif	https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Io_GalileoSSI-Voyager_Global_Mosaic_ClrMerge_1km.tif	big	large
+data/06_solar_system/mission_maps/europa_500m.tif	https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Europa_Voyager_GalileoSSI_global_mosaic_500m.tif	big	large
+data/06_solar_system/mission_maps/ganymede_color_1435m.tif	https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Ganymede_Voyager_GalileoSSI_Global_ClrMosaic_1435m.tif	big	large
+data/06_solar_system/mission_maps/callisto_1km.tif	https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Callisto_Voyager_GalileoSSI_global_mosaic_1km.tif	big	large
+data/06_solar_system/mission_maps/enceladus_110m.tif	https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Enceladus_Cassini_mosaic_global_110m.tif	big	large
+data/06_solar_system/mission_maps/tethys_293m.tif	https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Tethys_Cassini_mosaic_global_293m.tif	big	large
+data/06_solar_system/mission_maps/dione_154m.tif	https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Dione_Cassini_Voyager_mosaic_global_154m.tif	big	large
+data/06_solar_system/mission_maps/rhea_417m.tif	https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Rhea_Cassini_Voyager_mosaic_global_417m.tif	big	large
+data/06_solar_system/mission_maps/triton_color_600m.tif	https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Triton_Voyager2_ClrMosaic_GlobalFill_600m.tif	big	large
+data/06_solar_system/mission_maps/pluto_300m.tif	https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Pluto_NewHorizons_Global_Mosaic_300m_Jul2017_8bit.tif	big	large
+data/06_solar_system/mission_maps/charon_300m.tif	https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Charon_NewHorizons_Global_Mosaic_300m_Jul2017_8bit.tif	big	large
+data/06_solar_system/mission_maps/vesta_dawn_74ppd.tif	https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Vesta_Dawn_FC_HAMO_Mosaic_Global_74ppd.tif	big	large
+data/06_solar_system/mission_maps/phobos_viking_40ppd.tif	https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Phobos_Viking_Mosaic_40ppd_DLRcontrol.tif	big	large
+data/05_solar_neighbourhood/gaia_edr3_sky_16k.png	https://sci.esa.int/documents/33580/35361/Gaia_EDR3_flux_cartesian_16k.png/f116e989-fc70-0dac-e453-f1f2141420be?version=1.0&t=1606986368242&download=true	big	large
+data/07_earth/bmng_500m_tiles/earth_bmng_200411_A1.jpg	https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-topography-bathymetry/november/world.topo.bathy.200411.3x21600x21600.A1.jpg	big	large
+data/07_earth/bmng_500m_tiles/earth_bmng_200411_B1.jpg	https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-topography-bathymetry/november/world.topo.bathy.200411.3x21600x21600.B1.jpg	big	large
+data/07_earth/bmng_500m_tiles/earth_bmng_200411_C1.jpg	https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-topography-bathymetry/november/world.topo.bathy.200411.3x21600x21600.C1.jpg	big	large
+data/07_earth/bmng_500m_tiles/earth_bmng_200411_D1.jpg	https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-topography-bathymetry/november/world.topo.bathy.200411.3x21600x21600.D1.jpg	big	large
+data/07_earth/bmng_500m_tiles/earth_bmng_200411_A2.jpg	https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-topography-bathymetry/november/world.topo.bathy.200411.3x21600x21600.A2.jpg	big	large
+data/07_earth/bmng_500m_tiles/earth_bmng_200411_B2.jpg	https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-topography-bathymetry/november/world.topo.bathy.200411.3x21600x21600.B2.jpg	big	large
+data/07_earth/bmng_500m_tiles/earth_bmng_200411_C2.jpg	https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-topography-bathymetry/november/world.topo.bathy.200411.3x21600x21600.C2.jpg	big	large
+data/07_earth/bmng_500m_tiles/earth_bmng_200411_D2.jpg	https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-topography-bathymetry/november/world.topo.bathy.200411.3x21600x21600.D2.jpg	big	large
+data/04_milky_way/sgr_a_star/eht_sgra_2022_eso2208-eht-mwa.tif	https://cdn.eso.org/images/original/eso2208-eht-mwa.tif	get	EHT Collaboration image (ESO)
+data/04_milky_way/sgr_a_star/eht_sgra_2022_eso2208-eht-mwa_large.jpg	https://cdn.eso.org/images/large/eso2208-eht-mwa.jpg	get	
+data/04_milky_way/sgr_a_star/eht_calibrated_data/README.md	https://data.cyverse.org/dav-anon/iplant/home/shared/commons_repo/curated/EHTC_FirstSgrAResults_May2022/README.md	get	EHT Sgr A* calibrated data, DOI 10.25739/m140-ct59, PDDL
+data/04_milky_way/sgr_a_star/eht_calibrated_data/LICENSE.txt	https://data.cyverse.org/dav-anon/iplant/home/shared/commons_repo/curated/EHTC_FirstSgrAResults_May2022/LICENSE.txt	get	
+data/04_milky_way/sgr_a_star/eht_calibrated_data/INVENTORY.txt	https://data.cyverse.org/dav-anon/iplant/home/shared/commons_repo/curated/EHTC_FirstSgrAResults_May2022/INVENTORY.txt	get	
+data/04_milky_way/sgr_a_star/eht_calibrated_data/EHTC_FirstSgrAResults_May2022_uvfits.tgz	https://data.cyverse.org/dav-anon/iplant/home/shared/commons_repo/curated/EHTC_FirstSgrAResults_May2022/EHTC_FirstSgrAResults_May2022_uvfits.tgz	big	visibilities (UVFITS)
+data/04_milky_way/sgr_a_star/eht_calibrated_data/EHTC_FirstSgrAResults_May2022_csv.tgz	https://data.cyverse.org/dav-anon/iplant/home/shared/commons_repo/curated/EHTC_FirstSgrAResults_May2022/EHTC_FirstSgrAResults_May2022_csv.tgz	get	
+data/04_milky_way/meerkat_gc/meerkat_gc_1284MHz_stokesI_car_4x2deg_8192.fits	https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FMeerKAT%2FGalactic-Centre-1284MHz-StokesI&width=8192&height=4096&projection=CAR&coordsys=galactic&lon=359.9&lat=-0.05&fov=4&format=fits|https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=https%3A%2F%2Falasky.cds.unistra.fr%2FMeerKAT%2FCDS_P_MeerKAT_Galactic-Centre-1284MHz-StokesI&width=8192&height=4096&projection=CAR&coordsys=galactic&lon=359.9&lat=-0.05&fov=4&format=fits	get	MeerKAT 1.28 GHz Galactic Centre mosaic (Heywood et al. 2022) resampled by CDS hips2fits
+data/04_milky_way/meerkat_gc/meerkat_gc_1284MHz_stokesI_car_4x2deg_8192.png	https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FMeerKAT%2FGalactic-Centre-1284MHz-StokesI&width=8192&height=4096&projection=CAR&coordsys=galactic&lon=359.9&lat=-0.05&fov=4&format=png&stretch=asinh&cmap=gray|https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=https%3A%2F%2Falasky.cds.unistra.fr%2FMeerKAT%2FCDS_P_MeerKAT_Galactic-Centre-1284MHz-StokesI&width=8192&height=4096&projection=CAR&coordsys=galactic&lon=359.9&lat=-0.05&fov=4&format=png&stretch=asinh&cmap=gray	get	quick-look
+papers/arxiv/1611.09144_Gillessen2017_S-star_orbits.pdf	https://arxiv.org/pdf/1611.09144	get	paper
+papers/arxiv/2004.07187_GRAVITY2020_S2_Schwarzschild_precession.pdf	https://arxiv.org/pdf/2004.07187	get	paper
+papers/arxiv/2311.08680_EHT2022_SgrA_paper_I.pdf	https://arxiv.org/pdf/2311.08680	get	paper
+papers/arxiv/2201.10541_Heywood2022_MeerKAT_Galactic_Centre_mosaic.pdf	https://arxiv.org/pdf/2201.10541	get	paper
+papers/arxiv/1608.00971_McMillan2017_Milky_Way_mass_model.pdf	https://arxiv.org/pdf/1608.00971	get	paper
+papers/arxiv/2411.07424_Pace2024_Local_Volume_Database.pdf	https://arxiv.org/pdf/2411.07424	get	paper
+data/02_laniakea/cosmicflows4/CF4_new_128-z008_watersheds-fits.zip	https://projets.ip2i.in2p3.fr/cosmicflows/CF4_new_128-z008_watersheds-fits.zip	big	Cosmicflows-4 (already here)
+data/02_laniakea/cosmicflows4/CF4_new_64-z008_velocity.fits	https://projets.ip2i.in2p3.fr/cosmicflows/CF4_new_64-z008_velocity.fits	get	Cosmicflows-4 (already here)
+data/02_laniakea/cosmicflows4/CF4_new_64-z008_delta.fits	https://projets.ip2i.in2p3.fr/cosmicflows/CF4_new_64-z008_delta.fits	get	Cosmicflows-4 (already here)
+data/02_laniakea/cosmicflows4/CF4gp_new_64-z008_velocity.fits	https://projets.ip2i.in2p3.fr/cosmicflows/CF4gp_new_64-z008_velocity.fits	get	Cosmicflows-4 (already here)
+data/02_laniakea/cosmicflows4/CF4gp_new_64-z008_delta.fits	https://projets.ip2i.in2p3.fr/cosmicflows/CF4gp_new_64-z008_delta.fits	get	Cosmicflows-4 (already here)
+data/02_laniakea/cosmicflows4/new_CF4pp_mean_std_grids.npz	https://projets.ip2i.in2p3.fr/cosmicflows/new_CF4pp_mean_std_grids.npz	big	Cosmicflows-4 (already here)
+papers/arxiv/1603.00476_Feng2016_FastPM.pdf	https://arxiv.org/pdf/1603.00476	get	paper
+papers/arxiv/1111.3944_Abel2012_phase-space_sheet.pdf	https://arxiv.org/pdf/1111.3944	get	paper
+papers/arxiv/1108.0669_Huchra2012_2MRS.pdf	https://arxiv.org/pdf/1108.0669	get	paper
+papers/arxiv/1308.0593_Wegg2013_Galactic_bar_VVV.pdf	https://arxiv.org/pdf/1308.0593	get	paper
+papers/arxiv/1902.00998_Chen2019_Galactic_warp_Cepheids.pdf	https://arxiv.org/pdf/1902.00998	get	paper
+papers/arxiv/1910.03357_Reid2019_masers_Galactic_structure.pdf	https://arxiv.org/pdf/1910.03357	get	paper
+papers/arxiv/2208.00211_GaiaDR3_Vallenari2023_summary.pdf	https://arxiv.org/pdf/2208.00211	get	paper
+papers/arxiv/2012.02061_Smart2021_Gaia_Catalogue_Nearby_Stars.pdf	https://arxiv.org/pdf/2012.02061	get	paper
+papers/arxiv/1307.2657_Pecaut2013_dwarf_colours.pdf	https://arxiv.org/pdf/1307.2657	get	paper
