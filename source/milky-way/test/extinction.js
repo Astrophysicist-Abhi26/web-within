@@ -1,3 +1,6 @@
+// STALE (noted 3 Dec 2026): this ports dustRho of the v1 analytic engine (src/main.js = main_v1_analytic.js), which is no longer
+// built; the shipped dust is src/02_glsl.js dustRho, driven by ESA's map. It still puts the Sun at 8.21 kpc. Kept for the record;
+// not run by any check. Backlog MW-TEST-01: port it to the shipped shader or delete it.
 // The model's visual extinction in the plane, seen from the Sun: a port of dustRho (src/main.js) at t = 0.
 // Compares A_V per kpc with the measured 0.7-1.0 mag/kpc near the Sun (Lynga 1982 and others) and
 // ~1.8 mag/kpc over a few kpc in the plane (Whittet 2003).

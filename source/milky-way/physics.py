@@ -13,15 +13,30 @@ check), the flattened bulge by eq. 2.132 (densities stratified on similar sphero
   nu^2 = d^2Phi/dz^2 = 4 pi G rho(R, 0) - (1/R) d(v_c^2)/dR   (Poisson's equation in the plane, 2.3 cylindrical)
   Oort A = -R/2 dOmega/dR, B = A - Omega (3.83); sigma_phi^2 / sigma_R^2 = kappa^2 / (4 Omega^2) (3.100)
 Writes model.json (tables on R = 0..30 kpc) for the page."""
-import numpy as np, json
+import numpy as np, json, os
 from scipy import special
+# the frame constants (R0) come from the one constants file (decision D3, 3 Dec 2026); the halo from fit_halo.py when it
+# has been run (decision D2: refit to the pre-registered targets in science/prereg/W4-02_refit.json)
+_HERE = os.path.dirname(os.path.abspath(globals().get('__file__', '/home/claude/galaxy/physics.py')))
+def _first(*paths):
+    for q in paths:
+        if os.path.exists(q): return q
+    raise FileNotFoundError(paths)
+CONST = json.load(open(_first(os.environ.get('CW_CONSTANTS', '/nonexistent'), os.path.join(_HERE, '..', 'constants', 'galactic.json'), '/home/claude/constants/galactic.json')))
+_HFIT = os.path.join(_HERE, 'halo_fit.json')
+HALO_FIT = json.load(open(_HFIT)) if os.path.exists(_HFIT) and os.environ.get('MW_HALO') != 'mcmillan2017' else None
 G = 4.30091e-6                     # kpc (km/s)^2 / Msun
 KMS_KPC_PER_MYR = 1.0227e-3        # 1 km/s/kpc in rad/Myr
 P = dict(
     bulge=dict(rho0=98.4e9, r0=0.075, rcut=2.1, alpha=1.8, q=0.5),               # Msun/kpc^3, kpc
     thin=dict(S0=896e6, Rd=2.50, zd=0.300), thick=dict(S0=183e6, Rd=3.02, zd=0.900),
     HI=dict(S0=53.1e6, Rd=7.0, Rm=4.0, zd=0.085), H2=dict(S0=2180e6, Rd=1.5, Rm=12.0, zd=0.045),
-    halo=dict(rho0=8.54e6, rh=19.6), R0=8.21, v0=233.1)
+    halo=dict(rho0=8.54e6, rh=19.6), R0=8.21, v0=233.1)            # McMillan (2017) as published (his R0 = 8.21 kpc)
+if HALO_FIT:                                   # the refit halo and the project's R0 (D2, D3)
+    P['halo'] = dict(rho0=HALO_FIT['halo']['rho0'], rh=HALO_FIT['halo']['rh']); P['R0'] = CONST['R0_kpc']; P['v0'] = None
+    P['fit'] = dict(prereg='science/prereg/W4-02_refit.json', file='halo_fit.json', chi2=HALO_FIT['chi2'])
+elif os.environ.get('MW_HALO') != 'mcmillan2017':
+    P['R0'] = CONST['R0_kpc']; P['v0'] = None
 
 def rho_bulge(R, z):
     b = P['bulge']; rp = np.sqrt(R * R + (z / b['q']) ** 2)
@@ -78,7 +93,8 @@ nu = np.sqrt(np.maximum(nu2, 0))
 def at(a, R): return float(np.interp(R, Rt, a))
 R0 = P['R0']
 A = -0.5 * R0 * at(np.gradient(Om, Rt), R0); B = A - at(Om, R0)
-print('v_c(R0=%.2f) = %.1f km/s (McMillan 2017: 233.1)' % (R0, at(vc, R0)))
+P['v0'] = round(at(vc, R0), 3)
+print('v_c(R0=%.3f) = %.1f km/s (McMillan 2017 at his R0 = 8.21: 233.1)' % (R0, at(vc, R0)))
 print('Oort A = %.2f, B = %.2f km/s/kpc (Bovy 2017: 15.3, -11.9)' % (A, B))
 print('Omega(R0) %.2f, kappa(R0) %.2f km/s/kpc, kappa/Omega %.3f; nu(R0) %.1f km/s/kpc -> vertical period %.0f Myr' %
       (at(Om, R0), at(kap, R0), at(kap, R0) / at(Om, R0), at(nu, R0), 2 * np.pi / (at(nu, R0) * KMS_KPC_PER_MYR)))

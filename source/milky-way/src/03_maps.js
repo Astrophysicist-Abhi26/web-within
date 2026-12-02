@@ -73,5 +73,5 @@ async function loadMaps() {
   const c = document.createElement('canvas'); c.width = iBirth.naturalWidth; c.height = iBirth.naturalHeight;
   const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(iBirth, 0, 0);
   MAP.births = { n: c.width, px: x.getImageData(0, 0, c.width, c.height).data };
-  MAP.hii = hii.hii; MAP.n = n;
+  MAP.hii = hii.hii.map(([x, y, f, r]) => [x * MAPS.mapk, y * MAPS.mapk, f, r]); MAP.n = n;     // map kpc -> frame kpc (R0 / 8.2)
 }

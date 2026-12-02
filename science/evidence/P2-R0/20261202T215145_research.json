@@ -1,0 +1,157 @@
+{
+ "check": "P2-R0",
+ "tasks": [
+  "NUM-01",
+  "W4-02",
+  "W3-01"
+ ],
+ "verdict": "FAIL",
+ "summary": "R0 = 8.277 kpc in 11 consumers; all agree; source scan of 56 files: 4 documented exceptions, 4 undocumented",
+ "date_utc": "2026-12-02 21:51",
+ "commit": "8135c3cf99b48008fa12b583ad41b061ccfbbdd1 (with uncommitted changes)",
+ "command": "python3 r0_consistency.py",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1098-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/home/claude/web-within/source/constants/galactic.json": "0b5db307b0c5de9d3947857f046bcc22f66377af1d627bb4cc75d11e32635a7a",
+  "/home/claude/web-within/source/milky-way/model.json": "3c7a62f882ad4a0c1a7590721cb0224a0dbde1bb390b31a36ce0757a7dd792b8",
+  "/home/claude/web-within/milky-way/index.html": "3f0e04a7f68e482eb81697e0a901d6fc65bd53957ee6d392e0202fc965cec416",
+  "/home/claude/web-within/index.html": "01b54c94d71fabb20eddc805d67bd5e41ff7d572496fe1a9e22f1b5e2db3b35f",
+  "/home/claude/web-within/data/w3.json": "71b1a27dcc9fb7927ae62c20706bb2b9a119d6226ca7b6dfa5b76938bfcf77e1",
+  "/home/claude/web-within/data/w3_orbits.json": "a296e690b27b664c9a262539f8f8552a93a7e0eb13fd4bed78a7006141d4482a"
+ },
+ "tolerance": "exact agreement with the constants file (1e-6 kpc; doors 1e-7 Mpc); no undocumented R0-like literal in executable code",
+ "results": {
+  "constants R0 (GRAVITY 2022)": {
+   "value": 8.277,
+   "expected": 8.277,
+   "ok": true
+  },
+  "mass model R0": {
+   "value": 8.277,
+   "expected": 8.277,
+   "ok": true
+  },
+  "Milky Way engine: injected R0": {
+   "value": 8.277,
+   "expected": 8.277,
+   "ok": true
+  },
+  "Milky Way engine: ESA map scale = R0/8.2": {
+   "value": 1.009390243902439,
+   "expected": 1.009390243902439,
+   "ok": true
+  },
+  "The Web Within: manifest R0": {
+   "value": 8.277,
+   "expected": 8.277,
+   "ok": true
+  },
+  "The Web Within: manifest constants R0": {
+   "value": 8.277,
+   "expected": 8.277,
+   "ok": true
+  },
+  "World 4 -> 5 door at the Sun: |door - (0, -R0, z_sun)|": {
+   "value": 0.0,
+   "expected": 0.0,
+   "ok": true
+  },
+  "World 2 -> 3 door at the Galactic centre seen from the Sun (Mpc)": {
+   "value": 4.78962200011878e-09,
+   "expected": 0.0,
+   "ok": true
+  },
+  "World 3 data frame R0": {
+   "value": 8.277,
+   "expected": 8.277,
+   "ok": true
+  },
+  "World 3 data frame z_sun": {
+   "value": 0.0208,
+   "expected": 0.0208,
+   "ok": true
+  },
+  "Local Group orbits: heliocentric distance of LMC from the new Sun": {
+   "value_kpc": 49.59,
+   "catalogue_kpc": null
+  },
+  "Local Group orbits: heliocentric distance of Andromeda (M31) from the new Sun": {
+   "value_kpc": 785.0,
+   "catalogue_kpc": 785.0
+  },
+  "Andromeda (M31) heliocentric distance (kpc)": {
+   "value": 784.9979243371539,
+   "expected": 785.0,
+   "ok": true
+  },
+  "source_scan": {
+   "files_scanned": 56,
+   "documented_exceptions": [
+    {
+     "file": "milky-way/physics.py",
+     "line": 34,
+     "value": "8.21",
+     "text": "halo=dict(rho0=8.54e6, rh=19.6), R0=8.21, v0=233.1)",
+     "why": "McMillan (2017)'s published R0, used only when MW_HALO=mcmillan2017 reproduces his model"
+    },
+    {
+     "file": "milky-way/physics.py",
+     "line": 97,
+     "value": "8.21",
+     "text": "print('v_c(R0=%.3f) = %.1f km/s (McMillan 2017 at his R0 = 8.21: 233.1)' % (R0, at(vc, R0)))",
+     "why": "McMillan (2017)'s published R0, used only when MW_HALO=mcmillan2017 reproduces his model"
+    },
+    {
+     "file": "milky-way/prep/stage2.py",
+     "line": 51,
+     "value": "8.15",
+     "text": "tau_diff = 0.45 * np.exp(-(R50 - 8.15) / 6.0) * smoothstep(1.4, 3.2, R50) * (1 - smoothstep(18, 21, R50))",
+     "why": "prep-time smooth dust term baked into the dust maps, map scale (limitation recorded)"
+    },
+    {
+     "file": "web-within/build/w3_frame.py",
+     "line": 16,
+     "value": "8.15",
+     "text": "OLD = {k: g['frame'][k] for k in ('R0_kpc', 'z_sun_kpc')} if 'frame' in g else {'R0_kpc': 8.15, 'z_sun_kpc': 0.0}",
+     "why": "Build 17's frame, the one w3.json is moved from"
+    }
+   ],
+   "undocumented": [
+    {
+     "file": "milky-way/test/extinction.js",
+     "line": 57,
+     "value": "8.2",
+     "text": "const h = 0.105 * (R > 8.2 ? Math.exp((R - 8.2) / 9) : 1);"
+    },
+    {
+     "file": "milky-way/test/extinction.js",
+     "line": 57,
+     "value": "8.2",
+     "text": "const h = 0.105 * (R > 8.2 ? Math.exp((R - 8.2) / 9) : 1);"
+    },
+    {
+     "file": "milky-way/test/extinction.js",
+     "line": 58,
+     "value": "8.2",
+     "text": "const d = Math.exp(-(R - 8.2) / 3.2) * ss(2.4, 4.0, R) * sech2(z / (2 * h)) * (0.18 + 4 * gas);"
+    },
+    {
+     "file": "milky-way/test/extinction.js",
+     "line": 63,
+     "value": "8.21",
+     "text": "const SUN = [0, -8.21, 0.0208];"
+    }
+   ]
+  }
+ },
+ "limitations": [
+  "The scan looks for typical R0 values only; another hard-coded Sun position written differently would be missed.",
+  "ESA's map and Reid et al.'s arms are scaled uniformly about the centre; the true change is not uniform (heliocentric distances measured by parallax do not scale), at most 0.9% (map) and 1.6% (arms) of a distance.",
+  "World 3's subhalo positions (w3.json 'subs') were not moved: they are defined about the Milky Way's centre."
+ ],
+ "notes": [],
+ "label": "research"
+}

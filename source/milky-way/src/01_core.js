@@ -14,8 +14,12 @@ const fail = (m) => { const e = document.getElementById('err'); e.style.display 
 if (!gl) fail('This page needs WebGL 2.');
 const HDR = !!gl.getExtension('EXT_color_buffer_float'); const FLIN = !!gl.getExtension('OES_texture_float_linear');
 const D2R = Math.PI / 180, MYR = 1.0227e-3;            // 1 km/s/kpc = 1.0227e-3 rad/Myr
-// R0 = 8.15 kpc (Reid et al. 2019, the frame of their spiral arms; The Web Within uses the same)
-const R0 = 8.15, OMP = 28.2, OMB = 39.0, BAR0 = MAPS.bar0 * D2R;
+// The Galaxy's frame constants come from the project's one constants file (decision D3, 3 Dec 2026): R0 = 8.277 kpc
+// (GRAVITY Collaboration 2022), the Sun 20.8 pc above the plane (Bennett & Bovy 2019), its peculiar motion (U, V, W) from
+// Schoenrich et al. (2010). ESA's map puts the Sun 8.2 kpc from the centre: build.py scales the map about the centre by
+// R0 / 8.2 (MAPS.mapk) so its Sun lands at R0; Reid et al.'s arms (fitted with R0 = 8.15) are scaled by R0 / 8.15.
+const CONST = /*__CONST__*/;
+const R0 = CONST.R0_kpc, ZSUN = CONST.z_sun_kpc, USUN = CONST.sun_peculiar_UVW_kms, OMP = 28.2, OMB = 39.0, BAR0 = MAPS.bar0 * D2R;
 const SP = MODEL.spiral;                               // two-armed stellar spiral fitted to Perseus and Scutum-Centaurus
 const ARMS = MODEL.arms;                               // Reid et al. 2019, Table 2
 // phones and tablets get a lighter load; a narrow window on a computer (a side panel) keeps full quality

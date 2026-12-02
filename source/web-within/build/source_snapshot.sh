@@ -12,5 +12,7 @@ cp -a $L/src $L/prep $L/fetch $L/tools $L/test "$S/solar-system/"; cp $L/build.p
 find "$S" \( -name __pycache__ -o -name node_modules \) -prune -exec rm -rf {} + 2>/dev/null || true
 find "$S" \( -name "*_backup*" -o -name "*_v1.*" -o -name "*_v1_*" -o -name "*.pyc" -o -name main.js -path "*milky-way/src*" \) -delete
 cp $Z/build/repo_extra/README_source.md "$S/README.md"; cp -a $Z/build/repo_extra/datasets "$S/datasets"
+mkdir -p "$S/constants"; cp /home/claude/constants/galactic.json "$S/constants/"                 # the one frame-constants file (D3)
+cp $G/fit_halo.py $G/halo_fit.json "$S/milky-way/"
 if grep -rnIiE "api[_-]?key|access[_-]?token|secret|passw|bearer |github_pat_|ghp_[A-Za-z0-9]{20}|BEGIN (RSA|OPENSSH) PRIVATE" "$S" | grep -v "datasets/" ; then echo "possible secret above: stopping"; exit 1; fi
 echo "source snapshot: $(find "$S" -type f | wc -l) files, $(du -sh "$S" | cut -f1)"

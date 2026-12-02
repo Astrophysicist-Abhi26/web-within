@@ -2998,6 +2998,8 @@ function buildCredits() {
   const rows = [], maps = new Map();
   for (const b of BODIES) { const c = b.tex && b.tex.credit; if (c) { if (!maps.has(c)) maps.set(c, []); maps.get(c).push(b.name); } }
   rows.push(['Positions', 'Astronomy Engine (VSOP87, ELP, L1.2, TOP2013); JPL Solar System Dynamics satellite mean elements, re-anchored to JPL Horizons (DE440 and satellite ephemerides) on 27 November 2026; JPL Small-Body Database']);
+  // accuracy of the moons, measured against JPL Horizons (science/evidence P2-MOON-24, P2-MOON-NEW; decision D4, 3 Dec 2026)
+  rows.push(['Moon accuracy', 'Checked against JPL Horizons: within ±30 days of 24 November 2026 the twelve moons tested sit within 0.8° of their orbital position (Enceladus 1.8°). Mean elements drift with time (Mimas 64° off by the year 2000, Himalia 53°), so far from November 2026 the moons other than our Moon and Jupiter\u2019s four large ones are only indicative. Fits to JPL\u2019s ephemerides for 2000\u20132050 will replace them.']);
   rows.push(['Rotation', 'IAU WGCCRE 2015 (Archinal et al. 2018), NASA NAIF pck00011']);
   for (const [c, names] of maps) rows.push(['Maps: ' + names.join(', '), c]);
   const sh = BODIES.filter(b => b.shape); if (sh.length) rows.push(['Shapes', sh.map(b => b.name + ' (' + b.shape.credit + ')').join('; ')]);

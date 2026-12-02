@@ -16,7 +16,7 @@ function giantTeff(old) { const u = rnd(); return u < 0.62 ? 3700 + 1100 * Math.
 function birthSampler(ch) {
   const B = MAP.births, n = B.n, cdf = new Float64Array(n * n); let s = 0;
   for (let i = 0; i < n * n; i++) { const v = B.px[4 * i + ch] / 255; s += v * v; cdf[i] = s; }
-  const h = 20.48, px = 2 * h / n;
+  const h = MAPS.out, px = 2 * h / n;                  // the birth map covers the outer map's extent (scaled by MAPS.mapk)
   return () => {
     const u = rnd() * s; let lo = 0, hi = n * n - 1;
     while (lo < hi) { const m = (lo + hi) >> 1; if (cdf[m] < u) lo = m + 1; else hi = m; }
@@ -107,9 +107,9 @@ function buildParticles() {
   gl.bindVertexArray(null);
 }
 
-// the Sun: R0 = 8.15 kpc, z = 20.8 pc (Bennett & Bovy 2019), (U, V, W) = (11.1, 12.24, 7.25) km/s (Schoenrich et al. 2010)
+// the Sun: R0, z and its peculiar motion (U, V, W) from the constants file (8.277 kpc; 20.8 pc; 11.1, 12.24, 7.25 km/s)
 const SUN = (() => {
-  const F = fq(R0), vR = -11.1, vP = F.vc + 12.24, z = 0.0208, vz = 7.25;
+  const F = fq(R0), vR = -USUN[0], vP = F.vc + USUN[1], z = ZSUN, vz = USUN[2];
   const Rg = rGuide(R0 * vP), G = fq(Rg), x = R0 - Rg, X = Math.hypot(x, vR / G.ka), al = Math.atan2(-vR / G.ka, x);
   const gam = 2 * G.Om / G.ka, nu = fq(R0).nu;
   return { Rg, X, al, gam, Om: G.Om, ka: G.ka, nu, Z: Math.hypot(z, vz / nu), ze: Math.atan2(-vz / nu, z), bg: gam * X / Rg * Math.sin(al) };

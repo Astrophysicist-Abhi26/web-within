@@ -6,7 +6,7 @@
 const AG = [[-0.0548755604, -0.8734370902, -0.4838350155], [0.4941094279, -0.4448296300, 0.7469822445], [-0.8676661490, -0.1980763734, 0.4559837762]];
 const eqVec = (ra, dec) => { const a = ra * D2R, d = dec * D2R; return [Math.cos(d) * Math.cos(a), Math.cos(d) * Math.sin(a), Math.sin(d)]; };
 const icrs2disp = (v) => { const g = AG.map(r => r[0] * v[0] + r[1] * v[1] + r[2] * v[2]); return [-g[1], g[0], g[2]]; };
-const SUNP = [0, -R0, 0.0208];
+const SUNP = [0, -R0, ZSUN];
 const eqPos = (ra, dec, d) => { const u = icrs2disp(eqVec(ra, dec)); return [SUNP[0] + d * u[0], SUNP[1] + d * u[1], SUNP[2] + d * u[2]]; };
 function tangentAt(ra, dec) {          // the line of sight and the directions east and north on the sky, in this frame
   const a = ra * D2R, d = dec * D2R;
@@ -84,11 +84,11 @@ async function buildSats() {
     const ra = 283.764, dec = -30.480, d = 26.3, T = tangentAt(ra, dec), C = eqPos(ra, dec, d);
     const k = 4.74047, vt = [k * d * -2.692, k * d * -1.359];
     const vh = v3.add(v3.add(v3.sc(T.n, 142.6), v3.sc(T.E, vt[0])), v3.sc(T.N, vt[1]));
-    const vs = [-(fq(R0).vc + 12.24), 11.1, 7.25];                       // the Sun's velocity in this frame (x is toward l = 270 deg)
+    const vs = [-(fq(R0).vc + USUN[1]), USUN[0], USUN[2]];             // the Sun's velocity in this frame (x is toward l = 270 deg)
     const V0 = v3.add(vh, vs);
-    // the potential: spherical, from this model's circular speed out to 30 kpc and McMillan's NFW halo beyond
+    // the potential: spherical, from this model's circular speed out to 30 kpc and its NFW halo beyond (refit, decision D2)
     const G = 4.30091e-6, vc30 = fq(29.9).vc, M30 = vc30 * vc30 * 29.9 / G;
-    const Mh = (r) => { const x = r / 19.6; return 4 * Math.PI * 8.54e6 * 19.6 ** 3 * (Math.log(1 + x) - x / (1 + x)); };
+    const HH = MODEL.params.halo, Mh = (r) => { const x = r / HH.rh; return 4 * Math.PI * HH.rho0 * HH.rh ** 3 * (Math.log(1 + x) - x / (1 + x)); };
     const acc = (p) => { const r = Math.hypot(p[0], p[1], p[2]), M = r < 29.9 ? fq(r).vc ** 2 * r / G : M30 - Mh(29.9) + Mh(r); return v3.sc(p, -G * M / (r * r * r)); };
     const KMS = 1.0227e-3;                                             // km/s -> kpc/Myr
     const orbit2 = (dir) => { const pts = [C.slice()]; let p = C.slice(), v = v3.sc(V0, dir * KMS); const h = 1, ka = KMS * KMS;

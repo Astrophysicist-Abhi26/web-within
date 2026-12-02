@@ -70,12 +70,16 @@ def simplify(P, tol):                     # Douglas-Peucker on a polyline
         i = int(np.argmax(d))
         if d[i] > tol: keep[a + 1 + i] = True; st += [(a, a + 1 + i), (a + 1 + i, b)]
     return P[keep]
-recs, lens, nl = [], [], 0
+recs, lens, nl, ends = [], [], 0, []
 for i in range(len(S)):
     P = Tr[i]; mv = np.r_[True, np.any(np.abs(np.diff(P, axis=0)) > 1e-9, axis=1)]; P = P[mv]
     if len(P) < 6: continue
-    lab = int(b0[i]) if b1[i] == b0[i] and 1 <= b0[i] <= 6 else 0      # coloured only where the line stays in its basin
-    if lab == 0: continue
+    if not 1 <= b0[i] <= 6: continue                                     # lines are seeded in the six named basins only
+    # decision D1 (3 Dec 2026): every line that starts in one of the six basins is shipped. Code k (1-6): the line ends in the
+    # basin it starts in; code 20 + k: it starts in basin k but the CF4 velocity field carries it into another basin, where
+    # the published basins and the published velocity field disagree (Build 17 dropped these 1,149 lines)
+    lab = int(b0[i]) if b1[i] == b0[i] else 20 + int(b0[i])
+    ends.append(int(b1[i]))
     P = simplify(P * K, 0.6)
     s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
     r = np.zeros((len(P), 4), np.int16); r[:, :3] = np.clip(np.round(P / 0.05), -32767, 32767)
@@ -88,12 +92,13 @@ r = np.zeros((len(P), 4), np.int16); r[:, :3] = np.round(P / 0.05); bb = r.view(
 recs.append(bb); lens.append(len(P))
 FL = np.concatenate(recs)
 open(O + 'w2_flows.txt', 'w').write(b64(FL))
-print(f'flow lines {nl} (+ the Local Group line), vertices {len(FL)}, mean {len(FL) / nl:.1f} per line; coloured {sum(1 for x in recs[:-1] if x[0, 7] > 0)}')
+print(f'flow lines {nl} (+ the Local Group line), vertices {len(FL)}, mean {len(FL) / nl:.1f} per line; ending in their own basin {sum(1 for x in recs[:-1] if 1 <= x[0, 7] <= 6)}, ending in another {sum(1 for x in recs[:-1] if x[0, 7] > 20)}')
 print('LG line: length', round(float(s[-1]), 1), 'Mpc, ends at', P[-1].round(1), 'basin', F.basin(lg[-1:] ))
 # ---------------- repellers and the Local Group's motion ----------------
 REP = [('Sculptor Void', (23, -109, -16), 1.3), ('Boötes Void region', (-31, 125, 8), 7.8), ('Dipole Repeller', (133, -133, 62), 163.0)]
 v0 = F.vel(np.zeros((1, 3)))[0]
 meta = {'basins': bas, 'rep': [{'name': n, 'p': [round(a * K, 1) for a in p], 'vol': v} for n, p, v in REP], 'lens': lens,
+        'ends': ends + [int(F.basin(lg[-1:])[0])], 'codes': {'1-6': 'starts and ends in this basin', '21-26': 'starts in basin code-20, ends in the basin given in ends', '10': "the Local Group's line"},
         'lg': {'v': [round(float(x), 1) for x in v0], 'speed': round(float(np.linalg.norm(v0))), 'end': [round(float(x), 1) for x in P[-1]], 'len': round(float(s[-1]), 1)},
         'pack': 0.05, 'sunit': 4.0}
 json.dump(meta, open(O + 'w2_cf4.json', 'w'), separators=(',', ':'), ensure_ascii=False)

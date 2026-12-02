@@ -3,7 +3,7 @@ Data are looked for under $COSMIC_WEB (default: the folder that contains this re
 Set RUN_LABEL=baseline to tag runs on Build 17 inputs."""
 import pathlib, subprocess, sys
 S = pathlib.Path(__file__).resolve().parent
-for c in ['cf4_basins.py', 'cf4_flows.py', 'mw_frequencies.py', 'moon_drift.py', 'retina_mapping.py', 'neuron_provenance.py']:
+for c in ['cf4_basins.py', 'cf4_flows.py', 'mw_frequencies.py', 'mw_refit.py', 'r0_consistency.py', 'moon_drift.py', 'retina_mapping.py', 'neuron_provenance.py']:
     print('==', c, flush=True)
     r = subprocess.run([sys.executable, c], cwd=S / 'checks')
     if r.returncode: print('check crashed:', c, 'exit', r.returncode)

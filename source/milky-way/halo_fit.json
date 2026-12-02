@@ -1,0 +1,78 @@
+{
+ "written_by": "fit_halo.py",
+ "prereg": "W4-02_refit.json",
+ "R0_kpc": 8.277,
+ "halo": {
+  "rho0": 27156453.79661156,
+  "rh": 9.884846161084967,
+  "units": "Msun/kpc^3, kpc"
+ },
+ "chi2": 2.312995241898726e-28,
+ "fit_to": [
+  "T1",
+  "T2"
+ ],
+ "multi_start": {
+  "starts": 25,
+  "reaching_best": 25,
+  "rho0_range": [
+   27156453.79519057,
+   27156453.79667637
+  ],
+  "rh_range": [
+   9.884846161074622,
+   9.88484616129152
+  ]
+ },
+ "targets": {
+  "T1": {
+   "model": 239.31,
+   "target": 239.31,
+   "sigma": 2.32,
+   "deviation_sigma": 0.0,
+   "pass": true
+  },
+  "T2": {
+   "model": -1.83,
+   "target": -1.83,
+   "sigma": 0.073,
+   "deviation_sigma": 0.0,
+   "pass": true,
+   "eilers2019_deviation_sigma": -0.28
+  },
+  "T3": {
+   "model": 15.0292,
+   "target": 15.3,
+   "sigma": 0.4,
+   "deviation_sigma": -0.68,
+   "pass": true
+  },
+  "T4": {
+   "model": -13.8835,
+   "target": -11.9,
+   "sigma": 0.4,
+   "deviation_sigma": -4.96,
+   "pass": false
+  }
+ },
+ "info": {
+  "vc_R0_vs_Eilers2019_229.0": 10.31,
+  "vc_R0_vs_Zhou2023_234.04": 5.27,
+  "dvdR_local_at_R0": -1.146,
+  "Omega_R0": 28.913,
+  "A_minus_B": 28.913,
+  "Bovy2017_A_minus_B": 27.2,
+  "rho_dm_R0_Msun_pc3": 0.00961,
+  "rho_dm_R0_GeV_cm3": 0.365,
+  "Sigma_1.1kpc_at_8kpc_Msun_pc2": 79.8,
+  "Bovy_Rix_2013": "68 +- 4 at R = 8 kpc",
+  "r200_kpc": 191.7,
+  "M200_Msun": 744000000000.0,
+  "M200_note": "NFW halo + 6.4e10 Msun baryons, H0 = 67.4",
+  "mcmillan2017_halo": {
+   "rho0": 8540000.0,
+   "rh": 19.6
+  }
+ },
+ "expectation_in_prereg": "If T1 and T2 are met, an axisymmetric model has Omega0 = v_c/R0 = 28.91 km/s/kpc, A = (Omega0 - dv/dR)/2 = 15.4 and B = -(Omega0 + dv/dR)/2 = -13.5 km/s/kpc (taking the local slope equal to the 5-25 kpc slope). T3 should then pass and T4 should fail by about 4 sigma. B = -11.9 with this slope would need v_c(R0) = (2 x 11.9 + 1.83) x 8.277 = 212 km/s, 27 km/s below T1 and below every determination listed above. Bovy (2017) also measured non-zero C = -3.2 +- 0.4 and K = -3.3 +- 0.6 km/s/kpc, terms that vanish in an axisymmetric Galaxy, so the local B need not equal the axisymmetric one. If T4 fails, the model is labelled with the deviation and its likely cause; it is not tuned toward B at the expense of T1 and T2."
+}

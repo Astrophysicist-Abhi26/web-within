@@ -163,8 +163,10 @@ void main(){ gl_Position = clipOf(toView(aPos).xy / uS); }`,
 precision highp float;
 uniform vec4 uCol; out vec4 o;
 void main(){ o = vec4(uCol.rgb * uCol.a, 1.0); }`, [...CAMU, 'uCol']);
-// World 2: flow lines of the Cosmicflows-4 velocity field (packed: int16 x 3, arc length u8 in 4 Mpc, basin u8).
-// Pulses travel downstream along each line; the Local Group's own line (basin code 10) is drawn brighter
+// World 2: flow lines of the Cosmicflows-4 velocity field (packed: int16 x 3, arc length u8 in 4 Mpc, code u8).
+// Code k (1-6): the line ends in the basin it starts in (that basin's colour); 20 + k: it starts in basin k but the velocity
+// field carries it into another basin (neutral grey: CF4's basins and velocity field disagree there; decision D1, 3 Dec 2026).
+// Pulses travel downstream along each line; the Local Group's own line (code 10) is drawn brighter
 const progFlow = program(CAM + `
 layout(location=0) in vec3 aPos; layout(location=1) in float aS; layout(location=2) in float aB;
 uniform float uPack, uNear; uniform vec3 uSlab;
@@ -184,7 +186,8 @@ void main(){
   float a;
   if (vB == 10) a = (0.6 + 0.75 * pow(fract(vS * 0.25 - uTime * 0.09), 6.0)) * uLG;     // a slow, soft pulse along the flow
   else a = 0.12 + 0.26 * pow(fract(vS * 0.125 - uTime * 0.035), 7.0);
-  vec3 c = vB == 10 ? uCols[vB] : mix(uCols[vB], vec3(1.0, 0.95, 0.88), 0.3);
+  if (vB >= 20) a *= 0.85;                                                                 // lines that leave their basin
+  vec3 c = vB >= 20 ? vec3(0.60, 0.62, 0.66) : (vB == 10 ? uCols[10] : mix(uCols[vB], vec3(1.0, 0.95, 0.88), 0.3));
   float k = min(a * vW * uA, 1.0);
   o = vec4(c * k, k);                  // premultiplied 'over': where lines bundle they saturate to their colour, not to white
 }`, [...CAMU, 'uPack', 'uNear', 'uSlab', 'uCols', 'uA', 'uTime', 'uLG']);
@@ -975,6 +978,7 @@ function galVol(sp, m, key) {
     bulgeR: b.R ?? 1.0, classical: 1, dustK: m.dustK ?? 1.0, bulgeI: b.I ?? 0, bul: { n: b.n ?? 2.2, b: b.b ?? 3.2, p: b.p ?? 0.734, q: b.q ?? 0.8 },
     ek: m.ek ?? 1, eg: m.eg ?? 1, dg: m.dg ?? 1, texel: 2 * m.rtex / (m.texN ?? 2048), autoExp: true, stars: m.stars };
 }
+const W4K = M.R0 / M.const.w4_texture_prep_R0_kpc;     // World 4's own textures: cut with the Sun at 8.15 kpc, drawn with the Sun at R0
 async function loadGal() {
   const [g, L0, dust, L1, L2, m31, m31d, m33, m33d] = await Promise.all([loadJSON('data/w3.json'), loadTex('data/w4_mw_L0_v12.webp'), loadTex('data/w4_mw_dust_v12.webp', { r8: true }),
     loadTex('data/w4_mw_L1_v12.webp'), loadTex('data/w4_mw_L2_v12.webp'), loadTex(M.m31.emit, { cpu: 1024 }), loadTex(M.m31.dust, { r8: true, cpu: 512 }), loadTex(M.m33.emit, { cpu: 1024 }), loadTex(M.m33.dust, { r8: true, cpu: 512 })]);
@@ -999,8 +1003,9 @@ async function loadGal() {
   const sp = g.spirals;
   const frame = s => { const u = s.u, v = s.v, n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; return [...u, ...v, ...n]; };
   D.vols = [
-    // the face-on light is ESA's Gaia-based map (rescaled to R0 = 8.15 kpc); the bar's peanut follows the map's bar, 18 deg from the Sun-centre line
-    { name: 'Milky Way', cen: [0, 0, 0], loc: I3, rmax: 22, h: 2.2, rtex: 20, emit: 'L0', dust: 'mwDust', zt: 0.3, zy: 0.1, zd: 0.1, bar: 2.2, barA: 71.8 * Math.PI / 180, bulgeR: 1.2, classical: 0, dustK: 1.0, dg: 2, texel: 40 / 4096 },
+    // the face-on light is ESA's Gaia-based map; its textures were cut with the Sun at 8.15 kpc, so they are scaled by
+    // R0 / 8.15 to put it at R0 (constants file, decision D3); the bar's peanut follows the map's bar, 18 deg from the Sun-centre line
+    { name: 'Milky Way', cen: [0, 0, 0], loc: I3, rmax: 22, h: 2.2, rtex: 20 * W4K, emit: 'L0', dust: 'mwDust', zt: 0.3, zy: 0.1, zd: 0.1, bar: 2.2, barA: 71.8 * Math.PI / 180, bulgeR: 1.2, classical: 0, dustK: 1.0, dg: 2, texel: (40 / 4096) * W4K},
     galVol(sp[1], M.m31, 'm31'),
     galVol(sp[2], M.m33, 'm33'),
   ];
@@ -3077,7 +3082,7 @@ function labelsGal(v, a, aLV, add) {
   if (a < 0.3) return;
   if (w > 250 && w < 2500) add(S_GAL, [0, 230, 0], 'Dark-matter halo of the Milky Way', '≈1×10¹² M☉, radius ≈ 210 kpc', 4, 'warm');
   if (w < 140) {
-    add(S_GAL, [0, -M.R0, 0], 'Sun', '8.15 kpc from the centre · the next world', 11, 'warm', Math.max(6, Math.min(16, 0.4 / v.s)), homeT(5));
+    add(S_GAL, LK[S_GAL].door, 'Sun', `${M.R0} kpc from the centre · the next world`, 11, 'warm', Math.max(6, Math.min(16, 0.4 / v.s)), homeT(5));
     if (w > 12) for (const [n, b, Rr] of ARMS) { const p = armXY(b, Rr); add(S_GAL, p, n, '', 2, 'big', 0, T(S_GAL, p, 9)); }
     if (w > 15 && w < 70) add(S_GAL, [1.5, 3.2, 0], 'The bar', 'half-length 5 kpc · seen edge-on, a peanut', 3, 'big', 0, T(S_GAL, [0, 0, 0], 12));
   }

@@ -8,13 +8,13 @@ const ESA_LAB = { 'Perseus': [-7.12, -5.17], 'Outer': [-9.64, -7.40], 'Local': [
 const ARML = [['Perseus Arm', 'Perseus', 10.6], ['Scutum–Centaurus Arm', 'Sct-Cen', 6.2], ['Sagittarius–Carina Arm', 'Sgr-Car', 7.1], ['Norma Arm', 'Norma', 5.4], ['Outer Arm', 'Outer', 13.8], ['Local (Orion) Arm', 'Local', 8.7], ['Near 3-kpc Arm', '3-kpc', 3.55]]
   .map(([lab, n, R]) => { const a = ARMS.find(x => x[0] === n), bs = [armLabel(n, R)];
     for (const f of [0.5, 0.25, 0.75, 0.1, 0.9]) bs.push((a[1] + (a[2] - a[1]) * f) * D2R);
-    const e = ESA_LAB[n], c = bs.map(b => ({ b, R: armR(a, b) }));
+    const e = ESA_LAB[n].map(q => q * MAPS.mapk), c = bs.map(b => ({ b, R: armR(a, b) }));      // ESA's label places, scaled with the map
     c.unshift({ b: Math.atan2(-e[0], -e[1]), R: Math.hypot(e[0], e[1]) });
     return { lab, c }; });
 const lastPick = new Map();
-// heliocentric (l, b, d) -> this frame (x toward l = 270 deg, y from the Sun to the centre, z north), the Sun at (0, -R0, 0.0208)
+// heliocentric (l, b, d) -> this frame (x toward l = 270 deg, y from the Sun to the centre, z north), the Sun at (0, -R0, ZSUN)
 function galXYZ(l, b, d) { const cl = Math.cos(l * D2R), sl = Math.sin(l * D2R), cb = Math.cos(b * D2R), sb = Math.sin(b * D2R);
-  return [-d * cb * sl, -R0 + d * cb * cl, 0.0208 + d * sb]; }
+  return [-d * cb * sl, -R0 + d * cb * cl, ZSUN + d * sb]; }
 const LMC = galXYZ(280.47, -32.89, 49.59), SMC = galXYZ(302.80, -44.30, 62.44);   // Pietrzynski et al. 2019; Graczyk et al. 2020
 const lblEls = new Map();
 function setLabel(id, x, y, html, cls, show) {
@@ -202,6 +202,6 @@ function drawRC() {
   const R = TB.R;
   for (const [k, col] of parts) { x.strokeStyle = col; x.lineWidth = 1.2; x.beginPath(); TB.parts[k].forEach((v, i) => { if (R[i] > 25) return; i ? x.lineTo(X(R[i]), Y(v)) : x.moveTo(X(R[i]), Y(v)); }); x.stroke(); }
   x.strokeStyle = '#fff'; x.lineWidth = 2; x.beginPath(); TB.vc.forEach((v, i) => { if (R[i] > 25) return; i ? x.lineTo(X(R[i]), Y(v)) : x.moveTo(X(R[i]), Y(v)); }); x.stroke();
-  x.fillStyle = '#ffb36b'; x.beginPath(); x.arc(X(R0), Y(233.2), 4, 0, 7); x.fill();
+  x.fillStyle = '#ffb36b'; x.beginPath(); x.arc(X(R0), Y(fq(R0).vc), 4, 0, 7); x.fill();     // the Sun on the model's own curve
   let lx = L + 8; for (const [k, col] of [['total', '#fff'], ...parts]) { x.fillStyle = col; x.fillText(k, lx, 16); lx += 46; }
 }

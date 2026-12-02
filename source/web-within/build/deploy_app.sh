@@ -5,13 +5,15 @@
 # Installed copies update themselves: the page is fetched network-first, and the service worker re-downloads only the
 # data files whose content hash changed.
 set -euo pipefail
+# main is the live site: the science charter (rule 8) allows updating it only from work Abhishek has reviewed
+[ "${APPROVED_BY_ABHISHEK:-}" = "yes" ] || { echo "deploying to main needs Abhishek's review: set APPROVED_BY_ABHISHEK=yes once he has approved"; exit 1; }
 MSG="${1:-Update The Web Within}"
 cd /home/claude/zoom
 python3 build/build4.py
 [ -f app_icons/icon-512.png ] || python3 build/appicon.py
 BASE_URL=https://astrophysicist-abhi26.github.io/web-within/ python3 build/app5.py
 cd /home/claude/web-within
-find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+find . -mindepth 1 -maxdepth 1 ! -name .git ! -name science -exec rm -rf {} +       # science/ (evidence, checks, registers) is kept
 cp -a /home/claude/zoom/app/. .
 /home/claude/zoom/build/source_snapshot.sh /home/claude/web-within/source
 git add -A

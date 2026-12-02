@@ -1,15 +1,20 @@
 """World 3: measured motions of the Local Group, traced back in time.
 6-D data: Local Volume Database (Pace 2024; positions, distances, line-of-sight velocities, Gaia/HST proper motions) for
 80 dwarfs; M31 from Salomon et al. (2021, Gaia EDR3 blue sample) with v_los = -300 km/s; M33 from Brunthaler et al. (2005)
-(motion in the Milky Way's frame, solar reflex added back). Solar motion and R0 as the page: R0 = 8.15 kpc, (U, V+Vc, W) =
-(10.6, 246.7, 7.6) km/s (Reid et al. 2019). Orbits: leapfrog, 0.5 Myr steps, 2 Gyr back, in a static Milky Way (NFW halo
+(motion in the Milky Way's frame, solar reflex added back). The Sun's position and motion come from the project's constants
+file (decision D3, 3 Dec 2026): R0 = 8.277 kpc (GRAVITY 2022), 20.8 pc above the plane; (U, V + V_c, W) = (11.1, 251.55,
+7.25) km/s, with U and W from Schoenrich et al. (2010) and V + V_c = 4.74047 x 6.411 mas/yr x R0 from Sgr A*'s proper motion
+(Reid & Brunthaler 2020). (Build 17 used R0 = 8.15 kpc, the Sun in the plane and (10.6, 246.7, 7.6) km/s, Reid et al. 2019.) Orbits: leapfrog, 0.5 Myr steps, 2 Gyr back, in a static Milky Way (NFW halo
 1e12 Msun, c = 10; Miyamoto-Nagai disc; Hernquist bulge; v_c(R0) ~ 236 km/s) plus a moving LMC (Hernquist, 1.4e11 Msun)
 and a moving M31 (NFW 1.5e12, c = 9), in the Milky Way's rest frame (its acceleration toward M31 and the LMC included).
 No dynamical friction: the oldest parts of the LMC's and Sagittarius's paths are approximate."""
-import csv, json, math, base64, numpy as np
+import csv, json, math, base64, os, numpy as np
 LV = '/home/claude/apace7/local_volume_database/data/'
 O = '/home/claude/zoom/out4/data/'
-R0 = 8.15; VSUN = np.array([10.6, 246.7, 7.6]); K = 4.740470446      # km/s per (mas/yr * kpc)
+_C = json.load(open(next(p for p in ('/home/claude/constants/galactic.json', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'constants', 'galactic.json')) if os.path.exists(p))))
+K = _C['kms_per_kpc_masyr']                                        # km/s per (mas/yr * kpc)
+R0, ZSUN = _C['R0_kpc'], _C['z_sun_kpc']
+VSUN = np.array([_C['sun_peculiar_UVW_kms'][0], K * abs(_C['sgra_pm_l_masyr']) * R0, _C['sun_peculiar_UVW_kms'][2]])
 G = 4.30091e-6                                                     # kpc (km/s)^2 / Msun
 T_EQ2GAL = np.array([[-0.0548755604, -0.8734370902, -0.4838350155], [0.4941094279, -0.4448296300, 0.7469822445], [-0.8676661490, -0.1980763734, 0.4559837762]])
 def f(x):
@@ -22,7 +27,7 @@ def phase(ra, dec, d, pmra, pmdec, vlos):
     e_a = np.array([-math.sin(a), math.cos(a), 0.0]); e_d = np.array([-math.sin(de) * math.cos(a), -math.sin(de) * math.sin(a), math.cos(de)])
     v_eq = vlos * n + K * d * (pmra * e_a + pmdec * e_d)
     xg = T_EQ2GAL @ (n * d); vg = T_EQ2GAL @ v_eq + VSUN
-    P = np.array([-xg[1], xg[0] - R0, xg[2]]); V = np.array([-vg[1], vg[0], vg[2]])
+    P = np.array([-xg[1], xg[0] - R0, xg[2] + ZSUN]); V = np.array([-vg[1], vg[0], vg[2]])
     return P, V
 def reflex_pm(ra, dec, d):
     """proper motion (mas/yr) produced by the Sun's own motion, to turn a Milky-Way-frame motion back into an observed one"""
@@ -66,7 +71,7 @@ def a_mn(d, M, a, b):        # Miyamoto-Nagai disc in the display frame (Z = Gal
     return -G * M * np.concatenate([d[..., 0:1] / D3, d[..., 1:2] / D3, z * (a + s) / (s * D3)], -1)
 def a_mw(d): return a_nfw(d, MWH) + a_mn(d, 7.6e10, 3.0, 0.28) + a_hern(d, 1.2e10, 0.7)
 vc = lambda R: math.sqrt(-R * a_mw(np.array([[R, 0.0, 0.0]]))[0, 0])
-print(f'model Milky Way: v_c(8.15 kpc) = {vc(8.15):.0f} km/s, v_c(50) = {vc(50):.0f}, v_c(100) = {vc(100):.0f}')
+print(f'model Milky Way: v_c(R0 = {R0} kpc) = {vc(R0):.1f} km/s, v_c(50) = {vc(50):.0f}, v_c(100) = {vc(100):.0f}; Sun V = {VSUN[1]:.2f} km/s')
 M_LMC, A_LMC, M_M31 = 1.4e11, 15.0, 1.5e12
 # ---------------- integrate backward: LMC and M31 move too ----------------
 KC = 1.0227e-3              # kpc per (km/s * Myr)

@@ -29,6 +29,8 @@ def main():
     const = all(np.all(lab[s:s + n] == lab[s]) for s, n in zip(starts, lens))
     seg = np.concatenate([np.linalg.norm(np.diff(pos[s:s + n], axis=0), axis=1) for s, n in zip(starts, lens) if n > 1])
     integrity = {'lines_incl_local_group': int(len(lens)), 'flow_lines': int((line_lab != 10).sum()), 'vertices': int(len(raw)),
+                 'lines_ending_in_own_basin_codes_1_6': int(((line_lab >= 1) & (line_lab <= 6)).sum()),
+                 'lines_ending_in_another_basin_codes_21_26': int(((line_lab >= 21) & (line_lab <= 26)).sum()),
                  'sum_of_lens_equals_vertices': bool(lens.sum() == len(raw)), 'label_constant_along_each_line': bool(const),
                  'labels': {int(k): int(v) for k, v in zip(*np.unique(line_lab, return_counts=True))},
                  'finite': bool(np.isfinite(pos).all()), 'packing_bound_Mpc_per_coordinate': meta.get('pack', 0.05) / 2,
@@ -108,17 +110,27 @@ def main():
     except Exception as e:
         conv_test['CF4++_mean_128^3'] = 'not run: ' + str(e)
     print('agreement of end basin with start basin:', conv_test)
-    ok = integrity['sum_of_lens_equals_vertices'] and integrity['label_constant_along_each_line'] and integrity['finite'] and int(keep.sum()) == integrity['flow_lines']
+    # decision D1 (3 Dec 2026): every line that starts in basins 1-6 (and is long enough to draw) must be shipped, coded by
+    # whether it ends in its own basin (1-6) or another (21-26), in seed order, with its end basin in meta['ends']
+    allseed = (b0 >= 1) & (b0 <= 6) & (npts >= 6)
+    want = np.where(b1[allseed] == b0[allseed], b0[allseed], 20 + b0[allseed])
+    got = line_lab[line_lab != 10]
+    shown = {'seeds_in_basins_long_enough': int(allseed.sum()), 'expected_own_basin': int((want <= 6).sum()), 'expected_other_basin': int((want > 20).sum()),
+             'codes_match_rebuild_line_by_line': bool(len(got) == len(want) and np.array_equal(got, want)),
+             'end_basins_in_meta_match': bool('ends' in meta and np.array_equal(np.array(meta['ends'][:-1]), b1[allseed]))}
+    print('all lines shown:', shown)
+    ok = integrity['sum_of_lens_equals_vertices'] and integrity['label_constant_along_each_line'] and integrity['finite'] \
+        and shown['codes_match_rebuild_line_by_line'] and shown['end_basins_in_meta_match']
     dropped = int(((b0 >= 1) & (b0 <= 6) & ~keep).sum()); inb = int(((b0 >= 1) & (b0 <= 6)).sum())
-    summary = (f"file integrity {'OK' if ok else 'FAILED'}: {integrity['flow_lines']} flow lines + the Local Group line, {integrity['vertices']} vertices; "
-               f"rebuild keeps {int(keep.sum())}. Selection drops {dropped} of {inb} seeds that start in basins 1-6 "
-               f"({100 * dropped / inb:.1f}%) because their line ends in another basin or is too short; "
-               f"{cross['lines_with_any_vertex_outside_own_basin']} kept lines run partly outside their basin")
+    summary = (f"{'all lines shown and coded' if ok else 'NOT all lines shown'}: file has {integrity['flow_lines']} flow lines + the Local Group line "
+               f"({integrity['lines_ending_in_own_basin_codes_1_6']} ending in their own basin, {integrity['lines_ending_in_another_basin_codes_21_26']} in another), "
+               f"{integrity['vertices']} vertices; the rebuild expects {shown['expected_own_basin']} + {shown['expected_other_basin']} of {shown['seeds_in_basins_long_enough']} seeds; "
+               f"{cross['lines_with_any_vertex_outside_own_basin']} own-basin lines run partly outside their basin")
     record('P2-CF4-FLOW', ['W2-02'], 'PASS' if ok else 'FAIL', summary,
-           {'shipped_file': integrity, 'selection_by_start_basin': sel, 'boundary_crossings': cross, 'step_convergence': conv,
+           {'shipped_file': integrity, 'all_lines_shown': shown, 'selection_by_start_basin': sel, 'boundary_crossings': cross, 'step_convergence': conv,
             'seeds': int(len(S)), 'kept_in_rebuild': int(keep.sum()), 'axis_order_and_field_test': conv_test},
            inputs=[ffile, meta_file, vfile, bfile],
-           tolerance='file integrity and exact reproduction of the kept-line count; selection and crossings are measured, no threshold',
+           tolerance='file integrity; every line seeded in basins 1-6 shipped with the code the rebuild gives it (decision D1); crossings are measured, no threshold',
            limitations=['One CF4 velocity field (64^3, Courtois et al. 2023); no posterior spread.',
                         'The velocity grid is indexed as the build assumes ([SGX, SGY, SGZ]); that assumption is checked elsewhere (cf4_vel_check.py), not here.',
                         "Streamlines of today's field are not galaxy trajectories."])

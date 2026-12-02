@@ -4,7 +4,7 @@
 // (Gillessen et al. 2017, Table 3; S2 from GRAVITY 2020), and Sgr A* itself, ray-traced in Schwarzschild geometry: the shadow
 // of the hole, the photon ring and a hot accretion flow, sized to what the Event Horizon Telescope measured (ring diameter
 // 51.8 +- 2.3 microarcseconds, EHT 2022), shown at its wavelength of 1.3 mm in its false colour.
-const BH = { M: 4.297e6, R0g: 8.277 };                    // GRAVITY 2022: mass (Msun) and the distance (kpc) the orbits were scaled with
+const BH = { M: CONST.sgra_mass_msun, R0g: R0 };          // GRAVITY 2022: mass (Msun); the orbits are scaled with the frame's R0 (8.277 kpc, the same paper)
 const RG = BH.M * 1.47662 * 1e3 / 1.495978707e11 * 4.8481368e-9;        // GM/c^2 in kpc (6.35 million km)
 const AU_KPC = 4.8481368e-9, YEAR_NOW = 2026.92;
 const SGRA = tangentAt(266.41684, -29.00781);              // the sky at Sgr A*: north, east, and our line of sight

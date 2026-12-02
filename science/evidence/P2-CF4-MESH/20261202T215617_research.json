@@ -1,0 +1,306 @@
+{
+ "check": "P2-CF4-MESH",
+ "tasks": [
+  "W2-02"
+ ],
+ "verdict": "PASS",
+ "summary": "shipped surfaces reproduce the build within the 0.05 Mpc packing (worst 0.0250 Mpc); all surfaces closed; non-manifold edges 0; Gaussian filtering changes membership (see Jaccard) - measured, no acceptance threshold set",
+ "date_utc": "2026-12-02 21:56",
+ "commit": "8135c3cf99b48008fa12b583ad41b061ccfbbdd1 (with uncommitted changes)",
+ "command": "python3 cf4_basins.py",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1098-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/mnt/user-data/uploads/Cosmic_Web/data/02_laniakea/cosmicflows4/ws/CF4_new_128-z008_BoA.fits": "cc7cbb218dc6fcbe1b9ea5cbf46d7dd191a07b059c5b3cd14cd5d1ae6475a706",
+  "/home/claude/web-within/data/w2_basins.txt": "49eba1c5f9f4a26f3a6b0bf92595ff00dc32d414679cee1fb9e6600000d58cb5",
+  "/home/claude/web-within/data/w2_cf4.json": "8308e322e4d539de8a70fb1ef9b7e51ac5827e9cc73d91bfa04dc7a79778e6ae"
+ },
+ "tolerance": "rebuild reproduces shipped vertices within 0.0251 Mpc (packing half-step)",
+ "results": {
+  "Laniakea": {
+   "voxels": 4079,
+   "voxel_volume_Mpch3": 1945018.7683105469,
+   "published_vol_field": 1.9,
+   "mesh": {
+    "vertices": 2252,
+    "edges": 6750,
+    "faces": 4500,
+    "euler": 2,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "pieces": [
+     {
+      "faces": 4500,
+      "vertices": 2252,
+      "euler": 2,
+      "closed": true,
+      "genus": 0,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "volume": 5512990.219312499
+     }
+    ]
+   },
+   "mesh_volume_Mpch3_closed_pieces": 1741119.412684136,
+   "mesh_to_voxel_volume_ratio": 0.8951684379870952,
+   "reproduced_max_abs_diff_Mpc": 0.02500305175781037,
+   "voxel_pieces_6conn": 21,
+   "filtered_pieces_6conn": 1,
+   "voxel_pieces_26conn": 8,
+   "filtered_pieces_26conn": 1,
+   "largest_voxel_piece_fraction": 0.9933807305712185,
+   "euler_voxels": 21,
+   "euler_filtered": 1,
+   "jaccard_filtered_vs_voxels": 0.8981889378365149,
+   "filtered_minus_voxels": {
+    "gained": 7,
+    "lost": 409
+   },
+   "surface_signed_distance_Mpc": {
+    "median": -3.0982677936553955,
+    "p05": -11.306482315063477,
+    "p95": 5.144467830657959,
+    "max_abs": 14.877878189086914
+   }
+  },
+  "Apus": {
+   "voxels": 19972,
+   "voxel_volume_Mpch3": 9523391.723632812,
+   "published_vol_field": 9.5,
+   "mesh": {
+    "vertices": 1692,
+    "edges": 5070,
+    "faces": 3380,
+    "euler": 2,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "pieces": [
+     {
+      "faces": 3380,
+      "vertices": 1692,
+      "euler": 2,
+      "closed": true,
+      "genus": 0,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "volume": 28828624.48266667
+     }
+    ]
+   },
+   "mesh_volume_Mpch3_closed_pieces": 9104691.960438773,
+   "mesh_to_voxel_volume_ratio": 0.9560345961455085,
+   "reproduced_max_abs_diff_Mpc": 0.025000000000005684,
+   "voxel_pieces_6conn": 59,
+   "filtered_pieces_6conn": 1,
+   "voxel_pieces_26conn": 7,
+   "filtered_pieces_26conn": 1,
+   "largest_voxel_piece_fraction": 0.9965451632285199,
+   "euler_voxels": 36,
+   "euler_filtered": 1,
+   "jaccard_filtered_vs_voxels": 0.9586385608212488,
+   "filtered_minus_voxels": {
+    "gained": 95,
+    "lost": 735
+   },
+   "surface_signed_distance_Mpc": {
+    "median": -1.7284626960754395,
+    "p05": -11.643484115600586,
+    "p95": 7.682507514953613,
+    "max_abs": 15.748251914978027
+   }
+  },
+  "Hercules": {
+   "voxels": 6595,
+   "voxel_volume_Mpch3": 3144741.0583496094,
+   "published_vol_field": 3.1,
+   "mesh": {
+    "vertices": 748,
+    "edges": 2238,
+    "faces": 1492,
+    "euler": 2,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "pieces": [
+     {
+      "faces": 1492,
+      "vertices": 748,
+      "euler": 2,
+      "closed": true,
+      "genus": 0,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "volume": 8913716.565083334
+     }
+    ]
+   },
+   "mesh_volume_Mpch3_closed_pieces": 2815141.0275068767,
+   "mesh_to_voxel_volume_ratio": 0.895190088873101,
+   "reproduced_max_abs_diff_Mpc": 0.024984741210928973,
+   "voxel_pieces_6conn": 32,
+   "filtered_pieces_6conn": 1,
+   "voxel_pieces_26conn": 8,
+   "filtered_pieces_26conn": 1,
+   "largest_voxel_piece_fraction": 0.9931766489764974,
+   "euler_voxels": 26,
+   "euler_filtered": 1,
+   "jaccard_filtered_vs_voxels": 0.9127151917849592,
+   "filtered_minus_voxels": {
+    "gained": 27,
+    "lost": 551
+   },
+   "surface_signed_distance_Mpc": {
+    "median": -1.6100409030914307,
+    "p05": -12.409222602844238,
+    "p95": 7.595386505126953,
+    "max_abs": 15.635318756103516
+   }
+  },
+  "Lepus": {
+   "voxels": 16959,
+   "voxel_volume_Mpch3": 8086681.365966797,
+   "published_vol_field": 8.1,
+   "mesh": {
+    "vertices": 1296,
+    "edges": 3882,
+    "faces": 2588,
+    "euler": 2,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "pieces": [
+     {
+      "faces": 2588,
+      "vertices": 1296,
+      "euler": 2,
+      "closed": true,
+      "genus": 0,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "volume": 24752652.674937498
+     }
+    ]
+   },
+   "mesh_volume_Mpch3_closed_pieces": 7817413.485840732,
+   "mesh_to_voxel_volume_ratio": 0.9667023012357959,
+   "reproduced_max_abs_diff_Mpc": 0.02501220703123863,
+   "voxel_pieces_6conn": 34,
+   "filtered_pieces_6conn": 1,
+   "voxel_pieces_26conn": 10,
+   "filtered_pieces_26conn": 1,
+   "largest_voxel_piece_fraction": 0.9973465416592959,
+   "euler_voxels": 32,
+   "euler_filtered": 1,
+   "jaccard_filtered_vs_voxels": 0.9752562743018734,
+   "filtered_minus_voxels": {
+    "gained": 15,
+    "lost": 405
+   },
+   "surface_signed_distance_Mpc": {
+    "median": -1.203684687614441,
+    "p05": -11.39057445526123,
+    "p95": 6.994053363800049,
+    "max_abs": 15.848472595214844
+   }
+  },
+  "Perseus-Pisces": {
+   "voxels": 10067,
+   "voxel_volume_Mpch3": 4800319.671630859,
+   "published_vol_field": 4.8,
+   "mesh": {
+    "vertices": 900,
+    "edges": 2694,
+    "faces": 1796,
+    "euler": 2,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "pieces": [
+     {
+      "faces": 1796,
+      "vertices": 900,
+      "euler": 2,
+      "closed": true,
+      "genus": 0,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "volume": 14598859.973895838
+     }
+    ]
+   },
+   "mesh_volume_Mpch3_closed_pieces": 4610630.0741410125,
+   "mesh_to_voxel_volume_ratio": 0.9604839655552769,
+   "reproduced_max_abs_diff_Mpc": 0.02500457763670738,
+   "voxel_pieces_6conn": 3,
+   "filtered_pieces_6conn": 1,
+   "voxel_pieces_26conn": 1,
+   "filtered_pieces_26conn": 1,
+   "largest_voxel_piece_fraction": 0.9998013310817523,
+   "euler_voxels": 3,
+   "euler_filtered": 1,
+   "jaccard_filtered_vs_voxels": 0.9696338195891634,
+   "filtered_minus_voxels": {
+    "gained": 10,
+    "lost": 296
+   },
+   "surface_signed_distance_Mpc": {
+    "median": -1.7988090515136719,
+    "p05": -11.531563758850098,
+    "p95": 6.725076675415039,
+    "max_abs": 16.438817977905273
+   }
+  },
+  "Shapley": {
+   "voxels": 16589,
+   "voxel_volume_Mpch3": 7910251.617431641,
+   "published_vol_field": 7.9,
+   "mesh": {
+    "vertices": 1450,
+    "edges": 4344,
+    "faces": 2896,
+    "euler": 2,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "pieces": [
+     {
+      "faces": 2896,
+      "vertices": 1450,
+      "euler": 2,
+      "closed": true,
+      "genus": 0,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "volume": 23987892.028750002
+     }
+    ]
+   },
+   "mesh_volume_Mpch3_closed_pieces": 7575885.829493836,
+   "mesh_to_voxel_volume_ratio": 0.9577300692684705,
+   "reproduced_max_abs_diff_Mpc": 0.02500152587890625,
+   "voxel_pieces_6conn": 38,
+   "filtered_pieces_6conn": 1,
+   "voxel_pieces_26conn": 12,
+   "filtered_pieces_26conn": 1,
+   "largest_voxel_piece_fraction": 0.9977093254566279,
+   "euler_voxels": 34,
+   "euler_filtered": 1,
+   "jaccard_filtered_vs_voxels": 0.9599591787729619,
+   "filtered_minus_voxels": {
+    "gained": 69,
+    "lost": 598
+   },
+   "surface_signed_distance_Mpc": {
+    "median": -1.318434476852417,
+    "p05": -11.892451286315918,
+    "p95": 8.298470497131348,
+    "max_abs": 16.30735206604004
+   }
+  }
+ },
+ "limitations": [
+  "Voxel boundaries are uncertain by half a cell (3.9 Mpc/h = 5.7 Mpc); distances below that are not meaningful.",
+  "Volumes compare the displayed envelope with the watershed voxels of one CF4 reconstruction; no posterior spread.",
+  "The field 'vol' copied from the paper's table is shown as stored; its units are not stated in the build."
+ ],
+ "notes": [],
+ "label": "research"
+}

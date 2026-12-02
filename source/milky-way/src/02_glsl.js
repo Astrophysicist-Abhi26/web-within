@@ -8,7 +8,7 @@ precision highp float; precision highp sampler3D;
 uniform sampler2D uFreq, uBB, uLin, uLout, uTin, uTout, uBarS; uniform sampler3D uNoise;
 uniform float uT, uDust, uTurb, uDustK, uNucG;   // time (Myr), dust on/off, small-scale turbulence (0 far .. 1 close), dust scale, the nucleus's glow
 const float MYR = 1.0227e-3, PI = 3.14159265;
-const float OMP = ${OMP.toFixed(2)}, OMB = ${OMB.toFixed(2)}, BAR0 = ${BAR0.toFixed(5)};
+const float OMP = ${OMP.toFixed(2)}, OMB = ${OMB.toFixed(2)}, BAR0 = ${BAR0.toFixed(5)}, R0 = ${R0.toFixed(4)};
 ${MAPS_GLSL}
 vec4 freq(float R) { return texture(uFreq, vec2((clamp(R, 0.0, 30.0) * 10.0 + 0.5) / ${NT}.0, 0.5)); }
 // Galactocentric azimuth beta: 0 toward the Sun, increasing in the direction of rotation (Reid et al. 2019);
@@ -89,7 +89,7 @@ vec3 lightRho(vec3 p, vec4 m) {
 float dustRho(vec3 p, vec4 m) {
   float R = length(p.xy); if (R > 21.0 || m.a <= 0.0) return 0.0;
   float b = betaOf(p.xy), z = p.z - warpZ(R, b);
-  float fl = R > 8.2 ? exp((R - 8.2) / 9.0) : 1.0, h = 0.095 * fl;
+  float fl = R > R0 ? exp((R - R0) / 9.0) : 1.0, h = 0.095 * fl;
   float g = 0.8 * sech2(z / (2.0 * h)) / (4.0 * h) + 0.2 * sech2(z / (0.36 * fl)) / (0.72 * fl);
   if (R < 0.3) g = mix(sech2(z / 0.04) / 0.08, g, smoothstep(0.15, 0.3, R));      // the central molecular zone: a thin layer
   float d = m.a * g;

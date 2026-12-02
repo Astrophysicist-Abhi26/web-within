@@ -1,0 +1,230 @@
+{
+ "check": "P2-CF4-FLOW",
+ "tasks": [
+  "W2-02"
+ ],
+ "verdict": "PASS",
+ "summary": "all lines shown and coded: file has 4586 flow lines + the Local Group line (3437 ending in their own basin, 1149 in another), 57535 vertices; the rebuild expects 3437 + 1149 of 4586 seeds; 132 own-basin lines run partly outside their basin",
+ "date_utc": "2026-12-02 21:56",
+ "commit": "8135c3cf99b48008fa12b583ad41b061ccfbbdd1 (with uncommitted changes)",
+ "command": "python3 cf4_flows.py",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1098-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/home/claude/web-within/data/w2_flows.txt": "b7a6b2402916605e1633ce37f5e94e3334e2e01ed991fdfe804afdc175c1c08d",
+  "/home/claude/web-within/data/w2_cf4.json": "8308e322e4d539de8a70fb1ef9b7e51ac5827e9cc73d91bfa04dc7a79778e6ae",
+  "/mnt/user-data/uploads/Cosmic_Web/data/02_laniakea/cosmicflows4/CF4_new_64-z008_velocity.fits": "3c536f327dc844d97a3dceeafded1d26f4ffb1b7f9b995d93146bd3add576948",
+  "/mnt/user-data/uploads/Cosmic_Web/data/02_laniakea/cosmicflows4/ws/CF4_new_128-z008_BoA.fits": "cc7cbb218dc6fcbe1b9ea5cbf46d7dd191a07b059c5b3cd14cd5d1ae6475a706"
+ },
+ "tolerance": "file integrity; every line seeded in basins 1-6 shipped with the code the rebuild gives it (decision D1); crossings are measured, no threshold",
+ "results": {
+  "shipped_file": {
+   "lines_incl_local_group": 4587,
+   "flow_lines": 4586,
+   "vertices": 57535,
+   "lines_ending_in_own_basin_codes_1_6": 3437,
+   "lines_ending_in_another_basin_codes_21_26": 1149,
+   "sum_of_lens_equals_vertices": true,
+   "label_constant_along_each_line": true,
+   "labels": {
+    "1": 284,
+    "2": 110,
+    "3": 441,
+    "4": 912,
+    "5": 807,
+    "6": 883,
+    "10": 1,
+    "21": 65,
+    "22": 852,
+    "23": 112,
+    "24": 16,
+    "25": 93,
+    "26": 11
+   },
+   "finite": true,
+   "packing_bound_Mpc_per_coordinate": 0.025,
+   "segment_length_Mpc": {
+    "min": 1.4115594213493083,
+    "median": 13.135924025358857,
+    "max": 83.67529503981449
+   }
+  },
+  "all_lines_shown": {
+   "seeds_in_basins_long_enough": 4586,
+   "expected_own_basin": 3437,
+   "expected_other_basin": 1149,
+   "codes_match_rebuild_line_by_line": true,
+   "end_basins_in_meta_match": true
+  },
+  "selection_by_start_basin": {
+   "1": {
+    "seeds": 349,
+    "kept": 284,
+    "ended_elsewhere": 65,
+    "too_short": 0,
+    "end_basins_of_dropped": {
+     "4": 2,
+     "5": 8,
+     "6": 55
+    }
+   },
+   "2": {
+    "seeds": 962,
+    "kept": 110,
+    "ended_elsewhere": 852,
+    "too_short": 0,
+    "end_basins_of_dropped": {
+     "4": 38,
+     "5": 6,
+     "6": 808
+    }
+   },
+   "3": {
+    "seeds": 553,
+    "kept": 441,
+    "ended_elsewhere": 112,
+    "too_short": 0,
+    "end_basins_of_dropped": {
+     "1": 40,
+     "5": 24,
+     "6": 42,
+     "8": 4,
+     "9": 2
+    }
+   },
+   "4": {
+    "seeds": 928,
+    "kept": 912,
+    "ended_elsewhere": 16,
+    "too_short": 0,
+    "end_basins_of_dropped": {
+     "6": 13,
+     "7": 3
+    }
+   },
+   "5": {
+    "seeds": 900,
+    "kept": 807,
+    "ended_elsewhere": 93,
+    "too_short": 0,
+    "end_basins_of_dropped": {
+     "1": 5,
+     "2": 39,
+     "4": 29,
+     "6": 12,
+     "7": 8
+    }
+   },
+   "6": {
+    "seeds": 894,
+    "kept": 883,
+    "ended_elsewhere": 11,
+    "too_short": 0,
+    "end_basins_of_dropped": {
+     "1": 3,
+     "4": 4,
+     "5": 2,
+     "8": 2
+    }
+   },
+   "7": {
+    "seeds": 486,
+    "kept": 0,
+    "ended_elsewhere": 103,
+    "too_short": 1,
+    "end_basins_of_dropped": {
+     "4": 15,
+     "5": 5,
+     "6": 14,
+     "8": 69
+    }
+   },
+   "8": {
+    "seeds": 408,
+    "kept": 0,
+    "ended_elsewhere": 66,
+    "too_short": 1,
+    "end_basins_of_dropped": {
+     "3": 14,
+     "5": 1,
+     "6": 40,
+     "7": 4,
+     "9": 7
+    }
+   },
+   "9": {
+    "seeds": 333,
+    "kept": 0,
+    "ended_elsewhere": 121,
+    "too_short": 0,
+    "end_basins_of_dropped": {
+     "1": 6,
+     "3": 71,
+     "5": 10,
+     "6": 1,
+     "8": 33
+    }
+   }
+  },
+  "boundary_crossings": {
+   "kept_lines": 3437,
+   "lines_with_any_vertex_outside_own_basin": 132,
+   "lines_leaving_and_reentering": 132,
+   "fraction_of_vertices_outside_median": 0.0,
+   "fraction_of_vertices_outside_p95": 0.0,
+   "fraction_of_vertices_outside_max": 0.95
+  },
+  "step_convergence": {
+   "0.5": {
+    "end_basin_changed_fraction": 0.0001720282126268708,
+    "end_point_shift_Mpc_median": 0.6500169937710573,
+    "end_point_shift_Mpc_p95": 0.7645778971896071
+   },
+   "2.0": {
+    "end_basin_changed_fraction": 0.0005160846378806125,
+    "end_point_shift_Mpc_median": 1.3695509235802406,
+    "end_point_shift_Mpc_p95": 7.335750120633686
+   }
+  },
+  "seeds": 5813,
+  "kept_in_rebuild": 3437,
+  "axis_order_and_field_test": {
+   "cube_indexed_[x,y,z]_as_built": {
+    "all_basins": 0.7494548626253816,
+    "1": 0.8137535816618912,
+    "2": 0.11434511434511435,
+    "3": 0.7974683544303798,
+    "4": 0.9827586206896551,
+    "5": 0.8966666666666666,
+    "6": 0.9876957494407159
+   },
+   "cube_indexed_[z,y,x]": {
+    "all_basins": 0.1615787178368949,
+    "1": 0.17765042979942694,
+    "2": 0.12266112266112267,
+    "3": 0.0,
+    "4": 0.5959051724137931,
+    "5": 0.0077777777777777776,
+    "6": 0.0011185682326621924
+   },
+   "CF4++_mean_128^3_[x,y,z]": {
+    "all_basins": 0.7285215874400349,
+    "1": 0.8595988538681948,
+    "2": 0.006237006237006237,
+    "3": 0.9204339963833634,
+    "4": 0.8868534482758621,
+    "5": 0.9988888888888889,
+    "6": 0.8993288590604027
+   }
+  }
+ },
+ "limitations": [
+  "One CF4 velocity field (64^3, Courtois et al. 2023); no posterior spread.",
+  "The velocity grid is indexed as the build assumes ([SGX, SGY, SGZ]); that assumption is checked elsewhere (cf4_vel_check.py), not here.",
+  "Streamlines of today's field are not galaxy trajectories."
+ ],
+ "notes": [],
+ "label": "research"
+}

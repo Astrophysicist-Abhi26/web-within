@@ -1,0 +1,28 @@
+{
+ "note": "The one place the Galaxy's frame constants are set (decision D3, 3 Dec 2026). Every engine, map, model and build script reads these values; science/checks/r0_consistency.py checks that nothing else is hard-coded.",
+ "R0_kpc": 8.277,
+ "R0_err_stat_kpc": 0.009,
+ "R0_err_sys_kpc": 0.033,
+ "R0_source": "GRAVITY Collaboration 2022, A&A 657, L12 (8277 +- 9 stat +- 33 sys pc)",
+ "z_sun_kpc": 0.0208,
+ "z_sun_source": "Bennett & Bovy 2019, MNRAS 482, 1417 (20.8 +- 0.3 pc)",
+ "sun_peculiar_UVW_kms": [
+  11.1,
+  12.24,
+  7.25
+ ],
+ "sun_peculiar_source": "Schoenrich, Binney & Dehnen 2010, MNRAS 403, 1829 (systematic 1, 2, 0.5 km/s)",
+ "sgra_pm_l_masyr": -6.411,
+ "sgra_pm_b_masyr": -0.219,
+ "sgra_pm_source": "Reid & Brunthaler 2020, ApJ 892, 39 (+- 0.008, +- 0.007 mas/yr)",
+ "kms_per_kpc_masyr": 4.740470446,
+ "sgra_mass_msun": 4297000.0,
+ "sgra_mass_source": "GRAVITY Collaboration 2022, A&A 657, L12",
+ "esa_map_sun_distance_kpc": 8.2,
+ "esa_map_note": "ESA/Gaia/DPAC face-on map (S. Payne-Wardenaar, CC BY-SA 3.0 IGO) places the Sun 8.2 kpc from the centre at 250 px/kpc; the engines scale it by R0 / 8.2 about the Galactic centre so the map's Sun lands at R0",
+ "reid2019_arms_R0_kpc": 8.15,
+ "reid2019_note": "Reid et al. 2019 (ApJ 885, 131) fitted their arms with R0 = 8.15 kpc; the engines scale the arm radii by R0 / 8.15 and shift the stellar spiral phase to match",
+ "w4_texture_prep_R0_kpc": 8.15,
+ "w4_texture_note": "The Web Within's own World 4 textures (w4_mw_*_v12.webp) were cut from ESA's map rescaled to put the Sun at 8.15 kpc; the page scales them by R0 / 8.15",
+ "w3_frame_note": "World 3's data (w3.json) were built with R0 = 8.15 kpc and the Sun in the plane (z = 0); build/w3_frame.py moves every Sun-relative object by the change in the Sun's position"
+}

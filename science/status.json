@@ -1,23 +1,23 @@
 {
  "W2-02": {
-  "state": "IN PROGRESS (decided D1)",
-  "note": "surfaces reproduce and are closed, but the Gaussian filter drops outlying basin fragments (Laniakea's envelope holds 10% less volume than its watershed voxels) and the flow-line selection hides 25% of seeds whose lines leave their basin (89% for Apus); how to show this is a decision for review. D1 (3 Dec): show all 4,586 lines; the 1,149 that end in another basin drawn grey and labelled"
+  "state": "IN PROGRESS: lines done on research (D1); envelope smoothing open",
+  "note": "D1 (3 Dec): every line seeded in the six basins is drawn: 3,437 ending in their own basin in its colour, 1,149 leaving it in grey, plus the Local Group's line (57,535 vertices); P2-CF4-FLOW PASS (codes match the rebuild line by line); basin file byte-identical to Build 17. Still open: the Gaussian smoothing of the envelopes drops outlying fragments (Laniakea's envelope holds 10% less volume than its watershed voxels)."
  },
  "W4-02": {
-  "state": "IN PROGRESS (decided D2: refit)",
-  "note": "numerics verified to 0.11%; the model's rotation curve is flat at R0 (Oort B -14.2 vs -11.9 +- 0.4 km/s/kpc measured): refit or label. D2 (3 Dec): refit the halo with R0 = 8.277 kpc to v_c(R0) and the 5-25 kpc slope; targets in prereg/W4-02_refit.json"
+  "state": "DONE on research (D2), awaiting Abhishek's review",
+  "note": "halo refitted at R0 = 8.277 kpc against targets fixed in prereg/W4-02_refit.json before the fit: v_c(R0) 239.31 (T1 pass), 5-25 kpc slope -1.83 (T2 pass), Oort A 15.03 (T3 pass, -0.7 sigma), Oort B -13.88 (T4 FAIL, -5.0 sigma, as the pre-registration predicted). Disclosed on the Physics sheet. P2-MW-FIT, P2-MW-FREQ."
  },
  "NUM-01": {
-  "state": "IN PROGRESS (decided D3)",
-  "note": "three values of R0 were in use (8.21 mass model, 8.15 map/particles/The Web Within, 8.277 S-stars) and ESA's map puts the Sun at 8.2; two solar motions (Schoenrich in the Milky Way engine, (10.6, 246.7, 7.6) in the Local Group orbits). D3 (3 Dec): R0 = 8.277 kpc everywhere from one constants file"
+  "state": "DONE on research (D3), awaiting Abhishek's review",
+  "note": "one R0 (8.277 kpc, GRAVITY 2022), z_sun 20.8 pc and one solar motion (Schoenrich 2010) in source/constants/galactic.json, read by the mass model, both engines, The Web Within's frame and doors, World 3's data and the Local Group orbits. P2-R0 PASS: 11 consumers agree; 8 R0-like literals in 56 source files, each documented; the first run caught a stale v1 test (that FAIL stays in the register). ESA's map and Reid et al.'s arms are stretched uniformly about the centre (x1.0094, x1.0156): heliocentric distances near the Sun off by up to 0.9% and 1.6% (limitation)."
  },
  "W6-01": {
   "state": "IN PROGRESS",
   "note": "portable check (checks/moon_drift.py) against 288 Horizons vectors (24 + 264 independent epochs, TDB, J2000 ecliptic, geometric, planet-centred); the engine clock (UTC from Date.now) to TDB conversion and light-time are still to be specified"
  },
  "W6-02": {
-  "state": "IN PROGRESS (decided D4)",
-  "note": "tolerance (5.7e-4 a, one pixel at orbit framing; 0.033 deg of phase) and valid window 2000-2050 TDB fixed in prereg/W6-02_moons.json before the new method; 35 tier-1 moons to be fitted to Horizons; outside the window positions are labelled extrapolated. Mean-element results so far: within the scene window all < 0.8 deg except Enceladus (1.8 deg); Mimas 64 deg by 2000. Waiting for the Horizons fit and validation downloads. (Moved here from \"W6-03\", which is the texture-registration task.)"
+  "state": "IN PROGRESS (D4): pre-registered; Horizons downloads ready",
+  "note": "tolerance 5.7e-4 a (0.033 deg of phase) and window 2000-2050 TDB fixed in prereg/W6-02_moons.json; 187 Horizons requests (about 1.5 GB) added to datasets.tsv for 35 tier-1 moons; the Solar System page's credits now state the measured accuracy (within 0.8 deg for 30 days around 24 Nov 2026, Enceladus 1.8 deg; Mimas 64 deg off by 2000). Puck appears twice with different elements and is drawn twice: to be settled by the Horizons comparison."
  },
  "BIO-01": {
   "state": "DONE (reviewed by Abhishek, D5, 3 Dec 2026)",
@@ -34,5 +34,17 @@
  "NOV-02": {
   "state": "APPROVED (D6, 3 Dec 2026)",
   "note": "pilot B approved with pass marks: >= 25% lower error than the best baseline at held-out photometers; 68% and 95% interval coverage within 5 points of nominal; pre-registration in pilot_B/PREREGISTRATION.md"
+ },
+ "W3-01": {
+  "state": "OPEN (finding 3 Dec)",
+  "note": "World 3 moved to the new frame (R0 8.277, z_sun 20.8 pc) by an exact translation of its 1,071 Sun-relative objects (build/w3_frame.py). The Local Group orbits now start from the Sun's measured total motion (11.1, 251.6, 7.25) km/s, but their Milky Way potential gives v_c(R0) = 232.6 km/s against 239.3 in the refitted mass model: one potential for both is backlog W3-04."
+ },
+ "REP-01": {
+  "state": "OPEN",
+  "note": "data/w3.json has no generator in the workspace (found 3 Dec while applying D3); it was moved by w3_frame.py, which records the frame it moved from. build_research.sh builds the research branch without publishing; deploy_app.sh no longer wipes science/ and needs APPROVED_BY_ABHISHEK=yes."
+ },
+ "MW-TEST-01": {
+  "state": "OPEN",
+  "note": "source/milky-way/test/extinction.js tests the v1 analytic engine (src/main.js), not the shipped shader; marked STALE; port or delete."
  }
 }

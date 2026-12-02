@@ -21,7 +21,7 @@ def main():
     phys = find('mw_physics'); shipped = find('mw_model')
     tmp = pathlib.Path(tempfile.mkdtemp()) / 'model_fresh.json'
     src = re.sub(r"open\('[^']*model\.json', 'w'\)", f"open('{tmp}', 'w')", phys.read_text())
-    ns = {'__name__': 'physics'}; exec(compile(src, str(phys), 'exec'), ns)
+    ns = {'__name__': 'physics', '__file__': str(phys)}; exec(compile(src, str(phys), 'exec'), ns)     # __file__: physics.py finds its constants file and halo_fit.json beside it
     fresh, old = json.loads(tmp.read_text()), json.loads(shipped.read_text())
     repro = {k: float(np.max(np.abs(np.array(fresh['table'][k]) - np.array(old['table'][k])))) for k in ('vc', 'Om', 'kap', 'nu')}
     Rt, VC2, vc2 = ns['Rt'], ns['VC2'], ns['vc2']; R0 = ns['P']['R0']
@@ -60,8 +60,18 @@ def main():
         except Exception: return None
     src_mw = find('mw_physics').parent / 'src'
     r0s = {'mass model (physics.py)': R0,
-           'map and particles (src/01_core.js)': grab(src_mw / '01_core.js', r'const R0 = ([0-9.]+)'),
-           'S-star orbits (src/11_gc.js)': grab(src_mw / '11_gc.js', r'R0g: ([0-9.]+)')}
+           'map and particles (src/01_core.js)': grab(src_mw / '01_core.js', r'const R0 = ([0-9.A-Za-z_\[\]\'.]+)'),
+           'S-star orbits (src/11_gc.js)': grab(src_mw / '11_gc.js', r'R0g: ([0-9.A-Za-z_\[\]\'.]+)')}
+    # names resolve through the constants file (decision D3): CONST.R0_kpc, and R0 = CONST.R0_kpc in src/01_core.js
+    cfile = src_mw.parent.parent / 'constants' / 'galactic.json'
+    CV = json.loads(cfile.read_text()) if cfile.exists() else {}
+    def resolve(v):
+        if isinstance(v, list): v = v[0] if v else None
+        if v is None: return None
+        try: return float(v)
+        except (TypeError, ValueError): return CV.get('R0_kpc') if v in ('CONST.R0_kpc', 'R0') else v
+    r0v = {k: resolve(v) for k, v in r0s.items()}
+    one_r0 = len({v for v in r0v.values()}) == 1
     print('reproduction max |diff|:', repro); print('consistency:', cons); print('half-resolution:', conv)
     print('vs data:', data); print('signed components:', sign); print('R0 in use:', r0s)
     ok_repro = max(repro.values()) < 1e-6
@@ -72,12 +82,15 @@ def main():
                f"{100 * max(cons['max_rel_diff_A'], cons['max_rel_diff_B'], cons['max_rel_diff_kappa2']):.2g}% over 0.5-30 kpc; "
                f"at R0 = {R0} kpc: A = {A0:.2f}, B = {B0:.2f} km/s/kpc ({data['A_minus_Bovy17_sigma']:+.1f} and {data['B_minus_Bovy17_sigma']:+.1f} sigma from Bovy 2017), "
                f"dv/dR = {s0:+.2f} km/s/kpc (Eilers 2019: -1.7); exported component curves "
-               f"{'keep their sign' if ok_sign else 'lose the sign of the gas discs inside their rings'}; R0 differs between parts: {r0s}")
+               f"{'keep their sign' if ok_sign else 'lose the sign of the gas discs inside their rings'}; "
+               + (f"one R0 in every part ({R0} kpc{', read from the constants file' if CV else ''})" if one_r0 else f"R0 differs between parts: {r0v}"))
     record('P2-MW-FREQ', ['W4-02', 'NUM-01'], verdict, summary,
            {'reproduction_max_abs_diff': repro, 'consistency': cons, 'half_resolution': conv, 'model_vs_measurements': data,
-            'signed_components': sign, 'R0_in_use': r0s},
+            'signed_components': sign, 'R0_in_use': r0s, 'R0_resolved': r0v},
            inputs=[phys, shipped], tolerance='reproduction < 1e-6; independent formulae agree < 1%; component curves keep their sign',
-           notes=['OPEN (W4-02): the model rotation curve is flat at R0 (B about -14.2 vs -11.9 +- 0.4 measured); refit or document.',
+           notes=['W4-02 (D2, 3 Dec 2026): halo refitted at R0 = 8.277 kpc (check P2-MW-FIT); Oort B stays about 5 sigma from Bovy 2017, as pre-registered.' if CV else
+                  'OPEN (W4-02): the model rotation curve is flat at R0 (B about -14.2 vs -11.9 +- 0.4 measured); refit or document.',
+                  'NUM-01 (D3): every part reads R0 from source/constants/galactic.json (check P2-R0).' if CV else
                   'OPEN (NUM-01): three different R0 values are in use; adopt one declared value or declare each model.'],
            limitations=['A model-vs-measurement difference is a property of the adopted model (McMillan 2017-like), not a numerical error.',
                         'Measured values quoted from the papers named in the docstring; their systematic errors are larger than the statistical ones.'])

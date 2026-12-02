@@ -1,0 +1,85 @@
+{
+ "check": "P2-MW-FIT",
+ "tasks": [
+  "W4-02",
+  "NUM-01"
+ ],
+ "verdict": "FAIL",
+ "summary": "refit model at R0 = 8.277 kpc: v_c = 239.31 km/s (-0.0 sigma), 5-25 kpc slope = -1.828 (+0.0 sigma Zhou, -0.3 Eilers), Oort A = 15.03 (-0.7 sigma), B = -13.88 km/s/kpc (-5.0 sigma from Bovy 2017); outside tolerance: T4_Oort_B, as the pre-registration expected",
+ "date_utc": "2026-12-02 21:24",
+ "commit": "8135c3cf99b48008fa12b583ad41b061ccfbbdd1 (with uncommitted changes)",
+ "command": "python3 mw_refit.py",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1098-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/home/claude/web-within/source/milky-way/model.json": "3c7a62f882ad4a0c1a7590721cb0224a0dbde1bb390b31a36ce0757a7dd792b8",
+  "/home/claude/web-within/science/prereg/W4-02_refit.json": "8a2e74e932bf8c3ba039b17cdcc96ebb3c71b18adbed414fac521249d15dfb26",
+  "/home/claude/web-within/source/constants/galactic.json": "29ef484bade35efbd02f151be7c71f19169eb4ac3d8a7c28a8e2c66d1fb95e2d"
+ },
+ "tolerance": "each target within 2 sigma of its pre-registered value (science/prereg/W4-02_refit.json, committed before the fit)",
+ "results": {
+  "targets": {
+   "T1_vc_R0": {
+    "model": 239.309,
+    "target": 239.31,
+    "sigma": 2.32,
+    "deviation_sigma": -0.0,
+    "pass": true
+   },
+   "T2_slope_5_25kpc": {
+    "model": -1.828,
+    "target": -1.83,
+    "sigma": 0.073,
+    "deviation_sigma": 0.03,
+    "pass": true,
+    "eilers2019_deviation_sigma": -0.27
+   },
+   "T3_Oort_A": {
+    "model": 15.0294,
+    "target": 15.3,
+    "sigma": 0.4,
+    "deviation_sigma": -0.68,
+    "pass": true
+   },
+   "T4_Oort_B": {
+    "model": -13.8831,
+    "target": -11.9,
+    "sigma": 0.4,
+    "deviation_sigma": -4.96,
+    "pass": false
+   }
+  },
+  "info": {
+   "local_densities": {
+    "refit": {
+     "rho_dm_at_R0_GeV_cm3": 0.365,
+     "Sigma_within_1.1kpc_at_R8_Msun_pc2": 79.8
+    },
+    "mcmillan2017": {
+     "rho_dm_at_R0_GeV_cm3": 0.385,
+     "Sigma_within_1.1kpc_at_R8_Msun_pc2": 80.4
+    }
+   },
+   "Bovy_Rix_2013_Sigma_1.1kpc": "68 +- 4 Msun/pc^2 at R = 8 kpc",
+   "Eilers2019_rho_dm": "0.30 +- 0.03 GeV/cm^3",
+   "Zhou2023_rho_dm": "0.39 +- 0.03 GeV/cm^3",
+   "dvdR_local_at_R0": -1.146,
+   "halo": {
+    "rho0": 27156453.79661156,
+    "rh": 9.884846161084967
+   },
+   "R0_kpc": 8.277
+  }
+ },
+ "limitations": [
+  "Only the halo was refitted; the baryonic components are McMillan (2017) as published.",
+  "T1 assumes Sgr A* is at rest at the dynamical centre and Schoenrich et al. (2010) V_sun; a larger V_sun lowers v_c(R0) one for one.",
+  "The 5-25 kpc slope is compared with a straight-line fit to the model curve, uniform in R; the measurements weight their own radial bins."
+ ],
+ "notes": [
+  "T4 was predicted to fail before the fit: with v_c(R0) and the slope fixed by measurements, B = -11.9 would need v_c(R0) of about 212 km/s. Bovy (2017) also measured C = -3.2 +- 0.4 and K = -3.3 +- 0.6 km/s/kpc, which are zero in an axisymmetric Galaxy: the measured local B includes non-axisymmetric streaming that this model does not contain. The page labels the deviation."
+ ],
+ "label": "research"
+}
