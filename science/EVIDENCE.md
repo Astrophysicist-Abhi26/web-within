@@ -13,6 +13,13 @@ acceptance criterion declared yet; BLOCKED = could not run (missing input). `bas
   Limitation: One CF4 velocity field (64^3, Courtois et al. 2023); no posterior spread.  
   Limitation: The velocity grid is indexed as the build assumes ([SGX, SGY, SGZ]); that assumption is checked elsewhere (cf4_vel_check.py), not here.  
   Limitation: Streamlines of today's field are not galaxy trajectories.  
+- **PASS** · 2026-12-02 20:00 UTC · research · tasks W2-02 · `evidence/P2-CF4-FLOW/20261202T200027_research.json`  
+  file integrity OK: 3437 flow lines + the Local Group line, 37004 vertices; rebuild keeps 3437. Selection drops 1149 of 4586 seeds that start in basins 1-6 (25.1%) because their line ends in another basin or is too short; 132 kept lines run partly outside their basin  
+  Tolerance: file integrity and exact reproduction of the kept-line count; selection and crossings are measured, no threshold  
+  Commit: `32585387b056676004721995f5d2dafad6473877 (with uncommitted changes)` · command: `python3 cf4_flows.py`  
+  Limitation: One CF4 velocity field (64^3, Courtois et al. 2023); no posterior spread.  
+  Limitation: The velocity grid is indexed as the build assumes ([SGX, SGY, SGZ]); that assumption is checked elsewhere (cf4_vel_check.py), not here.  
+  Limitation: Streamlines of today's field are not galaxy trajectories.  
 
 ## P2-CF4-MESH
 - **PASS** · 2026-12-02 19:54 UTC · baseline · tasks W2-02 · `evidence/P2-CF4-MESH/20261202T195435_baseline.json`  
@@ -22,11 +29,26 @@ acceptance criterion declared yet; BLOCKED = could not run (missing input). `bas
   Limitation: Voxel boundaries are uncertain by half a cell (3.9 Mpc/h = 5.7 Mpc); distances below that are not meaningful.  
   Limitation: Volumes compare the displayed envelope with the watershed voxels of one CF4 reconstruction; no posterior spread.  
   Limitation: The field 'vol' copied from the paper's table is shown as stored; its units are not stated in the build.  
+- **PASS** · 2026-12-02 20:00 UTC · research · tasks W2-02 · `evidence/P2-CF4-MESH/20261202T200020_research.json`  
+  shipped surfaces reproduce the build within the 0.05 Mpc packing (worst 0.0250 Mpc); all surfaces closed; non-manifold edges 0; Gaussian filtering changes membership (see Jaccard) - measured, no acceptance threshold set  
+  Tolerance: rebuild reproduces shipped vertices within 0.0251 Mpc (packing half-step)  
+  Commit: `32585387b056676004721995f5d2dafad6473877` · command: `python3 cf4_basins.py`  
+  Limitation: Voxel boundaries are uncertain by half a cell (3.9 Mpc/h = 5.7 Mpc); distances below that are not meaningful.  
+  Limitation: Volumes compare the displayed envelope with the watershed voxels of one CF4 reconstruction; no posterior spread.  
+  Limitation: The field 'vol' copied from the paper's table is shown as stored; its units are not stated in the build.  
 
 ## P2-MOON-24
 - **INFO** · 2026-12-02 19:55 UTC · baseline · tasks W6-01, W6-02 · `evidence/P2-MOON-24/20261202T195550_baseline.json`  
   24 cases reproduced: phase error median 0.24 deg, 95th pct 0.61, max 0.69 deg (worst Miranda); no tolerance was declared for these mean-element orbits  
   Commit: `cad9dde3b9882c1d37900f9ecde39514c3d8d3ff (with uncommitted changes)` · command: `python3 moon_drift.py`  
+  Limitation: Two epochs per moon only; see P2-MOON-NEW for independent epochs.  
+- **INFO** · 2026-12-02 20:00 UTC · research · tasks W6-01, W6-02 · `evidence/P2-MOON-24/20261202T200035_research.json`  
+  24 cases reproduced: phase error median 0.24 deg, 95th pct 0.61, max 0.69 deg (worst Miranda); no tolerance was declared for these mean-element orbits  
+  Commit: `32585387b056676004721995f5d2dafad6473877 (with uncommitted changes)` · command: `python3 moon_drift.py`  
+  Limitation: Two epochs per moon only; see P2-MOON-NEW for independent epochs.  
+- **INFO** · 2026-12-02 20:08 UTC · research · tasks W6-01, W6-02 · `evidence/P2-MOON-24/20261202T200809_research.json`  
+  24 cases reproduced: phase error median 0.24 deg, 95th pct 0.61, max 0.69 deg (worst Miranda); no tolerance was declared for these mean-element orbits  
+  Commit: `32585387b056676004721995f5d2dafad6473877 (with uncommitted changes)` · command: `python3 moon_drift.py`  
   Limitation: Two epochs per moon only; see P2-MOON-NEW for independent epochs.  
 
 ## P2-MOON-NEW
@@ -34,6 +56,14 @@ acceptance criterion declared yet; BLOCKED = could not run (missing input). `bas
   input "horizons_val/" not found in /home/claude/data/06_solar_system/horizons_validation  
   Commit: `cad9dde3b9882c1d37900f9ecde39514c3d8d3ff (with uncommitted changes)` · command: `python3 moon_drift.py`  
   Limitation: input missing  
+- **BLOCKED** · 2026-12-02 20:00 UTC · research · tasks W6-01, W6-02 · `evidence/P2-MOON-NEW/20261202T200035_research.json`  
+  input "horizons_val/" not found in /home/claude/data/06_solar_system/horizons_validation  
+  Commit: `32585387b056676004721995f5d2dafad6473877 (with uncommitted changes)` · command: `python3 moon_drift.py`  
+  Limitation: input missing  
+- **INFO** · 2026-12-02 20:08 UTC · research · tasks W6-01, W6-02 · `evidence/P2-MOON-NEW/20261202T200809_research.json`  
+  264 independent Horizons epochs (2000-2040 and the scene +-30 d): phase error median 0.10 deg, max 63.8 deg; unreadable files: 0  
+  Commit: `32585387b056676004721995f5d2dafad6473877 (with uncommitted changes)` · command: `python3 moon_drift.py`  
+  Limitation: Mean-element orbits drift by design; this measures over which interval they stay usable.  
 
 ## P2-MW-FREQ
 - **FAIL** · 2026-12-02 19:54 UTC · baseline · tasks W4-02, NUM-01 · `evidence/P2-MW-FREQ/20261202T195419_baseline.json`  
@@ -52,6 +82,14 @@ acceptance criterion declared yet; BLOCKED = could not run (missing input). `bas
   Note: OPEN (NUM-01): three different R0 values are in use; adopt one declared value or declare each model.  
   Limitation: A model-vs-measurement difference is a property of the adopted model (McMillan 2017-like), not a numerical error.  
   Limitation: Measured values quoted from the papers named in the docstring; their systematic errors are larger than the statistical ones.  
+- **PASS** · 2026-12-02 20:00 UTC · research · tasks W4-02, NUM-01 · `evidence/P2-MW-FREQ/20261202T200035_research.json`  
+  reproduces model.json: True; independent A, B, kappa forms agree within 0.11% over 0.5-30 kpc; at R0 = 8.21 kpc: A = 14.20, B = -14.20 km/s/kpc (-2.7 and -5.8 sigma from Bovy 2017), dv/dR = +0.00 km/s/kpc (Eilers 2019: -1.7); exported component curves keep their sign; R0 differs between parts: {'mass model (physics.py)': 8.21, 'map and particles (src/01_core.js)': ['8.15'], 'S-star orbits (src/11_gc.js)': ['8.277']}  
+  Tolerance: reproduction < 1e-6; independent formulae agree < 1%; component curves keep their sign  
+  Commit: `32585387b056676004721995f5d2dafad6473877 (with uncommitted changes)` · command: `python3 mw_frequencies.py`  
+  Note: OPEN (W4-02): the model rotation curve is flat at R0 (B about -14.2 vs -11.9 +- 0.4 measured); refit or document.  
+  Note: OPEN (NUM-01): three different R0 values are in use; adopt one declared value or declare each model.  
+  Limitation: A model-vs-measurement difference is a property of the adopted model (McMillan 2017-like), not a numerical error.  
+  Limitation: Measured values quoted from the papers named in the docstring; their systematic errors are larger than the statistical ones.  
 
 ## P2-NEURON
 - **FAIL** · 2026-12-02 19:58 UTC · baseline · tasks BIO-01 · `evidence/P2-NEURON/20261202T195833_baseline.json`  
@@ -66,12 +104,26 @@ acceptance criterion declared yet; BLOCKED = could not run (missing input). `bas
   Commit: `cad9dde3b9882c1d37900f9ecde39514c3d8d3ff (with uncommitted changes)` · command: `python3 neuron_provenance.py`  
   Limitation: Whether each text passage is appropriate is a human judgement; they are listed, not scored.  
   Limitation: Cells are reused, rescaled and mirrored; they are not one person's cortex and no connectivity is modelled.  
+- **PASS** · 2026-12-02 20:00 UTC · research · tasks BIO-01 · `evidence/P2-NEURON/20261202T200035_research.json`  
+  689 drawn cells each traced to their NeuroMorpho.Org source (183 reconstructions, 350 mirrored); archives missing from credits: none; 4 text passages mention connections/synapses (listed for review)  
+  Tolerance: every drawn cell traced; every archive credited  
+  Commit: `32585387b056676004721995f5d2dafad6473877 (with uncommitted changes)` · command: `python3 neuron_provenance.py`  
+  Limitation: Whether each text passage is appropriate is a human judgement; they are listed, not scored.  
+  Limitation: Cells are reused, rescaled and mirrored; they are not one person's cortex and no connectivity is modelled.  
 
 ## P2-RETINA
 - **PASS** · 2026-12-02 19:57 UTC · baseline · tasks BIO-02 · `evidence/P2-RETINA/20261202T195703_baseline.json`  
   central scale of the ray-traced model eye 0.2877 mm/deg (build uses 0.2903); within 45 deg the linear mapping differs by at most 0.47 mm (3.7%) at 45 deg  
   Tolerance: |linear - ray-traced| < 5% of the arc for field angles up to 45 deg (the range the build draws)  
   Commit: `cad9dde3b9882c1d37900f9ecde39514c3d8d3ff (with uncommitted changes)` · command: `python3 retina_mapping.py`  
+  Limitation: Centred model eye: the real fovea is about 5 deg off the optical axis; the comparison is in the model.  
+  Limitation: Lens and vitreous parameters entered from Escudero-Sanz & Navarro (1999) Table 1; verify against the paper.  
+  Limitation: Chief rays only (no pupil-size or aberration spread), monochromatic (indices at about 555 nm).  
+  Limitation: This simple tracer leaves the lens conic's valid aperture beyond about 47 deg, so wider fields are not tested.  
+- **PASS** · 2026-12-02 20:00 UTC · research · tasks BIO-02 · `evidence/P2-RETINA/20261202T200035_research.json`  
+  central scale of the ray-traced model eye 0.2877 mm/deg (build uses 0.2903); within 45 deg the linear mapping differs by at most 0.47 mm (3.7%) at 45 deg  
+  Tolerance: |linear - ray-traced| < 5% of the arc for field angles up to 45 deg (the range the build draws)  
+  Commit: `32585387b056676004721995f5d2dafad6473877 (with uncommitted changes)` · command: `python3 retina_mapping.py`  
   Limitation: Centred model eye: the real fovea is about 5 deg off the optical axis; the comparison is in the model.  
   Limitation: Lens and vitreous parameters entered from Escudero-Sanz & Navarro (1999) Table 1; verify against the paper.  
   Limitation: Chief rays only (no pupil-size or aberration spread), monochromatic (indices at about 555 nm).  

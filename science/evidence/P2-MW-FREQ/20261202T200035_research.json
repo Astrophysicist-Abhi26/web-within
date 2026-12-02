@@ -1,0 +1,92 @@
+{
+ "check": "P2-MW-FREQ",
+ "tasks": [
+  "W4-02",
+  "NUM-01"
+ ],
+ "verdict": "PASS",
+ "summary": "reproduces model.json: True; independent A, B, kappa forms agree within 0.11% over 0.5-30 kpc; at R0 = 8.21 kpc: A = 14.20, B = -14.20 km/s/kpc (-2.7 and -5.8 sigma from Bovy 2017), dv/dR = +0.00 km/s/kpc (Eilers 2019: -1.7); exported component curves keep their sign; R0 differs between parts: {'mass model (physics.py)': 8.21, 'map and particles (src/01_core.js)': ['8.15'], 'S-star orbits (src/11_gc.js)': ['8.277']}",
+ "date_utc": "2026-12-02 20:00",
+ "commit": "32585387b056676004721995f5d2dafad6473877 (with uncommitted changes)",
+ "command": "python3 mw_frequencies.py",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1098-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/home/claude/web-within/source/milky-way/physics.py": "ba769fa5a5542853c1ccbb0ab9ed14f7ca23e9c07a1fbcebcd583cd7970f2569",
+  "/home/claude/web-within/source/milky-way/model.json": "547697df71a35eb8413eb2d673c30c24fb2ca98c9d4a49758ed7e4fdbd12a8c1"
+ },
+ "tolerance": "reproduction < 1e-6; independent formulae agree < 1%; component curves keep their sign",
+ "results": {
+  "reproduction_max_abs_diff": {
+   "vc": 0.0,
+   "Om": 0.0,
+   "kap": 0.0,
+   "nu": 0.0
+  },
+  "consistency": {
+   "max_rel_diff_A": 0.00113175517233584,
+   "max_rel_diff_B": 0.0005523549017062175,
+   "max_rel_diff_kappa2": 0.0009150879986125327,
+   "kappa2_from_A_B_vs_code_at_R0": [
+    1613.6821754747534,
+    1613.6653294451216
+   ]
+  },
+  "half_resolution": {
+   "A_change_half_resolution": -1.3997678180999173e-05,
+   "B_change_half_resolution": -8.841184474306374e-05
+  },
+  "model_vs_measurements": {
+   "R0_kpc": 8.21,
+   "vc_R0": 233.19924120230448,
+   "A": 14.20157975326904,
+   "B": -14.202754858220056,
+   "Omega_R0": 28.404334611489094,
+   "dvdR_R0": 0.0011751049510152125,
+   "kappa_R0": 40.17066311967918,
+   "A_minus_Bovy17_sigma": -2.7460506168274,
+   "B_minus_Bovy17_sigma": -5.756887145550138,
+   "slope_minus_Eilers19": 1.701175104951015,
+   "vc_minus_Eilers19": 4.199241202304478
+  },
+  "signed_components": {
+   "components_with_negative_vc2": {
+    "HI": {
+     "points_negative": 226,
+     "R_max_negative_kpc": 4.52,
+     "most_negative_vc2": -258.9711406573563
+    },
+    "H2": {
+     "points_negative": 200,
+     "R_max_negative_kpc": 4.0,
+     "most_negative_vc2": -252.5630383752418
+    }
+   },
+   "exported_parts_clip_negative": true,
+   "total_rebuilt_from_exported_parts_minus_true_max_kms": 2.4588639471201645,
+   "at_R_kpc": 2.62,
+   "exported_parts_have_signed_values": true,
+   "total_rebuilt_from_signed_parts_minus_true_max_kms": 0.007379778450285812
+  },
+  "R0_in_use": {
+   "mass model (physics.py)": 8.21,
+   "map and particles (src/01_core.js)": [
+    "8.15"
+   ],
+   "S-star orbits (src/11_gc.js)": [
+    "8.277"
+   ]
+  }
+ },
+ "limitations": [
+  "A model-vs-measurement difference is a property of the adopted model (McMillan 2017-like), not a numerical error.",
+  "Measured values quoted from the papers named in the docstring; their systematic errors are larger than the statistical ones."
+ ],
+ "notes": [
+  "OPEN (W4-02): the model rotation curve is flat at R0 (B about -14.2 vs -11.9 +- 0.4 measured); refit or document.",
+  "OPEN (NUM-01): three different R0 values are in use; adopt one declared value or declare each model."
+ ],
+ "label": "research"
+}

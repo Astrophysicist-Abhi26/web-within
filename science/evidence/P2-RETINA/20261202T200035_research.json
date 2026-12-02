@@ -1,0 +1,144 @@
+{
+ "check": "P2-RETINA",
+ "tasks": [
+  "BIO-02"
+ ],
+ "verdict": "PASS",
+ "summary": "central scale of the ray-traced model eye 0.2877 mm/deg (build uses 0.2903); within 45 deg the linear mapping differs by at most 0.47 mm (3.7%) at 45 deg",
+ "date_utc": "2026-12-02 20:00",
+ "commit": "32585387b056676004721995f5d2dafad6473877 (with uncommitted changes)",
+ "command": "python3 retina_mapping.py",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1098-x86_64-with-glibc2.39"
+ },
+ "inputs": {},
+ "tolerance": "|linear - ray-traced| < 5% of the arc for field angles up to 45 deg (the range the build draws)",
+ "results": {
+  "central_mm_per_deg": 0.28769313928058293,
+  "rows": [
+   {
+    "field_deg": 0.5,
+    "arc_mm_raytraced": 0.14384656964029147,
+    "arc_mm_build": 0.14515,
+    "build_minus_raytraced_mm": 0.001303430359708535,
+    "relative": 0.00906125438352785
+   },
+   {
+    "field_deg": 1,
+    "arc_mm_raytraced": 0.28769044066568344,
+    "arc_mm_build": 0.2903,
+    "build_minus_raytraced_mm": 0.002609559334316558,
+    "relative": 0.009070719653660825
+   },
+   {
+    "field_deg": 2,
+    "arc_mm_raytraced": 0.5753592895626669,
+    "arc_mm_build": 0.5806,
+    "build_minus_raytraced_mm": 0.005240710437333096,
+    "relative": 0.00910858750767122
+   },
+   {
+    "field_deg": 5,
+    "arc_mm_raytraced": 1.4380200489597763,
+    "arc_mm_build": 1.4515,
+    "build_minus_raytraced_mm": 0.013479951040223703,
+    "relative": 0.009373965995797295
+   },
+   {
+    "field_deg": 10,
+    "arc_mm_raytraced": 2.8733297324867877,
+    "arc_mm_build": 2.903,
+    "build_minus_raytraced_mm": 0.029670267513212334,
+    "relative": 0.01032609212153787
+   },
+   {
+    "field_deg": 15,
+    "arc_mm_raytraced": 4.303171178576507,
+    "arc_mm_build": 4.3545,
+    "build_minus_raytraced_mm": 0.0513288214234926,
+    "relative": 0.01192813841081549
+   },
+   {
+    "field_deg": 20,
+    "arc_mm_raytraced": 5.724691292788927,
+    "arc_mm_build": 5.806,
+    "build_minus_raytraced_mm": 0.08130870721107275,
+    "relative": 0.014203160144808642
+   },
+   {
+    "field_deg": 25,
+    "arc_mm_raytraced": 7.134893294092678,
+    "arc_mm_build": 7.2575,
+    "build_minus_raytraced_mm": 0.12260670590732214,
+    "relative": 0.017184098045143037
+   },
+   {
+    "field_deg": 30,
+    "arc_mm_raytraced": 8.530586335175162,
+    "arc_mm_build": 8.709,
+    "build_minus_raytraced_mm": 0.17841366482483778,
+    "relative": 0.02091458404086058
+   },
+   {
+    "field_deg": 35,
+    "arc_mm_raytraced": 9.908331146334657,
+    "arc_mm_build": 10.1605,
+    "build_minus_raytraced_mm": 0.2521688536653439,
+    "relative": 0.025450184288463913
+   },
+   {
+    "field_deg": 40,
+    "arc_mm_raytraced": 11.264378468290385,
+    "arc_mm_build": 11.612,
+    "build_minus_raytraced_mm": 0.3476215317096152,
+    "relative": 0.03086024965231609
+   },
+   {
+    "field_deg": 45,
+    "arc_mm_raytraced": 12.59459546219235,
+    "arc_mm_build": 13.0635,
+    "build_minus_raytraced_mm": 0.4689045378076493,
+    "relative": 0.03723061524407444
+   }
+  ],
+  "model": {
+   "surfaces": [
+    [
+     7.72,
+     -0.26,
+     0.55,
+     1.3771
+    ],
+    [
+     6.5,
+     0.0,
+     3.05,
+     1.3374
+    ],
+    [
+     10.2,
+     -3.1316,
+     4.0,
+     1.42
+    ],
+    [
+     -6.0,
+     -1.0,
+     16.3203,
+     1.336
+    ]
+   ],
+   "retina_radius": -12.0,
+   "stop_z": 3.5999999999999996
+  }
+ },
+ "limitations": [
+  "Centred model eye: the real fovea is about 5 deg off the optical axis; the comparison is in the model.",
+  "Lens and vitreous parameters entered from Escudero-Sanz & Navarro (1999) Table 1; verify against the paper.",
+  "Chief rays only (no pupil-size or aberration spread), monochromatic (indices at about 555 nm).",
+  "This simple tracer leaves the lens conic's valid aperture beyond about 47 deg, so wider fields are not tested."
+ ],
+ "notes": [],
+ "label": "research"
+}

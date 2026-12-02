@@ -55,8 +55,17 @@ table now keeps the sign and the rotation-curve plot shows −50 to 300 km/s.
 **Reproduced.** The 24 existing comparisons with JPL Horizons (12 moons, a year before and six months after the scene):
 median orbital-phase error 0.24°, worst 0.69° (Miranda). The large kilometre errors of Himalia and S/2004 S 31 (up to
 222,000 km) are under 0.7° because their orbits are huge.
-**Blocked.** Independent epochs (every 5 years 2000-2040, and every 5 days around the scene) arrive with the next run of
-`get_everything.sh`.
+**Measured at independent epochs** (264 Horizons vectors, every 5 years 2000-2040 and every 5 days within ±30 days
+of the scene, downloaded on the Mac by `get_everything.sh`). Inside the scene window every moon is within 0.8° of
+Horizons except Enceladus, up to 1.8°, more than its own error over decades: cause not yet found. Over decades the
+mean-element orbits drift: Mimas by up to 64° (in 2000), Himalia 53°, S/2004 S 31 14°, Phobos 12°, Triton 7°,
+Hydra 5°; Titan, Iapetus, Charon and Nereid stay within 1.3° for the whole 40 years. The engine runs time at up to a
+year per second in either direction with no warning, so those errors are about 25 seconds away from the opening view.
+No tolerance was declared in advance, so the verdict is INFO.
+
+**Decision needed** (new task W6-03). A tolerance and a valid date range for the moons; outside it, label the
+positions as extrapolated or replace the mean elements by the analytic satellite theories planetarium programs use
+(L1, TASS 1.7, GUST86, ESAPHO/ESADE) or by Chebyshev fits to Horizons.
 
 ## Worlds 10-11: where stars land on the retina
 

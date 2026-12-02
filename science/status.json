@@ -1,10 +1,38 @@
 {
- "W2-02": {"state": "IN PROGRESS", "note": "surfaces reproduce and are closed, but the Gaussian filter drops outlying basin fragments (Laniakea's envelope holds 10% less volume than its watershed voxels) and the flow-line selection hides 25% of seeds whose lines leave their basin (89% for Apus); how to show this is a decision for review"},
- "W4-02": {"state": "IN PROGRESS", "note": "numerics verified to 0.11%; the model's rotation curve is flat at R0 (Oort B -14.2 vs -11.9 +- 0.4 km/s/kpc measured): refit or label"},
- "NUM-01": {"state": "OPEN", "note": "three values of R0 in use: 8.21 kpc (mass model), 8.15 (map, particles, The Web Within), 8.277 (S-star orbits)"},
- "W6-01": {"state": "BLOCKED", "note": "the 24 existing cases are reproduced; independent Horizons epochs come with the next run of get_everything.sh"},
- "W6-02": {"state": "BLOCKED", "note": "as W6-01"},
- "BIO-01": {"state": "FIXED - awaiting review", "note": "every drawn cell now carries its NeuroMorpho.Org id, name, archive, scale and mirroring (w12_ctx.json cellSource); rendered data unchanged"},
- "BIO-02": {"state": "IN PROGRESS", "note": "star positions on the retina agree with a ray trace of the model eye within 3.7% to 45 deg; PSF, pupil and resolution benchmarks still open"},
- "P2-MOON": {"state": "BLOCKED", "note": "independent epochs pending the download"}
+ "W2-02": {
+  "state": "IN PROGRESS",
+  "note": "surfaces reproduce and are closed, but the Gaussian filter drops outlying basin fragments (Laniakea's envelope holds 10% less volume than its watershed voxels) and the flow-line selection hides 25% of seeds whose lines leave their basin (89% for Apus); how to show this is a decision for review"
+ },
+ "W4-02": {
+  "state": "IN PROGRESS",
+  "note": "numerics verified to 0.11%; the model's rotation curve is flat at R0 (Oort B -14.2 vs -11.9 +- 0.4 km/s/kpc measured): refit or label"
+ },
+ "NUM-01": {
+  "state": "OPEN",
+  "note": "three values of R0 in use: 8.21 kpc (mass model), 8.15 (map, particles, The Web Within), 8.277 (S-star orbits)"
+ },
+ "W6-01": {
+  "state": "IN PROGRESS",
+  "note": "portable check (checks/moon_drift.py) against 288 Horizons vectors (24 + 264 independent epochs, TDB, J2000 ecliptic, geometric, planet-centred); the engine clock (UTC from Date.now) to TDB conversion and light-time are still to be specified"
+ },
+ "W6-02": {
+  "state": "OPEN",
+  "note": "moons measured 2000-2040: within the scene window all < 0.8 deg except Enceladus (1.8 deg); over decades Mimas drifts to 64 deg, Himalia 53, S/2004 S 31 14, Phobos 12, Triton 7, Hydra 5. The UI lets users travel up to a year per second with no warning. Planets, comets and asteroids not yet sampled."
+ },
+ "BIO-01": {
+  "state": "FIXED - awaiting review",
+  "note": "every drawn cell now carries its NeuroMorpho.Org id, name, archive, scale and mirroring (w12_ctx.json cellSource); rendered data unchanged"
+ },
+ "BIO-02": {
+  "state": "IN PROGRESS",
+  "note": "star positions on the retina agree with a ray trace of the model eye within 3.7% to 45 deg; PSF, pupil and resolution benchmarks still open"
+ },
+ "P2-MOON": {
+  "state": "DONE (INFO)",
+  "note": "both parts run; no tolerance was declared in advance, so the verdict is INFO; tolerance and valid interval are a decision for Abhishek (see W6-03)"
+ },
+ "W6-03": {
+  "state": "OPEN",
+  "note": "found by P2-MOON-NEW, 3 Dec 2026"
+ }
 }
