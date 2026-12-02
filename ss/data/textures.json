@@ -1,0 +1,2153 @@
+{
+ "499": {
+  "albedo": {
+   "lon0": -180,
+   "east": 1,
+   "gray": false,
+   "mean": 0.11956305056810379,
+   "vt": {
+    "q": 3,
+    "top": 5,
+    "fmt": "c",
+    "blocks": {
+     "5_0_0": "data/vt/499_albedo/5_0_0.webp",
+     "5_1_0": "data/vt/499_albedo/5_1_0.webp",
+     "5_2_0": "data/vt/499_albedo/5_2_0.webp",
+     "5_3_0": "data/vt/499_albedo/5_3_0.webp",
+     "5_4_0": "data/vt/499_albedo/5_4_0.webp",
+     "5_5_0": "data/vt/499_albedo/5_5_0.webp",
+     "5_0_1": "data/vt/499_albedo/5_0_1.webp",
+     "5_1_1": "data/vt/499_albedo/5_1_1.webp",
+     "5_2_1": "data/vt/499_albedo/5_2_1.webp",
+     "5_3_1": "data/vt/499_albedo/5_3_1.webp",
+     "5_4_1": "data/vt/499_albedo/5_4_1.webp",
+     "5_5_1": "data/vt/499_albedo/5_5_1.webp",
+     "5_0_2": "data/vt/499_albedo/5_0_2.webp",
+     "5_1_2": "data/vt/499_albedo/5_1_2.webp",
+     "5_2_2": "data/vt/499_albedo/5_2_2.webp",
+     "5_3_2": "data/vt/499_albedo/5_3_2.webp",
+     "5_4_2": "data/vt/499_albedo/5_4_2.webp",
+     "5_5_2": "data/vt/499_albedo/5_5_2.webp",
+     "4_0_0": "data/vt/499_albedo/4_0_0.webp",
+     "4_1_0": "data/vt/499_albedo/4_1_0.webp",
+     "4_2_0": "data/vt/499_albedo/4_2_0.webp",
+     "4_0_1": "data/vt/499_albedo/4_0_1.webp",
+     "4_1_1": "data/vt/499_albedo/4_1_1.webp",
+     "4_2_1": "data/vt/499_albedo/4_2_1.webp",
+     "3_0_0": "data/vt/499_albedo/3_0_0.webp",
+     "3_1_0": "data/vt/499_albedo/3_1_0.webp",
+     "2_0_0": "data/vt/499_albedo/2_0_0.webp",
+     "1_0_0": "data/vt/499_albedo/1_0_0.webp",
+     "0_0_0": "data/vt/499_albedo/0_0_0.webp"
+    },
+    "bl": 16,
+    "mb": 7.9,
+    "native": 23059
+   },
+   "final": true
+  },
+  "credit": "NASA/JPL/USGS Viking Orbiter MDIM 2.1 colour mosaic (925 m), its colours scaled to Mars's measured colour; relief from MGS MOLA",
+  "normal": {
+   "vt": {
+    "q": 3,
+    "top": 4,
+    "fmt": "d",
+    "blocks": {
+     "4_0_0": "data/vt/499_normal/4_0_0.webp",
+     "4_1_0": "data/vt/499_normal/4_1_0.webp",
+     "4_2_0": "data/vt/499_normal/4_2_0.webp",
+     "4_0_1": "data/vt/499_normal/4_0_1.webp",
+     "4_1_1": "data/vt/499_normal/4_1_1.webp",
+     "4_2_1": "data/vt/499_normal/4_2_1.webp",
+     "3_0_0": "data/vt/499_normal/3_0_0.webp",
+     "3_1_0": "data/vt/499_normal/3_1_0.webp",
+     "2_0_0": "data/vt/499_normal/2_0_0.webp",
+     "1_0_0": "data/vt/499_normal/1_0_0.webp",
+     "0_0_0": "data/vt/499_normal/0_0_0.webp"
+    },
+    "bl": 16,
+    "mb": 3.5,
+    "native": 11520
+   },
+   "lon0": -180,
+   "east": 1,
+   "credit": "NASA/GSFC MGS MOLA MEGDR, 32 pixels per degree"
+  }
+ },
+ "599": {
+  "albedo": {
+   "lon0": -105.55,
+   "east": 1,
+   "gray": false,
+   "mean": 0.2655685544013977,
+   "vt": {
+    "q": 2,
+    "top": 3,
+    "fmt": "c",
+    "blocks": {
+     "3_0_0": "data/vt/599_albedo/3_0_0.webp",
+     "3_1_0": "data/vt/599_albedo/3_1_0.webp",
+     "2_0_0": "data/vt/599_albedo/2_0_0.webp",
+     "1_0_0": "data/vt/599_albedo/1_0_0.webp",
+     "0_0_0": "data/vt/599_albedo/0_0_0.webp"
+    },
+    "mb": 0.6,
+    "native": 3600
+   },
+   "final": true,
+   "drift": {
+    "jd": 2461371.5,
+    "rate": -0.2923
+   },
+   "vortex": [
+    0.10596,
+    0.61176,
+    7400,
+    4900
+   ],
+   "gasA": 1.0
+  },
+  "credit": "NASA/ESA/STScI Hubble WFC3, OPAL programme (A. Simon, M. Wong et al.): Jupiter as Hubble mapped it on 11 Dec 2025; the Great Red Spot is moved to its present longitude, other features are where they were then; poleward of 72\u00b0, never seen well from Earth, the caps are filled by latitude, darkened toward the poles (as Cassini and Juno saw them) and given the texture of the band beside them (generated)"
+ },
+ "899": {
+  "albedo": {
+   "lon0": 0.0,
+   "east": 1,
+   "gray": false,
+   "mean": 0.48775044083595276,
+   "vt": {
+    "q": 3,
+    "top": 0,
+    "fmt": "c",
+    "blocks": {
+     "0_0_0": "data/vt/899_albedo/0_0_0.webp"
+    },
+    "mb": 0.0,
+    "native": 720
+   },
+   "final": true
+  },
+  "credit": "NASA/ESA/STScI Hubble WFC3, OPAL programme: Neptune in 2026, scaled to its measured colour; north of 30\u00b0, turned away from Earth, is filled by latitude"
+ },
+ "999": {
+  "albedo": {
+   "lon0": -180,
+   "east": 1,
+   "gray": false,
+   "mean": 0.17337392270565033,
+   "vt": {
+    "q": 2,
+    "top": 5,
+    "fmt": "c",
+    "blocks": {
+     "5_0_0": "data/vt/999_albedo/5_0_0.webp",
+     "5_1_0": "data/vt/999_albedo/5_1_0.webp",
+     "5_2_0": "data/vt/999_albedo/5_2_0.webp",
+     "5_3_0": "data/vt/999_albedo/5_3_0.webp",
+     "5_0_1": "data/vt/999_albedo/5_0_1.webp",
+     "5_1_1": "data/vt/999_albedo/5_1_1.webp",
+     "5_2_1": "data/vt/999_albedo/5_2_1.webp",
+     "5_3_1": "data/vt/999_albedo/5_3_1.webp",
+     "4_0_0": "data/vt/999_albedo/4_0_0.webp",
+     "4_1_0": "data/vt/999_albedo/4_1_0.webp",
+     "3_0_0": "data/vt/999_albedo/3_0_0.webp",
+     "2_0_0": "data/vt/999_albedo/2_0_0.webp",
+     "1_0_0": "data/vt/999_albedo/1_0_0.webp",
+     "0_0_0": "data/vt/999_albedo/0_0_0.webp"
+    },
+    "bl": 16,
+    "mb": 9.9,
+    "native": 24888
+   },
+   "note": "The south, in polar night when New Horizons flew past in 2015, was never imaged and is shown smooth."
+  },
+  "credit": "NASA/JHUAPL/SwRI New Horizons LORRI + MVIC mosaic (USGS)",
+  "note": "The south, in polar night when New Horizons flew past in 2015, was never imaged and is shown smooth."
+ },
+ "901": {
+  "albedo": {
+   "lon0": -180,
+   "east": 1,
+   "gray": false,
+   "mean": 0.20637306571006775,
+   "vt": {
+    "q": 3,
+    "top": 4,
+    "fmt": "c",
+    "blocks": {
+     "4_0_0": "data/vt/901_albedo/4_0_0.webp",
+     "4_1_0": "data/vt/901_albedo/4_1_0.webp",
+     "4_2_0": "data/vt/901_albedo/4_2_0.webp",
+     "4_0_1": "data/vt/901_albedo/4_0_1.webp",
+     "4_1_1": "data/vt/901_albedo/4_1_1.webp",
+     "4_2_1": "data/vt/901_albedo/4_2_1.webp",
+     "3_0_0": "data/vt/901_albedo/3_0_0.webp",
+     "3_1_0": "data/vt/901_albedo/3_1_0.webp",
+     "2_0_0": "data/vt/901_albedo/2_0_0.webp",
+     "1_0_0": "data/vt/901_albedo/1_0_0.webp",
+     "0_0_0": "data/vt/901_albedo/0_0_0.webp"
+    },
+    "bl": 16,
+    "mb": 4.3,
+    "native": 12692
+   },
+   "note": "The south, in polar night when New Horizons flew past in 2015, was never imaged and is shown smooth."
+  },
+  "credit": "NASA/JHUAPL/SwRI New Horizons LORRI mosaic (USGS)",
+  "note": "The south, in polar night when New Horizons flew past in 2015, was never imaged and is shown smooth."
+ },
+ "501": {
+  "albedo": {
+   "lon0": -180,
+   "east": 1,
+   "gray": false,
+   "mean": 0.22371400892734528,
+   "vt": {
+    "q": 3,
+    "top": 4,
+    "fmt": "c",
+    "blocks": {
+     "4_0_0": "data/vt/501_albedo/4_0_0.webp",
+     "4_1_0": "data/vt/501_albedo/4_1_0.webp",
+     "4_2_0": "data/vt/501_albedo/4_2_0.webp",
+     "4_0_1": "data/vt/501_albedo/4_0_1.webp",
+     "4_1_1": "data/vt/501_albedo/4_1_1.webp",
+     "4_2_1": "data/vt/501_albedo/4_2_1.webp",
+     "3_0_0": "data/vt/501_albedo/3_0_0.webp",
+     "3_1_0": "data/vt/501_albedo/3_1_0.webp",
+     "2_0_0": "data/vt/501_albedo/2_0_0.webp",
+     "1_0_0": "data/vt/501_albedo/1_0_0.webp",
+     "0_0_0": "data/vt/501_albedo/0_0_0.webp"
+    },
+    "bl": 16,
+    "mb": 3.4,
+    "native": 11445
+   }
+  },
+  "credit": "NASA/JPL Galileo SSI + Voyager colour mosaic (USGS)"
+ },
+ "502": {
+  "albedo": {
+   "lon0": -180,
+   "east": 1,
+   "gray": false,
+   "mean": 0.3150371313095093,
+   "vt": {
+    "q": 2,
+    "top": 5,
+    "fmt": "c",
+    "blocks": {
+     "5_0_0": "data/vt/502_albedo/5_0_0.webp",
+     "5_1_0": "data/vt/502_albedo/5_1_0.webp",
+     "5_2_0": "data/vt/502_albedo/5_2_0.webp",
+     "5_3_0": "data/vt/502_albedo/5_3_0.webp",
+     "5_0_1": "data/vt/502_albedo/5_0_1.webp",
+     "5_1_1": "data/vt/502_albedo/5_1_1.webp",
+     "5_2_1": "data/vt/502_albedo/5_2_1.webp",
+     "5_3_1": "data/vt/502_albedo/5_3_1.webp",
+     "4_0_0": "data/vt/502_albedo/4_0_0.webp",
+     "4_1_0": "data/vt/502_albedo/4_1_0.webp",
+     "3_0_0": "data/vt/502_albedo/3_0_0.webp",
+     "2_0_0": "data/vt/502_albedo/2_0_0.webp",
+     "1_0_0": "data/vt/502_albedo/1_0_0.webp",
+     "0_0_0": "data/vt/502_albedo/0_0_0.webp"
+    },
+    "bl": 16,
+    "mb": 12.9,
+    "native": 19631
+   }
+  },
+  "credit": "NASA/JPL Galileo SSI + Voyager mosaic (USGS), tinted to Europa's colour"
+ },
+ "503": {
+  "albedo": {
+   "lon0": -180,
+   "east": 1,
+   "gray": false,
+   "mean": 0.1906234323978424,
+   "vt": {
+    "q": 3,
+    "top": 4,
+    "fmt": "c",
+    "blocks": {
+     "4_0_0": "data/vt/503_albedo/4_0_0.webp",
+     "4_1_0": "data/vt/503_albedo/4_1_0.webp",
+     "4_2_0": "data/vt/503_albedo/4_2_0.webp",
+     "4_0_1": "data/vt/503_albedo/4_0_1.webp",
+     "4_1_1": "data/vt/503_albedo/4_1_1.webp",
+     "4_2_1": "data/vt/503_albedo/4_2_1.webp",
+     "3_0_0": "data/vt/503_albedo/3_0_0.webp",
+     "3_1_0": "data/vt/503_albedo/3_1_0.webp",
+     "2_0_0": "data/vt/503_albedo/2_0_0.webp",
+     "1_0_0": "data/vt/503_albedo/1_0_0.webp",
+     "0_0_0": "data/vt/503_albedo/0_0_0.webp"
+    },
+    "bl": 16,
+    "mb": 9.2,
+    "native": 11520
+   }
+  },
+  "credit": "NASA/JPL Galileo SSI + Voyager colour mosaic (USGS)"
+ },
+ "504": {
+  "albedo": {
+   "lon0": -180,
+   "east": 1,
+   "gray": false,
+   "mean": 0.05189966410398483,
+   "vt": {
+    "q": 2,
+    "top": 5,
+    "fmt": "c",
+    "blocks": {
+     "5_0_0": "data/vt/504_albedo/5_0_0.webp",
+     "5_1_0": "data/vt/504_albedo/5_1_0.webp",
+     "5_2_0": "data/vt/504_albedo/5_2_0.webp",
+     "5_3_0": "data/vt/504_albedo/5_3_0.webp",
+     "5_0_1": "data/vt/504_albedo/5_0_1.webp",
+     "5_1_1": "data/vt/504_albedo/5_1_1.webp",
+     "5_2_1": "data/vt/504_albedo/5_2_1.webp",
+     "5_3_1": "data/vt/504_albedo/5_3_1.webp",
+     "4_0_0": "data/vt/504_albedo/4_0_0.webp",
+     "4_1_0": "data/vt/504_albedo/4_1_0.webp",
+     "3_0_0": "data/vt/504_albedo/3_0_0.webp",
+     "2_0_0": "data/vt/504_albedo/2_0_0.webp",
+     "1_0_0": "data/vt/504_albedo/1_0_0.webp",
+     "0_0_0": "data/vt/504_albedo/0_0_0.webp"
+    },
+    "bl": 16,
+    "mb": 11.3,
+    "native": 15138
+   }
+  },
+  "credit": "NASA/JPL Galileo SSI + Voyager mosaic (USGS), tinted to Callisto's colour"
+ },
+ "601": {
+  "albedo": {
+   "lon0": -180,
+   "east": 1,
+   "gray": true,
+   "levels": [
+    {
+     "url": "data/tex/601_albedo_1440.webp",
+     "w": 1440,
+     "kb": 110
+    }
+   ],
+   "mean": 0.60115
+  },
+  "credit": "NASA 3D Resources (Cassini)"
+ },
+ "602": {
+  "albedo": {
+   "lon0": -180,
+   "east": 1,
+   "gray": false,
+   "mean": 0.15908430516719818,
+   "vt": {
+    "q": 2,
+    "top": 5,
+    "fmt": "c",
+    "blocks": {
+     "5_0_0": "data/vt/602_albedo/5_0_0.webp",
+     "5_1_0": "data/vt/602_albedo/5_1_0.webp",
+     "5_2_0": "data/vt/602_albedo/5_2_0.webp",
+     "5_3_0": "data/vt/602_albedo/5_3_0.webp",
+     "5_0_1": "data/vt/602_albedo/5_0_1.webp",
+     "5_1_1": "data/vt/602_albedo/5_1_1.webp",
+     "5_2_1": "data/vt/602_albedo/5_2_1.webp",
+     "5_3_1": "data/vt/602_albedo/5_3_1.webp",
+     "4_0_0": "data/vt/602_albedo/4_0_0.webp",
+     "4_1_0": "data/vt/602_albedo/4_1_0.webp",
+     "3_0_0": "data/vt/602_albedo/3_0_0.webp",
+     "2_0_0": "data/vt/602_albedo/2_0_0.webp",
+     "1_0_0": "data/vt/602_albedo/1_0_0.webp",
+     "0_0_0": "data/vt/602_albedo/0_0_0.webp"
+    },
+    "bl": 16,
+    "mb": 16.1,
+    "native": 14400
+   }
+  },
+  "credit": "NASA/JPL/SSI Cassini ISS mosaic (USGS)"
+ },
+ "603": {
+  "albedo": {
+   "lon0": -180,
+   "east": 1,
+   "gray": false,
+   "mean": 0.2086930274963379,
+   "vt": {
+    "q": 3,
+    "top": 4,
+    "fmt": "c",
+    "blocks": {
+     "4_0_0": "data/vt/603_albedo/4_0_0.webp",
+     "4_1_0": "data/vt/603_albedo/4_1_0.webp",
+     "4_2_0": "data/vt/603_albedo/4_2_0.webp",
+     "4_0_1": "data/vt/603_albedo/4_0_1.webp",
+     "4_1_1": "data/vt/603_albedo/4_1_1.webp",
+     "4_2_1": "data/vt/603_albedo/4_2_1.webp",
+     "3_0_0": "data/vt/603_albedo/3_0_0.webp",
+     "3_1_0": "data/vt/603_albedo/3_1_0.webp",
+     "2_0_0": "data/vt/603_albedo/2_0_0.webp",
+     "1_0_0": "data/vt/603_albedo/1_0_0.webp",
+     "0_0_0": "data/vt/603_albedo/0_0_0.webp"
+    },
+    "bl": 16,
+    "mb": 9.2,
+    "native": 11520
+   }
+  },
+  "credit": "NASA/JPL/SSI Cassini ISS mosaic (USGS)"
+ },
+ "604": {
+  "albedo": {
+   "lon0": -180,
+   "east": 1,
+   "gray": false,
+   "mean": 0.2398916780948639,
+   "vt": {
+    "q": 2,
+    "top": 5,
+    "fmt": "c",
+    "blocks": {
+     "5_0_0": "data/vt/604_albedo/5_0_0.webp",
+     "5_1_0": "data/vt/604_albedo/5_1_0.webp",
+     "5_2_0": "data/vt/604_albedo/5_2_0.webp",
+     "5_3_0": "data/vt/604_albedo/5_3_0.webp",
+     "5_0_1": "data/vt/604_albedo/5_0_1.webp",
+     "5_1_1": "data/vt/604_albedo/5_1_1.webp",
+     "5_2_1": "data/vt/604_albedo/5_2_1.webp",
+     "5_3_1": "data/vt/604_albedo/5_3_1.webp",
+     "4_0_0": "data/vt/604_albedo/4_0_0.webp",
+     "4_1_0": "data/vt/604_albedo/4_1_0.webp",
+     "3_0_0": "data/vt/604_albedo/3_0_0.webp",
+     "2_0_0": "data/vt/604_albedo/2_0_0.webp",
+     "1_0_0": "data/vt/604_albedo/1_0_0.webp",
+     "0_0_0": "data/vt/604_albedo/0_0_0.webp"
+    },
+    "bl": 16,
+    "mb": 16.6,
+    "native": 23040
+   }
+  },
+  "credit": "NASA/JPL/SSI Cassini + Voyager mosaic (USGS)"
+ },
+ "605": {
+  "albedo": {
+   "lon0": -180,
+   "east": 1,
+   "gray": false,
+   "mean": 0.164119690656662,
+   "vt": {
+    "q": 3,
+    "top": 4,
+    "fmt": "c",
+    "blocks": {
+     "4_0_0": "data/vt/605_albedo/4_0_0.webp",
+     "4_1_0": "data/vt/605_albedo/4_1_0.webp",
+     "4_2_0": "data/vt/605_albedo/4_2_0.webp",
+     "4_0_1": "data/vt/605_albedo/4_0_1.webp",
+     "4_1_1": "data/vt/605_albedo/4_1_1.webp",
+     "4_2_1": "data/vt/605_albedo/4_2_1.webp",
+     "3_0_0": "data/vt/605_albedo/3_0_0.webp",
+     "3_1_0": "data/vt/605_albedo/3_1_0.webp",
+     "2_0_0": "data/vt/605_albedo/2_0_0.webp",
+     "1_0_0": "data/vt/605_albedo/1_0_0.webp",
+     "0_0_0": "data/vt/605_albedo/0_0_0.webp"
+    },
+    "bl": 16,
+    "mb": 6.1,
+    "native": 11520
+   }
+  },
+  "credit": "NASA/JPL/SSI Cassini + Voyager mosaic (USGS)"
+ },
+ "608": {
+  "albedo": {
+   "lon0": -180,
+   "east": 1,
+   "gray": true,
+   "levels": [
+    {
+     "url": "data/tex/608_albedo_1440.webp",
+     "w": 1440,
+     "kb": 48
+    }
+   ],
+   "mean": 0.3485
+  },
+  "credit": "NASA 3D Resources (Cassini)"
+ },
+ "701": {
+  "albedo": {
+   "lon0": -180,
+   "east": 1,
+   "gray": true,
+   "levels": [
+    {
+     "url": "data/tex/701_albedo_1440.webp",
+     "w": 1440,
+     "kb": 41
+    }
+   ],
+   "mean": 0.0875
+  },
+  "credit": "NASA 3D Resources (Voyager 2)"
+ },
+ "702": {
+  "albedo": {
+   "lon0": -180,
+   "east": 1,
+   "gray": true,
+   "levels": [
+    {
+     "url": "data/tex/702_albedo_1440.webp",
+     "w": 1440,
+     "kb": 24
+    }
+   ],
+   "mean": 0.12617
+  },
+  "credit": "NASA 3D Resources (Voyager 2)"
+ },
+ "703": {
+  "albedo": {
+   "lon0": -180,
+   "east": 1,
+   "gray": true,
+   "levels": [
+    {
+     "url": "data/tex/703_albedo_1440.webp",
+     "w": 1440,
+     "kb": 57
+    }
+   ],
+   "mean": 0.14025
+  },
+  "credit": "NASA 3D Resources (Voyager 2)"
+ },
+ "704": {
+  "albedo": {
+   "lon0": -180,
+   "east": 1,
+   "gray": true,
+   "levels": [
+    {
+     "url": "data/tex/704_albedo_1440.webp",
+     "w": 1440,
+     "kb": 36
+    }
+   ],
+   "mean": 0.08473
+  },
+  "credit": "NASA 3D Resources (Voyager 2)"
+ },
+ "705": {
+  "albedo": {
+   "lon0": -180,
+   "east": 1,
+   "gray": true,
+   "levels": [
+    {
+     "url": "data/tex/705_albedo_1440.webp",
+     "w": 1440,
+     "kb": 72
+    }
+   ],
+   "mean": 0.09286
+  },
+  "credit": "NASA 3D Resources (Voyager 2)"
+ },
+ "401": {
+  "albedo": {
+   "lon0": -180,
+   "east": 1,
+   "gray": false,
+   "mean": 0.2771584093570709,
+   "vt": {
+    "q": 2,
+    "top": 4,
+    "fmt": "c",
+    "blocks": {
+     "4_0_0": "data/vt/401_albedo/4_0_0.webp",
+     "4_1_0": "data/vt/401_albedo/4_1_0.webp",
+     "3_0_0": "data/vt/401_albedo/3_0_0.webp",
+     "2_0_0": "data/vt/401_albedo/2_0_0.webp",
+     "1_0_0": "data/vt/401_albedo/1_0_0.webp",
+     "0_0_0": "data/vt/401_albedo/0_0_0.webp"
+    },
+    "bl": 16,
+    "mb": 4.4,
+    "native": 14400
+   }
+  },
+  "credit": "NASA Viking mosaic (DLR control, USGS)"
+ },
+ "402": {
+  "albedo": {
+   "lon0": -180,
+   "east": 1,
+   "gray": true,
+   "levels": [
+    {
+     "url": "data/tex/402_albedo_1440.webp",
+     "w": 1440,
+     "kb": 62
+    }
+   ],
+   "mean": 0.28108
+  },
+  "credit": "NASA 3D Resources"
+ },
+ "rings": {
+  "saturn": {
+   "url": "data/rings_saturn.json",
+   "hi": "data/rings_saturn_hi.b64.txt"
+  },
+  "uranus": {
+   "url": "data/rings_uranus.json"
+  },
+  "neptune": {
+   "url": "data/rings_neptune.json"
+  },
+  "jupiter": {
+   "url": "data/rings_jupiter.json"
+  }
+ },
+ "399": {
+  "albedo": {
+   "lon0": -180,
+   "east": 1,
+   "gray": false,
+   "mean": 0.20480799674987793,
+   "vt": {
+    "q": 3,
+    "top": 5,
+    "fmt": "c",
+    "blocks": {
+     "5_0_0": "data/vt/399_albedo/5_0_0.webp",
+     "5_1_0": "data/vt/399_albedo/5_1_0.webp",
+     "5_2_0": "data/vt/399_albedo/5_2_0.webp",
+     "5_3_0": "data/vt/399_albedo/5_3_0.webp",
+     "5_4_0": "data/vt/399_albedo/5_4_0.webp",
+     "5_5_0": "data/vt/399_albedo/5_5_0.webp",
+     "5_0_1": "data/vt/399_albedo/5_0_1.webp",
+     "5_1_1": "data/vt/399_albedo/5_1_1.webp",
+     "5_2_1": "data/vt/399_albedo/5_2_1.webp",
+     "5_3_1": "data/vt/399_albedo/5_3_1.webp",
+     "5_4_1": "data/vt/399_albedo/5_4_1.webp",
+     "5_5_1": "data/vt/399_albedo/5_5_1.webp",
+     "5_0_2": "data/vt/399_albedo/5_0_2.webp",
+     "5_1_2": "data/vt/399_albedo/5_1_2.webp",
+     "5_2_2": "data/vt/399_albedo/5_2_2.webp",
+     "5_3_2": "data/vt/399_albedo/5_3_2.webp",
+     "5_4_2": "data/vt/399_albedo/5_4_2.webp",
+     "5_5_2": "data/vt/399_albedo/5_5_2.webp",
+     "4_0_0": "data/vt/399_albedo/4_0_0.webp",
+     "4_1_0": "data/vt/399_albedo/4_1_0.webp",
+     "4_2_0": "data/vt/399_albedo/4_2_0.webp",
+     "4_0_1": "data/vt/399_albedo/4_0_1.webp",
+     "4_1_1": "data/vt/399_albedo/4_1_1.webp",
+     "4_2_1": "data/vt/399_albedo/4_2_1.webp",
+     "3_0_0": "data/vt/399_albedo/3_0_0.webp",
+     "3_1_0": "data/vt/399_albedo/3_1_0.webp",
+     "2_0_0": "data/vt/399_albedo/2_0_0.webp",
+     "1_0_0": "data/vt/399_albedo/1_0_0.webp",
+     "0_0_0": "data/vt/399_albedo/0_0_0.webp"
+    },
+    "bl": 16,
+    "mb": 22.1,
+    "native": 21600,
+    "waterA": 2
+   }
+  },
+  "credit": "NASA Blue Marble: Next Generation, November (surface, 2 km), GEBCO (relief), VIIRS Black Marble 2016 (city lights); clouds and snow seen by VIIRS on NOAA-20 and NOAA-21 on 26 Nov 2026 (NASA GIBS); coastlines from OpenStreetMap",
+  "night": {
+   "lon0": -180,
+   "east": 1,
+   "gray": false,
+   "vt": {
+    "q": 2,
+    "top": 5,
+    "fmt": "c",
+    "blocks": {
+     "5_0_0": "data/vt/399_night/5_0_0.webp",
+     "5_1_0": "data/vt/399_night/5_1_0.webp",
+     "5_2_0": "data/vt/399_night/5_2_0.webp",
+     "5_3_0": "data/vt/399_night/5_3_0.webp",
+     "5_0_1": "data/vt/399_night/5_0_1.webp",
+     "5_1_1": "data/vt/399_night/5_1_1.webp",
+     "5_2_1": "data/vt/399_night/5_2_1.webp",
+     "5_3_1": "data/vt/399_night/5_3_1.webp",
+     "4_0_0": "data/vt/399_night/4_0_0.webp",
+     "4_1_0": "data/vt/399_night/4_1_0.webp",
+     "3_0_0": "data/vt/399_night/3_0_0.webp",
+     "2_0_0": "data/vt/399_night/2_0_0.webp",
+     "1_0_0": "data/vt/399_night/1_0_0.webp",
+     "0_0_0": "data/vt/399_night/0_0_0.webp"
+    },
+    "bl": 16,
+    "mb": 2.2,
+    "native": 13500
+   }
+  },
+  "clouds": {
+   "lon0": -180,
+   "east": 1,
+   "gray": false,
+   "date": "2026-11-26",
+   "filledNorth": 57.8,
+   "vt": {
+    "q": 2,
+    "top": 4,
+    "fmt": "d",
+    "blocks": {
+     "4_0_0": "data/vt/399_clouds/4_0_0.webp",
+     "4_1_0": "data/vt/399_clouds/4_1_0.webp",
+     "4_2_0": "data/vt/399_clouds/4_2_0.webp",
+     "4_3_0": "data/vt/399_clouds/4_3_0.webp",
+     "4_0_1": "data/vt/399_clouds/4_0_1.webp",
+     "4_1_1": "data/vt/399_clouds/4_1_1.webp",
+     "4_2_1": "data/vt/399_clouds/4_2_1.webp",
+     "4_3_1": "data/vt/399_clouds/4_3_1.webp",
+     "3_0_0": "data/vt/399_clouds/3_0_0.webp",
+     "3_1_0": "data/vt/399_clouds/3_1_0.webp",
+     "2_0_0": "data/vt/399_clouds/2_0_0.webp",
+     "1_0_0": "data/vt/399_clouds/1_0_0.webp",
+     "0_0_0": "data/vt/399_clouds/0_0_0.webp"
+    },
+    "mb": 9.8,
+    "native": 8192
+   }
+  },
+  "note": "Clouds and snow: 26 Nov 2026 (VIIRS). North of about 58\u00b0N the Sun was too low for VIIRS that day; there the clouds are a stand-in: a mirror copy of the clouds seen over the South Pacific.",
+  "normal": {
+   "vt": {
+    "q": 2,
+    "top": 5,
+    "fmt": "d",
+    "blocks": {
+     "5_0_0": "data/vt/399_normal/5_0_0.webp",
+     "5_1_0": "data/vt/399_normal/5_1_0.webp",
+     "5_2_0": "data/vt/399_normal/5_2_0.webp",
+     "5_3_0": "data/vt/399_normal/5_3_0.webp",
+     "5_0_1": "data/vt/399_normal/5_0_1.webp",
+     "5_1_1": "data/vt/399_normal/5_1_1.webp",
+     "5_2_1": "data/vt/399_normal/5_2_1.webp",
+     "5_3_1": "data/vt/399_normal/5_3_1.webp",
+     "4_0_0": "data/vt/399_normal/4_0_0.webp",
+     "4_1_0": "data/vt/399_normal/4_1_0.webp",
+     "3_0_0": "data/vt/399_normal/3_0_0.webp",
+     "2_0_0": "data/vt/399_normal/2_0_0.webp",
+     "1_0_0": "data/vt/399_normal/1_0_0.webp",
+     "0_0_0": "data/vt/399_normal/0_0_0.webp"
+    },
+    "bl": 16,
+    "mb": 1.3,
+    "native": 21600
+   },
+   "lon0": -180,
+   "east": 1,
+   "credit": "GEBCO 08 elevation (NASA Earth Observatory)"
+  }
+ },
+ "301": {
+  "albedo": {
+   "lon0": -180,
+   "east": 1,
+   "gray": true,
+   "mean": 0.48733,
+   "vt": {
+    "q": 2,
+    "top": 3,
+    "fmt": "c",
+    "blocks": {
+     "3_0_0": "data/vt/301_albedo/3_0_0.webp",
+     "3_1_0": "data/vt/301_albedo/3_1_0.webp",
+     "2_0_0": "data/vt/301_albedo/2_0_0.webp",
+     "1_0_0": "data/vt/301_albedo/1_0_0.webp",
+     "0_0_0": "data/vt/301_albedo/0_0_0.webp"
+    },
+    "mb": 1.3,
+    "native": 4096
+   }
+  },
+  "credit": "LRO LROC WAC Hapke-normalised albedo (NASA/GSFC/ASU), map by R. Kabatsayev for Stellarium, CC BY-SA 4.0",
+  "normal": {
+   "lon0": -180,
+   "east": 1,
+   "gray": false,
+   "vt": {
+    "q": 2,
+    "top": 5,
+    "fmt": "d",
+    "blocks": {
+     "5_0_0": "data/vt/301_normal/5_0_0.webp",
+     "5_1_0": "data/vt/301_normal/5_1_0.webp",
+     "5_2_0": "data/vt/301_normal/5_2_0.webp",
+     "5_3_0": "data/vt/301_normal/5_3_0.webp",
+     "5_0_1": "data/vt/301_normal/5_0_1.webp",
+     "5_1_1": "data/vt/301_normal/5_1_1.webp",
+     "5_2_1": "data/vt/301_normal/5_2_1.webp",
+     "5_3_1": "data/vt/301_normal/5_3_1.webp",
+     "4_0_0": "data/vt/301_normal/4_0_0.webp",
+     "4_1_0": "data/vt/301_normal/4_1_0.webp",
+     "3_0_0": "data/vt/301_normal/3_0_0.webp",
+     "2_0_0": "data/vt/301_normal/2_0_0.webp",
+     "1_0_0": "data/vt/301_normal/1_0_0.webp",
+     "0_0_0": "data/vt/301_normal/0_0_0.webp"
+    },
+    "bl": 16,
+    "mb": 22.4,
+    "native": 23040
+   },
+   "credit": "NASA/GSFC LRO LOLA LDEM_64 (118 m vertical precision, 473 m grid)"
+  }
+ },
+ "299": {
+  "radar": {
+   "lon0": -180,
+   "east": 1,
+   "gray": false,
+   "credit": "NASA/JPL Magellan C3-MDIR radar mosaic (USGS); radar brightness in false colour",
+   "vt": {
+    "q": 2,
+    "top": 4,
+    "fmt": "c",
+    "blocks": {
+     "4_0_0": "data/vt/299_radar/4_0_0.webp",
+     "4_1_0": "data/vt/299_radar/4_1_0.webp",
+     "3_0_0": "data/vt/299_radar/3_0_0.webp",
+     "2_0_0": "data/vt/299_radar/2_0_0.webp",
+     "1_0_0": "data/vt/299_radar/1_0_0.webp",
+     "0_0_0": "data/vt/299_radar/0_0_0.webp"
+    },
+    "bl": 16,
+    "mb": 9.9,
+    "native": 8192
+   },
+   "mean": 0.22847430408000946
+  },
+  "credit": "NASA/JPL Magellan radar mosaic (NASA 3D Resources); radar, false colour"
+ },
+ "699": {
+  "albedo": {
+   "lon0": 0.0,
+   "east": 1,
+   "gray": false,
+   "mean": 0.407122403383255,
+   "vt": {
+    "q": 2,
+    "top": 2,
+    "fmt": "c",
+    "blocks": {
+     "2_0_0": "data/vt/699_albedo/2_0_0.webp",
+     "1_0_0": "data/vt/699_albedo/1_0_0.webp",
+     "0_0_0": "data/vt/699_albedo/0_0_0.webp"
+    },
+    "mb": 0.0,
+    "native": 1800
+   },
+   "final": true,
+   "gasA": 0.45
+  },
+  "credit": "NASA/ESA/STScI Hubble WFC3, OPAL programme: Saturn in 2026, its filter colours scaled to Saturn's measured colour; the parts hidden from Hubble (the north, and the band behind the edge-on rings) are filled by latitude, and moons caught in transit removed"
+ },
+ "799": {
+  "albedo": {
+   "lon0": 0.0,
+   "east": 1,
+   "gray": false,
+   "mean": 0.6979973912239075,
+   "vt": {
+    "q": 3,
+    "top": 0,
+    "fmt": "c",
+    "blocks": {
+     "0_0_0": "data/vt/799_albedo/0_0_0.webp"
+    },
+    "mb": 0.0,
+    "native": 720
+   },
+   "final": true
+  },
+  "credit": "NASA/ESA/STScI Hubble WFC3, OPAL programme: Uranus in 2026, scaled to its measured colour; the south, turned away from the Sun and Earth, is filled by latitude"
+ },
+ "2101955": {
+  "albedo": {
+   "lon0": -180,
+   "east": 1,
+   "gray": true,
+   "levels": [
+    {
+     "url": "data/tex/2101955_albedo_512.webp",
+     "w": 512,
+     "kb": 54
+    }
+   ],
+   "mean": 0.1317
+  },
+  "credit": "NASA/Goddard/University of Arizona OSIRIS-REx global mosaic"
+ },
+ "smallbodies": {
+  "files": [],
+  "jd0": 2461200.5,
+  "n": 0,
+  "comets": "data/comets.json",
+  "ncomets": 147
+ },
+ "10": {
+  "t0": 1795781699999.9866,
+  "ref": "20261127_121500",
+  "credit": "NASA SDO (HMI and AIA): images of 20261127 on the side facing Earth; the far side was not seen in them and shows quiet-Sun texture from the observed side (no active regions: those on the far side are not known here)",
+  "coverage": {
+   "wl": 0.398,
+   "mag": 0.398,
+   "a171": 0.398,
+   "a193": 0.398,
+   "a211": 0.398,
+   "a304": 0.398,
+   "a1700": 0.398
+  },
+  "wl": {
+   "vt": {
+    "q": 2,
+    "top": 4,
+    "fmt": "d",
+    "blocks": {
+     "4_0_0": "data/vt/10_wl/4_0_0.webp",
+     "4_1_0": "data/vt/10_wl/4_1_0.webp",
+     "4_2_0": "data/vt/10_wl/4_2_0.webp",
+     "4_3_0": "data/vt/10_wl/4_3_0.webp",
+     "4_0_1": "data/vt/10_wl/4_0_1.webp",
+     "4_1_1": "data/vt/10_wl/4_1_1.webp",
+     "4_2_1": "data/vt/10_wl/4_2_1.webp",
+     "4_3_1": "data/vt/10_wl/4_3_1.webp",
+     "3_0_0": "data/vt/10_wl/3_0_0.webp",
+     "3_1_0": "data/vt/10_wl/3_1_0.webp",
+     "2_0_0": "data/vt/10_wl/2_0_0.webp",
+     "1_0_0": "data/vt/10_wl/1_0_0.webp",
+     "0_0_0": "data/vt/10_wl/0_0_0.webp"
+    },
+    "mb": 2.3
+   },
+   "lon0": -180,
+   "east": 1,
+   "images": 1,
+   "first": "20261127_121500",
+   "last": "20261127_121500"
+  },
+  "mag": {
+   "vt": {
+    "q": 2,
+    "top": 4,
+    "fmt": "d",
+    "blocks": {
+     "4_0_0": "data/vt/10_mag/4_0_0.webp",
+     "4_1_0": "data/vt/10_mag/4_1_0.webp",
+     "4_2_0": "data/vt/10_mag/4_2_0.webp",
+     "4_3_0": "data/vt/10_mag/4_3_0.webp",
+     "4_0_1": "data/vt/10_mag/4_0_1.webp",
+     "4_1_1": "data/vt/10_mag/4_1_1.webp",
+     "4_2_1": "data/vt/10_mag/4_2_1.webp",
+     "4_3_1": "data/vt/10_mag/4_3_1.webp",
+     "3_0_0": "data/vt/10_mag/3_0_0.webp",
+     "3_1_0": "data/vt/10_mag/3_1_0.webp",
+     "2_0_0": "data/vt/10_mag/2_0_0.webp",
+     "1_0_0": "data/vt/10_mag/1_0_0.webp",
+     "0_0_0": "data/vt/10_mag/0_0_0.webp"
+    },
+    "mb": 3.2
+   },
+   "lon0": -180,
+   "east": 1,
+   "images": 1,
+   "first": "20261127_121500",
+   "last": "20261127_121500",
+   "gauss": 200
+  },
+  "a171": {
+   "vt": {
+    "q": 2,
+    "top": 4,
+    "fmt": "c",
+    "blocks": {
+     "4_0_0": "data/vt/10_a171/4_0_0.webp",
+     "4_1_0": "data/vt/10_a171/4_1_0.webp",
+     "4_2_0": "data/vt/10_a171/4_2_0.webp",
+     "4_3_0": "data/vt/10_a171/4_3_0.webp",
+     "4_0_1": "data/vt/10_a171/4_0_1.webp",
+     "4_1_1": "data/vt/10_a171/4_1_1.webp",
+     "4_2_1": "data/vt/10_a171/4_2_1.webp",
+     "4_3_1": "data/vt/10_a171/4_3_1.webp",
+     "3_0_0": "data/vt/10_a171/3_0_0.webp",
+     "3_1_0": "data/vt/10_a171/3_1_0.webp",
+     "2_0_0": "data/vt/10_a171/2_0_0.webp",
+     "1_0_0": "data/vt/10_a171/1_0_0.webp",
+     "0_0_0": "data/vt/10_a171/0_0_0.webp"
+    },
+    "mb": 1.3
+   },
+   "lon0": -180,
+   "east": 1,
+   "images": 1,
+   "first": "20261127_123634",
+   "last": "20261127_123634"
+  },
+  "a193": {
+   "vt": {
+    "q": 2,
+    "top": 4,
+    "fmt": "c",
+    "blocks": {
+     "4_0_0": "data/vt/10_a193/4_0_0.webp",
+     "4_1_0": "data/vt/10_a193/4_1_0.webp",
+     "4_2_0": "data/vt/10_a193/4_2_0.webp",
+     "4_3_0": "data/vt/10_a193/4_3_0.webp",
+     "4_0_1": "data/vt/10_a193/4_0_1.webp",
+     "4_1_1": "data/vt/10_a193/4_1_1.webp",
+     "4_2_1": "data/vt/10_a193/4_2_1.webp",
+     "4_3_1": "data/vt/10_a193/4_3_1.webp",
+     "3_0_0": "data/vt/10_a193/3_0_0.webp",
+     "3_1_0": "data/vt/10_a193/3_1_0.webp",
+     "2_0_0": "data/vt/10_a193/2_0_0.webp",
+     "1_0_0": "data/vt/10_a193/1_0_0.webp",
+     "0_0_0": "data/vt/10_a193/0_0_0.webp"
+    },
+    "mb": 0.9
+   },
+   "lon0": -180,
+   "east": 1,
+   "images": 1,
+   "first": "20261127_123741",
+   "last": "20261127_123741"
+  },
+  "a211": {
+   "vt": {
+    "q": 2,
+    "top": 4,
+    "fmt": "c",
+    "blocks": {
+     "4_0_0": "data/vt/10_a211/4_0_0.webp",
+     "4_1_0": "data/vt/10_a211/4_1_0.webp",
+     "4_2_0": "data/vt/10_a211/4_2_0.webp",
+     "4_3_0": "data/vt/10_a211/4_3_0.webp",
+     "4_0_1": "data/vt/10_a211/4_0_1.webp",
+     "4_1_1": "data/vt/10_a211/4_1_1.webp",
+     "4_2_1": "data/vt/10_a211/4_2_1.webp",
+     "4_3_1": "data/vt/10_a211/4_3_1.webp",
+     "3_0_0": "data/vt/10_a211/3_0_0.webp",
+     "3_1_0": "data/vt/10_a211/3_1_0.webp",
+     "2_0_0": "data/vt/10_a211/2_0_0.webp",
+     "1_0_0": "data/vt/10_a211/1_0_0.webp",
+     "0_0_0": "data/vt/10_a211/0_0_0.webp"
+    },
+    "mb": 1.0
+   },
+   "lon0": -180,
+   "east": 1,
+   "images": 1,
+   "first": "20261127_123947",
+   "last": "20261127_123947"
+  },
+  "a304": {
+   "vt": {
+    "q": 2,
+    "top": 4,
+    "fmt": "c",
+    "blocks": {
+     "4_0_0": "data/vt/10_a304/4_0_0.webp",
+     "4_1_0": "data/vt/10_a304/4_1_0.webp",
+     "4_2_0": "data/vt/10_a304/4_2_0.webp",
+     "4_3_0": "data/vt/10_a304/4_3_0.webp",
+     "4_0_1": "data/vt/10_a304/4_0_1.webp",
+     "4_1_1": "data/vt/10_a304/4_1_1.webp",
+     "4_2_1": "data/vt/10_a304/4_2_1.webp",
+     "4_3_1": "data/vt/10_a304/4_3_1.webp",
+     "3_0_0": "data/vt/10_a304/3_0_0.webp",
+     "3_1_0": "data/vt/10_a304/3_1_0.webp",
+     "2_0_0": "data/vt/10_a304/2_0_0.webp",
+     "1_0_0": "data/vt/10_a304/1_0_0.webp",
+     "0_0_0": "data/vt/10_a304/0_0_0.webp"
+    },
+    "mb": 2.1
+   },
+   "lon0": -180,
+   "east": 1,
+   "images": 1,
+   "first": "20261127_123854",
+   "last": "20261127_123854"
+  },
+  "a1700": {
+   "vt": {
+    "q": 2,
+    "top": 4,
+    "fmt": "c",
+    "blocks": {
+     "4_0_0": "data/vt/10_a1700/4_0_0.webp",
+     "4_1_0": "data/vt/10_a1700/4_1_0.webp",
+     "4_2_0": "data/vt/10_a1700/4_2_0.webp",
+     "4_3_0": "data/vt/10_a1700/4_3_0.webp",
+     "4_0_1": "data/vt/10_a1700/4_0_1.webp",
+     "4_1_1": "data/vt/10_a1700/4_1_1.webp",
+     "4_2_1": "data/vt/10_a1700/4_2_1.webp",
+     "4_3_1": "data/vt/10_a1700/4_3_1.webp",
+     "3_0_0": "data/vt/10_a1700/3_0_0.webp",
+     "3_1_0": "data/vt/10_a1700/3_1_0.webp",
+     "2_0_0": "data/vt/10_a1700/2_0_0.webp",
+     "1_0_0": "data/vt/10_a1700/1_0_0.webp",
+     "0_0_0": "data/vt/10_a1700/0_0_0.webp"
+    },
+    "mb": 3.2
+   },
+   "lon0": -180,
+   "east": 1,
+   "images": 1,
+   "first": "20261127_124317",
+   "last": "20261127_124317"
+  },
+  "channels": [
+   "wl",
+   "mag",
+   "a171",
+   "a193",
+   "a211",
+   "a304",
+   "a1700"
+  ],
+  "lum": {
+   "a171": 0.06259,
+   "a193": 0.05389,
+   "a211": 0.02787,
+   "a304": 0.03395,
+   "a1700": 0.08191
+  },
+  "limb": {
+   "a171": {
+    "url": "data/tex/10_limb_a171.webp",
+    "rmax": 1.2592,
+    "ts": "20261127_123634",
+    "o": [
+     -0.244992,
+     -0.969233,
+     0.023778
+    ]
+   },
+   "a193": {
+    "url": "data/tex/10_limb_a193.webp",
+    "rmax": 1.2592,
+    "ts": "20261127_123741",
+    "o": [
+     -0.245165,
+     -0.96919,
+     0.023776
+    ]
+   },
+   "a211": {
+    "url": "data/tex/10_limb_a211.webp",
+    "rmax": 1.2592,
+    "ts": "20261127_123947",
+    "o": [
+     -0.24549,
+     -0.969108,
+     0.023773
+    ]
+   },
+   "a304": {
+    "url": "data/tex/10_limb_a304.webp",
+    "rmax": 1.2592,
+    "ts": "20261127_123854",
+    "o": [
+     -0.245353,
+     -0.969142,
+     0.023774
+    ]
+   }
+  },
+  "field": {
+   "url": "data/sun_field.b64.txt",
+   "index": {
+    "loopP": [
+     0,
+     1263150,
+     "int16",
+     [
+      210525,
+      3
+     ]
+    ],
+    "loopE": [
+     1263152,
+     1684200,
+     "uint16",
+     [
+      210525,
+      4
+     ]
+    ],
+    "loopO": [
+     2947352,
+     11688,
+     "uint32",
+     [
+      2922
+     ]
+    ],
+    "loopT": [
+     2959040,
+     11684,
+     "float32",
+     [
+      2921
+     ]
+    ],
+    "openP": [
+     2970724,
+     802614,
+     "int16",
+     [
+      133769,
+      3
+     ]
+    ],
+    "openO": [
+     3773340,
+     3784,
+     "uint32",
+     [
+      946
+     ]
+    ],
+    "openPol": [
+     3777124,
+     945,
+     "int8",
+     [
+      945
+     ]
+    ],
+    "spiP": [
+     3778072,
+     276480,
+     "float32",
+     [
+      23040,
+      3
+     ]
+    ],
+    "spiN": [
+     4054552,
+     4,
+     "uint32",
+     [
+      1
+     ]
+    ],
+    "spiV": [
+     4054556,
+     576,
+     "float32",
+     [
+      144
+     ]
+    ],
+    "spiPol": [
+     4055132,
+     576,
+     "float32",
+     [
+      144
+     ]
+    ],
+    "hcs": [
+     4055708,
+     2376,
+     "float32",
+     [
+      198,
+      3
+     ]
+    ],
+    "vss": [
+     4058084,
+     32040,
+     "uint16",
+     [
+      89,
+      180
+     ]
+    ],
+    "bss": [
+     4090124,
+     32040,
+     "int16",
+     [
+      89,
+      180
+     ]
+    ],
+    "openMap": [
+     4122164,
+     8100,
+     "uint8",
+     [
+      8100
+     ]
+    ]
+   },
+   "rss": 2.5,
+   "scale": 7.629627368999298e-05,
+   "ch": [
+    "a171",
+    "a193",
+    "a211",
+    "a304"
+   ],
+   "ts": "20261127_121500",
+   "B0": 1.364,
+   "L0": 256.012,
+   "ssGrid": [
+    -88,
+    -179,
+    2.0,
+    [
+     89,
+     180
+    ]
+   ],
+   "vEarth": 286,
+   "nLoops": 2921,
+   "nOpen": 945,
+   "open": 0.097,
+   "om": 2.8653290845717256e-06,
+   "rau": 215.03215567054764,
+   "lut": {
+    "a171": [
+     [
+      0.2252,
+      0.1967,
+      0.1261
+     ],
+     [
+      1.546,
+      0.9345,
+      0.0402
+     ],
+     [
+      2.2762,
+      0.7047,
+      0.1681
+     ],
+     [
+      1.6637,
+      0.889,
+      0.1451
+     ],
+     [
+      1.7809,
+      0.8519,
+      0.168
+     ],
+     [
+      1.8651,
+      0.8301,
+      0.1351
+     ],
+     [
+      1.7736,
+      0.861,
+      0.0985
+     ],
+     [
+      1.7695,
+      0.8602,
+      0.1187
+     ],
+     [
+      1.8245,
+      0.8496,
+      0.0621
+     ],
+     [
+      1.7157,
+      0.8769,
+      0.1115
+     ],
+     [
+      1.7816,
+      0.8621,
+      0.0642
+     ],
+     [
+      1.7715,
+      0.8662,
+      0.0542
+     ],
+     [
+      1.7703,
+      0.8682,
+      0.0383
+     ],
+     [
+      1.7797,
+      0.8667,
+      0.0248
+     ],
+     [
+      1.8147,
+      0.8576,
+      0.0124
+     ],
+     [
+      1.8571,
+      0.8456,
+      0.0045
+     ],
+     [
+      1.8651,
+      0.8434,
+      0.0014
+     ],
+     [
+      1.8709,
+      0.842,
+      0.0008
+     ],
+     [
+      1.8486,
+      0.8488,
+      0.0004
+     ],
+     [
+      1.8641,
+      0.844,
+      0.0003
+     ],
+     [
+      1.8934,
+      0.8351,
+      0.0003
+     ],
+     [
+      1.8867,
+      0.8377,
+      0.0004
+     ],
+     [
+      1.8749,
+      0.8408,
+      0.0005
+     ],
+     [
+      1.864,
+      0.8442,
+      0.0006
+     ],
+     [
+      1.8733,
+      0.8413,
+      0.0005
+     ],
+     [
+      1.8724,
+      0.8416,
+      0.0005
+     ],
+     [
+      1.8639,
+      0.8441,
+      0.0005
+     ],
+     [
+      1.7917,
+      0.8654,
+      0.0023
+     ],
+     [
+      1.4248,
+      0.9594,
+      0.151
+     ],
+     [
+      1.0133,
+      1.0009,
+      0.952
+     ],
+     [
+      1.0133,
+      1.0009,
+      0.952
+     ],
+     [
+      1.0133,
+      1.0009,
+      0.952
+     ]
+    ],
+    "a193": [
+     [
+      0.1311,
+      0.0342,
+      0.0434
+     ],
+     [
+      3.7379,
+      0.2729,
+      0.1407
+     ],
+     [
+      4.281,
+      0.1204,
+      0.052
+     ],
+     [
+      3.6923,
+      0.2757,
+      0.2466
+     ],
+     [
+      3.9832,
+      0.1955,
+      0.1851
+     ],
+     [
+      4.136,
+      0.1554,
+      0.132
+     ],
+     [
+      4.0866,
+      0.1719,
+      0.1148
+     ],
+     [
+      4.2495,
+      0.1269,
+      0.0805
+     ],
+     [
+      4.2513,
+      0.1281,
+      0.0632
+     ],
+     [
+      4.2835,
+      0.1191,
+      0.0574
+     ],
+     [
+      4.3213,
+      0.1084,
+      0.052
+     ],
+     [
+      4.3261,
+      0.1088,
+      0.0344
+     ],
+     [
+      4.321,
+      0.1111,
+      0.0267
+     ],
+     [
+      4.284,
+      0.1229,
+      0.0182
+     ],
+     [
+      4.2156,
+      0.144,
+      0.011
+     ],
+     [
+      4.1065,
+      0.1767,
+      0.0075
+     ],
+     [
+      3.9447,
+      0.2251,
+      0.005
+     ],
+     [
+      3.777,
+      0.275,
+      0.0041
+     ],
+     [
+      3.5686,
+      0.337,
+      0.0038
+     ],
+     [
+      3.3111,
+      0.4139,
+      0.0048
+     ],
+     [
+      3.0595,
+      0.4876,
+      0.0115
+     ],
+     [
+      2.7767,
+      0.571,
+      0.0193
+     ],
+     [
+      2.516,
+      0.6469,
+      0.0368
+     ],
+     [
+      2.2798,
+      0.7139,
+      0.0699
+     ],
+     [
+      2.0251,
+      0.7853,
+      0.1159
+     ],
+     [
+      1.7789,
+      0.8505,
+      0.1893
+     ],
+     [
+      1.56,
+      0.9044,
+      0.2971
+     ],
+     [
+      1.3589,
+      0.9483,
+      0.4556
+     ],
+     [
+      1.1854,
+      0.9789,
+      0.6629
+     ],
+     [
+      1.0149,
+      0.9992,
+      0.9643
+     ],
+     [
+      1.0149,
+      0.9992,
+      0.9643
+     ],
+     [
+      1.0149,
+      0.9992,
+      0.9643
+     ]
+    ],
+    "a211": [
+     [
+      0.1678,
+      0.0398,
+      0.0971
+     ],
+     [
+      3.3228,
+      0.2306,
+      1.7819
+     ],
+     [
+      3.7306,
+      0.1016,
+      1.8592
+     ],
+     [
+      3.3914,
+      0.2333,
+      1.5528
+     ],
+     [
+      3.3664,
+      0.2374,
+      1.586
+     ],
+     [
+      3.5153,
+      0.1968,
+      1.5505
+     ],
+     [
+      3.6774,
+      0.1531,
+      1.5054
+     ],
+     [
+      3.7046,
+      0.151,
+      1.4459
+     ],
+     [
+      3.7571,
+      0.1367,
+      1.4338
+     ],
+     [
+      3.7183,
+      0.1444,
+      1.4716
+     ],
+     [
+      3.7642,
+      0.1321,
+      1.458
+     ],
+     [
+      3.7956,
+      0.125,
+      1.4358
+     ],
+     [
+      3.8053,
+      0.1202,
+      1.4543
+     ],
+     [
+      3.8041,
+      0.1202,
+      1.4584
+     ],
+     [
+      3.7892,
+      0.1257,
+      1.4476
+     ],
+     [
+      3.7052,
+      0.1524,
+      1.4305
+     ],
+     [
+      3.5796,
+      0.1916,
+      1.4127
+     ],
+     [
+      3.4402,
+      0.2368,
+      1.3764
+     ],
+     [
+      3.2787,
+      0.2843,
+      1.3789
+     ],
+     [
+      3.0835,
+      0.3478,
+      1.3298
+     ],
+     [
+      2.8686,
+      0.4188,
+      1.2519
+     ],
+     [
+      2.6495,
+      0.4887,
+      1.2062
+     ],
+     [
+      2.3669,
+      0.58,
+      1.1343
+     ],
+     [
+      2.1725,
+      0.644,
+      1.0786
+     ],
+     [
+      1.9494,
+      0.7147,
+      1.0288
+     ],
+     [
+      1.7296,
+      0.7842,
+      0.9886
+     ],
+     [
+      1.5043,
+      0.8529,
+      0.9723
+     ],
+     [
+      1.338,
+      0.9029,
+      0.9666
+     ],
+     [
+      1.1692,
+      0.9533,
+      0.9649
+     ],
+     [
+      1.0041,
+      0.9989,
+      0.9988
+     ],
+     [
+      1.0041,
+      0.9989,
+      0.9988
+     ],
+     [
+      1.0041,
+      0.9989,
+      0.9988
+     ]
+    ],
+    "a304": [
+     [
+      0.7765,
+      0.0825,
+      0.0976
+     ],
+     [
+      3.686,
+      0.2892,
+      0.1311
+     ],
+     [
+      4.3293,
+      0.1069,
+      0.0435
+     ],
+     [
+      3.6549,
+      0.2833,
+      0.2816
+     ],
+     [
+      3.785,
+      0.2503,
+      0.2249
+     ],
+     [
+      3.9559,
+      0.2032,
+      0.1885
+     ],
+     [
+      3.8578,
+      0.2329,
+      0.1834
+     ],
+     [
+      4.0431,
+      0.181,
+      0.1517
+     ],
+     [
+      4.0183,
+      0.1884,
+      0.1519
+     ],
+     [
+      4.0875,
+      0.1669,
+      0.1612
+     ],
+     [
+      4.1464,
+      0.1505,
+      0.1499
+     ],
+     [
+      4.207,
+      0.1341,
+      0.1335
+     ],
+     [
+      4.2486,
+      0.122,
+      0.131
+     ],
+     [
+      4.3531,
+      0.0938,
+      0.1026
+     ],
+     [
+      4.4659,
+      0.0633,
+      0.0728
+     ],
+     [
+      4.5505,
+      0.0407,
+      0.0472
+     ],
+     [
+      4.6222,
+      0.0216,
+      0.0252
+     ],
+     [
+      4.6708,
+      0.0088,
+      0.0095
+     ],
+     [
+      4.6897,
+      0.004,
+      0.0037
+     ],
+     [
+      4.6926,
+      0.0021,
+      0.0022
+     ],
+     [
+      4.7188,
+      0.0012,
+      0.0015
+     ],
+     [
+      4.7309,
+      0.0009,
+      0.0011
+     ],
+     [
+      4.6739,
+      0.0105,
+      0.0031
+     ],
+     [
+      4.4056,
+      0.0876,
+      0.0095
+     ],
+     [
+      3.9482,
+      0.2236,
+      0.0097
+     ],
+     [
+      3.4161,
+      0.3821,
+      0.0064
+     ],
+     [
+      2.7974,
+      0.5659,
+      0.0076
+     ],
+     [
+      1.9792,
+      0.7974,
+      0.124
+     ],
+     [
+      1.385,
+      0.9378,
+      0.4826
+     ],
+     [
+      1.001,
+      0.9998,
+      0.9994
+     ],
+     [
+      1.001,
+      0.9998,
+      0.9994
+     ],
+     [
+      1.001,
+      0.9998,
+      0.9994
+     ]
+    ]
+   }
+  },
+  "spaceWeather": {
+   "src": "SpaceWeatherLive, from NOAA SWPC, 28 Nov 2026 ~15-16 UT",
+   "v": 565,
+   "when": "28 Nov ~16 UT",
+   "ssn": 30,
+   "f107": 91,
+   "cr": 2318,
+   "regions": "numbered regions AR 4583 (5 spots, class CAO) and AR 4584 (5 spots, CRO), a new region at N11 W16 (2 spots)",
+   "xray": "B5.1 (C3.9 the 24-hour maximum)",
+   "kp": "Kp 4 (active) at 01:05 UT; the solar wind 565 km/s"
+  }
+ },
+ "199": {
+  "albedo": {
+   "vt": {
+    "q": 3,
+    "top": 5,
+    "fmt": "c",
+    "blocks": {
+     "5_0_0": "data/vt/199_albedo/5_0_0.webp",
+     "5_1_0": "data/vt/199_albedo/5_1_0.webp",
+     "5_2_0": "data/vt/199_albedo/5_2_0.webp",
+     "5_3_0": "data/vt/199_albedo/5_3_0.webp",
+     "5_4_0": "data/vt/199_albedo/5_4_0.webp",
+     "5_5_0": "data/vt/199_albedo/5_5_0.webp",
+     "5_0_1": "data/vt/199_albedo/5_0_1.webp",
+     "5_1_1": "data/vt/199_albedo/5_1_1.webp",
+     "5_2_1": "data/vt/199_albedo/5_2_1.webp",
+     "5_3_1": "data/vt/199_albedo/5_3_1.webp",
+     "5_4_1": "data/vt/199_albedo/5_4_1.webp",
+     "5_5_1": "data/vt/199_albedo/5_5_1.webp",
+     "5_0_2": "data/vt/199_albedo/5_0_2.webp",
+     "5_1_2": "data/vt/199_albedo/5_1_2.webp",
+     "5_2_2": "data/vt/199_albedo/5_2_2.webp",
+     "5_3_2": "data/vt/199_albedo/5_3_2.webp",
+     "5_4_2": "data/vt/199_albedo/5_4_2.webp",
+     "5_5_2": "data/vt/199_albedo/5_5_2.webp",
+     "4_0_0": "data/vt/199_albedo/4_0_0.webp",
+     "4_1_0": "data/vt/199_albedo/4_1_0.webp",
+     "4_2_0": "data/vt/199_albedo/4_2_0.webp",
+     "4_0_1": "data/vt/199_albedo/4_0_1.webp",
+     "4_1_1": "data/vt/199_albedo/4_1_1.webp",
+     "4_2_1": "data/vt/199_albedo/4_2_1.webp",
+     "3_0_0": "data/vt/199_albedo/3_0_0.webp",
+     "3_1_0": "data/vt/199_albedo/3_1_0.webp",
+     "2_0_0": "data/vt/199_albedo/2_0_0.webp",
+     "1_0_0": "data/vt/199_albedo/1_0_0.webp",
+     "0_0_0": "data/vt/199_albedo/0_0_0.webp"
+    },
+    "bl": 16,
+    "mb": 77.3,
+    "native": 23040
+   },
+   "gray": false,
+   "mean": 0.1665365844964981,
+   "lon0": -180,
+   "east": 1
+  },
+  "credit": "NASA/JHUAPL/CIW MESSENGER MDIS global colour mosaic (USGS), its enhanced colour toned down to Mercury's true colour; relief from the USGS MESSENGER DEM",
+  "normal": {
+   "vt": {
+    "q": 2,
+    "top": 5,
+    "fmt": "d",
+    "blocks": {
+     "5_0_0": "data/vt/199_normal/5_0_0.webp",
+     "5_1_0": "data/vt/199_normal/5_1_0.webp",
+     "5_2_0": "data/vt/199_normal/5_2_0.webp",
+     "5_3_0": "data/vt/199_normal/5_3_0.webp",
+     "5_0_1": "data/vt/199_normal/5_0_1.webp",
+     "5_1_1": "data/vt/199_normal/5_1_1.webp",
+     "5_2_1": "data/vt/199_normal/5_2_1.webp",
+     "5_3_1": "data/vt/199_normal/5_3_1.webp",
+     "4_0_0": "data/vt/199_normal/4_0_0.webp",
+     "4_1_0": "data/vt/199_normal/4_1_0.webp",
+     "3_0_0": "data/vt/199_normal/3_0_0.webp",
+     "2_0_0": "data/vt/199_normal/2_0_0.webp",
+     "1_0_0": "data/vt/199_normal/1_0_0.webp",
+     "0_0_0": "data/vt/199_normal/0_0_0.webp"
+    },
+    "bl": 16,
+    "mb": 11.3,
+    "native": 23040
+   },
+   "lon0": -180,
+   "east": 1,
+   "credit": "USGS MESSENGER global DEM (665 m)"
+  }
+ },
+ "801": {
+  "albedo": {
+   "vt": {
+    "q": 2,
+    "top": 5,
+    "fmt": "c",
+    "blocks": {
+     "5_0_0": "data/vt/801_albedo/5_0_0.webp",
+     "5_1_0": "data/vt/801_albedo/5_1_0.webp",
+     "5_2_0": "data/vt/801_albedo/5_2_0.webp",
+     "5_3_0": "data/vt/801_albedo/5_3_0.webp",
+     "5_0_1": "data/vt/801_albedo/5_0_1.webp",
+     "5_1_1": "data/vt/801_albedo/5_1_1.webp",
+     "5_2_1": "data/vt/801_albedo/5_2_1.webp",
+     "5_3_1": "data/vt/801_albedo/5_3_1.webp",
+     "4_0_0": "data/vt/801_albedo/4_0_0.webp",
+     "4_1_0": "data/vt/801_albedo/4_1_0.webp",
+     "3_0_0": "data/vt/801_albedo/3_0_0.webp",
+     "2_0_0": "data/vt/801_albedo/2_0_0.webp",
+     "1_0_0": "data/vt/801_albedo/1_0_0.webp",
+     "0_0_0": "data/vt/801_albedo/0_0_0.webp"
+    },
+    "bl": 16,
+    "mb": 4.1,
+    "native": 14137
+   },
+   "gray": false,
+   "mean": 0.3164338171482086,
+   "note": "The north, in darkness when Voyager 2 flew past in 1989, was never imaged and is shown smooth.",
+   "lon0": -180,
+   "east": 1
+  },
+  "credit": "NASA/JPL Voyager 2 colour mosaic (USGS), colour balanced to Triton's",
+  "note": "The north, in darkness when Voyager 2 flew past in 1989, was never imaged and is shown smooth."
+ },
+ "2000004": {
+  "albedo": {
+   "vt": {
+    "q": 2,
+    "top": 5,
+    "fmt": "c",
+    "blocks": {
+     "5_0_0": "data/vt/2000004_albedo/5_0_0.webp",
+     "5_1_0": "data/vt/2000004_albedo/5_1_0.webp",
+     "5_2_0": "data/vt/2000004_albedo/5_2_0.webp",
+     "5_3_0": "data/vt/2000004_albedo/5_3_0.webp",
+     "5_0_1": "data/vt/2000004_albedo/5_0_1.webp",
+     "5_1_1": "data/vt/2000004_albedo/5_1_1.webp",
+     "5_2_1": "data/vt/2000004_albedo/5_2_1.webp",
+     "5_3_1": "data/vt/2000004_albedo/5_3_1.webp",
+     "4_0_0": "data/vt/2000004_albedo/4_0_0.webp",
+     "4_1_0": "data/vt/2000004_albedo/4_1_0.webp",
+     "3_0_0": "data/vt/2000004_albedo/3_0_0.webp",
+     "2_0_0": "data/vt/2000004_albedo/2_0_0.webp",
+     "1_0_0": "data/vt/2000004_albedo/1_0_0.webp",
+     "0_0_0": "data/vt/2000004_albedo/0_0_0.webp"
+    },
+    "bl": 16,
+    "mb": 9.5,
+    "native": 26704
+   },
+   "gray": false,
+   "mean": 0.07890383899211884,
+   "note": "The far north, in darkness while Dawn orbited, was never imaged and is shown smooth.",
+   "lon0": -180,
+   "east": 1,
+   "levels": [
+    {
+     "url": "data/tex/2000004_albedo_1024.webp",
+     "w": 1024,
+     "kb": 93
+    },
+    {
+     "url": "data/tex/2000004_albedo_2048.webp",
+     "w": 2048,
+     "kb": 290
+    },
+    {
+     "url": "data/tex/2000004_albedo_4096.webp",
+     "w": 4096,
+     "kb": 901
+    }
+   ]
+  },
+  "credit": "NASA/JPL Dawn FC HAMO mosaic (USGS)",
+  "note": "The far north, in darkness while Dawn orbited, was never imaged and is shown smooth."
+ }
+}

@@ -1,0 +1,88 @@
+<title>The Milky Way</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday science: a night-sky instrument, quiet so the galaxy carries the page
+   IDEA a planetarium console laid over a live dynamical model of the Galaxy
+   PICTURE the computed Milky Way itself, full screen, in true light and dust
+   COLOUR black sky, white ink, one warm accent (the colour of an old K giant) for read-outs and active states
+   TYPE IBM Plex Sans for controls and text, IBM Plex Mono for measured numbers
+   LAYOUT the canvas fills the screen; title and read-outs top left, views and physics top right, layers bottom left,
+          time centre bottom, zoom bottom right; on a phone the read-outs shrink and the controls lift above the time bar */
+:root{color-scheme:dark;--ink:#eef1f6;--dim:#9aa3b2;--faint:#5d6574;--acc:#ffb36b;--pane:rgba(14,16,22,.72);--line:rgba(255,255,255,.12);
+  --st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px)}
+html,body{margin:0;height:100%;background:#000;color:var(--ink);font:14px/1.45 'IBM Plex Sans',system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+canvas#gl:active{cursor:grabbing}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;transform:translate(-50%,-50%);font:500 11px 'IBM Plex Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:rgba(235,238,245,.78);text-shadow:0 0 6px #000,0 0 2px #000;white-space:nowrap}
+.lb.pt{transform:translate(8px,-50%);text-transform:none;letter-spacing:0;font-size:12px;color:#fff}
+.lb.pt::before{content:'';position:absolute;left:-12px;top:50%;width:6px;height:6px;margin-top:-4px;border:1.5px solid var(--acc);border-radius:50%}
+.lb small{display:block;font:400 10px 'IBM Plex Mono',monospace;color:var(--acc);letter-spacing:0;text-transform:none}
+#hud{position:fixed;left:calc(16px + var(--sl));top:calc(14px + var(--st));max-width:min(420px,calc(100vw - 32px));pointer-events:none;text-shadow:0 0 8px #000}
+#hud h1{margin:0 0 4px;font:600 28px/1.1 'IBM Plex Sans',sans-serif;letter-spacing:-.01em}
+#hud p{margin:0 0 8px;color:var(--dim);font-size:13px}
+#hud .ro{font:400 12px 'IBM Plex Mono',monospace;color:#cfd5df}
+#hud .ro b{color:var(--acc);font-weight:500}
+.btn{pointer-events:auto;background:var(--pane);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font:500 13px 'IBM Plex Sans',sans-serif;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);white-space:nowrap}
+.btn:hover{border-color:rgba(255,255,255,.3)}
+.btn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn[aria-pressed="true"]{background:var(--acc);color:#1a1208;border-color:var(--acc)}
+#top{position:fixed;right:calc(14px + var(--sr));top:calc(14px + var(--st));display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+#time{position:fixed;left:50%;bottom:calc(14px + var(--sb));transform:translateX(-50%);display:flex;gap:6px;align-items:center;background:var(--pane);border:1px solid var(--line);border-radius:999px;padding:5px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);max-width:calc(100vw - 20px)}
+#time .btn{background:transparent;border-color:transparent;padding:6px 10px}
+#time .btn[aria-pressed="true"]{background:var(--acc)}
+#tread{font:500 12px 'IBM Plex Mono',monospace;color:#fff;min-width:118px;text-align:center}
+#layers{position:fixed;left:calc(14px + var(--sl));bottom:calc(14px + var(--sb));display:flex;flex-direction:column;gap:6px}
+#layers .btn{font-size:12px;padding:5px 11px}
+#zoom{position:fixed;right:calc(14px + var(--sr));bottom:calc(14px + var(--sb));display:flex;flex-direction:column;gap:6px}
+#zoom .btn{width:38px;height:38px;padding:0;font-size:18px}
+#views{position:fixed;right:calc(14px + var(--sr));top:calc(56px + var(--st));display:none;flex-direction:column;gap:4px;background:var(--pane);border:1px solid var(--line);border-radius:14px;padding:6px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);max-height:calc(100% - 140px);overflow:auto}
+#views.open{display:flex}
+#views button{all:unset;cursor:pointer;padding:7px 10px;border-radius:9px;font-size:13px}
+#views button:hover,#views button:focus-visible{background:rgba(255,255,255,.08)}
+#views button small{display:block;color:var(--dim);font-size:11px}
+#sheet{position:fixed;inset:0;display:none;background:rgba(0,0,0,.55);z-index:5}
+#sheet.open{display:block}
+#sheet .in{position:absolute;right:0;top:0;bottom:0;width:min(640px,100vw);box-sizing:border-box;background:#0d0f14;border-left:1px solid var(--line);overflow:auto;padding:calc(22px + var(--st)) calc(24px + var(--sr)) calc(60px + var(--sb)) 24px}
+#sheet h2{margin:0 0 4px;font-size:24px;letter-spacing:-.01em}#sheet h3{margin:22px 0 6px;font-size:15px;color:var(--acc)}
+#sheet p,#sheet li{color:#c9cfda;font-size:14px;line-height:1.55}#sheet code,.eq{font:400 12.5px 'IBM Plex Mono',monospace;color:#fff}
+.eq{display:block;margin:6px 0;padding:8px 10px;background:#151821;border-radius:8px;overflow-x:auto;white-space:pre}
+#sheet a{color:var(--acc)}
+#rc{display:block;width:100%;height:210px;margin:6px 0;background:#11141b;border-radius:8px}
+#hint{position:fixed;left:50%;top:calc(14px + var(--st));transform:translateX(-50%);font-size:13px;color:var(--dim);text-shadow:0 0 6px #000;pointer-events:none;transition:opacity 1s}
+.loading{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font:500 13px 'IBM Plex Mono',monospace;color:var(--dim);text-shadow:0 0 6px #000;pointer-events:none}
+#err{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;color:#fff}
+@media (max-width:1100px){#hint{display:none}}
+@media (max-width:700px){.wide{display:none}#hud{max-width:calc(100vw - 140px)}#hud h1{font-size:20px}#hud p{display:none}#hud .ro{font-size:11px}#layers{bottom:calc(70px + var(--sb))}#zoom{bottom:calc(70px + var(--sb))}#tread{min-width:90px}#top{flex-direction:column;align-items:flex-end}#views{top:calc(96px + var(--st))}}
+</style>
+<canvas id="gl"></canvas>
+<div id="labels"></div>
+<div id="hud"><h1 id="title">The Milky Way</h1><p id="desc">ESA’s Gaia-based map of the Galaxy made three-dimensional: its light and dust in measured layers, the bar and bulge in their own shape, and stars on real orbits in the measured potential. Drag to turn, scroll or pinch to zoom, right-drag to pan, double-click to fly to a point.</p>
+<div class="ro" id="ro"></div></div>
+<div id="loading" class="loading">Loading the Galaxy…</div>
+<div id="hint">Drag to turn · scroll to zoom · double-click a place to fly there</div>
+<div id="top"><button class="btn" id="viewsBtn" aria-expanded="false">Views</button><button class="btn" id="infoBtn">Physics<span class="wide"> and data</span></button></div>
+<div id="views" role="menu"></div>
+<div id="layers">
+<button class="btn" id="L_dust" aria-pressed="true" title="Interstellar dust (D)">Dust</button>
+<button class="btn" id="L_glow" aria-pressed="true" title="Light of unresolved stars (G)">Starlight</button>
+<button class="btn" id="L_stars" aria-pressed="true" title="Individual stars (S)">Stars</button>
+<button class="btn" id="L_neb" aria-pressed="true" title="Star-forming nebulae (N)">Nebulae</button>
+<button class="btn" id="L_lab" aria-pressed="true" title="Labels (L)">Labels</button>
+<button class="btn" id="L_orbit" aria-pressed="false" title="The Sun's orbit (O)">Sun’s orbit</button>
+</div>
+<div id="zoom"><button class="btn" id="zin" title="Zoom in" aria-label="Zoom in">+</button><button class="btn" id="zout" title="Zoom out" aria-label="Zoom out">−</button><button class="btn" id="zreset" title="Reset the view" aria-label="Reset the view">⟲</button></div>
+<div id="time">
+<button class="btn" id="tback" title="Run time backward" aria-label="Run time backward">◀◀</button>
+<button class="btn" id="tplay" aria-pressed="false" title="Play or pause (space)" aria-label="Play or pause">▶</button>
+<button class="btn" id="tfwd" title="Faster" aria-label="Run time forward, faster">▶▶</button>
+<span id="tread">now</span>
+<button class="btn" id="tnow" title="Back to the present">Now</button>
+</div>
+<div id="sheet"><div class="in" id="sheetIn"></div></div>
+<div id="err"></div>
+<script type="module">
+/*__MAIN__*/
+</script>

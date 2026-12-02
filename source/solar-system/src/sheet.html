@@ -1,0 +1,69 @@
+<h2>Physics and data</h2>
+<p>Nothing here is a painting of the Solar System. Every world sits where the equations of celestial mechanics put it at the date shown, turns as the International Astronomical Union's rotation models say it turns, and is wrapped in the surface its missions photographed. Light comes from the Sun alone (and, faintly, from the worlds it lights): brightness falls off with distance, surfaces scatter it the way their soils, ices and clouds measurably do, and the camera adapts its exposure like an eye.</p>
+
+<h3>1. Where everything is</h3>
+<p>The Sun, planets, Pluto and the Moon come from Astronomy Engine (Don Cross), which evaluates the VSOP87 planetary theory (Bretagnon &amp; Francou 1988) truncated so that every position stays within one arcminute of the US Naval Observatory's NOVAS on JPL's DE405 ephemeris; Pluto comes from a gravitational simulation fitted to TOP2013, and the Moon from a lunar theory held to the same standard. The four Galilean moons follow the L1.2 theory (Lainey et al. 2004).</p>
+<p>The other 456 known moons follow JPL's mean orbital elements: ellipses in each moon's Laplace plane whose periapsis and node precess at the measured rates. Those elements date from 2000, and after 27 years a fast moon's phase can be far off, so each one has been re-anchored to JPL Horizons: its orbit plane and phase are fitted to Horizons' state vector for 27 November 2026, and checked against further positions months away.</p>
+<span class="eq">λ̇ = 360°/P (sidereal)      Ṁ = λ̇ − ω̇ − cos i · Ω̇      M = M0 + Ṁ (t − t0)      E − e sin E = M
+x = a (cos E − e),  y = a √(1 − e²) sin E      r = Rz(Ω) Rx(i) Rz(ω) (x, y, 0),  then Laplace plane → ICRF → J2000 ecliptic</span>
+<p>Pluto and Charon circle a common centre of mass 2,100 km outside Pluto, once every 6.39 days; Nix, Styx, Kerberos and Hydra orbit that barycentre, not Pluto.</p>
+<p>Checked against JPL Horizons for 27 November 2026:</p>
+<table><tr><th>Bodies</th><th>Error</th></tr>
+<tr><td>Mars, Jupiter, Saturn, Neptune, Pluto</td><td>0.0002°–0.004° as seen from the Sun</td></tr>
+<tr><td>The Moon</td><td>12 km</td></tr>
+<tr><td>Io (L1.2)</td><td>127 km</td></tr>
+<tr><td>Titan, Charon, Nereid, six months on and a year back</td><td>0.00°–0.09° along the orbit</td></tr>
+<tr><td>Phobos, Triton, Iapetus, Himalia (same span)</td><td>0.1°–0.4°</td></tr>
+<tr><td>Mimas, Enceladus, Miranda, Hydra (same span)</td><td>0.3°–0.7°</td></tr>
+<tr><td>Bennu, Ryugu, Itokawa, Eros, Didymos, Apophis, Arrokoth</td><td>under 0.4 arcminute as seen from Earth</td></tr></table>
+<p>Eighty-three moons whose published periods were too coarse (Phobos' alone was 0.75° a day off) also had their mean motion corrected from Horizons positions 3, 9 and 90 days later.</p>
+<p>The scene is heliocentric, in the J2000 ecliptic frame, in kilometres and double precision; the graphics card only ever receives positions relative to the camera, and depth is logarithmic in true distance, so a boulder a few metres below you and Neptune 4.5 billion km away share one depth buffer.</p>
+
+<h3>2. How everything turns</h3>
+<p>Orientation follows the IAU Working Group on Cartographic Coordinates and Rotational Elements (Archinal et al. 2018), read from NASA NAIF's pck00011 kernel, including the nutation–precession terms of the Moon and the satellites, and Mars' long-period terms, whose phase angles are quadratic in time:</p>
+<span class="eq">α0 = a0 + a1 T + Σ aᵢ sin Jᵢ      δ0 = d0 + d1 T + Σ dᵢ cos Jᵢ      W = W0 + W1 d + Σ wᵢ sin Jᵢ      Jᵢ = J0 + J1 T + J2 T²
+(T: Julian centuries, d: days from J2000.0;  body → sky:  Rz(α0 + 90°) Rx(90° − δ0) Rz(W))</span>
+<p>The point below Earth and the point below the Sun on every planet agree with Horizons to 0.06° in longitude and 0.002° in latitude. So Earth shows the right face for the time of day, Saturn's rings tilt as they really do this year (the Sun is 10° south of them), and the Moon keeps its near side to us with its true librations.</p>
+
+<h3>3. How light is reflected</h3>
+<p>Airless rocky surfaces use the Lunar-Lambert law (McEwen 1991) with the Moon's measured phase dependence and an opposition surge; icy moons a more Lambertian version; giant planets and cloud decks Minnaert's law of limb darkening:</p>
+<span class="eq">I/F = A [ 2 L(α) μ0 / (μ0 + μ) + (1 − L(α)) μ0 ]          L(α) = 1 − 0.019 α + 2.42×10⁻⁴ α² − 1.46×10⁻⁶ α³
+I/F = A μ0^k μ^(k−1)   (Minnaert)          radiance = (I/F) · E / π,   E = E⊕ (1 AU / r)²</span>
+<p>Maps load at the missions' own resolution, a tile at a time: each map is a pyramid of 256-pixel tiles, and the page fetches, for every patch of a world in view, the level whose texels are about the size of a screen pixel (a virtual texture, as in Real-Time Rendering §19.10), so flying down to a world sharpens it all the way to the mosaic's limit.</p>
+<p>Each map is scaled so its mean equals the body's measured geometric albedo; colours carry hue only. Earth adds a microfacet sun-glint on its oceans, cloud shadows and the night-side lights. Earth's clouds are those of a real day, 26 November 2026, from the VIIRS imagers on NOAA-20 and NOAA-21: a cloud is what is brighter and greyer than the cloud-free Blue Marble beneath it; sun glint, which the two satellites see in different places, is taken from whichever saw less of it; and snow, which the satellites' own snow product (NDSI) recognises, is moved from the clouds to the ground. Below the 5 km of that map, a partly cloudy patch is drawn as cumulus covering that fraction of it (generated, not observed). City lights are VIIRS Black Marble radiances at their physical brightness, about a millionth of sunlit ground, so they show only when the night side fills the view and the eye adapts to it. A moon's night side is lit by its planet: earthshine on the Moon, Jupiter-light on Io, Saturn-light on its moons:</p>
+<span class="eq">E_planet = E_sun(planet) · p · Φ(α) · (R / d)²      (Φ: Lambert-sphere phase law)</span>
+
+<h3>3b. The Sun's surface</h3>
+<p>The photosphere is drawn from the temperature of the layer we see, not painted. In a grey atmosphere in radiative equilibrium T⁴ = ¾ T<sub>eff</sub>⁴ (τ + ⅔) (Eddington), and the light leaving a point of the disc comes from about optical depth τ = μ (Eddington–Barbier), so the limb, where we look in at a slant and see shallower, cooler gas, is darker and redder. Each temperature becomes a colour through Planck's law and the CIE colour-matching functions:</p>
+<span class="eq">I_λ(μ) = B_λ( T(τ = μ) ),     T⁴ = ¾ (5772 K)⁴ (μ + ⅔)        → centre 6100 K, limb 4850 K</span>
+<p>Granulation: convection cells about 1 Mm across (Principles of Heliophysics, §9.1) whose hot centres rise and whose cool, narrow lanes sink, living ~5–10 minutes. They are generated, not observed (no instrument maps every granule of the Sun), and appear only when they span more than a pixel. Sunspots and faculae come from the day's SDO/HMI images when present: the observed brightness ratio at 617 nm is read as a cooler layer (umbrae ≈ 4000 K), and faculae, the hot walls of magnetic flux tubes seen sideways, brighten toward the limb. Close up, the camera shows the disc as a solar telescope does: exposed for the disc, with a linear brightness scale.</p>
+<p>In SDO's extreme-ultraviolet channels (171, 193, 211, 304 Å) the light comes from the corona itself: plasma at 0.05–2 million K that is optically thin, so what a line of sight collects is the emission measure along it. The page treats each channel's light as coming from a layer whose emission (∝ n²) falls with the hydrostatic scale height, H = kT/(μ m_H g), halved: about 22,000 km at 171 Å, 40,000 km at 193 Å, 7,000 km for the 304 Å transition region. Looking in at a slant crosses more of it, by Chapman's grazing-incidence function, which brightens the limb; past the limb the same layer is seen edge-on through both halves of the line of sight:</p>
+<span class="eq">I(μ) = I₀ Ch(R/H, μ)            I(b > R) = I₀ √(2π b / H) e^(−(b−R)/H)</span>
+<p>The map I₀ comes from the day's SDO images, de-projected with the same function. The Sun's surface turns faster at the equator (25 days) than near the poles (~34 days); every map is carried along by that differential rotation (Snodgrass &amp; Ulrich 1990) as time runs.</p>
+
+<h3>4. Eclipses and the corona</h3>
+<p>Every moon and planet casts an umbra and penumbra, computed from the overlap of its disc with the Sun's. Inside Earth's shadow the Moon is lit only by sunlight bent through Earth's atmosphere: about 13 magnitudes fainter than the full Moon and deep red, darkest at the centre of the shadow. When a world hides the Sun, the corona appears: sunlight scattered by free electrons and dust, by the impact parameter p of the line of sight (Baumbach 1937, in units of the mean brightness of the disc):</p>
+<span class="eq">I/I⊙ = 10⁻⁶ (0.0532 p^−2.5 + 1.425 p^−7 + 2.565 p^−17)</span>
+
+<h3>5. Atmospheres</h3>
+<p>Earth, Mars, Venus, Titan and Pluto are wrapped in single-scattering atmospheres, integrated along every pixel's ray: Rayleigh scattering by molecules (∝ λ⁻⁴, which makes Earth's limb blue), Mie scattering and absorption by aerosols and dust (Mars' butterscotch haze, Titan's orange smog with its blue upper haze), and ozone absorption, with sunlight reddened on its way down at the terminator.</p>
+<span class="eq">L = ∫ T(0,s) [ βR(s) PR(θ) + βM(s) PM(θ) ] T(s, Sun) E ds,     T = exp(−∫ β ds),   β(h) = β0 e^(−h/H)</span>
+<p>Venus shows what an eye would see: the almost featureless top of its sulphuric-acid clouds at 70 km. Titan shows its haze. “Under the clouds” replaces them with what only instruments see: Magellan's radar map of Venus and Cassini's 938 nm map of Titan's surface. Both are false views and are labelled as such.</p>
+
+<h3>6. Rings</h3>
+<p>Saturn's rings are a radial optical-depth profile (its source is listed below); each ring element scatters sunlight on its lit face and transmits it to its unlit face (single scattering, as in Cuzzi et al. 2009), and lets through exp(−τ/μ) of what lies behind it. The planet's shadow falls on the rings and the rings' shadow on the planet, each filtered to the size of a pixel so fine ringlets do not shimmer. The lit face of the rings also lights the planet (ringshine), which is how Saturn's night side shows in backlit views:</p>
+<span class="eq">E_ring(P) = (E/π) Σ I/F(τ, μ0, μ) cos θ_P cos θ_Q dA / d²     (patches in the planet's shadow left out)</span>
+
+<h3>7. Small bodies</h3>
+<p>Every numbered and unnumbered asteroid, Trojan, centaur and Kuiper-belt object in JPL's Small-Body Database follows its own Kepler orbit, solved on the graphics card each frame; its brightness comes from its absolute magnitude H with the H, G phase law (Bowell et al. 1989). Every comet follows its own conic: ellipse, parabola (Barker's equation) or hyperbola. Its brightness follows m = M1 + 5 log Δ + K1 log r; within a few AU of the Sun it grows a coma whose brightness falls as 1/ρ, a curved dust tail lagging in its orbital plane, and a straight blue ion tail along the solar wind.</p>
+<p>Twenty-two worlds that spacecraft have visited or radar has shaped are drawn as bodies in their own right. Bennu (OSIRIS-REx), Itokawa (Hayabusa, JAXA), Eros (NEAR Shoemaker), Vesta (Dawn) and six radar-imaged asteroids have their real shapes. NASA's printable Itokawa and Eros came as two halves, which are joined again by fitting the outlines of the cut faces.</p>
+
+<h3>8. The sky</h3>
+<p>The 119,625 stars of the HYG catalogue (Hipparcos, Yale Bright Star and Gliese, CC BY-SA 4.0) are drawn at their measured magnitudes and colours (B−V → temperature → black body). Behind them, when it is loaded, is the Milky Way from ESA's Gaia map of 1.8 billion stars (see the sources).</p>
+
+<h3>9. The camera</h3>
+<p>The eye adapts to what it looks at, metering the subject's light: sunlight times albedo and phase, plus planet-light and the light left in an eclipse. It takes about half a second to adjust. The scene is written pre-exposed into a half-float buffer, so a dim eclipse keeps its precision, and then passes through a filmic tone curve with a little glare. Dark sides stay dark, as in spacecraft images.</p>
+
+<h3>10. Sources</h3>
+<div id="credits"></div>
+<p>Books: <i>Our Solar System</i> (D. Scherrer, Stanford, for NASA's Year of the Solar System); its rule that true-colour and false-colour images must be told apart is followed here. <i>Exploration of the Solar System</i>, NASA EP-122 (1975), whose table of what was known then is shown in the info card.</p>
