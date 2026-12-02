@@ -46,10 +46,11 @@ get() {
   mkdir -p "$(dirname "$dest")"
   while read -r url; do
     [ -z "$url" ] && continue
-    resume="-C -"; case "$url" in *ssd-api*|*wms.cgi*|*hips2fits*) resume="";; esac
+    resume="-C -"; case "$url" in *ssd-api*|*horizons.api*|*wms.cgi*|*hips2fits*) resume="";; esac
     for try in 1 2 3 4 5; do
       [ -z "$resume" ] && rm -f "$dest.part"
       code=$(curl -L --fail -sS -A "$UA" --connect-timeout 30 --speed-limit 500 --speed-time 120 $resume -o "$dest.part" -w "%{http_code}" "$url" 2>>"$dest.err"); rc=$?
+      if [ $rc -eq 33 ]; then rm -f "$dest.part"; resume=""; continue; fi   # server cannot resume: start again in one stream
       if [ $rc -eq 0 ] || [ "$code" = "416" ]; then mv "$dest.part" "$dest"; rm -f "$dest.err"; printf "done    %-70s %6s\n" "$dest" "$(du -h "$dest" | cut -f1)"; return 0; fi
       case "$code" in 404|403|400) break;; esac          # this URL will not work; try the next one
       sleep $((try * 5))
@@ -61,17 +62,19 @@ EOF
 }
 # one big file in 6 parallel byte ranges, each resumable
 big() {
-  local dest="$1" url="${2%%|*}" size n=6 chunk i s e want have ok=1
+  local dest="$1" url="${2%%|*}" size n=6 chunk i s e want have ok=1 rcode
   [ -s "$dest" ] && { echo "have    $dest"; return 0; }
   mkdir -p "$(dirname "$dest")"
   size=$(curl -sIL -A "$UA" --connect-timeout 30 "$url" | tr -d '\r' | awk 'tolower($1)=="content-length:"{v=$2} END{print v+0}')
-  if [ "${size:-0}" -lt 50000000 ]; then get "$dest" "$2"; return $?; fi
+  # parallel byte ranges only when the server really serves them (HTTP 206); some (e.g. sci.esa.int) send the whole file
+  rcode=$(curl -sL -A "$UA" --connect-timeout 30 -r 0-0 -o /dev/null -w "%{http_code}" "$url" 2>/dev/null)
+  if [ "${size:-0}" -lt 50000000 ] || [ "$rcode" != "206" ]; then rm -f "$dest".p? "$dest".norange; get "$dest" "$2"; return $?; fi
   chunk=$(( (size + n - 1) / n ))
   for i in 0 1 2 3 4 5; do
     s=$(( i * chunk )); e=$(( s + chunk - 1 )); [ $e -ge $size ] && e=$(( size - 1 )); want=$(( e - s + 1 ))
     ( for try in 1 2 3 4 5 6 7 8; do
         have=$(fsize "$dest.p$i"); [ "$have" -eq "$want" ] && exit 0
-        [ "$have" -gt "$want" ] && { rm -f "$dest.p$i"; have=0; }
+        [ "$have" -gt "$want" ] && { rm -f "$dest.p$i"; touch "$dest.norange"; exit 1; }   # range ignored
         curl -L --fail -sS -A "$UA" --connect-timeout 30 --speed-limit 500 --speed-time 120 -r "$(( s + have ))-$e" "$url" >> "$dest.p$i" 2>/dev/null
         have=$(fsize "$dest.p$i"); [ "$have" -eq "$want" ] && exit 0
         sleep $(( try * 5 ))
@@ -84,6 +87,7 @@ big() {
   done
   if [ $ok = 1 ]; then cat "$dest.p0" "$dest.p1" "$dest.p2" "$dest.p3" "$dest.p4" "$dest.p5" > "$dest" && rm -f "$dest".p?
     printf "done    %-70s %6s\n" "$dest" "$(du -h "$dest" | cut -f1)"
+  elif [ -f "$dest.norange" ]; then rm -f "$dest".p? "$dest.norange"; get "$dest" "$2"; return $?
   else echo "FAILED  $dest - run the script again to resume"; return 1; fi
 }
 fetch() { case "$3" in big) big "$1" "$2";; *) get "$1" "$2";; esac; }

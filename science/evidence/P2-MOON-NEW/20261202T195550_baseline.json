@@ -1,0 +1,24 @@
+{
+ "check": "P2-MOON-NEW",
+ "tasks": [
+  "W6-01",
+  "W6-02"
+ ],
+ "verdict": "BLOCKED",
+ "summary": "input \"horizons_val/\" not found in /home/claude/data/06_solar_system/horizons_validation",
+ "date_utc": "2026-12-02 19:55",
+ "commit": "cad9dde3b9882c1d37900f9ecde39514c3d8d3ff (with uncommitted changes)",
+ "command": "python3 moon_drift.py",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1098-x86_64-with-glibc2.39"
+ },
+ "inputs": {},
+ "tolerance": null,
+ "results": {},
+ "limitations": [
+  "input missing"
+ ],
+ "notes": [],
+ "label": "baseline"
+}

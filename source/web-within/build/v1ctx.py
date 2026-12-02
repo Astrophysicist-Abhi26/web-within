@@ -337,6 +337,9 @@ cred = [dict(ar=k, n=v['n'], doi=sorted(v['doi']), reg=sorted(v['reg']), stain=s
 meta = dict(bin='data/w12_ctx.txt', idx=idx, nFine=len(fine), nCoarse=len(coarse), nCells=len(somas), nNuc=len(nuc),
             layers=[[k, a, b] for k, a, b in LAY], doorDepth=DOOR_DEPTH, rcurv=RCURV, xh=XH, zh=ZH, thick=T,
             labels=labels, credits=cred, nMorph=len(used_ids))
+# provenance: the source reconstruction of every placed cell, in the order of the cell table (BIO-01)
+meta['cellSource'] = [[q['e']['id'], q['e']['nm'], q['e']['ar'], round(float(q['s']), 3), bool(q.get('mir'))] for q in INST]
+meta['cellSourceFields'] = ['neuromorpho_id', 'neuron_name', 'archive', 'scale_applied', 'mirrored']
 json.dump(meta, open(OUT + 'w12_ctx.json', 'w'), separators=(',', ':'))
 print('bin MB', round(len(blob) / 1e6, 2), 'morphologies used', len(used_ids))
 for c in cred: print(' ', c['ar'], c['n'], c['reg'], c['doi'])

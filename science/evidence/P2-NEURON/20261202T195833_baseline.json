@@ -1,0 +1,41 @@
+{
+ "check": "P2-NEURON",
+ "tasks": [
+  "BIO-01"
+ ],
+ "verdict": "FAIL",
+ "summary": "689 drawn cells NOT individually traceable to their NeuroMorpho.Org source (0 reconstructions, None mirrored); archives missing from credits: none; 4 text passages mention connections/synapses (listed for review)",
+ "date_utc": "2026-12-02 19:58",
+ "commit": "cad9dde3b9882c1d37900f9ecde39514c3d8d3ff (with uncommitted changes)",
+ "command": "python3 neuron_provenance.py",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1098-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/tmp/claude-0/-home-claude/fa2e3cf1-4870-5d4d-bf56-6015666781ce/scratchpad/appdata_b17/w12_ctx.json": "8e8f63f52f20c4df8da15a6d99c2bf600339518a728c964ad463a8af8d820f54",
+  "/home/claude/web-within/source/web-within/src/about.html": "a2f16189add33c4107e87375a6f24452eaf6a3dea93d14e038a746e9678b9a80"
+ },
+ "tolerance": "every drawn cell traced; every archive credited",
+ "results": {
+  "cells_drawn": 689,
+  "source_entries": 0,
+  "distinct_reconstructions": 0,
+  "archives_used": [],
+  "archives_missing_from_credits": [],
+  "mirrored_cells": null,
+  "scale_applied_range": null,
+  "text_passages_for_review": [
+   "04), so the 2:1 used here is one typical eye. Max Planck Institute for Brain Research (Moritz Helmstaedter's lab): 3-D electron microscopy of about a million synapses in human cortex removed in surgery found that interneurons are a quarter to a third of the neurons, with an almost tenfold expansion of interneuron-to-inter",
+   "human cortex removed in surgery found that interneurons are a quarter to a third of the neurons, with an almost tenfold expansion of interneuron-to-interneuron wiring compared with the mouse (Loomba et al. 2022, Science, doi 10.1126/science.abo0924). V1 has relatively fewer (Hendry et al. 1987), and together these set the sh",
+   " (Tara Spires-Jones's group, Edinburgh): array tomography of human brain, ultrathin serial sections stained by immunofluorescence, images tens of thousands of synapses at once (Kay et al. 2013, Nat Protoc, doi 10.1038/nprot.2013.078); at that resolution a synapse is a punctum smaller than a micrometre, which is how the bou",
+   "ons stained by immunofluorescence, images tens of thousands of synapses at once (Kay et al. 2013, Nat Protoc, doi 10.1038/nprot.2013.078); at that resolution a synapse is a punctum smaller than a micrometre, which is how the boutons along the axons are drawn. Allen Institute for Brain Science and NeuroMorpho.Org supplie"
+  ]
+ },
+ "limitations": [
+  "Whether each text passage is appropriate is a human judgement; they are listed, not scored.",
+  "Cells are reused, rescaled and mirrored; they are not one person's cortex and no connectivity is modelled."
+ ],
+ "notes": [],
+ "label": "baseline"
+}

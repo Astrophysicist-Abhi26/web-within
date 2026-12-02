@@ -1,0 +1,233 @@
+{
+ "check": "P2-MOON-24",
+ "tasks": [
+  "W6-01",
+  "W6-02"
+ ],
+ "verdict": "INFO",
+ "summary": "24 cases reproduced: phase error median 0.24 deg, 95th pct 0.61, max 0.69 deg (worst Miranda); no tolerance was declared for these mean-element orbits",
+ "date_utc": "2026-12-02 19:55",
+ "commit": "cad9dde3b9882c1d37900f9ecde39514c3d8d3ff (with uncommitted changes)",
+ "command": "python3 moon_drift.py",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1098-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/home/claude/web-within/source/solar-system/test/verify/drift.json": "3e7620986ca127c01ef3e0ca2d25a8eb1fbd90871c55fcfd7af953df3c1c7757",
+  "/home/claude/web-within/source/solar-system/src/01_core.js": "9af7bff073bcec0e653cc4cc7425a0e7ef479b5d1a491edba7a51f747a60a097",
+  "/home/claude/solar/data/rot.json": "8f68b965a8bf6f80f2a336fe965f9e3bdb1d2cc7df2dee0a9c928ddde21c0330"
+ },
+ "tolerance": null,
+ "results": {
+  "cases": [
+   {
+    "id": 401,
+    "name": "Phobos",
+    "jd": 2461006.5,
+    "err_km": 45.29350643655244,
+    "err_over_radius": 0.004797386500744333,
+    "angle_deg": 0.24029905721335562
+   },
+   {
+    "id": 401,
+    "name": "Phobos",
+    "jd": 2461552.5,
+    "err_km": 36.36569424187322,
+    "err_over_radius": 0.0038775694473355774,
+    "angle_deg": 0.19623490233361734
+   },
+   {
+    "id": 506,
+    "name": "Himalia",
+    "jd": 2461006.5,
+    "err_km": 77482.16122671997,
+    "err_over_radius": 0.00698718872682477,
+    "angle_deg": 0.396225874816318
+   },
+   {
+    "id": 506,
+    "name": "Himalia",
+    "jd": 2461552.5,
+    "err_km": 178525.43212817048,
+    "err_over_radius": 0.018215430045167444,
+    "angle_deg": 0.23016939442922257
+   },
+   {
+    "id": 601,
+    "name": "Mimas",
+    "jd": 2461006.5,
+    "err_km": 1722.8515155892865,
+    "err_over_radius": 0.009368532630276967,
+    "angle_deg": 0.49893604068175534
+   },
+   {
+    "id": 601,
+    "name": "Mimas",
+    "jd": 2461552.5,
+    "err_km": 1524.7409234783627,
+    "err_over_radius": 0.008382543152381704,
+    "angle_deg": 0.3859592497979574
+   },
+   {
+    "id": 602,
+    "name": "Enceladus",
+    "jd": 2461006.5,
+    "err_km": 1633.0384081879179,
+    "err_over_radius": 0.0068598020920958794,
+    "angle_deg": 0.36990929982225973
+   },
+   {
+    "id": 602,
+    "name": "Enceladus",
+    "jd": 2461552.5,
+    "err_km": 1140.7780158474336,
+    "err_over_radius": 0.004796714388884975,
+    "angle_deg": 0.2732794844852596
+   },
+   {
+    "id": 606,
+    "name": "Titan",
+    "jd": 2461006.5,
+    "err_km": 423.54593287157763,
+    "err_over_radius": 0.0003484680841863358,
+    "angle_deg": 0.01636898162854959
+   },
+   {
+    "id": 606,
+    "name": "Titan",
+    "jd": 2461552.5,
+    "err_km": 303.3386086126427,
+    "err_over_radius": 0.00025551496975901157,
+    "angle_deg": 0.013702901671924774
+   },
+   {
+    "id": 608,
+    "name": "Iapetus",
+    "jd": 2461006.5,
+    "err_km": 7373.144679835891,
+    "err_over_radius": 0.0021016302249636637,
+    "angle_deg": 0.11668319223910813
+   },
+   {
+    "id": 608,
+    "name": "Iapetus",
+    "jd": 2461552.5,
+    "err_km": 6412.187024411793,
+    "err_over_radius": 0.0017897968214764198,
+    "angle_deg": 0.10207589384505235
+   },
+   {
+    "id": 705,
+    "name": "Miranda",
+    "jd": 2461006.5,
+    "err_km": 1600.117306496825,
+    "err_over_radius": 0.012305959140218656,
+    "angle_deg": 0.6925689637846486
+   },
+   {
+    "id": 705,
+    "name": "Miranda",
+    "jd": 2461552.5,
+    "err_km": 965.1436789002963,
+    "err_over_radius": 0.007432509404231168,
+    "angle_deg": 0.4257104794305965
+   },
+   {
+    "id": 801,
+    "name": "Triton",
+    "jd": 2461006.5,
+    "err_km": 950.343309159981,
+    "err_over_radius": 0.0026790880050843843,
+    "angle_deg": 0.153023892961388
+   },
+   {
+    "id": 801,
+    "name": "Triton",
+    "jd": 2461552.5,
+    "err_km": 790.5036833048694,
+    "err_over_radius": 0.0022283423120854754,
+    "angle_deg": 0.12740648384152012
+   },
+   {
+    "id": 802,
+    "name": "Nereid",
+    "jd": 2461006.5,
+    "err_km": 1370.393466564087,
+    "err_over_radius": 0.00025649672274922336,
+    "angle_deg": 0.00229541105637292
+   },
+   {
+    "id": 802,
+    "name": "Nereid",
+    "jd": 2461552.5,
+    "err_km": 15031.458983847304,
+    "err_over_radius": 0.0016143656306321817,
+    "angle_deg": 0.09249621486778593
+   },
+   {
+    "id": 901,
+    "name": "Charon",
+    "jd": 2461006.5,
+    "err_km": 4.218360730850572,
+    "err_over_radius": 0.00021526459638117457,
+    "angle_deg": 0.0051422805867539015
+   },
+   {
+    "id": 901,
+    "name": "Charon",
+    "jd": 2461552.5,
+    "err_km": 11.652821433283743,
+    "err_over_radius": 0.0005946818631209816,
+    "angle_deg": 0.030843267627711498
+   },
+   {
+    "id": 903,
+    "name": "Hydra",
+    "jd": 2461006.5,
+    "err_km": 1112.000262492409,
+    "err_over_radius": 0.017183886626833463,
+    "angle_deg": 0.25308772275498587
+   },
+   {
+    "id": 903,
+    "name": "Hydra",
+    "jd": 2461552.5,
+    "err_km": 514.893715721194,
+    "err_over_radius": 0.007994024744145161,
+    "angle_deg": 0.3729016672030271
+   },
+   {
+    "id": 65067,
+    "name": "S2004_S_31",
+    "jd": 2461006.5,
+    "err_km": 189994.58650373144,
+    "err_over_radius": 0.009366322736387054,
+    "angle_deg": 0.4736238644068928
+   },
+   {
+    "id": 65067,
+    "name": "S2004_S_31",
+    "jd": 2461552.5,
+    "err_km": 222333.0168420597,
+    "err_over_radius": 0.011367709687963627,
+    "angle_deg": 0.6267056245972237
+   }
+  ],
+  "angle_deg": {
+   "median": 0.2352342258212891,
+   "p95": 0.6075401870099032,
+   "max": 0.6925689637846486
+  },
+  "err_over_radius": {
+   "median": 0.0047970504448146545,
+   "p95": 0.01645219750384123,
+   "max": 0.018215430045167444
+  }
+ },
+ "limitations": [
+  "Two epochs per moon only; see P2-MOON-NEW for independent epochs."
+ ],
+ "notes": [],
+ "label": "baseline"
+}

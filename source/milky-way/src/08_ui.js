@@ -194,9 +194,9 @@ document.getElementById('infoBtn').onclick = () => { sheet.classList.add('open')
 document.getElementById('sheetIn').innerHTML = /*__SHEET__*/'';
 function drawRC() {
   const c = document.getElementById('rc'); if (!c) return; const r = c.getBoundingClientRect(), d = devicePixelRatio || 1; c.width = r.width * d; c.height = r.height * d;
-  const x = c.getContext('2d'); x.scale(d, d); const w = r.width, h = r.height, L = 38, Bt = 24, X = (R) => L + (w - L - 10) * R / 25, Y = (v) => h - Bt - (h - Bt - 10) * v / 300;
+  const x = c.getContext('2d'); x.scale(d, d); const w = r.width, h = r.height, L = 38, Bt = 24, X = (R) => L + (w - L - 10) * R / 25, Y = (v) => h - Bt - (h - Bt - 10) * (v + 50) / 350;   // -50..300 km/s: a gas disc's pull is outward (negative) inside its ring
   x.fillStyle = '#9aa3b2'; x.font = '11px IBM Plex Mono, monospace'; x.strokeStyle = 'rgba(255,255,255,.08)';
-  for (let v = 0; v <= 300; v += 50) { x.beginPath(); x.moveTo(L, Y(v)); x.lineTo(w - 10, Y(v)); x.stroke(); x.fillText(v, 4, Y(v) + 4); }
+  for (let v = -50; v <= 300; v += 50) { x.strokeStyle = v ? 'rgba(255,255,255,.08)' : 'rgba(255,255,255,.3)'; x.beginPath(); x.moveTo(L, Y(v)); x.lineTo(w - 10, Y(v)); x.stroke(); x.fillText(v, 4, Y(v) + 4); }
   for (let R = 0; R <= 25; R += 5) x.fillText(R + ' kpc', X(R) - 10, h - 6);
   const parts = [['thin', '#ffd59a'], ['thick', '#e8a868'], ['bulge', '#ff9a6b'], ['halo', '#8fa8ff'], ['HI', '#7fd6c0'], ['H2', '#4fb39a']];
   const R = TB.R;

@@ -93,6 +93,8 @@ for Op, nm in ((39.0, 'bar (Portail et al. 2017)'), (28.2, 'spiral (Dias et al. 
     ilr = Rt[np.argmin(np.abs(Om - kap / 2 - Op)[Rt > 0.3]) + np.sum(Rt <= 0.3)]
     print('%s Omega_p = %.1f: corotation %.2f kpc, OLR %.2f kpc, ILR ~%.2f kpc' % (nm, Op, cr, olr, ilr))
 tab = dict(R=Rt[::5].round(4).tolist(), vc=vc[::5].round(3).tolist(), Om=Om[::5].round(4).tolist(), kap=kap[::5].round(4).tolist(), nu=nu[::5].round(4).tolist(),
-           parts={k: np.sqrt(np.maximum(v, 0))[::5].round(2).tolist() for k, v in vc2.items()})
+           # each component's circular-speed contribution keeps its sign: sign(v_c^2) sqrt|v_c^2| (a gas disc with a central
+           # hole pulls outward inside its ring, v_c^2 < 0); the total is sqrt(sum of signed v_c^2), never sqrt(sum of squares)
+           parts={k: (np.sign(v) * np.sqrt(np.abs(v)))[::5].round(2).tolist() for k, v in vc2.items()}, parts_signed=True)
 json.dump(dict(params=P, units='kpc, km/s, km/s/kpc', table=tab, checks=dict(vc_R0=at(vc, R0), A=A, B=B, nu_R0=at(nu, R0))), open('/home/claude/galaxy/model.json', 'w'))
 print('table points', len(tab['R']))

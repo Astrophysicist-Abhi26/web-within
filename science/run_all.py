@@ -1,0 +1,10 @@
+"""Run every scientific check and rebuild the registers.   python3 science/run_all.py
+Data are looked for under $COSMIC_WEB (default: the folder that contains this repository), then the build workspace.
+Set RUN_LABEL=baseline to tag runs on Build 17 inputs."""
+import pathlib, subprocess, sys
+S = pathlib.Path(__file__).resolve().parent
+for c in ['cf4_basins.py', 'cf4_flows.py', 'mw_frequencies.py', 'moon_drift.py', 'retina_mapping.py', 'neuron_provenance.py']:
+    print('==', c, flush=True)
+    r = subprocess.run([sys.executable, c], cwd=S / 'checks')
+    if r.returncode: print('check crashed:', c, 'exit', r.returncode)
+subprocess.run([sys.executable, 'make_register.py'], cwd=S)
