@@ -44,11 +44,15 @@ table now keeps the sign and the rotation-curve plot shows −50 to 300 km/s.
 
 **Found, open.**
 - At the Sun the model's rotation curve is flat (dv/dR = 0.00 km/s/kpc), while measurements show a gentle decline
-  (−1.7 ± 0.1 km/s/kpc, Eilers et al. 2019). Its Oort constants are A = 14.20 and B = −14.20 km/s/kpc, 2.7σ and 5.8σ
-  from Bovy (2017)'s 15.3 ± 0.4 and −11.9 ± 0.4; v_c(R0) = 233.2 km/s against 229.0 ± 0.2. Refit, or label the model.
+  (−1.7 ± 0.1 stat ± 0.46 syst km/s/kpc, Eilers et al. 2019; −1.83 ± 0.02 ± 0.07, Zhou et al. 2023). Its Oort
+  constants are A = 14.20 and B = −14.20 km/s/kpc, 2.7σ and 5.8σ from Bovy (2017)'s 15.3 ± 0.4 and −11.9 ± 0.4
+  (Horta et al. 2026 find B = −11.9 as well). The slope and B are the real tensions. v_c(R0) = 233.2 km/s is not one:
+  it lies inside the 2-5% systematic uncertainty Eilers et al. give for their 229.0 km/s and matches Zhou et al.'s
+  234.0 ± 1.4 km/s. (An earlier draft of this note compared it with the statistical error alone; corrected.) Refit, or
+  label the model.
 - Three different distances of the Sun from the Galactic centre are in use: 8.21 kpc (mass model), 8.15 kpc (map,
   particles and The Web Within's World 4) and 8.277 kpc (S-star orbits, GRAVITY 2022). Proposal: one declared value,
-  GRAVITY's 8.277 ± 0.009 kpc, everywhere.
+  GRAVITY's 8.277 ± 0.009 (stat) kpc, systematic about ±0.03 kpc, everywhere.
 
 ## World 6: moons
 
@@ -59,7 +63,9 @@ median orbital-phase error 0.24°, worst 0.69° (Miranda). The large kilometre e
 of the scene, downloaded on the Mac by `get_everything.sh`). Inside the scene window every moon is within 0.8° of
 Horizons except Enceladus, up to 1.8°, more than its own error over decades: cause not yet found. Over decades the
 mean-element orbits drift: Mimas by up to 64° (in 2000), Himalia 53°, S/2004 S 31 14°, Phobos 12°, Triton 7°,
-Hydra 5°; Titan, Iapetus, Charon and Nereid stay within 1.3° for the whole 40 years. The engine runs time at up to a
+Hydra 5°; Titan, Iapetus, Charon and Nereid stay within 1.3° for the whole 40 years. Mimas's drift is what one
+expects from the libration of its longitude in the Mimas-Tethys resonance (period 70.6 years, amplitude 43.6°;
+Noyelles et al. 2011, arXiv:1109.4867), which fixed mean elements cannot follow: a likely cause, not yet tested. The engine runs time at up to a
 year per second in either direction with no warning, so those errors are about 25 seconds away from the opening view.
 No tolerance was declared in advance, so the verdict is INFO.
 
