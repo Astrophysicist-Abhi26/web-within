@@ -1,27 +1,27 @@
 {
  "W2-02": {
-  "state": "IN PROGRESS",
-  "note": "surfaces reproduce and are closed, but the Gaussian filter drops outlying basin fragments (Laniakea's envelope holds 10% less volume than its watershed voxels) and the flow-line selection hides 25% of seeds whose lines leave their basin (89% for Apus); how to show this is a decision for review"
+  "state": "IN PROGRESS (decided D1)",
+  "note": "surfaces reproduce and are closed, but the Gaussian filter drops outlying basin fragments (Laniakea's envelope holds 10% less volume than its watershed voxels) and the flow-line selection hides 25% of seeds whose lines leave their basin (89% for Apus); how to show this is a decision for review. D1 (3 Dec): show all 4,586 lines; the 1,149 that end in another basin drawn grey and labelled"
  },
  "W4-02": {
-  "state": "IN PROGRESS",
-  "note": "numerics verified to 0.11%; the model's rotation curve is flat at R0 (Oort B -14.2 vs -11.9 +- 0.4 km/s/kpc measured): refit or label"
+  "state": "IN PROGRESS (decided D2: refit)",
+  "note": "numerics verified to 0.11%; the model's rotation curve is flat at R0 (Oort B -14.2 vs -11.9 +- 0.4 km/s/kpc measured): refit or label. D2 (3 Dec): refit the halo with R0 = 8.277 kpc to v_c(R0) and the 5-25 kpc slope; targets in prereg/W4-02_refit.json"
  },
  "NUM-01": {
-  "state": "OPEN",
-  "note": "three values of R0 in use: 8.21 kpc (mass model), 8.15 (map, particles, The Web Within), 8.277 (S-star orbits)"
+  "state": "IN PROGRESS (decided D3)",
+  "note": "three values of R0 were in use (8.21 mass model, 8.15 map/particles/The Web Within, 8.277 S-stars) and ESA's map puts the Sun at 8.2; two solar motions (Schoenrich in the Milky Way engine, (10.6, 246.7, 7.6) in the Local Group orbits). D3 (3 Dec): R0 = 8.277 kpc everywhere from one constants file"
  },
  "W6-01": {
   "state": "IN PROGRESS",
   "note": "portable check (checks/moon_drift.py) against 288 Horizons vectors (24 + 264 independent epochs, TDB, J2000 ecliptic, geometric, planet-centred); the engine clock (UTC from Date.now) to TDB conversion and light-time are still to be specified"
  },
  "W6-02": {
-  "state": "OPEN",
-  "note": "moons measured 2000-2040: within the scene window all < 0.8 deg except Enceladus (1.8 deg); over decades Mimas drifts to 64 deg, Himalia 53, S/2004 S 31 14, Phobos 12, Triton 7, Hydra 5. The UI lets users travel up to a year per second with no warning. Planets, comets and asteroids not yet sampled."
+  "state": "IN PROGRESS (decided D4)",
+  "note": "tolerance (5.7e-4 a, one pixel at orbit framing; 0.033 deg of phase) and valid window 2000-2050 TDB fixed in prereg/W6-02_moons.json before the new method; 35 tier-1 moons to be fitted to Horizons; outside the window positions are labelled extrapolated. Mean-element results so far: within the scene window all < 0.8 deg except Enceladus (1.8 deg); Mimas 64 deg by 2000. Waiting for the Horizons fit and validation downloads. (Moved here from \"W6-03\", which is the texture-registration task.)"
  },
  "BIO-01": {
-  "state": "FIXED - awaiting review",
-  "note": "every drawn cell now carries its NeuroMorpho.Org id, name, archive, scale and mirroring (w12_ctx.json cellSource); rendered data unchanged"
+  "state": "DONE (reviewed by Abhishek, D5, 3 Dec 2026)",
+  "note": "every drawn cell carries its NeuroMorpho.Org id, name, archive, scale and mirroring; the four passages about synapses describe cited studies and are approved as is"
  },
  "BIO-02": {
   "state": "IN PROGRESS",
@@ -31,8 +31,8 @@
   "state": "DONE (INFO)",
   "note": "both parts run; no tolerance was declared in advance, so the verdict is INFO; tolerance and valid interval are a decision for Abhishek (see W6-03)"
  },
- "W6-03": {
-  "state": "OPEN",
-  "note": "found by P2-MOON-NEW, 3 Dec 2026"
+ "NOV-02": {
+  "state": "APPROVED (D6, 3 Dec 2026)",
+  "note": "pilot B approved with pass marks: >= 25% lower error than the best baseline at held-out photometers; 68% and 95% interval coverage within 5 points of nominal; pre-registration in pilot_B/PREREGISTRATION.md"
  }
 }

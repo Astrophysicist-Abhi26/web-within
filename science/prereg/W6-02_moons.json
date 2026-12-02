@@ -1,0 +1,29 @@
+{
+ "task": "W6-02 (with W6-01 for time scales and frames)",
+ "decision": "D4, 3 Dec 2026 (science/DECISIONS.md)",
+ "written_utc": "2026-12-02T21:25Z",
+ "status": "frozen: written before the new ephemeris method exists; the existing mean-element results (P2-MOON-24, P2-MOON-NEW) were already known when this tolerance was chosen, so they are not a test of it",
+ "quantity": "3-D position of a moon relative to its planet's centre at a given TDB instant, geometric (no light time), J2000 ecliptic, compared with JPL Horizons",
+ "tolerance": {
+  "limit_km": "5.7e-4 x a, with a the moon's semi-major axis",
+  "meaning": "one pixel on a 3840-pixel-wide view that frames the whole orbit (2.2 a across); equivalently 0.033 degrees of orbital phase",
+  "examples_km": {"Moon": 219, "Io": 240, "Mimas": 106, "Titan": 695, "Miranda": 74, "Triton": 202, "Charon": 11, "Hydra": 37},
+  "why": "the largest error a viewer cannot see at any framing that shows both planet and orbit. For 19 of the 23 moons with radius >= 100 km it is also below the moon's own radius, so their shadows and transits land within the moon's size; for the four distant ones (Hyperion, Iapetus, Phoebe, Nereid) it is larger than the radius (844, 2030, 7370 and 3143 km against 135, 734, 106 and 170 km), which matters little because they rarely cross their planet's disc"
+ },
+ "valid_window": "2000-01-01 00:00 to 2050-12-31 24:00 TDB",
+ "outside_window": "the page labels moon positions as extrapolated from mean orbital elements",
+ "moons_covered": {
+  "tier_1": "35 moons with mean radius >= 50 km or already in the moon checks: Moon, Phobos, Io, Europa, Ganymede, Callisto, Amalthea, Himalia, Mimas, Enceladus, Tethys, Dione, Rhea, Titan, Hyperion, Iapetus, Phoebe, Janus, Epimetheus, S/2004 S 31, Ariel, Umbriel, Titania, Oberon, Miranda, Puck, Portia, Triton, Despina, Galatea, Larissa, Proteus, Nereid, Charon, Hydra",
+  "tier_2": "the other 426 moons keep their mean elements and are labelled 'mean elements, not validated'",
+  "note": "the Moon and the Galilean moons come from Astronomy Engine's own theories (ELP, L1.2); they are tested against Horizons too, which is an independent comparison"
+ },
+ "method_inside_window": "piecewise polynomial (Chebyshev) fits to Horizons planet-centred vectors, or osculating elements interpolated on a grid, whichever meets the size budget; segment length and degree chosen per moon so the error at points between the fitting nodes is below 10% of the tolerance. Fit data and validation data are separate downloads.",
+ "validation": {
+  "epochs": "200 per tier-1 moon drawn uniformly in the window with numpy.random.default_rng(20261203), plus the 264 existing epochs of horizons_validation/; downloaded separately and never used in fitting",
+  "metrics": "max, median and 95th-percentile position error, in km and as a fraction of the tolerance",
+  "verdict": "PASS if every tier-1 moon's maximum error over its validation epochs is below its tolerance; otherwise FAIL for that moon",
+  "baseline": "the Build 17 engine (mean elements) on the same epochs, expected to fail; recorded, not hidden"
+ },
+ "time_scales": "the page clock is UTC (JavaScript Date). TDB = UTC + (TAI - UTC) + 32.184 s + periodic terms below 1.7 ms; TAI - UTC = 37 s since 2017-01-01, with the IERS leap-second table for earlier dates. Ignoring the 69 s would move Mimas by about 1,000 km, ten times its tolerance, so the conversion is part of the test.",
+ "known_issue_found_while_writing": "data/moons.json lists Puck (715) twice"
+}

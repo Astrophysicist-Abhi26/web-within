@@ -1,0 +1,48 @@
+{
+ "task": "W4-02",
+ "decision": "D2, 3 Dec 2026 (science/DECISIONS.md)",
+ "written_utc": "2026-12-02T21:25Z",
+ "status": "frozen: written and committed before the fit was run; any later change is a new file",
+ "model": "McMillan (2017, MNRAS 465, 76) best-fitting components as published (Table 3): flattened bulge, thin and thick exponential stellar discs, HI and H2 discs with central holes; the NFW halo is refitted. Computed by physics.py (Hankel transforms for the discs, Binney & Tremaine 2008 eqs. 2.170-2.171; eq. 2.132 for the bulge; NFW analytic).",
+ "free_parameters": {
+  "halo.rho0": "Msun/kpc^3, bounds [1e6, 1e8]",
+  "halo.rh": "kpc, bounds [4, 60]"
+ },
+ "fixed": {
+  "R0_kpc": 8.277,
+  "R0_source": "GRAVITY Collaboration 2022, A&A 657, L12: 8277 +- 9 (stat) +- 33 (sys) pc",
+  "baryons": "McMillan 2017 Table 3, unchanged"
+ },
+ "fit_to": ["T1", "T2"],
+ "objective": "chi^2 = ((v_c(R0) - 239.31) / 2.32)^2 + ((slope - (-1.83)) / 0.073)^2, minimised over the two free parameters",
+ "targets": {
+  "T1": {
+   "quantity": "v_c(R0), km/s",
+   "value": 239.31, "sigma": 2.32,
+   "pass": "|model - value| <= 2 sigma",
+   "derivation": "Sgr A*'s apparent proper motion along the Galactic plane, -6.411 +- 0.008 mas/yr (Reid & Brunthaler 2020, ApJ 892, 39), gives Omega_sun = 4.74047 x 6.411 = 30.391 km/s/kpc; times R0 = 251.55 km/s; minus the Sun's peculiar azimuthal velocity V_sun = 12.24 +- 0.47 (stat) +- 2 (sys) km/s (Schoenrich, Binney & Dehnen 2010) = 239.31 km/s. sigma combines the proper motion (0.31), R0 (1.04) and V_sun (2.05). Assumes Sgr A* is at rest at the Galaxy's dynamical centre (its residual motion is < 1 km/s, Reid & Brunthaler 2020)."
+  },
+  "T2": {
+   "quantity": "slope of a straight line fitted to the model's v_c(R) over 5 <= R <= 25 kpc (as the measurements are defined), km/s/kpc",
+   "value": -1.83, "sigma": 0.073,
+   "pass": "within 2 sigma of Zhou et al. 2023 (ApJ 946, 73: -1.83 +- 0.02 stat +- 0.07 sys) AND within 2 sigma of Eilers et al. 2019 (ApJ 871, 120: -1.7 +- 0.1 stat +- 0.46 sys)",
+   "note": "the fit uses Zhou's value; Eilers' is a second, weaker test"
+  },
+  "T3": {
+   "quantity": "Oort A at R0 (local), km/s/kpc", "value": 15.3, "sigma": 0.4,
+   "source": "Bovy 2017, MNRAS 468, L63 (Gaia DR1)", "pass": "within 2 sigma", "role": "prediction, not fitted"
+  },
+  "T4": {
+   "quantity": "Oort B at R0 (local), km/s/kpc", "value": -11.9, "sigma": 0.4,
+   "source": "Bovy 2017 (also Horta et al. 2026)", "pass": "within 2 sigma", "role": "prediction, not fitted"
+  }
+ },
+ "info_only": [
+  "v_c(R0) of Eilers et al. 2019: 229.0 +- 0.2 km/s, systematic 2-5% (their R0 = 8.122 kpc)",
+  "v_c(R0) of Zhou et al. 2023: 234.04 +- 0.08 (stat) +- 1.36 (sys) km/s",
+  "local surface density within |z| < 1.1 kpc: Bovy & Rix 2013, 68 +- 4 Msun/pc^2 (at R = 8 kpc)",
+  "local dark-matter density: Eilers et al. 2019, 0.30 +- 0.03 GeV/cm^3; Zhou et al. 2023, 0.39 +- 0.03 GeV/cm^3",
+  "the model before the refit (R0 = 8.21 kpc): v_c 233.1, slope at R0 0.00, A = 14.20, B = -14.20"
+ ],
+ "expectation_written_before_the_fit": "If T1 and T2 are met, an axisymmetric model has Omega0 = v_c/R0 = 28.91 km/s/kpc, A = (Omega0 - dv/dR)/2 = 15.4 and B = -(Omega0 + dv/dR)/2 = -13.5 km/s/kpc (taking the local slope equal to the 5-25 kpc slope). T3 should then pass and T4 should fail by about 4 sigma. B = -11.9 with this slope would need v_c(R0) = (2 x 11.9 + 1.83) x 8.277 = 212 km/s, 27 km/s below T1 and below every determination listed above. Bovy (2017) also measured non-zero C = -3.2 +- 0.4 and K = -3.3 +- 0.6 km/s/kpc, terms that vanish in an axisymmetric Galaxy, so the local B need not equal the axisymmetric one. If T4 fails, the model is labelled with the deviation and its likely cause; it is not tuned toward B at the expense of T1 and T2."
+}
