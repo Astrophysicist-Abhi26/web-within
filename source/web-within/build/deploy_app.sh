@@ -1,7 +1,7 @@
 #!/bin/bash
 # Rebuild the standalone app from the page build and publish it on GitHub Pages:
 #   https://astrophysicist-abhi26.github.io/web-within/   (repo Astrophysicist-Abhi26/web-within, branch main, root)
-# Usage: build/deploy_app.sh "what changed"
+# Usage: build/deploy_app.sh "what changed"   (also refreshes source/: the build code, dataset list and reading list)
 # Installed copies update themselves: the page is fetched network-first, and the service worker re-downloads only the
 # data files whose content hash changed.
 set -euo pipefail
@@ -13,6 +13,7 @@ BASE_URL=https://astrophysicist-abhi26.github.io/web-within/ python3 build/app5.
 cd /home/claude/web-within
 find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
 cp -a /home/claude/zoom/app/. .
+/home/claude/zoom/build/source_snapshot.sh /home/claude/web-within/source
 git add -A
 if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
 git commit -q -F - << EOF
