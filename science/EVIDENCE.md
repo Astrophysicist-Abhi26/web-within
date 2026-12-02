@@ -181,6 +181,13 @@ acceptance criterion declared yet; BLOCKED = could not run (missing input). `bas
   Limitation: Whether each text passage is appropriate is a human judgement; they are listed, not scored.  
   Limitation: Cells are reused, rescaled and mirrored; they are not one person's cortex and no connectivity is modelled.  
 
+## P2-PILOTB-FREEZE
+- **PASS** · 2026-12-02 22:13 UTC · research · tasks NOV-02, W4-02, W6-02 · `evidence/P2-PILOTB-FREEZE/20261202T221341_research.json`  
+  3 pre-registrations hashed; none changed since first frozen  
+  Tolerance: a frozen file keeps its first hash, or lists a dated amendment  
+  Commit: `914c092ced448e9a859356ae647ea5eb549b4aa8` · command: `python3 prereg_freeze.py`  
+  Limitation: A hash proves the text did not change after this commit; it cannot prove what was looked at before it.  
+
 ## P2-R0
 - **FAIL** · 2026-12-02 21:51 UTC · research · tasks NUM-01, W4-02, W3-01 · `evidence/P2-R0/20261202T215145_research.json`  
   R0 = 8.277 kpc in 11 consumers; all agree; source scan of 56 files: 4 documented exceptions, 4 undocumented  

@@ -94,6 +94,24 @@ vessel growth by space colonisation). No outside data files; the results are `we
 | 183 human neuron and astrocyte reconstructions (689 cells drawn) | [NeuroMorpho.Org](https://neuromorpho.org) release 8.8; Allen Cell Types | CC BY | `data/12_neurons/neuromorpho_v1/` | here |
 | Other neuron datasets looked at (Blue Brain open data, ModelDB 195667 and 238347, brain atlases) | as in each folder's README | per source | `data/12_neurons/downloads/` | here |
 
+## Pilot B · What can a stargazer see? (decision D6)
+Pre-registration: `web-within/science/pilot_B/PREREGISTRATION.md`. `get_everything.sh` fetches the Globe at Night files;
+`get_pilot_b.sh` fetches the TESS-W network files and, once a NASA Earthdata download token is saved in `~/.earthdata_token`,
+the VIIRS Black Marble tiles that hold a station.
+
+| Dataset | Source | Licence | Here | Status |
+|---|---|---|---|---|
+| Globe at Night naked-eye reports, 2006-2025 (yearly CSV) | [globeatnight.org](https://globeatnight.org/maps.php) (NOIRLab) | open, with attribution | `data/pilot_B/globe_at_night/` | to download |
+| TESS-W photometer network, monthly files (zenith brightness, sky and ambient temperature) | STARS4ALL community on [Zenodo](https://zenodo.org); [GUAIX](https://guaix.fis.ucm.es/tess/) | CC BY 4.0 | `data/pilot_B/tess_w/` | to download |
+| VIIRS Black Marble VNP46A4 (yearly) and VNP46A3 (monthly), tiles holding a station | [NASA LAADS DAAC](https://ladsweb.modaps.eosdis.nasa.gov) | NASA open data (Earthdata token) | `data/pilot_B/viirs/` | needs a token |
+| GaN-MN (SQM-LE) monthly files | [globeatnight.org/gan-mn](https://globeatnight.org/gan-mn) | open, with attribution | - | to add (secondary check) |
+| Aerosol optical depth (MERRA-2 or CAMS) | NASA GES DISC or Copernicus | open (account) | - | to add in week 2 |
+
+## World 6 · Moon ephemerides for W6-02 (decision D4)
+187 JPL Horizons requests (about 1.5 GB of text): vectors of 35 moons from 2000 to 2050 TDB at a step of 1/24 of each
+orbit, for fitting, and 200 random validation epochs per moon (seed 20261203), in `data/06_solar_system/horizons_fit/` and
+`horizons_validation_w602/`. Tolerance and window: `web-within/science/prereg/W6-02_moons.json`.
+
 ## Papers
 The books and reports we worked from are in `papers/`; `papers/READING_LIST.md` lists every paper the worlds cite, with
 links. `get_everything.sh` also downloads a first set of them from arXiv into `papers/arxiv/`.

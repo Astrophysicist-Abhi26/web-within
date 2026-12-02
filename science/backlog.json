@@ -397,5 +397,103 @@
   "area": "World 4 Milky Way",
   "action": "Port test/extinction.js to the shipped dust shader (src/02_glsl.js dustRho, ESA's map) or delete it.",
   "accept": "A_V per kpc of the shipped model compared with 0.7-1.0 mag/kpc (Lynga 1982) and Gaia-based 3-D dust maps."
+ },
+ {
+  "id": "SUN-05",
+  "p": "P1",
+  "area": "World 6 Sun",
+  "action": "Surface layer: HMI continuum of the chosen date with Neckel & Labs (1994) limb darkening; granulation from MURaM or Bifrost intensity, tiled statistically and labelled simulated.",
+  "accept": "Limb darkening at several wavelengths, granule size and contrast at matched resolution, sunspot areas against HMI; thresholds pre-registered (plans/SUN_PLAN.md)."
+ },
+ {
+  "id": "SUN-06",
+  "p": "P1",
+  "area": "World 6 Sun",
+  "action": "Coronal field with POT3D on HipFT surface maps (age map shown); replace the archived pfsspy with sunkit-magex for the cross-check.",
+  "accept": "POT3D vs sunkit-magex on the same map (field, divergence, flux balance); open field vs AIA 193 coronal holes (overlap)."
+ },
+ {
+  "id": "SUN-07",
+  "p": "P2",
+  "area": "World 6 Sun",
+  "action": "One MAS thermodynamic MHD rotation on the cluster; synthetic EUV and white light from any view.",
+  "accept": "Synthetic vs observed AIA at the same times; white light vs the 8 Apr 2024 and 12 Aug 2026 eclipses and K-Cor; vs PSI's published run; PSI licence settled before any derived image is shown."
+ },
+ {
+  "id": "SUN-08",
+  "p": "P1",
+  "area": "World 6 Sun",
+  "action": "Observed-vs-modelled page: the same moment shown as observed (HMI, AIA, SUIT) and as modelled, every layer labelled.",
+  "accept": "Each pixel layer traced to its source; no enhancement beyond the data; reviewed by Abhishek."
+ },
+ {
+  "id": "BH-01",
+  "p": "P1",
+  "area": "World 4 Sgr A*",
+  "action": "ipole images at 230 GHz of the Illinois v3 KHARMA MAD +0.94 (i = 150 and 30 deg) and +0.5 runs, R_high = 160, as a time series; blurred to EHT resolution beside the EHT image.",
+  "accept": "Reproduce the library's published images; 230 GHz flux and sigma/mu against 2017 light curves; computable Paper V constraints; GYOTO cross-check (plans/SGRA_PLAN.md)."
+ },
+ {
+  "id": "BH-02",
+  "p": "P2",
+  "area": "World 4 Sgr A*",
+  "action": "Real-time Kerr ray tracer in the browser through a time-averaged emissivity from the same run.",
+  "accept": "Pixel comparison with ipole at 20 views: ring diameter within 1%; correlation threshold pre-registered."
+ },
+ {
+  "id": "BH-03",
+  "p": "P2",
+  "area": "World 4 Sgr A*",
+  "action": "Near-infrared hot spot on the GRAVITY-measured orbit (about 9 r_g, about 1 h, clockwise).",
+  "accept": "Centroid track and polarization loop against GRAVITY 2018 and 2023 within their errors."
+ },
+ {
+  "id": "BH-04",
+  "p": "P2",
+  "area": "World 4 Sgr A*",
+  "action": "Lensing of the background stars and gas by the hole from the same geodesics (photon ring, shadow).",
+  "accept": "Analytic Kerr checks of W4-04; no image-space distortion tricks."
+ },
+ {
+  "id": "FEAT-01",
+  "p": "P3",
+  "area": "All worlds",
+  "action": "CMB sphere (Planck maps, HEALPix) with an on/off button: raw, dipole removed, Galaxy masked.",
+  "accept": "Orientation tested on the dipole direction; observed label; data credit (plans/NEW_FEATURES.md)."
+ },
+ {
+  "id": "FEAT-02",
+  "p": "P3",
+  "area": "New feature",
+  "action": "Gravitational waves: GWOSC strain of a chosen event as curve and sound; SXS merger; test masses on Earth with a stated magnification.",
+  "accept": "Waveform and strain reproduce GWOSC files; every scaled quantity labelled with its factor."
+ },
+ {
+  "id": "FEAT-03",
+  "p": "P3",
+  "area": "Worlds 2-6",
+  "action": "Gravitational lensing at four scales: the Sun (1.75 arcsec), OGLE-2011-BLG-0462, Sgr A*, ESO 325-G004.",
+  "accept": "Each case against its published measurement."
+ },
+ {
+  "id": "FEAT-04",
+  "p": "P3",
+  "area": "Interface",
+  "action": "Playable controls and 'what am I seeing' cards for every new layer.",
+  "accept": "Every button names its data and label; user test (E-E) after building."
+ },
+ {
+  "id": "P2-CMB-DIPOLE",
+  "p": "P1",
+  "area": "Worlds 2-5 frame",
+  "action": "Predict the Sun's velocity relative to the CMB from the frame constants and the CF4 Local Group velocity; compare with Planck's dipole (3362.08 +- 0.99 uK, l = 264.021, b = 48.253).",
+  "accept": "Direction and speed within tolerances fixed before the comparison; can run now."
+ },
+ {
+  "id": "DATA-04",
+  "p": "P1",
+  "area": "Pilot B",
+  "action": "Download and checksum Globe at Night, TESS-W and VIIRS for pilot B; split by the pre-registered rule; seal T1.",
+  "accept": "Hashes in P2-PILOTB-DATA; T1 sealed before any fit."
  }
 ]

@@ -32,8 +32,8 @@
   "note": "both parts run; no tolerance was declared in advance, so the verdict is INFO; tolerance and valid interval are a decision for Abhishek (see W6-03)"
  },
  "NOV-02": {
-  "state": "APPROVED (D6, 3 Dec 2026)",
-  "note": "pilot B approved with pass marks: >= 25% lower error than the best baseline at held-out photometers; 68% and 95% interval coverage within 5 points of nominal; pre-registration in pilot_B/PREREGISTRATION.md"
+  "state": "APPROVED (D6); pre-registration frozen",
+  "note": "pilot_B/PREREGISTRATION.md frozen at commit 914c092 (P2-PILOTB-FREEZE records its SHA-256); literature matrix of 41 sources (pilot_B/LITERATURE_MATRIX.md; all read at summary level so far; the baselines and Buhler et al. 2025 to be read in full in week 1); download scripts ready (Globe at Night in datasets.tsv; TESS-W and VIIRS in get_pilot_b.sh, VIIRS needs an Earthdata token)."
  },
  "W3-01": {
   "state": "OPEN (finding 3 Dec)",
@@ -46,5 +46,57 @@
  "MW-TEST-01": {
   "state": "OPEN",
   "note": "source/milky-way/test/extinction.js tests the v1 analytic engine (src/main.js), not the shipped shader; marked STALE; port or delete."
+ },
+ "SUN-05": {
+  "state": "PLANNED (rule 7: after the foundations)",
+  "note": "plans/SUN_PLAN.md"
+ },
+ "SUN-06": {
+  "state": "PLANNED (rule 7: after the foundations)",
+  "note": "plans/SUN_PLAN.md"
+ },
+ "SUN-07": {
+  "state": "PLANNED (rule 7: after the foundations)",
+  "note": "plans/SUN_PLAN.md"
+ },
+ "SUN-08": {
+  "state": "PLANNED (rule 7: after the foundations)",
+  "note": "plans/SUN_PLAN.md"
+ },
+ "BH-01": {
+  "state": "PLANNED (rule 7: after the foundations)",
+  "note": "plans/SGRA_PLAN.md"
+ },
+ "BH-02": {
+  "state": "PLANNED (rule 7: after the foundations)",
+  "note": "plans/SGRA_PLAN.md"
+ },
+ "BH-03": {
+  "state": "PLANNED (rule 7: after the foundations)",
+  "note": "plans/SGRA_PLAN.md"
+ },
+ "BH-04": {
+  "state": "PLANNED (rule 7: after the foundations)",
+  "note": "plans/SGRA_PLAN.md"
+ },
+ "FEAT-01": {
+  "state": "PROPOSED (rule 7: after the foundations)",
+  "note": "plans/NEW_FEATURES.md"
+ },
+ "FEAT-02": {
+  "state": "PROPOSED (rule 7: after the foundations)",
+  "note": "plans/NEW_FEATURES.md"
+ },
+ "FEAT-03": {
+  "state": "PROPOSED (rule 7: after the foundations)",
+  "note": "plans/NEW_FEATURES.md"
+ },
+ "FEAT-04": {
+  "state": "PROPOSED (rule 7: after the foundations)",
+  "note": "plans/NEW_FEATURES.md"
+ },
+ "P2-CMB-DIPOLE": {
+  "state": "PLANNED",
+  "note": "a check of our own frame against Planck's dipole; can run before any new feature"
  }
 }

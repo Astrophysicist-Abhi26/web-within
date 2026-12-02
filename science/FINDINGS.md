@@ -133,8 +133,8 @@ requests for 35 moons (about 1.5 GB) are in the download list. Until the fits re
 page's credits state the measured accuracy. Puck appears twice in the moon list with different elements and is drawn
 twice; the Horizons comparison will decide which entry is right.
 
-**World 12 (D5)** is approved as it stands. **Pilot B (D6)** is approved with its pass marks; its pre-registration
-is `pilot_B/PREREGISTRATION.md`.
+**World 12 (D5)** is approved as it stands. **Pilot B (D6)** is approved with its pass marks; its pre-registration,
+`pilot_B/PREREGISTRATION.md`, was frozen at commit 914c092 before any data were fitted (check P2-PILOTB-FREEZE).
 
 **Found while doing this.**
 - World 3's orbit potential gives v_c(R0) = 232.6 km/s, the refitted mass model 239.3 (new task W3-04).
