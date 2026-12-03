@@ -1,0 +1,109 @@
+{
+ "check": "W4-05-PHONE",
+ "tasks": [
+  "W4-05"
+ ],
+ "verdict": "INFO",
+ "summary": "the reported phone view reproduced (build 0242b68) and the fixed page rendered in five views; no page errors or NaN",
+ "date_utc": "2026-12-03 21:30",
+ "commit": "0242b68e8b743f32877e7653f92184dd7c99340e (with uncommitted changes)",
+ "command": "python3 bh_phone.py",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1157-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/home/claude/web-within/source/sgra/web/page.html": "6d005eabe4fd9ab31af39e16bba43af3fe5198d1c4ebc2a41e120b8ff8d2524f",
+  "/home/claude/web-within/source/sgra/web/kerr_glsl.js": "8fa94878f4f631fb8117ad39dcdc0771575b56edda8aa2ed8b6fca1028ecf0c0",
+  "/home/claude/web-within/science/evidence/W4-05-PHONE/20261203T212939_before_phone_upclose.png": "3b1b8627dc5494b8b5d283cec495a67765725c5d2b54b977cab55dbc5f5c85a4",
+  "/home/claude/web-within/science/evidence/W4-05-PHONE/20261203T212939_after_phone_upclose.png": "3b96e484f2e46d7eb064bf9c5edafd9bc7c01c4a7bd4f614798688575ed635db",
+  "/home/claude/web-within/science/evidence/W4-05-PHONE/20261203T212939_after_phone_from_earth.png": "4025ae9e2c94c765975505b96f168743b0a251179bfde5ad48588638d79a4b7b",
+  "/home/claude/web-within/science/evidence/W4-05-PHONE/20261203T212939_after_phone_eht.png": "581ceabb826917c2346d714ac726f21f34ed523a41f3597437d80bc349ccefcd",
+  "/home/claude/web-within/science/evidence/W4-05-PHONE/20261203T212939_after_phone_turbulence.png": "7901a0643fc458e0d434e30ec17c078ba45154835633427a6cec4988e58f6706",
+  "/home/claude/web-within/science/evidence/W4-05-PHONE/20261203T212939_after_ipad_upclose.png": "60d1bd4c16be09ee5664f3a57178cddb34a60790f7fe220c6e6ec2065b351444"
+ },
+ "tolerance": null,
+ "results": {
+  "before_phone_upclose": {
+   "seconds": 6.7,
+   "page_errors": [],
+   "nan": false,
+   "Tref_K": 86658942031.86035,
+   "viewport": [
+    412,
+    915
+   ],
+   "mobile": true,
+   "query": ""
+  },
+  "after_phone_upclose": {
+   "seconds": 5.6,
+   "page_errors": [],
+   "nan": false,
+   "Tref_K": 33826515197.753906,
+   "viewport": [
+    412,
+    915
+   ],
+   "mobile": true,
+   "query": ""
+  },
+  "after_phone_from_earth": {
+   "seconds": 6.7,
+   "page_errors": [],
+   "nan": false,
+   "Tref_K": 41896808052.06299,
+   "viewport": [
+    412,
+    915
+   ],
+   "mobile": true,
+   "query": "&mode=far"
+  },
+  "after_phone_eht": {
+   "seconds": 8.8,
+   "page_errors": [],
+   "nan": false,
+   "Tref_K": 28835608577.72827,
+   "viewport": [
+    412,
+    915
+   ],
+   "mobile": true,
+   "query": "&mode=eht"
+  },
+  "after_phone_turbulence": {
+   "seconds": 8.3,
+   "page_errors": [],
+   "nan": false,
+   "Tref_K": 48195794677.734375,
+   "viewport": [
+    412,
+    915
+   ],
+   "mobile": true,
+   "query": "&turb=1"
+  },
+  "after_ipad_upclose": {
+   "seconds": 12.7,
+   "page_errors": [],
+   "nan": false,
+   "Tref_K": 42090590858.45947,
+   "viewport": [
+    1180,
+    820
+   ],
+   "mobile": false,
+   "query": ""
+  }
+ },
+ "limitations": [
+  "Software rendering (SwiftShader), not a phone or iPad GPU; Abhishek's devices are the real test.",
+  "Screenshots after one full-resolution pass (no jittered accumulation): edges are slightly rougher than on a device left still.",
+  "The gas model is unchanged: its ring is too lopsided for the EHT (P2-BH-EHT FAIL, W4-06)."
+ ],
+ "notes": [
+  "W4-05-PHONE (task W4-05): the Sgr A* page as a phone and an iPad show it, before and after the fix of 4 Dec 2026."
+ ],
+ "label": "research"
+}

@@ -56,14 +56,15 @@ vec3 kNull(vec3 X, vec3 d, float pt, float s) {
 // the illustrative turbulence: a log-normal texture carried round by the flow for one local orbit at a time and
 // cross-faded with a second copy half an orbit apart (so differential rotation winds it into spirals without limit)
 float hash1(float n) { return fract(sin(n * 12.9898 + 4.1414) * 43758.5453); }
-// 16 modes: azimuthal numbers 2-24 and radial wavenumbers up to 30 per e-fold, amplitudes falling as m^-0.6, so the
-// texture has filaments, not lumps; normalized to unit variance
+// 16 modes: azimuthal numbers 1-8 and radial wavenumbers 6-30 per e-fold, of the sign that makes trailing spirals in a
+// flow turning in +phi, amplitudes falling as m^-0.8: filaments stretched along the flow, as shear makes them in GRMHD
+// simulations (an earlier version allowed m up to 24 at any sign, which drew radial spokes); normalized to unit variance
 float turbField(float lr, float ph, float mu, float seed) {
   float g = 0.0, w2 = 0.0;
   for (int k = 0; k < 16; k++) {
     float fk = float(k);
-    float m = 2.0 + floor(hash1(fk + 1.0) * 23.0), q = (hash1(fk + 7.0) - 0.5) * 60.0, c = (hash1(fk + 13.0) - 0.5) * 8.0;
-    float A = pow(m, -0.6);
+    float m = 1.0 + floor(hash1(fk + 1.0) * 8.0), q = 6.0 + hash1(fk + 7.0) * 24.0, c = (hash1(fk + 13.0) - 0.5) * 6.0;
+    float A = pow(m, -0.8);
     g += A * cos(m * ph + q * lr + c * mu + 6.2831853 * hash1(fk * 3.1 + seed)); w2 += A * A;
   }
   return g * inversesqrt(0.5 * w2);
@@ -160,7 +161,16 @@ float kTrace(inout vec3 X, inout vec3 p, float pt, out float fate, out float tau
     vec3 Xo = X; X = Xn; p = pn;
     float sq2; float rn = ksR(X, s, sq2);
     if (rn < uRh) { fate = 1.0; break; }
-    if (rn > uResc && dot(X, X - Xo) > 0.0) { fate = 0.0; p = normalize(X - Xo); break; }
+    if (rn > uResc && dot(X, X - Xo) > 0.0) {
+      // the direction at infinity: the ray's tangent here, turned toward the hole by the bending still to come beyond r,
+      // (2/b)(1 - cos psi) to first order in M/r (psi: angle from the radial direction, b: impact parameter). The chord of
+      // the last step, used before, jumped between neighbouring pixels and drew rings in the star field.
+      vec3 dX, dP; float rr; kRhs(X, p, pt, s, dX, dP, rr);
+      vec3 d = normalize(dX), rh = normalize(X); float cp = dot(d, rh); vec3 tw = rh - cp * d; float tl = length(tw);
+      float b = max(rn * tl, 1e-3);
+      if (tl > 1e-6) d = normalize(d - (2.0 / b) * (1.0 - cp) * tw / tl);
+      fate = 0.0; p = d; break;
+    }
   }
   tauOut = tau;
   return Tb;

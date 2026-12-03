@@ -352,6 +352,22 @@ the script checks itself on the Mac before the first download. The monthly and d
 (0.5 to several TB as whole tiles); that narrows what our model may use, not the baselines, and is proposed to Abhishek
 as amendment 1 to the pre-registration.
 
+## Ninth round: the black hole on a phone (4 December 2026, 03:00 IST)
+
+**Abhishek's phone showed something that was "not even a black hole" (W4-05-PHONE, INFO).** Reproduced headless at
+412 × 915 pixels with a phone's user agent (build 0242b68): a fiery disc filling the screen, radial spokes, a small black
+blot, sand-like stars, buttons on top of each other. None of it came from the ray tracing or the gas model; all of it
+from how the page showed them. The field of view was 52° vertically, so a portrait phone saw 24° across and the ring
+(19° across at 22 GM/c²) filled the width; the compressed brightness scale, the default up close, lifted the faint gas in
+front of the shadow; the illustrative turbulence, on by default, drew radial spokes because its texture allowed high
+azimuthal numbers at any radial pitch; a star layer finer than a pixel aliased into sand, and the chord of each ray's last
+step, used as its direction, broke the lensed sky into rings. Fixed: 64° across the shorter side, the camera 30 GM/c² out,
+linear brightness as in the EHT's images (a "Faint gas" switch for the compressed scale), turbulence off by default and
+redrawn as trailing spirals, two layers of point-like stars, each escaped ray's direction from its tangent plus the
+weak-field bending still to come, and two scrolling rows of buttons on phones. P2-BH-GPU passes again unchanged (shader
+against reference: shadow 0.00%, ring 0.00%, flux +0.03%). What remains is physics: the Keplerian gas makes a lopsided
+crescent, so "As the EHT sees it" does not look like the EHT's image (P2-BH-EHT FAIL); that is W4-06.
+
 ## Changed on the research branch
 
 1. `source/milky-way/physics.py`, `src/08_ui.js`: component curves keep their sign.
@@ -381,3 +397,4 @@ as amendment 1 to the pre-registration.
 24. `source/sgra/` (new): `kerr.py`, `riaf.py`, `web/` (the Sgr A* module page and its shader), `patch_engine.py`; `science/prereg/BH-K_kerr.json` with amendment 1; `science/checks/bh_before.py`, `bh_kerr.py`, `bh_eht.py`, `bh_gpu.py`, `bh_engine.py` (W4-05).
 25. `source/milky-way/src/11_gc.js`, `sheet.html`; the built `milky-way/index.html`, `index.html`, `source/web-within/src/mw_embed.js` (patched): Sgr A* in the Kerr metric (W4-05).
 26. `source/datasets/viirs_trim.py` (new), `pilot_b_fetch.py` (`viirs`: trimmed yearly tiles; on a redirect the token goes only to nasa.gov hosts), `get_pilot_b.sh` (finds a Python with h5py, keeps the Mac awake, runs the manifest), `pilot_b_manifest.sh` (hashes the trimmed tiles), `tests/test_viirs.py` and `tests/fake_h5py/` (new); `science/pilot_B/VIIRS_PLAN.md` (new); `science/checks/pilot_b_data.py` (reads `viirs/index.csv`); `DATASETS.md`.
+27. `source/sgra/web/page.html`, `kerr_glsl.js`: field of view, defaults, star field, escape direction, turbulence texture, phone layout; `science/checks/bh_phone.py` (W4-05-PHONE, new).

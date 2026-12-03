@@ -35,7 +35,19 @@
   #err { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 30px; color: var(--fg); }
   #scale { position: fixed; pointer-events: none; height: 2px; background: var(--fg); box-shadow: 0 1px 2px #000; }
   #scaleT { position: fixed; pointer-events: none; font: 12px ui-monospace, Menlo, monospace; color: var(--fg); text-shadow: 0 1px 2px #000; }
-  @media (max-width: 640px) { #hud h1 { font-size: 18px; } #hud p { display: none; } #modes { max-width: 100vw; left: 12px; top: auto; bottom: 64px; justify-content: flex-start; } #toggles { bottom: 112px; } }
+  .bar::-webkit-scrollbar { display: none; }
+  .short { display: none; }
+  button { white-space: nowrap; }
+  @media (max-width: 640px) {
+    #hud { max-width: calc(100vw - 32px); } #hud h1 { font-size: 18px; } #hud p { display: none; }
+    #modes, #toggles { left: 10px; right: 60px; max-width: none; flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; scrollbar-width: none; }
+    #modes { top: auto; bottom: 12px; } #toggles { bottom: 56px; flex-direction: row; align-items: center; }
+    #zoom { bottom: 12px; right: 10px; }
+    #key { left: 16px; transform: none; bottom: 100px; }
+    .full { display: none; } .short { display: inline; }
+    button { font-size: 13px; padding: 6px 11px; }
+    #info { top: auto; bottom: 100px; max-height: calc(100vh - 230px); }
+  }
 </style>
 </head>
 <body>
@@ -47,15 +59,15 @@
 </div>
 <div id="modes" class="bar">
   <button data-mode="close" class="on">Up close</button>
-  <button data-mode="far">From Earth, full resolution</button>
-  <button data-mode="eht">As the EHT sees it</button>
-  <button id="ib">Physics and tests</button>
+  <button data-mode="far">From Earth</button>
+  <button data-mode="eht"><span class="full">As the EHT sees it</span><span class="short">EHT view</span></button>
+  <button id="ib"><span class="full">Physics and tests</span><span class="short">Physics</span></button>
 </div>
 <div id="toggles" class="bar">
-  <button id="tPlay">Play time</button>
-  <button id="tTurb" class="on">Turbulence</button>
-  <button id="tStars" class="on">Stars behind</button>
-  <button id="tGam">Linear brightness</button>
+  <button id="tPlay"><span class="full">Play time</span><span class="short">Time</span></button>
+  <button id="tStars"><span class="full">Stars behind</span><span class="short">Stars</span></button>
+  <button id="tGam">Faint gas</button>
+  <button id="tTurb">Turbulence</button>
 </div>
 <div id="zoom" class="bar"><button id="zIn">+</button><button id="zOut">−</button></div>
 <div id="key"><span id="k0">0</span><canvas id="kc" width="160" height="1"></canvas><span id="k1"></span></div>
@@ -124,8 +136,8 @@ vec3 starLayer(vec3 d, float cells, float prob, float lum) {
 }
 vec3 sky(vec3 d) {
   if (uStars < 0.5) return vec3(0.0);
-  vec3 s = starLayer(d, 60.0, 0.30, 3.0) + starLayer(d, 200.0, 0.16, 0.9) + starLayer(d, 600.0, 0.06, 0.35);
-  return s + vec3(0.005, 0.0032, 0.0022);                           // unresolved starlight of the nuclear cluster
+  vec3 s = starLayer(d, 40.0, 0.30, 2.2) + starLayer(d, 130.0, 0.10, 0.8);
+  return s + vec3(0.0025, 0.0016, 0.0011);                          // unresolved starlight of the nuclear cluster
 }
 void main() {
   vec2 ndc = (gl_FragCoord.xy + uJit) / uRes * 2.0 - 1.0;
@@ -209,8 +221,11 @@ function tetrad(X, R3, U3, F3) {
   return [e0, ...es].map(C.lower); }
 
 // ---------------------------------------------------------------- state and controls
-const cam = { dist: 22, th: INC_EARTH, ph: 0, fov: 52 * Math.PI / 180, farFov: 70 };   // farFov: half-width in uas
-let mode = VALIDATE ? 'far' : 'close', playing = false, turbOn = !VALIDATE, starsOn = !VALIDATE, linear = false, linearSet = false;
+// fov: across the shorter side of the screen (a portrait phone used to see a quarter of the hole); farFov: half-width in uas
+const cam = { dist: 30, th: INC_EARTH, ph: 0, fov: 64 * Math.PI / 180, farFov: 70 };
+// defaults: the smooth model the tests use, on a linear brightness scale like the EHT's; turbulence (illustrative) and the
+// compressed scale that shows the faint gas are switches
+let mode = VALIDATE ? 'far' : 'close', playing = false, turbOn = false, starsOn = !VALIDATE, faint = false;
 let tg = 0, acc = 0, band = 0, shownHi = false, lastKey = '', W = 1, H = 1, RW = 1, RH_ = 1, accT = null, tmpT = null, trT = null, loT = null, blT = [null, null], moving = 0, Tref = 7e10;
 const LOK = 0.45, NB = VALIDATE ? 1 : MOB ? 8 : 4;          // low-resolution preview scale; bands per full-resolution pass
 const MAXACC = TEST ? 1 : 16;
@@ -222,7 +237,7 @@ function camBasis() { const X = camPos(), n = Math.hypot(...X), F = X.map((v) =>
 function resize() { const dpr = TEST ? 1 : Math.min(devicePixelRatio || 1, MOB ? 1.5 : 2);
   W = VALIDATE ? 192 : Math.max(1, Math.round(innerWidth * dpr)); H = VALIDATE ? 192 : Math.max(1, Math.round(innerHeight * dpr)); cv.width = W; cv.height = H;
   if (VALIDATE) { cv.style.width = '192px'; cv.style.height = '192px'; }
-  const sc = VALIDATE ? 1 : MOB ? 0.5 : 0.6; RW = Math.max(1, Math.round(W * sc)); RH_ = Math.max(1, Math.round(H * sc));
+  const sc = VALIDATE ? 1 : MOB ? 0.7 : 0.75; RW = Math.max(1, Math.round(W * sc)); RH_ = Math.max(1, Math.round(H * sc));
   for (const t of [accT, tmpT, trT, loT, ...blT]) if (t) { gl.deleteTexture(t.t); gl.deleteFramebuffer(t.f); }
   accT = target(RW, RH_, ACC_FMT); tmpT = target(RW, RH_); trT = target(RW, RH_); blT = [target(RW, RH_), target(RW, RH_)];
   loT = target(Math.max(1, Math.round(RW * LOK)), Math.max(1, Math.round(RH_ * LOK))); acc = 0; band = 0; shownHi = false; }
@@ -240,14 +255,15 @@ function pinchD() { if (pts.size < 2) return 0; const [a, b] = [...pts.values()]
 cv.addEventListener('wheel', (e) => { e.preventDefault(); zoomBy(Math.exp(e.deltaY * 0.0015)); }, { passive: false });
 function zoomBy(k) { if (mode === 'close') cam.dist = Math.min(4000, Math.max(3.2, cam.dist * k)); else cam.farFov = Math.min(400, Math.max(12, cam.farFov * k)); acc = 0; moving = 6; }
 document.getElementById('zIn').onclick = () => zoomBy(1 / 1.35); document.getElementById('zOut').onclick = () => zoomBy(1.35);
-function setMode(m) { mode = m; for (const c of document.querySelectorAll('#modes button[data-mode]')) c.classList.toggle('on', c.dataset.mode === m);
-  if (!linearSet) { linear = m !== 'close'; document.getElementById('tGam').classList.toggle('on', linear); } acc = 0; }
+function setMode(m) { mode = m; for (const c of document.querySelectorAll('#modes button[data-mode]')) c.classList.toggle('on', c.dataset.mode === m); acc = 0; }
 for (const b of document.querySelectorAll('#modes button[data-mode]')) b.onclick = () => setMode(b.dataset.mode);
 const tog = (id, get, set) => { const b = document.getElementById(id); b.onclick = () => { set(!get()); b.classList.toggle('on', get()); acc = 0; }; b.classList.toggle('on', get()); };
-tog('tPlay', () => playing, (v) => playing = v); tog('tTurb', () => turbOn, (v) => turbOn = v); tog('tStars', () => starsOn, (v) => starsOn = v);
-tog('tGam', () => linear, (v) => { linear = v; linearSet = true; });
-document.getElementById('ib').onclick = () => document.getElementById('info').classList.toggle('open');
 setMode(Q.get('mode') || mode); if (Q.get('dist')) cam.dist = +Q.get('dist'); if (Q.get('th')) cam.th = +Q.get('th') * Math.PI / 180; if (Q.get('t')) tg = +Q.get('t');
+if (Q.has('turb')) turbOn = Q.get('turb') === '1'; if (Q.has('stars')) starsOn = Q.get('stars') === '1'; if (Q.has('faint')) faint = Q.get('faint') === '1';
+if (Q.get('fov')) cam.fov = +Q.get('fov') * Math.PI / 180;
+tog('tPlay', () => playing, (v) => playing = v); tog('tTurb', () => turbOn, (v) => turbOn = v); tog('tStars', () => starsOn, (v) => starsOn = v);
+tog('tGam', () => faint, (v) => faint = v);
+document.getElementById('ib').onclick = () => document.getElementById('info').classList.toggle('open');
 
 // ---------------------------------------------------------------- render
 function draw(p, tgt) { gl.bindFramebuffer(gl.FRAMEBUFFER, tgt ? tgt.f : null); gl.viewport(0, 0, tgt ? tgt.w : W, tgt ? tgt.h : H); gl.useProgram(p.p); gl.bindVertexArray(vao); gl.drawArrays(gl.TRIANGLES, 0, 3); }
@@ -273,14 +289,14 @@ function setTraceUniforms(far, w, h, jit) {
   if (!T) { cam.dist = 3.2; return false; }
   gl.uniform1i(U.uMode, 1); gl.uniform3fv(U.uCam, B.X);
   for (const [k, v] of [['uE0', T[0]], ['uE1', T[1]], ['uE2', T[2]], ['uE3', T[3]]]) gl.uniform4fv(U[k], v);
-  const ty = Math.tan(cam.fov / 2); gl.uniform2f(U.uTan, ty * w / h, ty); gl.uniform1f(U.uPixAng, 2 * ty / h);
+  const t = Math.tan(cam.fov / 2) / Math.min(w, h); gl.uniform2f(U.uTan, t * w, t * h); gl.uniform1f(U.uPixAng, 2 * t);
   return true;
 }
 function frame(now) {
   const dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
   if (playing && mode === 'close') tg += dt * 60 / TG_S;                                     // one second on screen = one minute at Sgr A*
   const far = mode !== 'close';
-  const key = [mode, cam.dist.toFixed(5), cam.th.toFixed(5), cam.ph.toFixed(5), cam.farFov.toFixed(3), turbOn, starsOn, W, H, tg.toFixed(4)].join('|');
+  const key = [mode, cam.dist.toFixed(5), cam.th.toFixed(5), cam.ph.toFixed(5), cam.farFov.toFixed(3), turbOn, starsOn, W, H, tg.toFixed(4)].join('|');   // the scale needs no new rays
   if (key !== lastKey) { lastKey = key; acc = 0; band = 0; shownHi = false; if (!VALIDATE && !TEST) moving = Math.max(moving, 2); }
   let src;
   const busy = !VALIDATE && !TEST && (moving > 0 || (playing && mode === 'close'));
@@ -311,7 +327,7 @@ function frame(now) {
   // exposure: the 99.5th percentile of the plasma's brightness sets the top of the colour scale
   if (src === loT || (band === 0 && (acc === 1 || acc % 8 === 0))) Tref = measureRef(src) || Tref;
   gl.useProgram(P_SH.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, src.t); gl.uniform1i(P_SH.u.uS, 0);
-  gl.uniform2f(P_SH.u.uRes, W, H); gl.uniform1f(P_SH.u.uTref, Tref); gl.uniform1f(P_SH.u.uGam, linear ? 1.0 : 0.62); gl.uniform1f(P_SH.u.uSkyK, 1.6);
+  gl.uniform2f(P_SH.u.uRes, W, H); gl.uniform1f(P_SH.u.uTref, Tref); gl.uniform1f(P_SH.u.uGam, faint ? 0.5 : 1.0); gl.uniform1f(P_SH.u.uSkyK, 1.6);
   draw(P_SH, null);
   hud();
   requestAnimationFrame(frame);
@@ -329,11 +345,12 @@ function hud() {
   if (far) s = `field of view <b>${(2 * cam.farFov).toFixed(0)} µas</b> · ${(2 * cam.farFov / UAS_PER_M).toFixed(0)} GM/c²<br>seen from Earth, 27,000 light-years away${mode === 'eht' ? ', blurred to the EHT\'s 20 µas' : ''}<br>1.3 mm (230 GHz), false colour of brightness temperature`;
   else s = `camera <b>${cam.dist.toFixed(1)} GM/c²</b> from the hole (${fmtLen(cam.dist)})<br>${(cam.th * 180 / Math.PI).toFixed(0)}° from the spin axis${Math.abs(cam.th - INC_EARTH) < 0.02 ? ' (the direction of Earth)' : ''}<br>Sgr A* time ${(tg * TG_S / 60).toFixed(1)} min · 1 s here = 1 min there`;
   document.getElementById('read').innerHTML = s;
-  document.getElementById('k1').textContent = `${(Tref / 1e9).toFixed(0)}×10⁹ K${linear ? '' : ' (compressed)'}`;
+  document.getElementById('k1').textContent = `${(Tref / 1e9).toFixed(0)}×10⁹ K${faint ? ' (compressed)' : ''}`;
   // scale bar: in the far views, 50 microarcseconds (about the ring)
   const sb = document.getElementById('scale'), st = document.getElementById('scaleT');
   if (far) { const pxPerUas = innerWidth / (2 * cam.farFov * Math.max(RW / RH_, 1)), w = 50 * pxPerUas; sb.style.display = st.style.display = '';
-    sb.style.width = w + 'px'; sb.style.left = (innerWidth - w - 70) + 'px'; sb.style.top = (innerHeight - 30) + 'px'; st.style.left = (innerWidth - w - 70) + 'px'; st.style.top = (innerHeight - 50) + 'px'; st.textContent = '50 µas'; }
+    const y = innerWidth <= 640 ? innerHeight - 128 : innerHeight - 30, x = innerWidth <= 640 ? 16 : innerWidth - w - 70;
+    sb.style.width = w + 'px'; sb.style.left = x + 'px'; sb.style.top = y + 'px'; st.style.left = x + 'px'; st.style.top = (y - 18) + 'px'; st.textContent = '50 µas'; }
   else sb.style.display = st.style.display = 'none';
 }
 (() => { const k = document.getElementById('kc').getContext('2d'); for (let i = 0; i < 160; i++) { const x = i / 159; k.fillStyle = `rgb(${Math.min(255, 510 * x)},${Math.max(0, Math.min(255, 510 * x - 127.5))},${Math.max(0, Math.min(255, 510 * x - 255))})`; k.fillRect(i, 0, 1, 1); } })();
@@ -349,7 +366,7 @@ document.getElementById('info').innerHTML = `
 <tr><td>Spin, inclination</td><td><b>inferred</b>: spin 0.94, axis 150° from our line of sight (the one model passing every constraint of EHT's 2024 polarization paper); the flow turns clockwise on the sky, as GRAVITY's flares do</td></tr>
 <tr><td>Spacetime, rays</td><td><b>exact</b> (Kerr metric), integrated numerically</td></tr>
 <tr><td>Hot gas</td><td><b>modelled</b>: a radiatively inefficient flow (Broderick et al. 2009): density ∝ r⁻¹·¹, electron temperature 3×10¹¹ K × r⁻⁰·⁸⁴, magnetic field at a tenth of the gas pressure, Keplerian rotation, plunging inside the innermost stable orbit; thermal synchrotron light and absorption. Its density is set so the total is ${R.flux230.toFixed(1)} Jy at 230 GHz, as ALMA measured in 2017.</td></tr>
-<tr><td>Turbulence</td><td><b>illustrative</b>: a random texture carried round by the flow and wound up by its shear, so the ring flickers. Real turbulence needs GRMHD simulations (planned). Switch it off for the smooth model the tests use.</td></tr>
+<tr><td>Turbulence</td><td><b>illustrative</b>: a random texture carried round by the flow and wound up by its shear, so the ring flickers. Real turbulence needs GRMHD simulations (planned). Off by default: the smooth model is the one the tests check.</td></tr>
 <tr><td>Stars behind</td><td><b>illustrative</b>: a crowded field like the Galactic centre's in the infrared, bent by the same rays. At 1.3 mm the stars would be invisible.</td></tr>
 </table>
 <h2>Tests (thresholds fixed before running)</h2>

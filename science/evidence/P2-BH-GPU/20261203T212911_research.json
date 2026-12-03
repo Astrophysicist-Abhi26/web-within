@@ -1,0 +1,50 @@
+{
+ "check": "P2-BH-GPU",
+ "tasks": [
+  "W4-05"
+ ],
+ "verdict": "PASS",
+ "summary": "shadow radius +0.00%, ring 50.65 vs 50.65 uas (+0.00%), flux +0.03%, correlation 1.0000: PASS (tolerances 1%, 1%, 5%, 0.98)",
+ "date_utc": "2026-12-03 21:29",
+ "commit": "0242b68e8b743f32877e7653f92184dd7c99340e (with uncommitted changes)",
+ "command": "python3 bh_gpu.py",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1157-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/home/claude/web-within/science/prereg/BH-K_kerr.json": "8158fa06ae7dcfe1352fa545714cf0bb19acb0150a1fbc757ad4cc74ae30045e",
+  "/home/claude/web-within/science/evidence/P2-BH-EHT_reference_images.npz": "79ca02025eca863c18bdd0f40247181a5eeef17a6d338b90eeddf1914ce759bf",
+  "/home/claude/web-within/science/evidence/P2-BH-GPU/data/gpu_readback.json": "35c29f5f0c53672e98bc2b707aba23e4aea8dbe442d8862e195adb825b64dc31",
+  "/tmp/sgra_val_build/index.html": "34ae0b69a00b49d8daf1f9d6aae6ec4cd9cf1f94292143e35dceb6654e3ce4a4",
+  "/home/claude/web-within/source/sgra/web/kerr_glsl.js": "8fa94878f4f631fb8117ad39dcdc0771575b56edda8aa2ed8b6fca1028ecf0c0"
+ },
+ "tolerance": "P2-BH-GPU. The WebGL2 shader against the reference at the same camera (far observer, a = 0.94, i = 150 deg, same n0): shadow boundary radius within 1%, unblurred ring diameter within 1%, total flux within 5%, normalized cross-correlation of the two images >= 0.98.",
+ "results": {
+  "shadow_pixels_gpu_ref": [
+   1750,
+   1750
+  ],
+  "shadow_radius_rel_diff": 0.0,
+  "ring_diameter_gpu_ref_uas": [
+   50.65083333333362,
+   50.65027777777808
+  ],
+  "ring_rel_diff": 1.0968460192550822e-05,
+  "flux_rel_diff": 0.00030905544708925703,
+  "flux_Jy_gpu": 2.4007417330730143,
+  "ncc": 0.9999998868671597,
+  "peak_Tb_gpu_ref_K": [
+   89352172851.5625,
+   89129807695.20341
+  ],
+  "max_abs_pixel_diff_over_peak": 0.002494846136317332
+ },
+ "limitations": [
+  "SwiftShader emulates the GPU on the CPU with IEEE single precision; real GPUs may differ in transcendental functions (exp, pow, log) at the 1e-6 level.",
+  "One view (the far observer). Cameras near the hole use the same integrator and emission code; their frame (the static observer) is tested only by construction.",
+  "The page starts rays at 3000 M, the reference at 10,000 M (an offset of about M b / R = 0.002 M)."
+ ],
+ "notes": [],
+ "label": "research"
+}

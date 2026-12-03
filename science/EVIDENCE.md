@@ -43,6 +43,13 @@ acceptance criterion declared yet; BLOCKED = could not run (missing input). `bas
   Limitation: SwiftShader emulates the GPU on the CPU with IEEE single precision; real GPUs may differ in transcendental functions (exp, pow, log) at the 1e-6 level.  
   Limitation: One view (the far observer). Cameras near the hole use the same integrator and emission code; their frame (the static observer) is tested only by construction.  
   Limitation: The page starts rays at 3000 M, the reference at 10,000 M (an offset of about M b / R = 0.002 M).  
+- **PASS** · 2026-12-03 21:29 UTC · research · tasks W4-05 · `evidence/P2-BH-GPU/20261203T212911_research.json`  
+  shadow radius +0.00%, ring 50.65 vs 50.65 uas (+0.00%), flux +0.03%, correlation 1.0000: PASS (tolerances 1%, 1%, 5%, 0.98)  
+  Tolerance: P2-BH-GPU. The WebGL2 shader against the reference at the same camera (far observer, a = 0.94, i = 150 deg, same n0): shadow boundary radius within 1%, unblurred ring diameter within 1%, total flux within 5%, normalized cross-correlation of the two images >= 0.98.  
+  Commit: `0242b68e8b743f32877e7653f92184dd7c99340e (with uncommitted changes)` · command: `python3 bh_gpu.py`  
+  Limitation: SwiftShader emulates the GPU on the CPU with IEEE single precision; real GPUs may differ in transcendental functions (exp, pow, log) at the 1e-6 level.  
+  Limitation: One view (the far observer). Cameras near the hole use the same integrator and emission code; their frame (the static observer) is tested only by construction.  
+  Limitation: The page starts rays at 3000 M, the reference at 10,000 M (an offset of about M b / R = 0.002 M).  
 
 ## P2-BH-KERR
 - **PASS** · 2026-12-03 16:55 UTC · research · tasks W4-05 · `evidence/P2-BH-KERR/20261203T165558_research.json`  
@@ -428,3 +435,12 @@ acceptance criterion declared yet; BLOCKED = could not run (missing input). `bas
   Limitation: Screenshots for review, not a test: no pass mark was declared. SwiftShader, not a real GPU; the iPad must be checked by eye.  
   Limitation: Near the hole the sky behind it is a sky map built from the engine's Galactic-centre particles plus a statistical star field (illustrative), not the engine's rendered scene.  
   Limitation: Escaping rays leave the integration at 400 M; the outgoing chart's azimuth differs from the asymptotic one by about a/r = 0.002 rad there (up to ~2 pixels in the lensed background).  
+
+## W4-05-PHONE
+- **INFO** · 2026-12-03 21:30 UTC · research · tasks W4-05 · `evidence/W4-05-PHONE/20261203T213033_research.json`  
+  the reported phone view reproduced (build 0242b68) and the fixed page rendered in five views; no page errors or NaN  
+  Commit: `0242b68e8b743f32877e7653f92184dd7c99340e (with uncommitted changes)` · command: `python3 bh_phone.py`  
+  Note: W4-05-PHONE (task W4-05): the Sgr A* page as a phone and an iPad show it, before and after the fix of 4 Dec 2026.  
+  Limitation: Software rendering (SwiftShader), not a phone or iPad GPU; Abhishek's devices are the real test.  
+  Limitation: Screenshots after one full-resolution pass (no jittered accumulation): edges are slightly rougher than on a device left still.  
+  Limitation: The gas model is unchanged: its ring is too lopsided for the EHT (P2-BH-EHT FAIL, W4-06).  
