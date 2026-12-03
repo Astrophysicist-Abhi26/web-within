@@ -10,8 +10,8 @@
 
 Safe to run again: finished files are skipped (TESS-W by size and checksum, VIIRS by data/pilot_B/viirs/index.csv).
 Before downloading, the space needed is printed and compared with the free disk space. The TESS-W part needs only the
-Python standard library. The token is sent only to LAADS (on a redirect to another host it is dropped, as curl does)
-and is never written anywhere by this script.
+Python standard library. The token is sent only to LAADS and other nasa.gov hosts (on a redirect anywhere else it is
+dropped) and is never written anywhere by this script.
 
 Settings, for tests or a slow disk: PILOTB_WORKERS (parallel tiles, default 3), PILOTB_RESERVE_GB (free space kept,
 default 8), PILOTB_YEARS (e.g. 2016-2025), PILOTB_LAADS (archive address)."""
@@ -22,11 +22,12 @@ UA = 'CosmicWeb-pilotB/1.0 (research use; IISc Bangalore)'
 
 
 class SameHostAuth(urllib.request.HTTPRedirectHandler):
-    """follow redirects, but keep the Authorization header only while the host stays the same (curl's rule), so the
-    Earthdata token goes to LAADS and nowhere else"""
+    """follow redirects, but keep the Authorization header only for the same host or another NASA host (LAADS may hand
+    downloads to its Earthdata Cloud server); any other host, such as a signed cloud-storage address, gets no token"""
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         new = urllib.request.HTTPRedirectHandler.redirect_request(self, req, fp, code, msg, headers, newurl)
-        if new is not None and urllib.parse.urlsplit(newurl).hostname != urllib.parse.urlsplit(req.full_url).hostname:
+        host = urllib.parse.urlsplit(newurl).hostname or ''
+        if new is not None and host != urllib.parse.urlsplit(req.full_url).hostname and not host.endswith('.nasa.gov'):
             for k in [k for k in new.headers if k.lower() == 'authorization']:
                 del new.headers[k]
         return new
