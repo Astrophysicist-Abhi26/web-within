@@ -1,0 +1,108 @@
+{
+ "check": "P2-BH-EHT",
+ "tasks": [
+  "W4-05"
+ ],
+ "verdict": "FAIL",
+ "summary": "n0 = 1.161e+07 cm^-3 gives 2.396 Jy at 230 GHz; ring diameter at 20 uas blur 30.00 uas vs EHT 51.8 +- 2.3 (FAIL); 86/345 GHz 1.99/1.87 Jy (INFO); flux change with step x0.5/x2: -2.8e-06/+1.1e-05 (INFO)",
+ "date_utc": "2026-12-03 17:04",
+ "commit": "1eddcb932ff884a466ad7bb1c712078ee477e3c6 (with uncommitted changes)",
+ "command": "python3 bh_eht.py",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1157-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/home/claude/web-within/science/prereg/BH-K_kerr.json": "8158fa06ae7dcfe1352fa545714cf0bb19acb0150a1fbc757ad4cc74ae30045e",
+  "/home/claude/web-within/source/sgra/kerr.py": "e0b427faee59033138617676a8288ba35bd33a0ef2533cf7e9fb3ee77cd94135",
+  "/home/claude/web-within/source/sgra/riaf.py": "8e15ff21558dbaa3e5f730bd6ba79b9e88beede96cac74227aaf67d95929e8a2"
+ },
+ "tolerance": "P2-BH-EHT. The 230 GHz model image (after the 2.4 Jy normalization) blurred with a circular Gaussian of 20 microarcseconds FWHM; ring diameter = twice the mean radius of the brightness peak along 360 directions about the centre that minimizes the spread of those radii. PASS if |d - 51.8| <= 4.6 microarcseconds (2 sigma of EHT 2022, Sgr A* Paper I: 51.8 +- 2.3). INFO: the same at 15 and 25 microarcseconds.",
+ "results": {
+  "n0_cm3": 11611871.01043535,
+  "flux_Jy_86_230_345": [
+   1.9940069167145775,
+   2.3963569298157688,
+   1.8737024623410654
+  ],
+  "image": {
+   "npix": 192,
+   "fov_M": 20.0,
+   "pix_uas": 1.0676013395720394
+  },
+  "peak_brightness_temperature_K_230GHz": 89129807695.20341,
+  "max_optical_depth_230GHz": 2.665813210726135,
+  "nontimelike_density_fraction": 0.0,
+  "unblurred_ring_diameter_uas": 50.65027777777808,
+  "E1": {
+   "diameter_uas": 30.0,
+   "eht_uas": 51.8,
+   "eht_sigma_uas": 2.3,
+   "difference_uas": -21.799999999999997,
+   "pass": false,
+   "all_blurs": {
+    "15uas": {
+     "diameter_uas": 40.39805555555571,
+     "peak_radius_std_uas": 0.8494314433820975,
+     "centre_offset_uas": [
+      1.01712394434247,
+      -3.283934055228914
+     ]
+    },
+    "20uas": {
+     "diameter_uas": 30.0,
+     "peak_radius_std_uas": 0.0,
+     "centre_offset_uas": [
+      -7.499999999999995,
+      2.499999999999993
+     ]
+    },
+    "25uas": {
+     "diameter_uas": 30.0,
+     "peak_radius_std_uas": 0.0,
+     "centre_offset_uas": [
+      -7.499999999999995,
+      -7.499999999999995
+     ]
+    }
+   },
+   "estimator": "REX-like in the 15-45 uas annulus, centre within 10 uas of the hole (BH-K amendment 1)",
+   "other_estimators_INFO": {
+    "centre_fixed_at_hole_uas": 36.52027777777786,
+    "mring_fit_diameter_uas": 39.1646051221547,
+    "mring_params": {
+     "R_uas": 19.58230256107735,
+     "width_uas": 8.374548635481585,
+     "m": 0.746874348319379,
+     "phi0_deg": 172.60147994200432,
+     "centre_uas": [
+      -1.866320020587987,
+      -2.0941474621301928
+     ],
+     "rms_residual_rel": 0.016051893052919163
+    }
+   }
+  },
+  "E2_INFO": {
+   "flux_86GHz_Jy": 1.9940069167145775,
+   "flux_345GHz_Jy": 1.8737024623410654,
+   "note": "reported without a pass mark; published spectra to be compared when read in full"
+  },
+  "K4_INFO": {
+   "eps_0.005": 2.3999352999933765,
+   "eps_0.01": 2.3999420343753965,
+   "eps_0.02": 2.399968907802545,
+   "rel_change_half": -2.806060281246303e-06,
+   "rel_change_double": 1.1197531758488921e-05,
+   "fov_30M_vs_20M": -0.010904658751830998
+  },
+  "seconds": 119.9
+ },
+ "limitations": [
+  "A time-averaged semi-analytic RIAF, not a GRMHD flow: no turbulence, no MAD dynamics, no variability.",
+  "Unpolarized, isotropic thermal synchrotron; no non-thermal electrons.",
+  "The ring diameter is measured on our model image with a Gaussian blur, not by imaging synthetic EHT data with the EHT pipelines."
+ ],
+ "notes": [],
+ "label": "research"
+}

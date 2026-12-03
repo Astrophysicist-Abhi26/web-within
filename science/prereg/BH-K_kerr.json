@@ -21,5 +21,20 @@
   "G1_gpu": "P2-BH-GPU. The WebGL2 shader against the reference at the same camera (far observer, a = 0.94, i = 150 deg, same n0): shadow boundary radius within 1%, unblurred ring diameter within 1%, total flux within 5%, normalized cross-correlation of the two images >= 0.98."
  },
  "verdict_rule": "Each check's verdict is PASS only if every non-INFO test in it passes. A FAIL stays in the register; a fix is a new run, not an edit.",
- "not_tested": "The GRMHD-level structure of the flow (turbulence, MAD dynamics) is not modelled: the flow is a time-averaged RIAF with a labelled statistical texture added for the view. The sky orientation of the spin axis is taken for display only and not tested."
+ "not_tested": "The GRMHD-level structure of the flow (turbulence, MAD dynamics) is not modelled: the flow is a time-averaged RIAF with a labelled statistical texture added for the view. The sky orientation of the spin axis is taken for display only and not tested.",
+ "amendments": [
+  {
+   "n": 1,
+   "date": "2026-12-03 23:05 IST",
+   "test": "E1_ring",
+   "written_after": "the first run of P2-BH-EHT (20261203T1700xx, kept in the register as FAIL) and after seeing its images",
+   "reason": "The estimator as written is degenerate: centring on any bright point makes every peak radius zero and the spread zero, so the first run returned a diameter of 0.00 microarcseconds. The blurred image is a crescent whose dim side has no radial peak away from the centre.",
+   "change": "Following the EHT ring extraction in spirit (REX, Chael et al. 2019; EHT 2019 Paper IV), the peak is searched only in the annulus 15 <= r <= 45 microarcseconds, and the centre only within 10 microarcseconds of the black hole. Both windows are set a priori by M/D from GRAVITY: a 4.297e6 Msun hole at 8.277 kpc has a shadow 53.3 microarcseconds across, so the ring radius lies near 26 microarcseconds whatever the flow does.",
+   "unchanged": "the pass mark |d - 51.8| <= 4.6 microarcseconds and the 20 microarcsecond blur",
+   "also_reported_INFO": [
+    "the same estimator with the centre fixed at the black hole",
+    "a fitted m-ring (thin ring with an m = 1 brightness asymmetry and a Gaussian radial width, convolved with the same beam), as in EHT 2022 Sgr A* Paper IV"
+   ]
+  }
+ ]
 }
