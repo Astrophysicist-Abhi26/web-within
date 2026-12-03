@@ -112,6 +112,20 @@
   "accept": "Impact-parameter/deflection tests; synthetic instrument observables compared only when calibrated."
  },
  {
+  "id": "W4-05",
+  "p": "P1",
+  "area": "World 4 Sgr A*",
+  "action": "Replace the Schwarzschild sketch of Sgr A* (hand-made emissivity, no transfer) with Kerr ray tracing and thermal-synchrotron radiative transfer in physical units; validate against exact Kerr results, an independent code and EHT measurements.",
+  "accept": "P2-BH-KERR, P2-BH-EHT and P2-BH-GPU against science/prereg/BH-K_kerr.json; screenshots reviewed by Abhishek."
+ },
+ {
+  "id": "W4-06",
+  "p": "P1",
+  "area": "World 4 Sgr A*",
+  "action": "A flow that passes the EHT ring test: pre-register a sub-Keplerian, magnetically arrested velocity field from published GRMHD fits, or use GRMHD snapshots (BH-01), and re-run E1.",
+  "accept": "P2-BH-EHT E1 with the new flow: blurred ring within 4.6 uas of 51.8, tolerance unchanged."
+ },
+ {
   "id": "W5-01",
   "p": "P0",
   "area": "World 5 nearby stars",

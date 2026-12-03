@@ -5,6 +5,53 @@ Every recorded run of a scientific check, oldest first within each check. Genera
 acceptance criterion declared yet; BLOCKED = could not run (missing input). `baseline` runs use Build 17 inputs,
 `research` runs the current research branch.
 
+## P2-BH-EHT
+- **FAIL** · 2026-12-03 17:00 UTC · research · tasks W4-05 · `evidence/P2-BH-EHT/20261203T170045_research.json`  
+  n0 = 1.161e+07 cm^-3 gives 2.396 Jy at 230 GHz; ring diameter at 20 uas blur 0.00 uas vs EHT 51.8 +- 2.3 (FAIL); 86/345 GHz 1.99/1.87 Jy (INFO); flux change with step x0.5/x2: -2.8e-06/+1.1e-05 (INFO)  
+  Tolerance: P2-BH-EHT. The 230 GHz model image (after the 2.4 Jy normalization) blurred with a circular Gaussian of 20 microarcseconds FWHM; ring diameter = twice the mean radius of the brightness peak along 360 directions about the centre that minimizes the spread of those radii. PASS if |d - 51.8| <= 4.6 microarcseconds (2 sigma of EHT 2022, Sgr A* Paper I: 51.8 +- 2.3). INFO: the same at 15 and 25 microarcseconds.  
+  Commit: `1eddcb932ff884a466ad7bb1c712078ee477e3c6 (with uncommitted changes)` · command: `python3 bh_eht.py`  
+  Limitation: A time-averaged semi-analytic RIAF, not a GRMHD flow: no turbulence, no MAD dynamics, no variability.  
+  Limitation: Unpolarized, isotropic thermal synchrotron; no non-thermal electrons.  
+  Limitation: The ring diameter is measured on our model image with a Gaussian blur, not by imaging synthetic EHT data with the EHT pipelines.  
+- **FAIL** · 2026-12-03 17:04 UTC · research · tasks W4-05 · `evidence/P2-BH-EHT/20261203T170439_research.json`  
+  n0 = 1.161e+07 cm^-3 gives 2.396 Jy at 230 GHz; ring diameter at 20 uas blur 30.00 uas vs EHT 51.8 +- 2.3 (FAIL); 86/345 GHz 1.99/1.87 Jy (INFO); flux change with step x0.5/x2: -2.8e-06/+1.1e-05 (INFO)  
+  Tolerance: P2-BH-EHT. The 230 GHz model image (after the 2.4 Jy normalization) blurred with a circular Gaussian of 20 microarcseconds FWHM; ring diameter = twice the mean radius of the brightness peak along 360 directions about the centre that minimizes the spread of those radii. PASS if |d - 51.8| <= 4.6 microarcseconds (2 sigma of EHT 2022, Sgr A* Paper I: 51.8 +- 2.3). INFO: the same at 15 and 25 microarcseconds.  
+  Commit: `1eddcb932ff884a466ad7bb1c712078ee477e3c6 (with uncommitted changes)` · command: `python3 bh_eht.py`  
+  Limitation: A time-averaged semi-analytic RIAF, not a GRMHD flow: no turbulence, no MAD dynamics, no variability.  
+  Limitation: Unpolarized, isotropic thermal synchrotron; no non-thermal electrons.  
+  Limitation: The ring diameter is measured on our model image with a Gaussian blur, not by imaging synthetic EHT data with the EHT pipelines.  
+
+## P2-BH-GPU
+- **FAIL** · 2026-12-03 17:12 UTC · research · tasks W4-05 · `evidence/P2-BH-GPU/20261203T171221_research.json`  
+  shadow radius -100.00%, ring 89.90 vs 50.65 uas (+77.49%), flux +320.10%, correlation 0.3361: FAIL (tolerances 1%, 1%, 5%, 0.98)  
+  Tolerance: P2-BH-GPU. The WebGL2 shader against the reference at the same camera (far observer, a = 0.94, i = 150 deg, same n0): shadow boundary radius within 1%, unblurred ring diameter within 1%, total flux within 5%, normalized cross-correlation of the two images >= 0.98.  
+  Commit: `64ec9123ad458caba27d0c93bdb0b4226ae1965a (with uncommitted changes)` · command: `python3 bh_gpu.py`  
+  Limitation: SwiftShader emulates the GPU on the CPU with IEEE single precision; real GPUs may differ in transcendental functions (exp, pow, log) at the 1e-6 level.  
+  Limitation: One view (the far observer). Cameras near the hole use the same integrator and emission code; their frame (the static observer) is tested only by construction.  
+  Limitation: The page starts rays at 3000 M, the reference at 10,000 M (an offset of about M b / R = 0.002 M).  
+- **PASS** · 2026-12-03 17:13 UTC · research · tasks W4-05 · `evidence/P2-BH-GPU/20261203T171329_research.json`  
+  shadow radius +0.00%, ring 50.65 vs 50.65 uas (+0.00%), flux +0.03%, correlation 1.0000: PASS (tolerances 1%, 1%, 5%, 0.98)  
+  Tolerance: P2-BH-GPU. The WebGL2 shader against the reference at the same camera (far observer, a = 0.94, i = 150 deg, same n0): shadow boundary radius within 1%, unblurred ring diameter within 1%, total flux within 5%, normalized cross-correlation of the two images >= 0.98.  
+  Commit: `64ec9123ad458caba27d0c93bdb0b4226ae1965a (with uncommitted changes)` · command: `python3 bh_gpu.py`  
+  Limitation: SwiftShader emulates the GPU on the CPU with IEEE single precision; real GPUs may differ in transcendental functions (exp, pow, log) at the 1e-6 level.  
+  Limitation: One view (the far observer). Cameras near the hole use the same integrator and emission code; their frame (the static observer) is tested only by construction.  
+  Limitation: The page starts rays at 3000 M, the reference at 10,000 M (an offset of about M b / R = 0.002 M).  
+- **PASS** · 2026-12-03 17:28 UTC · research · tasks W4-05 · `evidence/P2-BH-GPU/20261203T172849_research.json`  
+  shadow radius +0.00%, ring 50.65 vs 50.65 uas (+0.00%), flux +0.03%, correlation 1.0000: PASS (tolerances 1%, 1%, 5%, 0.98)  
+  Tolerance: P2-BH-GPU. The WebGL2 shader against the reference at the same camera (far observer, a = 0.94, i = 150 deg, same n0): shadow boundary radius within 1%, unblurred ring diameter within 1%, total flux within 5%, normalized cross-correlation of the two images >= 0.98.  
+  Commit: `64ec9123ad458caba27d0c93bdb0b4226ae1965a (with uncommitted changes)` · command: `python3 bh_gpu.py`  
+  Limitation: SwiftShader emulates the GPU on the CPU with IEEE single precision; real GPUs may differ in transcendental functions (exp, pow, log) at the 1e-6 level.  
+  Limitation: One view (the far observer). Cameras near the hole use the same integrator and emission code; their frame (the static observer) is tested only by construction.  
+  Limitation: The page starts rays at 3000 M, the reference at 10,000 M (an offset of about M b / R = 0.002 M).  
+
+## P2-BH-KERR
+- **PASS** · 2026-12-03 16:55 UTC · research · tasks W4-05 · `evidence/P2-BH-KERR/20261203T165558_research.json`  
+  K1 shadow edge vs Bardeen: worst 7.4e-04 (tol 2e-3) PASS; K2 second code: fate 1.000, crossings 8.3e-11/2.6e-09, g 6.8e-10 PASS; K3 |H| 2.5e-09, L_z 3.0e-09, Q 1.4e-10 PASS  
+  Tolerance: {'K1_shadow': 'P2-BH-KERR. Capture boundary of the reference tracer (float64) against the exact Kerr critical curve of Bardeen (1973) for a = 0, 0.5, 0.94, 0.998 and i = 17, 60, 90, 150 deg: at 72 screen angles about the image origin, the boundary radius found by bisection to 1e-6 M; PASS if max |rho_num / rho_exact - 1| <= 2e-3 in every case.', 'K2_second_code': 'P2-BH-KERR. 200 rays (seed 1, alpha and beta uniform in [-9, 9] M), a = 0.94, i = 150 deg, traced again with an independent code: Boyer-Lindquist geodesic equations from the Hamiltonian in those coordinates, scipy DOP853 with rtol = atol = 1e-11. PASS if (a) every ray farther than 0.01 M from the critical curve has the same fate (captured or escaped), (b) the Boyer-Lindquist radii of the first and second equatorial crossings agree to 1e-4 relative, and (c) the redshift factor g of the flow at the first crossing agrees to 1e-4 relative.', 'K3_invariants': "P2-BH-KERR. Along the same 200 production rays: |H| <= 1e-8 (with E = 1), relative drift of L_z and of Carter's constant Q <= 1e-5. The threshold is set by need: image positions to 1e-3 of the shadow radius.", 'K4_convergence': 'P2-BH-KERR, INFO. Total 230 GHz flux of the Sgr A* model with step factor halved and doubled.', 'E1_ring': 'P2-BH-EHT. The 230 GHz model image (after the 2.4 Jy normalization) blurred with a circular Gaussian of 20 microarcseconds FWHM; ring diameter = twice the mean radius of the brightness peak along 360 directions about the centre that minimizes the spread of those radii. PASS if |d - 51.8| <= 4.6 microarcseconds (2 sigma of EHT 2022, Sgr A* Paper I: 51.8 +- 2.3). INFO: the same at 15 and 25 microarcseconds.', 'E2_spectrum': "P2-BH-EHT, INFO. The same model's flux at 86 and 345 GHz, reported against published values without a pass mark.", 'G1_gpu': 'P2-BH-GPU. The WebGL2 shader against the reference at the same camera (far observer, a = 0.94, i = 150 deg, same n0): shadow boundary radius within 1%, unblurred ring diameter within 1%, total flux within 5%, normalized cross-correlation of the two images >= 0.98.'}  
+  Commit: `d7707df4f654d29708b1149ff0a7044cdef4f69d (with uncommitted changes)` · command: `python3 bh_kerr.py`  
+  Limitation: The second code shares the camera set-up (initial states are transformed from the same Kerr-Schild ones); the camera itself is tested by Bardeen's constants (K3 camera_vs_bardeen) and by K1.  
+  Limitation: K1 tests rays from a distant observer (R = 1e5 M); cameras close to the hole are not covered by these tests.  
+
 ## P2-BH-RAY
 - **FAIL** · 2026-12-03 00:57 UTC · research · tasks W4-04 · `evidence/P2-BH-RAY/20261203T005742_research.json`  
   shadow edge 5.18802 M vs 5.19615 (pass); strong deflection b = 5.5-10 M pass; weak deflection b = 12-80 M FAIL (worst b = 80 M: -82.8%, 36.9 px)  
@@ -306,6 +353,11 @@ acceptance criterion declared yet; BLOCKED = could not run (missing input). `bas
   Tolerance: a frozen file keeps its first hash, or lists a dated amendment  
   Commit: `baf4b96f89851991f86ef03aa6ab7a1df9b0ad0a (with uncommitted changes)` · command: `python3 prereg_freeze.py`  
   Limitation: A hash proves the text did not change after this commit; it cannot prove what was looked at before it.  
+- **PASS** · 2026-12-03 18:15 UTC · research · tasks NOV-02, W4-02, W6-02 · `evidence/P2-PILOTB-FREEZE/20261203T181513_research.json`  
+  8 pre-registrations hashed; none changed since first frozen  
+  Tolerance: a frozen file keeps its first hash, or lists a dated amendment  
+  Commit: `c7def90c6f096528a7d1419abfc451cc27a5b069 (with uncommitted changes)` · command: `python3 science/checks/prereg_freeze.py`  
+  Limitation: A hash proves the text did not change after this commit; it cannot prove what was looked at before it.  
 
 ## P2-R0
 - **FAIL** · 2026-12-02 21:51 UTC · research · tasks NUM-01, W4-02, W3-01 · `evidence/P2-R0/20261202T215145_research.json`  
@@ -362,3 +414,17 @@ acceptance criterion declared yet; BLOCKED = could not run (missing input). `bas
   Limitation: Lens and vitreous parameters entered from Escudero-Sanz & Navarro (1999) Table 1; verify against the paper.  
   Limitation: Chief rays only (no pupil-size or aberration spread), monochromatic (indices at about 555 nm).  
   Limitation: This simple tracer leaves the lens conic's valid aperture beyond about 47 deg, so wider fields are not tested.  
+
+## W4-05-BEFORE
+- **INFO** · 2026-12-03 16:38 UTC · research · tasks W4-05 · `evidence/W4-05-BEFORE/20261203T163801_research.json`  
+  the Sgr A* view reproduced: four visible faults and four physics gaps  
+  Commit: `47ec8efa9621b9d4b4753b7adfdfdcc90067adc0 (with uncommitted changes)` · command: `python3 bh_before.py`  
+  Limitation: Headless SwiftShader rendering; the iPad image may differ in noise and speed, not in these faults.  
+
+## W4-05-ENGINE
+- **INFO** · 2026-12-03 18:14 UTC · research · tasks W4-05 · `evidence/W4-05-ENGINE/20261203T181419_research.json`  
+  six views of the patched engine rendered headless; 0 page errors  
+  Commit: `c7def90c6f096528a7d1419abfc451cc27a5b069 (with uncommitted changes)` · command: `python3 bh_engine.py`  
+  Limitation: Screenshots for review, not a test: no pass mark was declared. SwiftShader, not a real GPU; the iPad must be checked by eye.  
+  Limitation: Near the hole the sky behind it is a sky map built from the engine's Galactic-centre particles plus a statistical star field (illustrative), not the engine's rendered scene.  
+  Limitation: Escaping rays leave the integration at 400 M; the outgoing chart's azimuth differs from the asymptotic one by about a/r = 0.002 rad there (up to ~2 pixels in the lensed background).  

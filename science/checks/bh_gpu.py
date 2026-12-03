@@ -40,8 +40,8 @@ def capture():
     time.sleep(1)
     try:
         cap = pathlib.Path('/tmp/sgra_capture.py'); cap.write_text(CAPTURE)
-        EVD.mkdir(parents=True, exist_ok=True)
-        dst = EVD / 'gpu_readback.json'
+        (EVD / 'data').mkdir(parents=True, exist_ok=True)
+        dst = EVD / 'data' / 'gpu_readback.json'          # in a subfolder: the registers read only evidence records
         subprocess.run([sys.executable, str(cap), f'http://127.0.0.1:{port}/index.html?validate', str(dst), os.environ.get('CHROME', '/usr/bin/google-chrome')], check=True, timeout=1200)
     finally:
         srv.terminate()

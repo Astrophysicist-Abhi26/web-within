@@ -294,6 +294,47 @@ foundations, the research lines, the features, the publication strategy, who doe
 with an elegance, novelty and venue verdict for every item. Only pilot B has a plausible path to a high-impact journal,
 and only if both of its hypotheses pass.
 
+## Seventh round: Sgr A* rebuilt in the Kerr metric (3 December 2026, night)
+
+Abhishek, 21:50 IST: the black hole is "nothing near to a black hole". Reproduced first (W4-05-BEFORE): a hard white
+ring at a fixed screen radius, a disc of flat background round the hole, the gas as one smooth crescent with no photon
+ring, star streaks everywhere; underneath, a non-spinning hole and a glow made up by hand (emissivity ∝ r^-3.6 times a
+noise texture, an arbitrary gain, no absorption, no units). Tolerances for the replacement were fixed before any run
+(`prereg/BH-K_kerr.json`).
+
+**The geometry passes.** `source/sgra/kerr.py` integrates light rays from the Hamiltonian in Kerr-Schild coordinates.
+A ray traced backward from the camera approaches the past horizon, which the usual (ingoing) coordinates do not cover,
+so the rays are integrated in outgoing coordinates; a first version in ingoing coordinates showed the problem (rays
+piled up at the horizon). P2-BH-KERR: the shadow's edge agrees with Bardeen's exact curve to 7.4×10⁻⁴ at worst over
+four spins and four inclinations (limit 2×10⁻³; the worst case is the near-extremal spin seen edge-on); an independent
+code in Boyer-Lindquist coordinates (scipy DOP853) gives every ray the same fate and the same equatorial crossings to
+3×10⁻⁹; energy, angular momentum and Carter's constant are kept to 3×10⁻⁹.
+
+**The light: one free number, one failed test.** `source/sgra/riaf.py` adds the hot flow of Broderick et al. (2009),
+thermal synchrotron (Leung et al. 2011, averaged over pitch angles) and Kirchhoff absorption, carried along each ray in
+invariant form. Its density, the only number set by data, is 1.16×10⁷ cm⁻³ for 2.40 Jy at 230 GHz (ALMA 2017: 2.45 ±
+0.25); the flux changes by 10⁻⁵ when the step is halved or doubled. Unblurred, the ring is 50.7 µas across, inside EHT's
+51.8 ± 2.3. But the pre-registered test (E1) compares the image blurred to the EHT's 20 µas, and there it **fails**:
+the Keplerian gas seen 30° from face-on is so lopsided (brightness asymmetry m ≈ 0.75) that the blurred ring measures
+36.5 µas with the centre fixed at the hole and 39.2 µas with an m-ring fit. The first run's estimator was degenerate
+(it returned 0.00 µas: centring on any bright point gives zero spread); a dated amendment written after that run
+narrowed its windows, and it still returned the window's edge (30.0). Both runs stay in the register. The flux at 86
+and 345 GHz (1.99 and 1.87 Jy) falls with frequency, while Sgr A*'s submillimetre spectrum rises: another sign that this
+flow is too simple. Next (W4-06): a slower, magnetically arrested flow from published GRMHD fits, or GRMHD snapshots,
+pre-registered before it is tested.
+
+**The GPU code passes.** The same equations in WebGL2 (`source/sgra/web/kerr_glsl.js`), with the radiative transfer in
+brightness-temperature units so that nothing leaves the range of 32-bit floats, reproduce the reference image: shadow
+and ring 0.00%, flux +0.03%, correlation 1.0000 (P2-BH-GPU). The first run failed because the page's validation switch
+showed the close-up camera instead of the distant one; it is kept.
+
+**On screen.** A module page (artifact 1mwx6E1VxQAMTNRdiFLbiA) with three views (up close, from Earth at full
+resolution, as the EHT sees it) and the Milky Way research build (ADch75YGTEyu6grWkB6KqG), where the old pass is
+replaced. Labelled illustrative: the turbulence texture (a random field carried round by the flow, not a simulation) and
+the sky behind the hole near it (the engine's Galactic-centre particles seen from Sgr A*, plus a statistical star
+field). The engine's build still needs the old workspace, so the three built files were patched with
+`source/sgra/patch_engine.py`, which checks that each holds the old text exactly once (REP-01 stays open).
+
 ## Changed on the research branch
 
 1. `source/milky-way/physics.py`, `src/08_ui.js`: component curves keep their sign.
@@ -320,3 +361,5 @@ and only if both of its hypotheses pass.
 21. `science/checks/moon_fits.py`: the summary counts the fits from the fit report (the run of 14:08:56 UTC printed "30/30").
 22. `source/datasets/pilot_b_manifest.sh`, `pilot_b_stations.py` (new): checksums, the Zenodo md5 check and the station list; `science/checks/pilot_b_data.py` (P2-PILOTB-DATA, new), `common.py`, `run_all.py`.
 23. `source/datasets/DATASETS.md`: Gaia DR4 released; the Manticore folder explained; the TESS-W months Zenodo lacks.
+24. `source/sgra/` (new): `kerr.py`, `riaf.py`, `web/` (the Sgr A* module page and its shader), `patch_engine.py`; `science/prereg/BH-K_kerr.json` with amendment 1; `science/checks/bh_before.py`, `bh_kerr.py`, `bh_eht.py`, `bh_gpu.py`, `bh_engine.py` (W4-05).
+25. `source/milky-way/src/11_gc.js`, `sheet.html`; the built `milky-way/index.html`, `index.html`, `source/web-within/src/mw_embed.js` (patched): Sgr A* in the Kerr metric (W4-05).

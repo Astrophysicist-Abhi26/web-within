@@ -68,15 +68,15 @@
   "note": "plans/SGRA_PLAN.md"
  },
  "BH-02": {
-  "state": "PLANNED (rule 7: after the foundations)",
-  "note": "plans/SGRA_PLAN.md"
+  "state": "PARTLY DONE (W4-05): real-time Kerr tracer in the browser, validated against our reference; the GRMHD-based emissivity and the comparison with ipole still open",
+  "note": "plans/SGRA_PLAN.md 3 Dec: source/sgra/web, P2-BH-GPU PASS."
  },
  "BH-03": {
   "state": "PLANNED (rule 7: after the foundations)",
   "note": "plans/SGRA_PLAN.md"
  },
  "BH-04": {
-  "state": "PLANNED (rule 7: after the foundations)",
+  "state": "PARTLY DONE (W4-05): the background is lensed by the same geodesics (no texture tricks); near the hole it comes from a sky map of the engine's Galactic-centre model",
   "note": "plans/SGRA_PLAN.md"
  },
  "FEAT-01": {
@@ -118,5 +118,13 @@
  "DATA-04": {
   "state": "IN PROGRESS: P2-PILOTB-DATA BLOCKED (VIIRS, TESS-W after July 2020)",
   "note": "3 Dec: 42/42 TESS-W files from Zenodo identical to the published md5 after decompression; 70 files hashed (SHA256SUMS.txt); Globe at Night 2006-2025 present; 211 stations from the readings' own coordinates (200 photometers, 10 moved more than 1 km), 18 names without coordinates (0.56% of 78.3 million readings). Before the VIIRS download: add the tiles within a few hundred km of each station and keep only the layers and area the model needs (the Mac has 16 GB free)."
+ },
+ "W4-05": {
+  "state": "DONE on research, awaiting Abhishek's review (one of four tests fails)",
+  "note": "Kerr (a = 0.94, i = 150 deg) ray tracing from the Hamiltonian in outgoing Kerr-Schild coordinates; RIAF (Broderick et al. 2009) with thermal synchrotron and Kirchhoff absorption; n0 = 1.161e7 cm^-3 for 2.40 Jy at 230 GHz. P2-BH-KERR PASS (shadow edge vs Bardeen 7.4e-4; independent BL code 2.6e-9; invariants 3e-9). P2-BH-EHT FAIL (run 1: estimator degenerate; run 2 after amendment 1: blurred ring 30.0 degenerate / 36.5 / 39.2 uas vs 51.8 +- 2.3; unblurred 50.65). P2-BH-GPU PASS (run 1 FAIL: wrong view; runs 2-3: 0.00% shadow and ring, +0.03% flux). Module page artifact 1mwx6E1VxQAMTNRdiFLbiA; Milky Way research build ADch75YGTEyu6grWkB6KqG updated (W4-05-ENGINE: six views, no page errors)."
+ },
+ "W4-06": {
+  "state": "OPEN",
+  "note": "the flow fails E1 (too lopsided at EHT resolution): a MAD-like sub-Keplerian flow or GRMHD snapshots, pre-registered first"
  }
 }

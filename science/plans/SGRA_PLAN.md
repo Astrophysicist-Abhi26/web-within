@@ -72,3 +72,14 @@ hole, and the page must say so.
 3. ipole images and BH-01 tests; GYOTO cross-check.
 4. BH-02 interactive tracer, validated against step 3.
 5. BH-03, BH-04.
+
+## 8. Progress (3 December 2026, night: W4-05)
+
+- Done on research: our own Kerr tracer (`source/sgra/kerr.py`), checked against Bardeen's exact shadow, an independent
+  Boyer-Lindquist code and the invariants (P2-BH-KERR PASS); a semi-analytic flow (RIAF, Broderick et al. 2009) with
+  thermal synchrotron transfer, normalized to 2.4 Jy (P2-BH-EHT); the same physics on the GPU (P2-BH-GPU PASS), in a
+  module page and in the Milky Way research build. This covers part of BH-02 (an interactive Kerr tracer) and BH-04
+  (lensing of the background by the same geodesics).
+- Failed and open: the RIAF's blurred ring is 37-39 microarcseconds, not 51.8 (too lopsided): W4-06. The GRMHD route of
+  sections 2-3 (Illinois v3 library, ipole) is unchanged and needs a download on the Mac; this session can reach only
+  GitHub.

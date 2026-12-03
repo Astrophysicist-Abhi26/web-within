@@ -89,103 +89,214 @@ extraPasses.push((B, VP, Mn, px) => {
   gl.uniform1f(P_SAT.u.uGain, 1.0); gl.uniform1f(P_SAT.u.uLosN, TEST ? 4 : 7); gl.uniform1f(P_SAT.u.uNeb, layers.neb ? 1 : 0); gl.uniform1f(P_SAT.u.uNearK, 1.5); gl.uniform1f(P_SAT.u.uGcR, 0);
   gl.bindVertexArray(GC.vao); gl.drawArrays(gl.POINTS, 0, GC.n);
 });
-// ---- Sgr A*: a full-screen pass over the composited scene. Each pixel's ray is traced through the Schwarzschild metric
-// (null geodesics in the form x'' = -3 h^2 x / r^5, h = |x x x'|, units of GM/c^2: the Binet equation u'' + u = 3u^2): rays that fall below r = 2 are the
-// shadow; the others pick up the 1.3 mm light of a hot, geometrically thick accretion flow (emissivity ~ r^-2.5, Keplerian
-// orbits, Doppler-boosted and gravitationally redshifted, g^3) and leave in a bent direction, where they see the scene
-const FS_BH = `#version 300 es
-precision highp float; precision highp sampler3D;
-in vec2 vUV; out vec4 o;
-uniform sampler2D uS, uBl, uAd; uniform sampler3D uNoise;
-uniform vec3 uCamM, uR, uU, uF; uniform vec2 uTan; uniform mat4 uVP; uniform mat3 uDisk; uniform float uBmax, uFixEx, uFixW, uFlow, uTm, uDist, uBeta;
+// ---- Sgr A*, ray-traced in the Kerr metric (task W4-05, 3 Dec 2026). The geodesics, the flow and the synchrotron
+// transfer are the code of the Sgr A* module page (source/sgra/web/kerr_glsl.js), tested against a double-precision
+// reference (P2-BH-KERR: shadow edge vs Bardeen 1973, an independent second code, invariants; P2-BH-GPU: the shader
+// reproduces the reference image). Spin 0.94 and an axis 30 deg from our line of sight (i = 150 deg; EHT 2024, GRAVITY
+// 2023); the RIAF of Broderick et al. (2009) with its density set to the 2.4 Jy ALMA measured at 230 GHz in 2017.
+// Close to the hole (within 1,500 GM/c^2) every pixel is traced and the background comes from the Galactic-centre model
+// seen from Sgr A* (the S-stars exactly, the rest in a sky map built from this file's particles plus the nuclear
+// cluster's glow); farther away only rays that pass within a few Einstein radii are traced, the rest of the scene is
+// left as drawn, and the weak bending outside the integrated sphere is added in closed form (W4-04, P2-BH-RAY).
+/*__KERR_GLSL__*/
+const SGA = (() => {
+  const a = 0.94, rh = 1 + Math.sqrt(1 - a * a);
+  const z1 = 1 + Math.cbrt(1 - a * a) * (Math.cbrt(1 + a) + Math.cbrt(1 - a)), z2 = Math.sqrt(3 * a * a + z1 * z1), ri = 3 + z2 - Math.sqrt((3 - z1) * (3 + z1 + 2 * z2));
+  const q = ri ** 0.75 * Math.sqrt(ri ** 1.5 - 3 * Math.sqrt(ri) + 2 * a);
+  const L = 6.6743e-8 * BH.M * 1.98847e33 / (2.99792458e10 ** 2);
+  // n0 from P2-BH-EHT (run 20261203T170439): 1.161e7 cm^-3 gives 2.40 Jy at 230 GHz with T0 = 3e11 K, beta = 10
+  return { a, rh, ri, E: (ri ** 1.5 - 2 * Math.sqrt(ri) + a) / q, Lz: (ri * ri - 2 * a * Math.sqrt(ri) + a * a) / q, L, n0: 1.161187e7, T0: 3e11, beta: 10, nu: 2.3e11, C2n: 7.729305738792741e17 / (2.3e11 * 2.3e11), tg: L / 2.99792458e10 };
+})();
+const FS_BHT = `#version 300 es
+precision highp float; precision highp sampler2D; precision highp samplerCube;
+out vec4 o;
+uniform vec2 uRes, uJit, uTan; uniform vec3 uCam, uR, uU, uF; uniform vec4 uE0, uE1, uE2, uE3;
+uniform float uNear, uBmax, uPix, uScreen; uniform mat3 uDisk; uniform mat4 uVP; uniform sampler2D uS; uniform samplerCube uSky;
+uniform vec4 uSS[40]; uniform int uNS; uniform vec3 uSkyK;
+${KERR_GLSL}
+vec3 gSky;                                                   // the scene's mean radiance (measured on the CPU, see bhSkyLevel)
+// what lies in the direction vB (hole's frame) seen from the hole: the sky map, the S-stars as points, and where the
+// camera is far enough away, the scene as drawn
+vec3 bgDir(vec3 vB) {
+  vec3 vw = normalize(uDisk * vB), c = texture(uSky, vw).rgb * gSky;
+  float s2 = uPix * uPix;
+  for (int i = 0; i < 40; i++) { vec4 s = uSS[i]; float g = max(2.0 * (1.0 - dot(vw, s.xyz)), 0.0);
+    float on = (i < uNS && g < 40.0 * s2) ? 1.0 : 0.0;
+    c += on * (s.w > 0.0 ? vec3(0.75, 0.85, 1.0) : vec3(1.0, 0.72, 0.45)) * abs(s.w) * gSky * exp(-0.5 * min(g / s2, 80.0)); }
+  if (uScreen > 0.0) { vec4 q = uVP * vec4(vw * 1e4, 0.0) + uVP * vec4(0.0, 0.0, 0.0, 1.0); vec2 uv = q.xy / q.w * 0.5 + 0.5;
+    if (q.w > 0.0 && uv.x >= 0.0 && uv.y >= 0.0 && uv.x <= 1.0 && uv.y <= 1.0) c = mix(c, texture(uS, uv).rgb, uScreen); }
+  return c;
+}
+// first-order bending (Schwarzschild weak field, units M) of a straight segment between radii, for impact parameter b
+float bendOut(float b, float r) { float c = sqrt(max(1.0 - b * b / (r * r), 0.0)); return (2.0 - 3.0 * c + c * c * c) / b; }
+vec3 turnTo(vec3 v, vec3 x, float ang) { vec3 vn = normalize(v), w = -x + dot(x, vn) * vn; float wl = length(w); return wl > 1e-6 ? cos(ang) * vn + sin(ang) * w / wl : vn; }
+void main() {
+  vec2 ndc = (gl_FragCoord.xy + uJit) / uRes * 2.0 - 1.0;
+  vec3 dW = normalize(uF + ndc.x * uTan.x * uR + ndc.y * uTan.y * uU);
+  float r0 = length(uCam), b = max(length(cross(uCam, dW)), 1e-3);
+  gSky = uSkyK;
+  vec3 X, p; float pt, bendIn = 0.0;
+  if (uNear > 0.5) {
+    vec3 d = normalize(vec3(ndc.x * uTan.x, ndc.y * uTan.y, 1.0)); vec4 P = uE0 + d.x * uE1 + d.y * uE2 + d.z * uE3;
+    X = uCam; pt = P.x; p = P.yzw;
+  } else {
+    if (b > uBmax) { o = vec4(0.0); return; }
+    float Rin = max(80.0, 3.0 * b);
+    if (dot(uCam, dW) > 0.0 || b > 0.95 * r0) {            // moving away, or passing outside the sphere: closed form only
+      float tot = dot(uCam, dW) > 0.0 ? bendOut(b, r0) : (2.0 + 3.0 * sqrt(max(1.0 - b * b / (r0 * r0), 0.0)) - pow(sqrt(max(1.0 - b * b / (r0 * r0), 0.0)), 3.0)) / b;
+      o = vec4(0.0, bgDir(turnTo(dW, uCam, tot))); return; }
+    float tc = -dot(uCam, dW), sR = sqrt(max(Rin * Rin - b * b, 0.0)); X = uCam + dW * max(tc - sR, 0.0);
+    float c0 = sqrt(max(1.0 - b * b / (r0 * r0), 0.0)), cR = sqrt(max(1.0 - b * b / (Rin * Rin), 0.0));
+    bendIn = r0 > Rin ? (3.0 * (c0 - cR) - (c0 * c0 * c0 - cR * cR * cR)) / b : 0.0;
+    pt = -1.0; p = kNull(X, dW, pt, -uA);
+  }
+  float fate, tau; float Tb = kTrace(X, p, pt, fate, tau);
+  vec3 bg = vec3(0.0);
+  if (fate == 0.0) { float bo = max(length(cross(X, p)), 1e-3); bg = bgDir(turnTo(p, X, bendOut(bo, length(X)) + bendIn)); }
+  else if (fate < 0.0) bg = vec3(0.0);
+  bg = min(bg, vec3(6.0e4));                                 // inside the half-float range of the targets
+  if (any(isnan(bg)) || any(isinf(bg)) || fate != 0.0) bg = fate == 0.0 ? vec3(0.0) : bg * 0.0;
+  if (isnan(Tb) || isinf(Tb)) Tb = 0.0;
+  o = vec4(Tb * 1e-9, fate == 0.0 ? bg : vec3(0.0));
+}`;
+const FS_BHC = `#version 300 es
+precision highp float; in vec2 vUV; out vec4 o;
+uniform sampler2D uS, uB, uAd; uniform vec3 uCam, uR, uU, uF; uniform vec2 uTan; uniform float uBmax, uAll, uFixEx, uFixW, uBeta, uTref, uGam, uFlow;
 vec3 afmhot(float x) { return clamp(vec3(2.0 * x, 2.0 * x - 0.5, 2.0 * x - 1.0), 0.0, 1.0); }
 void main() {
-  vec2 n = vUV * 2.0 - 1.0;
-  vec3 d = normalize(uF + n.x * uTan.x * uR + n.y * uTan.y * uU);
-  vec3 x = uCamM, v = d;
-  float b = length(cross(x, d));
-  if (b > uBmax || (dot(x, d) > 0.0 && length(x) > 60.0)) { o = texture(uS, vUV); return; }
-  // start the integration where the ray comes within Rin = max(80, 3b) M (straight before that: the bending outside Rin is
-  // added after the loop, to first order in M; check P2-BH-RAY, task W4-04)
-  float r = length(x), r0 = r, Rin = max(80.0, 3.0 * b);
-  if (r > Rin) { float tc = -dot(x, d), s = sqrt(max(Rin * Rin - b * b, 0.0)); x += d * max(tc - s, 0.0); r = length(x); }
-  vec3 hv = cross(x, v); float h2 = dot(hv, hv);
-  float I = 0.0; bool cap = false;
-  for (int i = 0; i < 360; i++) {
-    r = length(x);
-    if (r < 2.0) { cap = true; break; }
-    if (r > Rin + 2.0 && dot(x, v) > 0.0) break;
-    float dl = r > 40.0 ? 0.06 * r : clamp(0.06 * r, 0.015, 2.5);
-    vec3 a = -3.0 * h2 * x / pow(r, 5.0);
-    v += a * (0.5 * dl); x += v * dl; r = length(x);
-    a = -3.0 * h2 * x / pow(r, 5.0); v += a * (0.5 * dl);
-    if (uFlow > 0.0 && r < 40.0) {
-      vec3 q = transpose(uDisk) * x; float rc = length(q.xy), H = 0.3 * rc + 0.3;
-      float j = pow(max(r, 2.0), -3.6) * exp(-0.5 * q.z * q.z / (H * H)) * smoothstep(1.95, 2.4, r);
-      // turbulence carried round at the Keplerian rate: the bright knots the EHT saw come and go within hours
-      float om = pow(max(rc, 2.0), -1.5), ph = om * uTm;
-      vec2 rq = vec2(q.x * cos(ph) + q.y * sin(ph), -q.x * sin(ph) + q.y * cos(ph));
-      float nz = texture(uNoise, vec3(rq * 0.11, q.z * 0.2 + 0.37)).r * 1.2 + texture(uNoise, vec3(rq * 0.31, q.z * 0.5)).g * 0.6;
-      j *= 0.25 + nz * nz * 1.6;
-      vec3 vel = uDisk * (normalize(vec3(-q.y, q.x, 0.0) + 1e-6) * min(0.62, inversesqrt(max(rc, 1.5))));
-      float g = sqrt(max(1.0 - 2.0 / r, 0.0)) / (inversesqrt(max(1.0 - dot(vel, vel), 1e-3)) * (1.0 + dot(vel, normalize(v))));
-      I += g * g * g * j * dl;
-    }
-  }
-  if (!cap) {                   // the bending on the straight parts outside the integrated region, to first order in M:
-    // beyond radius R the ray still turns by (2 - 3c + c^3)/b, c = sqrt(1 - b^2/R^2), in these (Schwarzschild) coordinates
-    // (from the first-order orbit u = sin(phi)/b + (1 + cos^2 phi)/b^2; checked numerically in P2-BH-RAY)
-    float rx = length(x), bb = max(b, 1e-3);
-    float cO = sqrt(max(1.0 - bb * bb / (rx * rx), 0.0)), cR = sqrt(max(1.0 - bb * bb / (Rin * Rin), 0.0)), c0 = sqrt(max(1.0 - bb * bb / (r0 * r0), 0.0));
-    float dOut = (2.0 - 3.0 * cO + cO * cO * cO) / bb;
-    float dIn = r0 > Rin ? (3.0 * (c0 - cR) - (c0 * c0 * c0 - cR * cR * cR)) / bb : 0.0;
-    vec3 vn = normalize(v), w = -x + dot(x, vn) * vn; float wl = length(w);
-    if (wl > 1e-6) { float da = dOut + dIn; v = length(v) * (cos(da) * vn + sin(da) * w / wl); }
-  }
-  vec3 bg = vec3(0.0);
-  if (!cap) {                   // where the bent ray leaves for: the scene far away in that direction, as drawn
-    vec4 c = uVP * vec4(normalize(v) * uDist * 1e4, 0.0) + uVP * vec4(0.0, 0.0, 0.0, 1.0);
-    vec2 uv = c.xy / c.w * 0.5 + 0.5;
-    if (c.w > 0.0 && uv.x >= 0.0 && uv.y >= 0.0 && uv.x <= 1.0 && uv.y <= 1.0) bg = texture(uS, uv).rgb;
-    else {                      // a direction off the screen: the sky's average glow, and stars drawn from a hash of the direction
-      vec3 dn = normalize(v), ad = abs(dn); vec2 f = ad.x > ad.y && ad.x > ad.z ? dn.yz / ad.x : ad.y > ad.z ? dn.xz / ad.y : dn.xy / ad.z;
-      vec2 cell = floor(f * 160.0), fr = fract(f * 160.0) - 0.5; float hs = fract(sin(dot(cell + sign(dn.xy) * 17.0 + sign(dn.z) * 31.0, vec2(12.9898, 78.233))) * 43758.5453);
-      vec2 off = vec2(fract(hs * 7.31), fract(hs * 3.17)) - 0.5;
-      float st = hs > 0.82 ? exp(-dot(fr - off * 0.6, fr - off * 0.6) * 260.0) * pow((hs - 0.82) / 0.18, 3.0) * 6.0 : 0.0;
-      vec3 avg = vec3(0.0);       // the sky's average, from the edges of the unbent picture (the hole sits near the middle)
-      for (int k = 0; k < 12; k++) { float a = 6.2831853 * float(k) / 12.0; avg += texture(uS, 0.5 + 0.46 * vec2(cos(a), sin(a))).rgb; }
-      avg /= 12.0;
-      bg = avg * (0.9 + 14.0 * st);
-    }
-  }
-  // the flow's light in the false colour of the EHT images, set against the camera's current exposure so it reads the same at any
+  vec2 n = vUV * 2.0 - 1.0; vec3 d = normalize(uF + n.x * uTan.x * uR + n.y * uTan.y * uU);
+  if (uAll < 0.5 && length(cross(uCam, d)) > uBmax * 0.97) { o = texture(uS, vUV); return; }
+  vec4 v = texture(uB, vUV);
+  // the flow's 1.3 mm light in the EHT's false colour, converted to the engine's radiance under the current exposure, so
+  // that it reads as that colour scale after the camera's stretch (as the Schwarzschild version did)
   float la = texture(uAd, vec2(0.5)).r, ex = exp(mix(log(clamp(0.012 / exp(la), 1e-6, 4e3)), log(uFixEx), uFixW));
-  // (the camera's stretch is undone here, so that the colours come out as the EHT's colour scale)
-  vec3 c = pow(afmhot(I * 32.0), vec3(2.2)); float t = max((c.r + c.g + c.b) / 3.0, 1e-6), Iin = uBeta * sinh(t * asinh(1.0 / uBeta));
-  o = vec4(bg + c * (Iin / t) / ex * uFlow, 1.0);
+  float x = pow(clamp(v.r * 1e9 / uTref, 0.0, 1.0), uGam);
+  vec3 c = pow(afmhot(x), vec3(2.2)); float t = max((c.r + c.g + c.b) / 3.0, 1e-6), Iin = uBeta * sinh(t * asinh(1.0 / uBeta));
+  o = vec4(v.gba + c * (Iin / t) / ex * uFlow, 1.0);
 }`;
-const P_BH = prog(VS_QUAD, FS_BH, ['uS', 'uBl', 'uAd', 'uNoise', 'uCamM', 'uR', 'uU', 'uF', 'uTan', 'uVP', 'uDisk', 'uBmax', 'uFixEx', 'uFixW', 'uFlow', 'uTm', 'uDist', 'uBeta']);
-// the accretion flow's axis: 30 deg from our line of sight (the EHT favours a low inclination), turning clockwise as seen from
-// Earth (the sense of the flares GRAVITY followed in 2018, and of the young stars' disc)
+const P_BHT = prog(`#version 300 es
+void main() { vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)); gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }`, FS_BHT,
+  ['uRes', 'uJit', 'uTan', 'uCam', 'uR', 'uU', 'uF', 'uE0', 'uE1', 'uE2', 'uE3', 'uNear', 'uBmax', 'uPix', 'uScreen', 'uDisk', 'uVP', 'uS', 'uSky', 'uSS', 'uNS', 'uSkyK',
+   'uA', 'uRh', 'uRisco', 'uEisco', 'uLisco', 'uEps', 'uRout', 'uResc', 'uMaxSteps', 'uFlow', 'uN0', 'uT0', 'uBetaP', 'uNu', 'uL', 'uC2n', 'uTurb', 'uTime']);
+const P_BHC = prog(VS_QUAD, FS_BHC, ['uS', 'uB', 'uAd', 'uCam', 'uR', 'uU', 'uF', 'uTan', 'uBmax', 'uAll', 'uFixEx', 'uFixW', 'uBeta', 'uTref', 'uGam', 'uFlow']);
+// the accretion flow's axis: 30 deg from our line of sight, turning clockwise as seen from Earth (the sense of the flares
+// GRAVITY followed, and of the young stars' disc): EHT's inclination of 150 deg
 const DISK = (() => { const ax = v3.norm(v3.add(v3.sc(SGRA.n, Math.cos(30 * D2R)), v3.sc(SGRA.N, Math.sin(30 * D2R))));
   const e1 = v3.norm(v3.cross(ax, SGRA.E)), e2 = v3.cross(ax, e1); return new Float32Array([...e1, ...e2, ...ax]); })();
+const toHole = (w) => [0, 1, 2].map(i => DISK[3 * i] * w[0] + DISK[3 * i + 1] * w[1] + DISK[3 * i + 2] * w[2]);   // world -> hole frame
+// the sky seen from the hole: the nuclear cluster's glow (brighter toward the Galactic plane), a statistical field of its
+// stars (illustrative) and this file's particles (the clockwise disc, the Arches and Quintuplet, the circumnuclear disc and
+// minispiral); in units of the scene's mean radiance, set each frame from the scene itself
+const BH_VAO = gl.createVertexArray();                     // an empty vertex array: the default one may have attributes enabled
+const BHS = { cube: null, size: MOB ? 256 : 512, tB: null, tT: null, acc: 0, key: '', t: 0, lastNow: 0 };
+function buildSkyCube() {
+  const N = BHS.size, F = [];
+  const dirs = [(u, v) => [1, -v, -u], (u, v) => [-1, -v, u], (u, v) => [u, 1, v], (u, v) => [u, -1, -v], (u, v) => [u, -v, 1], (u, v) => [-u, -v, -1]];
+  const faces = dirs.map(() => new Float32Array(N * N * 4));
+  for (let f = 0; f < 6; f++) for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const d = dirs[f](2 * (i + 0.5) / N - 1, 2 * (j + 0.5) / N - 1), l = Math.hypot(...d), z = d[2] / l, k = 4 * (j * N + i);
+    const g = 0.55 + 1.6 * Math.exp(-0.5 * (Math.asin(z) / (6 * D2R)) ** 2);          // the plane of the nuclear disc
+    faces[f][k] = g; faces[f][k + 1] = g * 0.78; faces[f][k + 2] = g * 0.62; faces[f][k + 3] = 1; }
+  const splat = (w, rgb, amp) => { const a = w.map(Math.abs), m = Math.max(...a); let f, u, v;
+    if (m === a[0]) { f = w[0] > 0 ? 0 : 1; u = (w[0] > 0 ? -w[2] : w[2]) / a[0]; v = -w[1] / a[0]; }
+    else if (m === a[1]) { f = w[1] > 0 ? 2 : 3; u = w[0] / a[1]; v = (w[1] > 0 ? w[2] : -w[2]) / a[1]; }
+    else { f = w[2] > 0 ? 4 : 5; u = (w[2] > 0 ? w[0] : -w[0]) / a[2]; v = -w[1] / a[2]; }
+    const x = (u + 1) / 2 * N - 0.5, y = (v + 1) / 2 * N - 0.5, x0 = Math.round(x), y0 = Math.round(y);
+    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const X = x0 + dx, Y = y0 + dy; if (X < 0 || Y < 0 || X >= N || Y >= N) continue;
+      const e = amp * Math.exp(-0.5 * ((X - x) ** 2 + (Y - y) ** 2) / 0.45), k = 4 * (Y * N + X); faces[f][k] += e * rgb[0]; faces[f][k + 1] += e * rgb[1]; faces[f][k + 2] += e * rgb[2]; } };
+  let seed = 11; const r1 = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+  for (let k = 0; k < 9000; k++) { const z = 2 * r1() - 1, ph = 2 * Math.PI * r1(), s = Math.sqrt(1 - z * z), t = r1();
+    splat([s * Math.cos(ph), s * Math.sin(ph), z], t < 0.08 ? [0.7, 0.8, 1] : t < 0.55 ? [1, 0.74, 0.5] : [1, 0.6, 0.36], 1.2 * Math.pow(r1(), 7) * 40); }
+  if (GC.att) for (let k = SSTARS.length; k < GC.n; k++) { const p = [GC.att[8 * k], GC.att[8 * k + 1], GC.att[8 * k + 2]], L = GC.att[8 * k + 4], type = GC.att[8 * k + 5], dd = Math.hypot(...p);
+    if (dd < 1e-9) continue; const T = Math.floor(L);
+    const rgb = type === 3 || type === 1 ? [1, 0.45, 0.62] : T > 20000 ? [0.72, 0.82, 1] : [1, 0.72, 0.45];
+    splat(p.map(v => v / dd), rgb, type === 3 || type === 1 ? 2.5 : Math.min(60, 1.5e-5 * Math.pow(10, (L % 1) * 12 - 2) / (dd * 1e3) ** 2 + 4)); }
+  if (!BHS.cube) BHS.cube = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_CUBE_MAP, BHS.cube);
+  for (let f = 0; f < 6; f++) gl.texImage2D(gl.TEXTURE_CUBE_MAP_POSITIVE_X + f, 0, gl.RGBA16F, N, N, 0, gl.RGBA, gl.FLOAT, faces[f]);
+  gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+}
+// the camera's frame near the hole: a static observer in the integration chart (metric eta + f l l, chart spin -a)
+function bhTetrad(X, R3, U3, F3) {
+  const s = -SGA.a, [x, y, z] = X, w = x * x + y * y + z * z - s * s, sq = Math.sqrt(w * w + 4 * s * s * z * z), r = Math.sqrt(0.5 * (w + sq)), ra = r * r + s * s;
+  const l = [1, (r * x + s * y) / ra, (r * y - s * x) / ra, z / r], f = 2 * r ** 3 / (r ** 4 + s * s * z * z), eta = [-1, 1, 1, 1];
+  if (f >= 0.98) return null;
+  const lower = (v) => { const lv = l[0] * v[0] + l[1] * v[1] + l[2] * v[2] + l[3] * v[3]; return v.map((c, i) => eta[i] * c + f * l[i] * lv); };
+  const dot = (u, v) => { const lu = lower(u); return lu[0] * v[0] + lu[1] * v[1] + lu[2] * v[2] + lu[3] * v[3]; };
+  const e0 = [1 / Math.sqrt(1 - f), 0, 0, 0], es = [];
+  for (const v3_ of [R3, U3, F3]) { let v = [0, ...v3_]; const g0 = dot(v, e0); v = v.map((c, i) => c + g0 * e0[i]);
+    for (const e of es) { const g = dot(v, e); v = v.map((c, i) => c - g * e[i]); }
+    const n = Math.sqrt(dot(v, v)); es.push(v.map(c => c / n)); }
+  return [e0, ...es].map(lower);
+}
+// the scene's mean radiance before this pass (12 points near the screen's edges, read every 30 frames): the scale of the
+// sky map, so that the hole's surroundings have the brightness of the scene the camera came from
+const BHSKY = { v: [0, 0, 0], f: -1e9 };
+function bhSkyLevel(src) {
+  if (state.frame - BHSKY.f < 10 || !HDR) return BHSKY.v;
+  const vals = [], px = new Float32Array(4);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, src.f);
+  for (let k = 0; k < 24; k++) { const a = 2 * Math.PI * k / 24, rr = k % 2 ? 0.30 : 0.44, x = Math.floor((0.5 + rr * Math.cos(a)) * src.w), y = Math.floor((0.5 + rr * Math.sin(a)) * src.h);
+    gl.readPixels(x, y, 1, 1, gl.RGBA, gl.FLOAT, px); if (isFinite(px[0]) && px[0] < 6e4) vals.push([px[0], px[1], px[2]]); }
+  if (vals.length) { vals.sort((p, q) => p[0] + p[1] + p[2] - q[0] - q[1] - q[2]); BHSKY.v = vals[vals.length >> 1]; }    // the median point
+  BHSKY.f = state.frame; return BHSKY.v;
+}
 postPasses.push((B, VP, src, ad, bl) => {
   const dist = Math.hypot(B.C[0], B.C[1], B.C[2]), dM = dist / RG;
   const focal = H / (2 * Math.tan(cam.fov / 2)), thE = Math.sqrt(4 / Math.max(dM, 1e-6)) * focal;
   if (thE < 1.2) return null;                                        // the bending would not show
-  const p = proj(VP, [0, 0, 0]); if (!p) return null;
-  if (p[0] < -0.5 * VW() || p[0] > 1.5 * VW() || p[1] < -0.5 * VH() || p[1] > 1.5 * VH()) return null;
-  gl.bindFramebuffer(gl.FRAMEBUFFER, RT.lens.f); gl.viewport(0, 0, W, H); gl.useProgram(P_BH.p);
-  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, src.t); gl.uniform1i(P_BH.u.uS, 0);
-  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, bl.t); gl.uniform1i(P_BH.u.uBl, 1);
-  gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, ad.t); gl.uniform1i(P_BH.u.uAd, 2);
-  gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_3D, noiseTex); gl.uniform1i(P_BH.u.uNoise, 3);
-  gl.uniform3f(P_BH.u.uCamM, B.C[0] / RG, B.C[1] / RG, B.C[2] / RG); gl.uniform3fv(P_BH.u.uR, B.R); gl.uniform3fv(P_BH.u.uU, B.U); gl.uniform3fv(P_BH.u.uF, B.F);
-  gl.uniform2f(P_BH.u.uTan, Math.tan(cam.fov / 2) * W / H, Math.tan(cam.fov / 2)); gl.uniformMatrix4fv(P_BH.u.uVP, false, VP); gl.uniformMatrix3fv(P_BH.u.uDisk, false, DISK);
-  // rays passing farther than this impact parameter are bent by less than a pixel: copied as they are
-  gl.uniform1f(P_BH.u.uBmax, Math.max(12, Math.min(dM, 8 * focal)));          // (a ray at impact parameter b is bent by 4/b radians)
-  gl.uniform1f(P_BH.u.uFixEx, 0.033); gl.uniform1f(P_BH.u.uFixW, fixW(B)); gl.uniform1f(P_BH.u.uFlow, layers.neb ? 1 : 0);
-  gl.uniform1f(P_BH.u.uTm, (performance.now() / 1000) * 120.0); gl.uniform1f(P_BH.u.uDist, dist); gl.uniform1f(P_BH.u.uBeta, toneBeta());
+  const near = dM < 1500, p0 = proj(VP, [0, 0, 0]);
+  if (!near && (!p0 || p0[0] < -0.5 * VW() || p0[0] > 1.5 * VW() || p0[1] < -0.5 * VH() || p0[1] > 1.5 * VH())) return null;
+  if (!BHS.cube || (!BHS.gc && GC.ready)) { buildSkyCube(); BHS.gc = GC.ready; }
+  const now = performance.now(), dt = BHS.lastNow ? Math.min(0.1, (now - BHS.lastNow) / 1000) : 0; BHS.lastNow = now;
+  if (state.playing) BHS.t += dt * 60 / SGA.tg;                       // the flow turns at one minute of Sgr A* time per second
+  // a quick picture at a quarter of the resolution while anything changes, then jittered passes at half resolution
+  const camM = toHole(B.C.map(v => v / RG)), Rh = toHole(B.R), Uh = toHole(B.U), Fh = toHole(B.F);
+  const skyL = bhSkyLevel(src), skyQ = Math.round(10 * Math.log10(1e-6 + skyL[0] + skyL[1] + skyL[2]));
+  const key = [camM.map(v => v.toPrecision(7)), Fh.map(v => v.toFixed(5)), Uh.map(v => v.toFixed(5)), W, H, layers.neb, layers.stars, state.year.toFixed(3), BHS.t.toFixed(3), skyQ].join('|');
+  if (key !== BHS.key) { BHS.key = key; BHS.acc = 0; }
+  const still = BHS.acc > 0 || state.acc >= (TEST ? 1 : 3), sc = TEST ? 0.5 : (still ? (MOB ? 0.4 : 0.5) : 0.25);
+  const tw = Math.max(1, Math.round(W * sc)), th = Math.max(1, Math.round(H * sc));
+  if (!BHS.tB || BHS.tB.w !== tw || BHS.tB.h !== th) { for (const t of [BHS.tB, BHS.tT]) if (t) { gl.deleteTexture(t.t); gl.deleteFramebuffer(t.f); } BHS.tB = target(tw, th); BHS.tT = target(tw, th); BHS.acc = 0; }
+  if (BHS.acc < (TEST ? 1 : 8)) {
+    const U = P_BHT.u; gl.useProgram(P_BHT.p);
+    const J = [[0, 0], [0.5, 0.5], [-0.5, 0.5], [0.5, -0.5], [-0.5, -0.5], [0.25, -0.1], [-0.2, 0.3], [0.1, -0.4]][BHS.acc];
+    gl.uniform2f(U.uRes, tw, th); gl.uniform2f(U.uJit, J[0], J[1]);
+    const ty = Math.tan(cam.fov / 2); gl.uniform2f(U.uTan, ty * W / H, ty);
+    gl.uniform3fv(U.uCam, camM); gl.uniform3fv(U.uR, Rh); gl.uniform3fv(U.uU, Uh); gl.uniform3fv(U.uF, Fh);
+    const T = near ? bhTetrad(camM, Rh, Uh, Fh) : null;
+    gl.uniform1f(U.uNear, T ? 1 : 0); if (T) for (const [k, v] of [['uE0', T[0]], ['uE1', T[1]], ['uE2', T[2]], ['uE3', T[3]]]) gl.uniform4fv(U[k], v);
+    const bmax = near ? 1e9 : Math.max(300, 6 * Math.sqrt(4 * dM));
+    gl.uniform1f(U.uBmax, bmax); gl.uniform1f(U.uPix, 2 * ty / th);
+    gl.uniform1f(U.uScreen, near ? sstep(800, 1500, dM) : 1); gl.uniformMatrix3fv(U.uDisk, false, DISK); gl.uniformMatrix4fv(U.uVP, false, VP);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, src.t); gl.uniform1i(U.uS, 0);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_CUBE_MAP, BHS.cube); gl.uniform1i(U.uSky, 1);
+    // the S-stars: directions from the hole and their K-band brightness (the sky map is scaled in the shader by the scene's
+    // mean radiance, measured on the scene before this pass, so the exposure cannot feed back on it)
+    const SS = new Float32Array(160); let ns = 0;
+    if (layers.stars) SSTARS.forEach((s, k) => { if (ns >= 40) return; const p = sstarPos(s, state.year), d0 = Math.hypot(...p); if (d0 < 1e-12) return;
+      SS.set([p[0] / d0, p[1] / d0, p[2] / d0, (s[8] === 'e' ? 1 : -1) * 90 * Math.pow(10, -0.4 * (s[9] - 14))], 4 * ns++); });
+    gl.uniform4fv(U.uSS, SS); gl.uniform1i(U.uNS, ns); gl.uniform3fv(U.uSkyK, skyL);
+    gl.uniform1f(U.uA, SGA.a); gl.uniform1f(U.uRh, SGA.rh); gl.uniform1f(U.uRisco, SGA.ri); gl.uniform1f(U.uEisco, SGA.E); gl.uniform1f(U.uLisco, SGA.Lz);
+    gl.uniform1f(U.uEps, MOB ? 0.03 : 0.022); gl.uniform1f(U.uRout, 60); gl.uniform1f(U.uResc, 400); gl.uniform1i(U.uMaxSteps, 1400);
+    gl.uniform1f(U.uFlow, layers.neb ? 1 : 0); gl.uniform1f(U.uN0, SGA.n0); gl.uniform1f(U.uT0, SGA.T0); gl.uniform1f(U.uBetaP, SGA.beta); gl.uniform1f(U.uNu, SGA.nu);
+    gl.uniform1f(U.uL, SGA.L); gl.uniform1f(U.uC2n, SGA.C2n); gl.uniform1f(U.uTurb, 0.7); gl.uniform1f(U.uTime, BHS.t);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, BHS.tT.f); gl.viewport(0, 0, tw, th); gl.bindVertexArray(BH_VAO); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, BHS.tB.f); gl.useProgram(P_COPY.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, BHS.tT.t); gl.uniform1i(P_COPY.u.uS, 0);
+    if (BHS.acc > 0) { gl.enable(gl.BLEND); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA); gl.blendColor(0, 0, 0, 1 / (BHS.acc + 1)); }
+    quad(); gl.disable(gl.BLEND);
+    if (still) BHS.acc++;
+  }
+  gl.bindFramebuffer(gl.FRAMEBUFFER, RT.lens.f); gl.viewport(0, 0, W, H); gl.useProgram(P_BHC.p);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, src.t); gl.uniform1i(P_BHC.u.uS, 0);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, BHS.tB.t); gl.uniform1i(P_BHC.u.uB, 1);
+  gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, ad.t); gl.uniform1i(P_BHC.u.uAd, 2);
+  gl.uniform3fv(P_BHC.u.uCam, camM); gl.uniform3fv(P_BHC.u.uR, Rh); gl.uniform3fv(P_BHC.u.uU, Uh); gl.uniform3fv(P_BHC.u.uF, Fh);
+  gl.uniform2f(P_BHC.u.uTan, Math.tan(cam.fov / 2) * W / H, Math.tan(cam.fov / 2));
+  gl.uniform1f(P_BHC.u.uBmax, near ? 1e9 : Math.max(300, 6 * Math.sqrt(4 * dM))); gl.uniform1f(P_BHC.u.uAll, near ? 1 : 0);
+  gl.uniform1f(P_BHC.u.uFixEx, 0.033); gl.uniform1f(P_BHC.u.uFixW, fixW(B)); gl.uniform1f(P_BHC.u.uBeta, toneBeta());
+  gl.uniform1f(P_BHC.u.uTref, 7e10); gl.uniform1f(P_BHC.u.uGam, 0.62); gl.uniform1f(P_BHC.u.uFlow, layers.neb ? 1 : 0);
   quad();
   return RT.lens;
 });
