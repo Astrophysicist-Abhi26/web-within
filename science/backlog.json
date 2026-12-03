@@ -56,6 +56,13 @@
   "accept": "Calibration, coverage and uncertainty of connectivity across posterior samples; sampling error reported."
  },
  {
+  "id": "W2-05",
+  "p": "P2",
+  "area": "World 2 Laniakea",
+  "action": "State the published numbers in World 2's text: Hoffman et al. 2017 (the Shapley attraction and the Dipole Repeller contribute roughly equally to the CMB dipole) and Valade et al. 2024 (CF4 gives a slight probabilistic preference for Laniakea being part of the larger Shapley basin; about 60% in the University of Hawaii's release); link to P2-CMB-DIPOLE once it has run.",
+  "accept": "Each number traceable to the paper; the label says inferred (reconstruction), not observed."
+ },
+ {
   "id": "W3-01",
   "p": "P0",
   "area": "World 3 Local Group",
@@ -224,6 +231,20 @@
   "accept": "Independent lux/sky-brightness fixtures; uncertainty and calibration report."
  },
  {
+  "id": "W8-03",
+  "p": "P2",
+  "area": "World 8 IISc",
+  "action": "Real building heights for the campus from open data: Google Open Buildings 2.5D Temporal (heights and presence at about 4 m, 2016-2023, CC BY 4.0 or ODbL), with OpenStreetMap footprints; replaces modelled heights where it has them. God's Eye View (MIT code) cannot supply IISc detail: its photorealistic city is Google's 3D Tiles, which may not be stored or rehosted and cannot be fetched from a private Claude page.",
+  "accept": "Heights compared with measured ones (for example the Main Building's survey or published heights) before use; licence and date of each layer on the credits."
+ },
+ {
+  "id": "W8-04",
+  "p": "P3",
+  "area": "World 8 IISc",
+  "action": "Satellites crossing the IISc sky at the scene's time, propagated offline with SGP4 from CelesTrak element sets (the idea behind God's Eye View's satellite layer), bundled with the page.",
+  "accept": "Pass times and tracks against an independent predictor (Heavens-Above or Skyfield) to within the element set's accuracy; the element set's date shown."
+ },
+ {
   "id": "W9-01",
   "p": "P0",
   "area": "World 9 stargazer",
@@ -348,6 +369,13 @@
   "area": "Novelty",
   "action": "Feasibility pilot for ONE candidate; pre-register baselines, hypothesis, metrics and stop rule.",
   "accept": "Decision memo with measurable gap, independent datasets, positive/negative results; no scope expansion if no gap."
+ },
+ {
+  "id": "NOV-03",
+  "p": "P1",
+  "area": "Pilot B data",
+  "action": "Obtain the TESS-W monthly IDA files for August 2020 onwards (the pre-registered test years 2022-2025): ask the STARS4ALL / UCM team for the NextCloud address used by TESS-IDA-TOOLS, then add an 'ida' step to pilot_b_fetch.py for the selected photometers only.",
+  "accept": "Files for every pre-registered station and month, with checksums recorded before any analysis; licence (ODbL 1.0) noted."
  },
  {
   "id": "P2-CF4-MESH",

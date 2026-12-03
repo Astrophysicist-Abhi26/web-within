@@ -224,6 +224,42 @@ lenses, and the Sgr A* model beside the Event Horizon Telescope's image. The Sun
 own MHD solver, built in seven tested stages from the equations (`plans/SUN_PLAN.md`, section 7), with Prantika Bhowmik
 approached only when stages M1 to M4 pass. The Planck 2018 maps in `data/CMB/` are the right ones for the CMB feature.
 
+## Fifth round: the moons validated, pilot B's data, and two leads from Abhishek (3 December 2026, afternoon)
+
+**Every fitted moon passes; Io does not, on Astronomy Engine (W6-02).** With the denser Phobos, Iapetus and Hydra files
+and Janus and Epimetheus to 2050, all 30 fitted moons meet the method rule, and on their 200 random validation epochs
+plus the 264 existing ones every one is within its tolerance: the worst are Miranda (7.7% of its tolerance), Nereid
+(6.8%), Phoebe (6.5%) and Hydra (6.4%); Phobos is at 0.4%. The engine draws the Moon and the four Galilean moons with
+Astronomy Engine instead, and on the same kind of test Io misses by up to 1.19 times its tolerance (285 km against
+240 km): a FAIL, recorded. Europa (0.59), Ganymede (0.49), Callisto (0.64) and the Moon (0.065, on 150 of its 200 epochs
+so far) pass. Amendment 2, pushed before any new data, gives the four Galilean moons Horizons fits like the others, to be
+validated on the same epochs, which no fit has used. The first run of this comparison was wrong in a different way: the
+check computed those five moons with the mean-element function, not with Astronomy Engine as the engine does, and so
+reported errors of up to 3,500 times the tolerance. The record is kept, and the harness (`checks/moon_engine.py`) now
+calls Astronomy Engine exactly as `02_bodies.js` does. The fits take 59.5 MB in float32, so a compact form (W6-05) is
+still needed before they can go into the page.
+
+**Pilot B's test years are not on Zenodo.** The STARS4ALL Zenodo community holds the TESS-W network's monthly files only
+from October 2016 to July 2020. Later months, including the pre-registered test years 2022-2025, are served as monthly
+files per photometer (IDA format, ODbL 1.0) from a server at UCM whose address the STARS4ALL team gives on request. Until
+it is obtained, H1 is blocked on data (NOV-03). The Zenodo files (5.3 GB) are now kept gzipped, because the Mac has 18 GB
+free, and `get_pilot_b.sh` asks once, hidden, for the Earthdata token and keeps it in `~/.earthdata_token`, readable only
+by Abhishek. The first run of the script had stopped before downloading anything because of the disk-space guard.
+
+**The video on the Great Attractor (Dr. Blitz, 28 November 2026) agrees with World 2.** It says that the Local Group moves
+at over 600 km/s relative to the expansion, that the Great Attractor is where Laniakea's flows converge (Tully et al.
+2014), that the flow continues beyond it toward the Shapley Supercluster, that a 2024 study (Valade et al., Nature
+Astronomy) finds Laniakea may be part of a larger Shapley basin, and that the Dipole Repeller pushes as much as Shapley
+pulls (Hoffman et al. 2017). World 2 already draws the Cosmicflows-4 basins (Dupuy & Courtois 2023), marks the Dipole
+Repeller, cites Valade et al. 2024, and shows that 19% of the flow lines that start in Laniakea leave it, mostly for
+Shapley. Two things to add: the published numbers in its text (W2-05) and the dipole check P2-CMB-DIPOLE.
+
+**God's Eye View cannot give World 8 its IISc detail.** The repository (MIT licence) is a CesiumJS globe that streams
+live public feeds; its photorealistic cities are Google's 3D Tiles, which Google's terms forbid caching, storing or
+rehosting, and which a private Claude page could not fetch anyway (it may load only its own files). It holds nothing
+specific to IISc. What it points to is useful: open building heights (Google Open Buildings 2.5D Temporal, CC BY 4.0
+or ODbL, covering South Asia; W8-03) and satellites crossing the IISc sky computed offline (W8-04), both behind rule 7.
+
 ## Changed on the research branch
 
 1. `source/milky-way/physics.py`, `src/08_ui.js`: component curves keep their sign.
@@ -245,3 +281,5 @@ approached only when stages M1 to M4 pass. The Planck 2018 maps in `data/CMB/` a
 16. `source/datasets/datasets.tsv`: denser Phobos, Iapetus and Hydra, Janus and Epimetheus end in 2050, validation requests in parts of 25 epochs, each epoch quoted on its own as the Horizons API documents (the first version put all 25 in one pair of quotes); `get_everything.sh` detects Horizons error replies; `pilot_b_fetch.py` uses Zenodo's page size and keeps cookies for LAADS.
 17. `science/checks/moon_fits.py` (P2-MOON-FIT, new), `moon_engine.py` (the engine's moon positions, now shared by `moon_drift.py` and `moon_fits.py`), `common.py`, `run_all.py`.
 18. `science/plans/NEW_FEATURES.md`, `SUN_PLAN.md`, `backlog.json` (W6-05, SUN-09, FEAT-02, FEAT-03); `source/datasets/DATASETS.md` (Planck, pilot B, moons).
+19. `science/prereg/W6-02_amendment_2.json`; `science/checks/moon_fits.py` (requires every requested epoch; fits replace Astronomy Engine once they exist) and `moon_engine.py` (the Moon and Galilean moons through Astronomy Engine, as the engine does).
+20. `source/datasets/datasets.tsv` (8 Galilean fit requests), `get_pilot_b.sh` (token prompt), `pilot_b_fetch.py` (gzipped TESS-W files, smaller space reserve); `backlog.json` (NOV-03, W2-05, W8-03, W8-04).

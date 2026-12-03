@@ -9,7 +9,7 @@
 Safe to run again: files already complete (size and, where given, checksum) are skipped. Before downloading, the total
 size is printed and compared with the free disk space. Python standard library only. The token is sent only to
 ladsweb.modaps.eosdis.nasa.gov and is never written anywhere by this script."""
-import csv, glob, hashlib, io, json, math, os, re, shutil, sys, time, urllib.error, urllib.parse, urllib.request, http.cookiejar
+import csv, glob, gzip, hashlib, io, json, math, os, re, shutil, sys, time, urllib.error, urllib.parse, urllib.request, http.cookiejar
 
 UA = 'CosmicWeb-pilotB/1.0 (research use; IISc Bangalore)'
 # LAADS may answer a token request through a redirect that sets a session cookie (its own curl example uses -L -b),
@@ -65,12 +65,19 @@ def download(url, dest, size=None, md5=None, headers=None):
     raise IOError(f'could not download {url}')
 
 
-def enough_space(where, need):
+def enough_space(where, need, reserve=8e9):
     free = shutil.disk_usage(where).free
-    print(f'to download: {need / 1e9:.1f} GB; free on disk: {free / 1e9:.1f} GB', flush=True)
-    if free < need + 20e9:
-        print('not enough free space (keeping 20 GB spare): stopping before any download'); return False
+    print(f'space needed: {need / 1e9:.1f} GB; free on disk: {free / 1e9:.1f} GB', flush=True)
+    if free < need + reserve:
+        print(f'not enough free space (keeping {reserve / 1e9:.0f} GB spare): stopping before any download'); return False
     return True
+
+
+def gzip_in_place(path):
+    """compress a downloaded CSV to path.gz (the TESS-W monthly files shrink several-fold) and remove the original"""
+    with open(path, 'rb') as f, gzip.open(path + '.gz.part', 'wb', compresslevel=6) as g:
+        shutil.copyfileobj(f, g, 1 << 20)
+    os.replace(path + '.gz.part', path + '.gz'); os.remove(path)
 
 
 # ---------------------------------------------------------------- TESS-W network files on Zenodo
@@ -128,13 +135,28 @@ def tessw(data):
         f.write('zenodo_id\ttitle\tfile\tbytes\tmd5\turl\n')
         for k in keep:
             f.write('\t'.join(map(str, k)) + '\n')
-    todo = [k for k in keep if not (os.path.exists(os.path.join(dest, f'{k[0]}_{k[2]}')) and os.path.getsize(os.path.join(dest, f'{k[0]}_{k[2]}')) == k[3])]
-    if not enough_space(dest, sum(k[3] for k in todo)):
+    def done(k):
+        p = os.path.join(dest, f'{k[0]}_{k[2]}')
+        return os.path.exists(p + '.gz') or (os.path.exists(p) and os.path.getsize(p) == k[3])
+    todo = [k for k in keep if not done(k)]
+    # CSV files are kept gzipped (md5 checked before compressing): the disk holds about a quarter of the raw size,
+    # plus room for the largest file while it is being compressed
+    raw = sum(k[3] for k in todo); est = 0.25 * raw + max([k[3] for k in todo] or [0])
+    print(f'TESS-W: {len(todo)} of {len(keep)} files to fetch, {raw / 1e9:.1f} GB raw, kept gzipped', flush=True)
+    if not enough_space(dest, est):
         return 1
     for i, (rid, t, key, size, md5, link) in enumerate(keep, 1):
-        st = download(link, os.path.join(dest, f'{rid}_{key}'), size or None, md5)
+        p = os.path.join(dest, f'{rid}_{key}')
+        if os.path.exists(p + '.gz'):
+            st = 'have'
+        else:
+            st = download(link, p, size or None, md5)
+            if key.lower().endswith('.csv'):
+                gzip_in_place(p)
         print(f'[{i}/{len(keep)}] {st:4s} {rid}_{key} ({size / 1e6:.0f} MB) {t}', flush=True)
-    print('TESS-W done; file list in tess_w/index.tsv')
+    print('TESS-W (Zenodo, October 2016 to July 2020) done; file list in tess_w/index.tsv.\n'
+          'The later TESS-W months (August 2020 onwards, including the test years 2022-2025) are not on Zenodo: STARS4ALL\n'
+          'serves them as monthly IDA files from a NextCloud server at UCM whose address its team gives on request.')
     return 0
 
 
@@ -185,9 +207,8 @@ def laads_list(path, tok):
 def viirs(data, monthly):
     tok = token()
     if not tok:
-        print('VIIRS skipped: no NASA Earthdata download token. One-time setup: create a free account at\n'
-              'https://urs.earthdata.nasa.gov, then at https://ladsweb.modaps.eosdis.nasa.gov use Profile > Generate Download Token\n'
-              'and save the token in a file called .earthdata_token in your home folder. Then run this script again.')
+        print('VIIRS skipped: no NASA Earthdata token. Run scripts/get_pilot_b.sh, which asks for it once, or save the token\n'
+              '(https://urs.earthdata.nasa.gov/profile, tab Generate Token) in a file called .earthdata_token in your home folder.')
         return 0
     pts = stations(data)
     if not pts:

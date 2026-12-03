@@ -102,7 +102,8 @@ the VIIRS Black Marble tiles that hold a station.
 | Dataset | Source | Licence | Here | Status |
 |---|---|---|---|---|
 | Globe at Night naked-eye reports, 2006-2025 (yearly CSV) | [globeatnight.org](https://globeatnight.org/maps.php) (NOIRLab) | open, with attribution | `data/pilot_B/globe_at_night/` | here (3 Dec 2026) |
-| TESS-W photometer network, monthly files (zenith brightness, sky and ambient temperature) | STARS4ALL community on [Zenodo](https://zenodo.org); [GUAIX](https://guaix.fis.ucm.es/tess/) | CC BY 4.0 | `data/pilot_B/tess_w/` | to download (the first try failed on Zenodo's page-size limit for anonymous searches, 25 since November 2025; fixed 3 Dec) |
+| TESS-W photometer network, monthly files (zenith brightness, sky and ambient temperature), October 2016 to July 2020 | STARS4ALL community on [Zenodo](https://zenodo.org) | CC BY 4.0 | `data/pilot_B/tess_w/` (kept gzipped) | to download: 49 files, 5.3 GB raw |
+| TESS-W monthly files per photometer (IDA format), August 2020 onwards, including the test years 2022-2025 | STARS4ALL / [GUAIX](https://guaix.fis.ucm.es/tess/) NextCloud server at UCM, read with [TESS-IDA-TOOLS](https://github.com/STARS4ALL/TESS-IDA-TOOLS) | ODbL 1.0 | `data/pilot_B/tess_ida/` | the server address is given by the STARS4ALL team on request (NOV-03) |
 | VIIRS Black Marble VNP46A4 (yearly) and VNP46A3 (monthly), tiles holding a station | [NASA LAADS DAAC](https://ladsweb.modaps.eosdis.nasa.gov) | NASA open data (Earthdata token) | `data/pilot_B/viirs/` | needs a token. VNP46 comes from Suomi NPP, whose data delivery NASA ends on 2 November 2026; the archive to that date stays available, which covers the pilot's 2006-2025 window |
 | GaN-MN (SQM-LE) monthly files | [globeatnight.org/gan-mn](https://globeatnight.org/gan-mn) | open, with attribution | - | to add (secondary check) |
 | Aerosol optical depth (MERRA-2 or CAMS) | NASA GES DISC or Copernicus | open (account) | - | to add in week 2 |
@@ -115,7 +116,7 @@ period, denser for the eccentric moons; amendment 1 (`web-within/science/prereg/
 every 14 minutes, Iapetus every 950 minutes and Hydra every 380 minutes, because a planet-centred vector also carries the
 planet's own wobble about its system's barycentre (Titan's pull on Saturn, Charon's on Pluto). The first, coarser files
 of those three are kept in `horizons_fit_superseded/`. JPL's ephemeris for Janus and Epimetheus ends on 9 January 2050.
-The fitted coefficients go to `data/06_solar_system/moon_fits/`. Tolerance and window: `web-within/science/prereg/W6-02_moons.json`.
+Amendment 2 adds Io, Europa, Ganymede and Callisto (8 requests), after Astronomy Engine failed the tolerance for Io. The fitted coefficients go to `data/06_solar_system/moon_fits/`. Tolerance and window: `web-within/science/prereg/W6-02_moons.json`.
 
 ## Cosmic microwave background (for FEAT-01 and the dipole check P2-CMB-DIPOLE)
 | Dataset | Source | Licence | Here | Status |
