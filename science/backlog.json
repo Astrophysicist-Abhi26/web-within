@@ -161,6 +161,13 @@
   "accept": "Occultation profile and spacecraft images compared at matched geometry; unresolved details labelled."
  },
  {
+  "id": "W6-05",
+  "p": "P1",
+  "area": "World 6 Solar System",
+  "action": "Compact moon ephemeris for the engine: the Chebyshev fits of W6-02 take 48 MB (float32) for 27 moons, too much for a page; find a compact form (for example residuals from precessing ellipses, quantised, loaded per planet) and evaluate it in JavaScript with the UTC-to-TDB step.",
+  "accept": "A size budget pre-registered before the design is chosen; the same validation as W6-02 (every tier-1 moon below 5.7e-4 a on its validation epochs); the JavaScript evaluator agrees with the Python one."
+ },
+ {
   "id": "SUN-01",
   "p": "P0",
   "area": "The Sun",
@@ -427,6 +434,13 @@
   "accept": "Each pixel layer traced to its source; no enhancement beyond the data; reviewed by Abhishek."
  },
  {
+  "id": "SUN-09",
+  "p": "P2",
+  "area": "World 6 Sun",
+  "action": "The Sun's field and corona computed from the MHD equations by our own solver, built in stages M1-M7 (plans/SUN_PLAN.md section 7): 1-D and 3-D MHD with constrained transport, potential field, surface flux transport, magnetofrictional corona, global MHD corona, photospheric box.",
+  "accept": "Each stage passes its pre-registered tests (exact solutions, Athena++/PLUTO, POT3D, MAS, observations) before the next starts; nothing is drawn that a stage has not computed."
+ },
+ {
   "id": "BH-01",
   "p": "P1",
   "area": "World 4 Sgr A*",
@@ -465,15 +479,15 @@
   "id": "FEAT-02",
   "p": "P3",
   "area": "New feature",
-  "action": "Gravitational waves: GWOSC strain of a chosen event as curve and sound; SXS merger; test masses on Earth with a stated magnification.",
-  "accept": "Waveform and strain reproduce GWOSC files; every scaled quantity labelled with its factor."
+  "action": "Gravitational waves: GWOSC strain of a chosen event as curve and sound; SXS merger; test masses on Earth and LIGO's arms shown at true scale with a scale bar, magnification buttons (x1 true, up to x10^21) and a magnifying-glass inset enlarging part of the scene by a stated factor (Abhishek, 3 Dec).",
+  "accept": "Waveform and strain reproduce GWOSC files; the true-scale view shows the real displacement; every scaled quantity (amplitude, playback speed) shows its factor."
  },
  {
   "id": "FEAT-03",
   "p": "P3",
   "area": "Worlds 2-6",
-  "action": "Gravitational lensing at four scales: the Sun (1.75 arcsec), OGLE-2011-BLG-0462, Sgr A*, ESO 325-G004.",
-  "accept": "Each case against its published measurement."
+  "action": "Gravitational lensing, only real detected lenses with their observations (Abhishek, 3 Dec): the Sun (1.75 arcsec), OGLE-2011-BLG-0462, Sgr A* (model beside the EHT 2022 image), ESO 325-G004; candidates Q0957+561, the Einstein Cross, SN Refsdal.",
+  "accept": "Each case against its published measurement; models only beside the observation they were fitted to; no synthetic lens shown."
  },
  {
   "id": "FEAT-04",

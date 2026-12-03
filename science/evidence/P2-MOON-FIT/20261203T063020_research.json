@@ -1,0 +1,784 @@
+{
+ "check": "P2-MOON-FIT",
+ "tasks": [
+  "W6-02"
+ ],
+ "verdict": "BLOCKED",
+ "summary": "27/30 fitted moons met the method rule; 198 existing epochs compared for 9 fitted moons, worst Nereid at 4.77% of its tolerance; none failed. Still missing: fits for 3 moons, random epochs for 35",
+ "date_utc": "2026-12-03 06:30",
+ "commit": "fe77b842819dce660b457636fe549ce5a1ed9b82 (with uncommitted changes)",
+ "command": "python3 moon_fits.py",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1157-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/home/claude/web-within/source/solar-system/moon_fit.py": "9bfbc24160685309af407e6612199253dd35cb4efd7e6e11336e8a28813200a7",
+  "/home/claude/moonfit_out/fit_report.json": "9069d8eebcfc8727f6c3a14a711030760b7f52727f9f7ab894b9d60a3afaf4b2",
+  "/home/claude/web-within/science/prereg/W6-02_moons.json": "15de19e931b3d7e56363107d5d88b14767d5d6c790487d30f910311e7d3f7511",
+  "/home/claude/web-within/science/prereg/W6-02_amendment_1.json": "2433910b743f750f33809f29de2034610ab813c385cb616211ec3d9ad6823118",
+  "/mnt/user-data/uploads/Cosmic_Web/data/06_solar_system/horizons_validation/401_Phobos_2000-2040_every5y.txt": "4ebefaeb77887e314c64e78106bb0fee63f1d1fe93e0071cd635826377cf43fb",
+  "/mnt/user-data/uploads/Cosmic_Web/data/06_solar_system/horizons_validation/401_Phobos_scene_pm30d.txt": "4a3c6591401f1cac58ef12bfe1beadbd6bce40db2023ca2a536dbd214bcdd2b9",
+  "/mnt/user-data/uploads/Cosmic_Web/data/06_solar_system/horizons_validation/506_Himalia_2000-2040_every5y.txt": "d1fc39cb10a5613030694c7ee6e2ac209c5e2ff94764e9833e3339bed10c60b7",
+  "/mnt/user-data/uploads/Cosmic_Web/data/06_solar_system/horizons_validation/506_Himalia_scene_pm30d.txt": "61a2b685c7e9bf5b207b34b2927c500c0be24909a62d7b9dc92128bf7b9bad42",
+  "/mnt/user-data/uploads/Cosmic_Web/data/06_solar_system/horizons_validation/601_Mimas_2000-2040_every5y.txt": "b840efa5555316f6dd7248fd77078b11d504e87a687f7061f46e42fc41eeb7f7",
+  "/mnt/user-data/uploads/Cosmic_Web/data/06_solar_system/horizons_validation/601_Mimas_scene_pm30d.txt": "dbd3645568f88d325da9f9c989cd5074b5c3c40c65406a06a6ef2830a8298838",
+  "/mnt/user-data/uploads/Cosmic_Web/data/06_solar_system/horizons_validation/602_Enceladus_2000-2040_every5y.txt": "ac6b865dfd3b51dc7fceabadb681ac4748b35d60801bd8d9dd03d2a05ca22e62",
+  "/mnt/user-data/uploads/Cosmic_Web/data/06_solar_system/horizons_validation/602_Enceladus_scene_pm30d.txt": "db7651b6443afe4c77740271fd28ecf9b93761fc5bfa3f2dc0d3a5e7d535877e",
+  "/mnt/user-data/uploads/Cosmic_Web/data/06_solar_system/horizons_validation/606_Titan_2000-2040_every5y.txt": "3e3278aebad2218c36da1e9ad2f8a7a31bf9fd58defbda3976e8d190e8122a8c",
+  "/mnt/user-data/uploads/Cosmic_Web/data/06_solar_system/horizons_validation/606_Titan_scene_pm30d.txt": "0304875dc4fddbdf5c4ea5d790ba539badc634708dd804eac3ec7025da2a16dd",
+  "/mnt/user-data/uploads/Cosmic_Web/data/06_solar_system/horizons_validation/608_Iapetus_2000-2040_every5y.txt": "64aa2bec91b9ee314c8c8552cce08cadf0ccebd8fdc99adaa71108f2ab38405a",
+  "/mnt/user-data/uploads/Cosmic_Web/data/06_solar_system/horizons_validation/608_Iapetus_scene_pm30d.txt": "6c0ffb05e41f2a66b15b889b1712c7cb735e3921e3ece8dda9fb18a4b749f791",
+  "/mnt/user-data/uploads/Cosmic_Web/data/06_solar_system/horizons_validation/65067_S2004_S31_2000-2040_every5y.txt": "cd59f92686f31f9d555c3c8719a4e54448ca39c3e4bfa9c10d3c18c7771cdfd1",
+  "/mnt/user-data/uploads/Cosmic_Web/data/06_solar_system/horizons_validation/65067_S2004_S31_scene_pm30d.txt": "3f2355304f0a6c171b6a1c23b6b44a7802239ed068b2f3334bf197a81a1ca415",
+  "/mnt/user-data/uploads/Cosmic_Web/data/06_solar_system/horizons_validation/705_Miranda_2000-2040_every5y.txt": "9fd30a119b699f0e5a8f366fc1c64e872327d1a4cb8e39b7d0929cb034af016d",
+  "/mnt/user-data/uploads/Cosmic_Web/data/06_solar_system/horizons_validation/705_Miranda_scene_pm30d.txt": "a50b8af63e37e8ceaa618a5efb8f75928fccfa43de1142884d09f1804daa57a4",
+  "/mnt/user-data/uploads/Cosmic_Web/data/06_solar_system/horizons_validation/801_Triton_2000-2040_every5y.txt": "421bc5cf05edbb23803941ebbc649435c824dd4d51912e4e96071f6d89b7d395",
+  "/mnt/user-data/uploads/Cosmic_Web/data/06_solar_system/horizons_validation/801_Triton_scene_pm30d.txt": "f0b3abb4d9f39dfe6e7b77408eead0b21b535fd9afff0a7fa663466c40762821",
+  "/mnt/user-data/uploads/Cosmic_Web/data/06_solar_system/horizons_validation/802_Nereid_2000-2040_every5y.txt": "91762fff47483278e79031213efca2ded8b6c9c0b91002dd0d5bc21245dd7a68",
+  "/mnt/user-data/uploads/Cosmic_Web/data/06_solar_system/horizons_validation/802_Nereid_scene_pm30d.txt": "002e98703c0b3c69a3de296a536ad178ee96cf2d31c473c03aec97acdf8f5f36",
+  "/mnt/user-data/uploads/Cosmic_Web/data/06_solar_system/horizons_validation/901_Charon_2000-2040_every5y.txt": "e62cfa0d922ec9ba5001d8939f0fcf79dad3f7803826ab9d7f0052bf120e6498",
+  "/mnt/user-data/uploads/Cosmic_Web/data/06_solar_system/horizons_validation/901_Charon_scene_pm30d.txt": "32e081635f3c81055af0cd2e66a261d962b9b85c06994b8b93fad662f87e7dc4",
+  "/mnt/user-data/uploads/Cosmic_Web/data/06_solar_system/horizons_validation/903_Hydra_2000-2040_every5y.txt": "9d4c19ffa54604e4eea2f67974243d80e67935acfbe5942555bf64596dac02a8",
+  "/mnt/user-data/uploads/Cosmic_Web/data/06_solar_system/horizons_validation/903_Hydra_scene_pm30d.txt": "f8f624d5eb7df105898ed40e7b7c8ce42327e612a6644c3314e76ee4b822fa6d",
+  "/home/claude/moonfit_out/506_Himalia.npz": "e2c666317504b3bd095aeee93745e096bf6541d35416cddc1b425db30013e6fc",
+  "/home/claude/moonfit_out/601_Mimas.npz": "62ff348d0b7562be0cc6af8f85be7fdcf705a6c5da2b2f34a10cd040b2ce88d7",
+  "/home/claude/moonfit_out/602_Enceladus.npz": "543d8e83beade364e164958b45e5c51f918ce9b4c6cf532f4fa93840766bd2f1",
+  "/home/claude/moonfit_out/606_Titan.npz": "e26fbe2547c07dee8be941abf7f60f8d16a3156f8bbddca658cb9254c7b07eb1",
+  "/home/claude/moonfit_out/705_Miranda.npz": "15c865ebab44bbb20062254896f58925fee9a5f32d03c34712bd4ce22a83aabf",
+  "/home/claude/moonfit_out/801_Triton.npz": "ec53a456d9b39773ed04b7d770f98a23d695986201fae1f1b4078fa8104c5568",
+  "/home/claude/moonfit_out/802_Nereid.npz": "64600fc57ff3036889a1385b1fe2ef124d7cc2d2b3cc95e7b172d5c3898a639d",
+  "/home/claude/moonfit_out/901_Charon.npz": "4e0dd67f3a17b8fe43d4cebf62fad8ed493556a90d8792d6c79bf7e087056b3c",
+  "/home/claude/moonfit_out/65067_S2004_S_31.npz": "84f7a3742800051f20c48251290e044748325e9504eef77fa6f54f5bcf6b1097",
+  "/home/claude/web-within/source/solar-system/src/01_core.js": "9af7bff073bcec0e653cc4cc7425a0e7ef479b5d1a491edba7a51f747a60a097",
+  "/home/claude/solar/data/rot.json": "8f68b965a8bf6f80f2a336fe965f9e3bdb1d2cc7df2dee0a9c928ddde21c0330"
+ },
+ "tolerance": "per moon: largest error over its validation epochs below 5.7e-4 a (prereg/W6-02_moons.json)",
+ "results": {
+  "T0_fits": {
+   "401": {
+    "name": "401_Phobos",
+    "met_method_rule": false,
+    "segment_orbits": null,
+    "degree": null,
+    "heldout_fraction_of_tolerance": null,
+    "float32_MB": 0.0,
+    "data_jd": [
+     2451544.5,
+     2470171.4875
+    ],
+    "skipped_files": {}
+   },
+   "505": {
+    "name": "505_Amalthea",
+    "met_method_rule": true,
+    "segment_orbits": 1,
+    "degree": 12,
+    "heldout_fraction_of_tolerance": 0.05357331082714719,
+    "float32_MB": 5.81178,
+    "data_jd": [
+     2451544.5,
+     2470171.491666667
+    ],
+    "skipped_files": {}
+   },
+   "506": {
+    "name": "506_Himalia",
+    "met_method_rule": true,
+    "segment_orbits": 1,
+    "degree": 20,
+    "heldout_fraction_of_tolerance": 0.09488236984520435,
+    "float32_MB": 0.0189,
+    "data_jd": [
+     2451544.5,
+     2470170.0875
+    ],
+    "skipped_files": {}
+   },
+   "601": {
+    "name": "601_Mimas",
+    "met_method_rule": true,
+    "segment_orbits": 1,
+    "degree": 12,
+    "heldout_fraction_of_tolerance": 0.055202473173412425,
+    "float32_MB": 3.058848,
+    "data_jd": [
+     2451544.5,
+     2470171.48125
+    ],
+    "skipped_files": {}
+   },
+   "602": {
+    "name": "602_Enceladus",
+    "met_method_rule": true,
+    "segment_orbits": 2,
+    "degree": 20,
+    "heldout_fraction_of_tolerance": 0.08962262043103694,
+    "float32_MB": 1.71738,
+    "data_jd": [
+     2451544.5,
+     2470171.4625
+    ],
+    "skipped_files": {}
+   },
+   "603": {
+    "name": "603_Tethys",
+    "met_method_rule": true,
+    "segment_orbits": 4,
+    "degree": 30,
+    "heldout_fraction_of_tolerance": 0.05771230145095912,
+    "float32_MB": 0.919956,
+    "data_jd": [
+     2451544.5,
+     2470171.457638889
+    ],
+    "skipped_files": {}
+   },
+   "604": {
+    "name": "604_Dione",
+    "met_method_rule": true,
+    "segment_orbits": 1,
+    "degree": 12,
+    "heldout_fraction_of_tolerance": 0.04817885026231168,
+    "float32_MB": 1.06314,
+    "data_jd": [
+     2451544.5,
+     2470171.494444444
+    ],
+    "skipped_files": {}
+   },
+   "605": {
+    "name": "605_Rhea",
+    "met_method_rule": true,
+    "segment_orbits": 2,
+    "degree": 18,
+    "heldout_fraction_of_tolerance": 0.024491202704981674,
+    "float32_MB": 0.470364,
+    "data_jd": [
+     2451544.5,
+     2470171.429166667
+    ],
+    "skipped_files": {}
+   },
+   "606": {
+    "name": "606_Titan",
+    "met_method_rule": true,
+    "segment_orbits": 1,
+    "degree": 14,
+    "heldout_fraction_of_tolerance": 0.029919737898875007,
+    "float32_MB": 0.21024,
+    "data_jd": [
+     2451544.5,
+     2470171.441666667
+    ],
+    "skipped_files": {}
+   },
+   "607": {
+    "name": "607_Hyperion",
+    "met_method_rule": true,
+    "segment_orbits": 0.5,
+    "degree": 12,
+    "heldout_fraction_of_tolerance": 0.0764777206399629,
+    "float32_MB": 0.273312,
+    "data_jd": [
+     2451544.5,
+     2470171.441666667
+    ],
+    "skipped_files": {}
+   },
+   "608": {
+    "name": "608_Iapetus",
+    "met_method_rule": false,
+    "segment_orbits": null,
+    "degree": null,
+    "heldout_fraction_of_tolerance": null,
+    "float32_MB": 0.0,
+    "data_jd": [
+     2451544.5,
+     2470171.305555556
+    ],
+    "skipped_files": {}
+   },
+   "609": {
+    "name": "609_Phoebe",
+    "met_method_rule": true,
+    "segment_orbits": 1,
+    "degree": 16,
+    "heldout_fraction_of_tolerance": 0.08530138938312933,
+    "float32_MB": 0.006936,
+    "data_jd": [
+     2451544.5,
+     2470167.5875
+    ],
+    "skipped_files": {}
+   },
+   "610": {
+    "name": "610_Janus",
+    "met_method_rule": true,
+    "segment_orbits": 2,
+    "degree": 22,
+    "heldout_fraction_of_tolerance": 0.07881918632538695,
+    "float32_MB": 3.213192,
+    "data_jd": [
+     2451544.5,
+     2467843.0875
+    ],
+    "skipped_files": {
+     "610_Janus_07.txt": "No ephemeris for target \"Janus\" after A.D. 2050-JAN-09 00:00:00.0000 TDB"
+    }
+   },
+   "611": {
+    "name": "611_Epimetheus",
+    "met_method_rule": true,
+    "segment_orbits": 1,
+    "degree": 12,
+    "heldout_fraction_of_tolerance": 0.026040063085660002,
+    "float32_MB": 3.632304,
+    "data_jd": [
+     2451544.5,
+     2467843.0875
+    ],
+    "skipped_files": {
+     "611_Epimetheus_07.txt": "No ephemeris for target \"Epimetheus\" after A.D. 2050-JAN-09 00:00:00.0000 TDB"
+    }
+   },
+   "65067": {
+    "name": "65067_S2004_S_31",
+    "met_method_rule": true,
+    "segment_orbits": 0.25,
+    "degree": 8,
+    "heldout_fraction_of_tolerance": 0.08052624938816552,
+    "float32_MB": 0.009396,
+    "data_jd": [
+     2451544.5,
+     2470164.063194444
+    ],
+    "skipped_files": {}
+   },
+   "701": {
+    "name": "701_Ariel",
+    "met_method_rule": true,
+    "segment_orbits": 2,
+    "degree": 16,
+    "heldout_fraction_of_tolerance": 0.08034299404721791,
+    "float32_MB": 0.755004,
+    "data_jd": [
+     2451544.5,
+     2470171.43125
+    ],
+    "skipped_files": {}
+   },
+   "702": {
+    "name": "702_Umbriel",
+    "met_method_rule": true,
+    "segment_orbits": 2,
+    "degree": 20,
+    "heldout_fraction_of_tolerance": 0.09004474697128476,
+    "float32_MB": 0.56574,
+    "data_jd": [
+     2451544.5,
+     2470171.354166667
+    ],
+    "skipped_files": {}
+   },
+   "703": {
+    "name": "703_Titania",
+    "met_method_rule": true,
+    "segment_orbits": 2,
+    "degree": 18,
+    "heldout_fraction_of_tolerance": 0.08689374269443638,
+    "float32_MB": 0.244188,
+    "data_jd": [
+     2451544.5,
+     2470171.2
+    ],
+    "skipped_files": {}
+   },
+   "704": {
+    "name": "704_Oberon",
+    "met_method_rule": true,
+    "segment_orbits": 2,
+    "degree": 18,
+    "heldout_fraction_of_tolerance": 0.09865839941179218,
+    "float32_MB": 0.157776,
+    "data_jd": [
+     2451544.5,
+     2470171.144444444
+    ],
+    "skipped_files": {}
+   },
+   "705": {
+    "name": "705_Miranda",
+    "met_method_rule": true,
+    "segment_orbits": 2,
+    "degree": 16,
+    "heldout_fraction_of_tolerance": 0.0762684811368924,
+    "float32_MB": 1.3413,
+    "data_jd": [
+     2451544.5,
+     2470171.442361111
+    ],
+    "skipped_files": {}
+   },
+   "712": {
+    "name": "712_Portia",
+    "met_method_rule": true,
+    "segment_orbits": 2,
+    "degree": 20,
+    "heldout_fraction_of_tolerance": 0.05900587885624618,
+    "float32_MB": 4.542804,
+    "data_jd": [
+     2451544.5,
+     2470171.496527778
+    ],
+    "skipped_files": {}
+   },
+   "715": {
+    "name": "715_Puck",
+    "met_method_rule": true,
+    "segment_orbits": 1,
+    "degree": 12,
+    "heldout_fraction_of_tolerance": 0.022212000010138747,
+    "float32_MB": 3.790332,
+    "data_jd": [
+     2451544.5,
+     2470171.498611111
+    ],
+    "skipped_files": {}
+   },
+   "801": {
+    "name": "801_Triton",
+    "met_method_rule": true,
+    "segment_orbits": 4,
+    "degree": 30,
+    "heldout_fraction_of_tolerance": 0.07604324247042818,
+    "float32_MB": 0.294624,
+    "data_jd": [
+     2451544.5,
+     2470171.378472222
+    ],
+    "skipped_files": {}
+   },
+   "802": {
+    "name": "802_Nereid",
+    "met_method_rule": true,
+    "segment_orbits": 0.25,
+    "degree": 34,
+    "heldout_fraction_of_tolerance": 0.09815300377135561,
+    "float32_MB": 0.08736,
+    "data_jd": [
+     2451544.5,
+     2470171.449305556
+    ],
+    "skipped_files": {}
+   },
+   "805": {
+    "name": "805_Despina",
+    "met_method_rule": true,
+    "segment_orbits": 4,
+    "degree": 32,
+    "heldout_fraction_of_tolerance": 0.0702291100637718,
+    "float32_MB": 5.532516,
+    "data_jd": [
+     2451544.5,
+     2470171.494444444
+    ],
+    "skipped_files": {}
+   },
+   "806": {
+    "name": "806_Galatea",
+    "met_method_rule": true,
+    "segment_orbits": 2,
+    "degree": 16,
+    "heldout_fraction_of_tolerance": 0.014467257557474194,
+    "float32_MB": 4.384572,
+    "data_jd": [
+     2451544.5,
+     2470171.498611111
+    ],
+    "skipped_files": {}
+   },
+   "807": {
+    "name": "807_Larissa",
+    "met_method_rule": true,
+    "segment_orbits": 2,
+    "degree": 18,
+    "heldout_fraction_of_tolerance": 0.045218669884901815,
+    "float32_MB": 3.860952,
+    "data_jd": [
+     2451544.5,
+     2470171.48125
+    ],
+    "skipped_files": {}
+   },
+   "808": {
+    "name": "808_Proteus",
+    "met_method_rule": true,
+    "segment_orbits": 2,
+    "degree": 16,
+    "heldout_fraction_of_tolerance": 0.026398094166426935,
+    "float32_MB": 1.701564,
+    "data_jd": [
+     2451544.5,
+     2470171.472916667
+    ],
+    "skipped_files": {}
+   },
+   "901": {
+    "name": "901_Charon",
+    "met_method_rule": true,
+    "segment_orbits": 4,
+    "degree": 30,
+    "heldout_fraction_of_tolerance": 0.0940144578380563,
+    "float32_MB": 0.27156,
+    "data_jd": [
+     2451544.5,
+     2470171.332638889
+    ],
+    "skipped_files": {}
+   },
+   "903": {
+    "name": "903_Hydra",
+    "met_method_rule": false,
+    "segment_orbits": null,
+    "degree": null,
+    "heldout_fraction_of_tolerance": null,
+    "float32_MB": 0.0,
+    "data_jd": [
+     2451544.5,
+     2470170.183333333
+    ],
+    "skipped_files": {}
+   }
+  },
+  "per_moon": {
+   "401": {
+    "name": "Phobos",
+    "tolerance_km": 5.34375,
+    "fit": "none yet (method rule not met, new data requested)"
+   },
+   "506": {
+    "name": "Himalia",
+    "tolerance_km": 6520.23,
+    "T1_existing_264": {
+     "n": 22,
+     "n_inside_fit_span": 22,
+     "n_on_fit_nodes": 1,
+     "max_km": 224.53455201292982,
+     "median_km": 127.16615959641324,
+     "p95_km": 220.77184286078332,
+     "max_over_tol": 0.034436599937874866,
+     "max_over_tol_off_nodes": 0.034436599937874866,
+     "worst_jd": 2455196.5,
+     "pass": true
+    }
+   },
+   "601": {
+    "name": "Mimas",
+    "tolerance_km": 106.02,
+    "T1_existing_264": {
+     "n": 22,
+     "n_inside_fit_span": 22,
+     "n_on_fit_nodes": 4,
+     "max_km": 2.4049860980210327,
+     "median_km": 0.40264112364432114,
+     "p95_km": 1.5659152171913582,
+     "max_over_tol": 0.02268426804396371,
+     "max_over_tol_off_nodes": 0.02268426804396371,
+     "worst_jd": 2466152.5,
+     "pass": true
+    }
+   },
+   "602": {
+    "name": "Enceladus",
+    "tolerance_km": 135.888,
+    "T1_existing_264": {
+     "n": 22,
+     "n_inside_fit_span": 22,
+     "n_on_fit_nodes": 2,
+     "max_km": 0.4424255293200525,
+     "median_km": 0.17404226362130934,
+     "p95_km": 0.3423091304809435,
+     "max_over_tol": 0.0032558101474747772,
+     "max_over_tol_off_nodes": 0.0032558101474747772,
+     "worst_jd": 2461351.5,
+     "pass": true
+    }
+   },
+   "606": {
+    "name": "Titan",
+    "tolerance_km": 696.483,
+    "T1_existing_264": {
+     "n": 22,
+     "n_inside_fit_span": 22,
+     "n_on_fit_nodes": 1,
+     "max_km": 13.594784370757267,
+     "median_km": 1.5175125244980894,
+     "p95_km": 4.884134412170406,
+     "max_over_tol": 0.019519190519735972,
+     "max_over_tol_off_nodes": 0.019519190519735972,
+     "worst_jd": 2461401.5,
+     "pass": true
+    }
+   },
+   "608": {
+    "name": "Iapetus",
+    "tolerance_km": 2030.1689999999999,
+    "fit": "none yet (method rule not met, new data requested)"
+   },
+   "705": {
+    "name": "Miranda",
+    "tolerance_km": 74.01222,
+    "T1_existing_264": {
+     "n": 22,
+     "n_inside_fit_span": 22,
+     "n_on_fit_nodes": 3,
+     "max_km": 1.8539400226792975,
+     "median_km": 1.0360458215916375,
+     "p95_km": 1.690683979988834,
+     "max_over_tol": 0.025049107062040533,
+     "max_over_tol_off_nodes": 0.025049107062040533,
+     "worst_jd": 2461346.5,
+     "pass": true
+    }
+   },
+   "801": {
+    "name": "Triton",
+    "tolerance_km": 202.236,
+    "T1_existing_264": {
+     "n": 22,
+     "n_inside_fit_span": 22,
+     "n_on_fit_nodes": 1,
+     "max_km": 3.175508726639905,
+     "median_km": 0.11004999179950709,
+     "p95_km": 0.35699902181882104,
+     "max_over_tol": 0.015701995325460873,
+     "max_over_tol_off_nodes": 0.015701995325460873,
+     "worst_jd": 2461381.5,
+     "pass": true
+    }
+   },
+   "802": {
+    "name": "Nereid",
+    "tolerance_km": 3142.923,
+    "T1_existing_264": {
+     "n": 22,
+     "n_inside_fit_span": 22,
+     "n_on_fit_nodes": 1,
+     "max_km": 149.9010743333339,
+     "median_km": 59.807895366971735,
+     "p95_km": 126.05155717373918,
+     "max_over_tol": 0.0476947969559973,
+     "max_over_tol_off_nodes": 0.0476947969559973,
+     "worst_jd": 2461401.5,
+     "pass": true
+    }
+   },
+   "901": {
+    "name": "Charon",
+    "tolerance_km": 11.171999999999999,
+    "T1_existing_264": {
+     "n": 22,
+     "n_inside_fit_span": 22,
+     "n_on_fit_nodes": 1,
+     "max_km": 0.02719395593141932,
+     "median_km": 0.009404900192088818,
+     "p95_km": 0.018726538686437175,
+     "max_over_tol": 0.00243411707227169,
+     "max_over_tol_off_nodes": 0.00243411707227169,
+     "worst_jd": 2455196.5,
+     "pass": true
+    }
+   },
+   "903": {
+    "name": "Hydra",
+    "tolerance_km": 37.164,
+    "fit": "none yet (method rule not met, new data requested)"
+   },
+   "65067": {
+    "name": "S2004_S_31",
+    "tolerance_km": 9973.347,
+    "T1_existing_264": {
+     "n": 22,
+     "n_inside_fit_span": 22,
+     "n_on_fit_nodes": 1,
+     "max_km": 370.22611786165095,
+     "median_km": 302.4201768675176,
+     "p95_km": 354.7909465628896,
+     "max_over_tol": 0.03712155185833311,
+     "max_over_tol_off_nodes": 0.03712155185833311,
+     "worst_jd": 2461346.5,
+     "pass": true
+    }
+   }
+  },
+  "baseline_build17": {
+   "401": {
+    "T1_existing_264": {
+     "n": 22,
+     "max_km": 1942.4861795691836,
+     "median_km": 8.309854802364995,
+     "max_over_tol": 363.50618565037354,
+     "pass": false
+    }
+   },
+   "506": {
+    "T1_existing_264": {
+     "n": 22,
+     "max_km": 9392353.734715154,
+     "median_km": 47277.75630325805,
+     "max_over_tol": 1440.4942363559499,
+     "pass": false
+    }
+   },
+   "601": {
+    "T1_existing_264": {
+     "n": 22,
+     "max_km": 199135.7684451666,
+     "median_km": 1031.35773664773,
+     "max_over_tol": 1878.2849315710869,
+     "pass": false
+    }
+   },
+   "602": {
+    "T1_existing_264": {
+     "n": 22,
+     "max_km": 7410.247453311982,
+     "median_km": 2838.361165790695,
+     "max_over_tol": 54.53202235158352,
+     "pass": false
+    }
+   },
+   "606": {
+    "T1_existing_264": {
+     "n": 22,
+     "max_km": 1257.3754479782565,
+     "median_km": 410.9910507514568,
+     "max_over_tol": 1.8053210889257263,
+     "pass": false
+    }
+   },
+   "608": {
+    "T1_existing_264": {
+     "n": 22,
+     "max_km": 15076.6832659418,
+     "median_km": 4119.56569738859,
+     "max_over_tol": 7.426319319200421,
+     "pass": false
+    }
+   },
+   "65067": {
+    "T1_existing_264": {
+     "n": 22,
+     "max_km": 4579485.467080432,
+     "median_km": 59117.30084475334,
+     "max_over_tol": 459.1723788493905,
+     "pass": false
+    }
+   },
+   "705": {
+    "T1_existing_264": {
+     "n": 22,
+     "max_km": 5291.4576013950145,
+     "median_km": 1009.8575938527393,
+     "max_over_tol": 71.49437756893408,
+     "pass": false
+    }
+   },
+   "801": {
+    "T1_existing_264": {
+     "n": 22,
+     "max_km": 43097.00945185005,
+     "median_km": 128.51997983338003,
+     "max_over_tol": 213.1025606313913,
+     "pass": false
+    }
+   },
+   "802": {
+    "T1_existing_264": {
+     "n": 22,
+     "max_km": 69731.76152001857,
+     "median_km": 7969.549899525049,
+     "max_over_tol": 22.18691374876781,
+     "pass": false
+    }
+   },
+   "901": {
+    "T1_existing_264": {
+     "n": 22,
+     "max_km": 13.376195127117645,
+     "median_km": 7.066606604687552,
+     "max_over_tol": 1.1972963772930225,
+     "pass": false
+    }
+   },
+   "903": {
+    "T1_existing_264": {
+     "n": 22,
+     "max_km": 5570.880274403715,
+     "median_km": 937.3568354265985,
+     "max_over_tol": 149.89991051565264,
+     "pass": false
+    }
+   }
+  },
+  "reflex_diagnostic_S2004_S31": {
+   "T1_existing_264": {
+    "n": 22,
+    "rms_residual_km": 293.92909248758934,
+    "rms_after_removing_titan_reflex_km": 73.88022424256258,
+    "correlation": 0.9680588200198817
+   }
+  },
+  "missing_fit": [
+   401,
+   608,
+   903
+  ],
+  "missing_random_epochs": [
+   301,
+   401,
+   501,
+   502,
+   503,
+   504,
+   505,
+   506,
+   601,
+   602,
+   603,
+   604,
+   605,
+   606,
+   607,
+   608,
+   609,
+   610,
+   611,
+   65067,
+   701,
+   702,
+   703,
+   704,
+   705,
+   712,
+   715,
+   801,
+   802,
+   805,
+   806,
+   807,
+   808,
+   901,
+   903
+  ],
+  "storage_float32_MB_total": 47.93604
+ },
+ "limitations": [
+  "Compared in TDB; the page clock is UTC, so the UTC-to-TDB step is tested only when the fits run in the engine.",
+  "Horizons is both the fit source and the reference: this measures how faithfully the fits reproduce JPL's ephemeris, not JPL's own accuracy.",
+  "Storage is far above what a web page can load at once; the compact form for the engine must be validated on the same epochs."
+ ],
+ "notes": [],
+ "label": "research"
+}

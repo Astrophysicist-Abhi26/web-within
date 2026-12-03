@@ -107,12 +107,31 @@ acceptance criterion declared yet; BLOCKED = could not run (missing input). `bas
   24 cases reproduced: phase error median 0.24 deg, 95th pct 0.61, max 0.69 deg (worst Miranda); no tolerance was declared for these mean-element orbits  
   Commit: `8135c3cf99b48008fa12b583ad41b061ccfbbdd1 (with uncommitted changes)` · command: `python3 moon_drift.py`  
   Limitation: Two epochs per moon only; see P2-MOON-NEW for independent epochs.  
+- **INFO** · 2026-12-03 06:35 UTC · research · tasks W6-01, W6-02 · `evidence/P2-MOON-24/20261203T063544_research.json`  
+  24 cases reproduced: phase error median 0.24 deg, 95th pct 0.61, max 0.69 deg (worst Miranda); no tolerance was declared for these mean-element orbits  
+  Commit: `fe77b842819dce660b457636fe549ce5a1ed9b82 (with uncommitted changes)` · command: `python3 moon_drift.py`  
+  Limitation: Two epochs per moon only; see P2-MOON-NEW for independent epochs.  
+
+## P2-MOON-FIT
+- **BLOCKED** · 2026-12-03 06:30 UTC · research · tasks W6-02 · `evidence/P2-MOON-FIT/20261203T063020_research.json`  
+  27/30 fitted moons met the method rule; 198 existing epochs compared for 9 fitted moons, worst Nereid at 4.77% of its tolerance; none failed. Still missing: fits for 3 moons, random epochs for 35  
+  Tolerance: per moon: largest error over its validation epochs below 5.7e-4 a (prereg/W6-02_moons.json)  
+  Commit: `fe77b842819dce660b457636fe549ce5a1ed9b82 (with uncommitted changes)` · command: `python3 moon_fits.py`  
+  Limitation: Compared in TDB; the page clock is UTC, so the UTC-to-TDB step is tested only when the fits run in the engine.  
+  Limitation: Horizons is both the fit source and the reference: this measures how faithfully the fits reproduce JPL's ephemeris, not JPL's own accuracy.  
+  Limitation: Storage is far above what a web page can load at once; the compact form for the engine must be validated on the same epochs.  
 
 ## P2-MOON-FITTER
 - **PASS** · 2026-12-03 01:43 UTC · research · tasks W6-02 · `evidence/P2-MOON-FITTER/20261203T014334_research.json`  
   5/5 synthetic orbits within tolerance; worst Titan-like at 9.8% of it; storage 11.2 MB (float32, 50 years)  
   Tolerance: 5.7e-4 a per orbit (prereg/W6-02_moons.json); the fitter aims at 10% of it on held-out samples  
   Commit: `213cc8447628ae2d7161edf7ae8ed19e2ba5816f (with uncommitted changes)` · command: `python3 moon_fitter.py`  
+  Limitation: Synthetic orbits, not real ones: real perturbations may contain frequencies these lack.  
+  Limitation: Storage for the fast inner moons is large (about 8 MB for a Phobos-like orbit at float32); compression is still open.  
+- **PASS** · 2026-12-03 06:35 UTC · research · tasks W6-02 · `evidence/P2-MOON-FITTER/20261203T063516_research.json`  
+  6/6 synthetic orbits within tolerance; worst Titan-like at 9.8% of it; storage 11.5 MB (float32, 50 years)  
+  Tolerance: 5.7e-4 a per orbit (prereg/W6-02_moons.json); the fitter aims at 10% of it on held-out samples  
+  Commit: `fe77b842819dce660b457636fe549ce5a1ed9b82 (with uncommitted changes)` · command: `python3 moon_fitter.py`  
   Limitation: Synthetic orbits, not real ones: real perturbations may contain frequencies these lack.  
   Limitation: Storage for the fast inner moons is large (about 8 MB for a Phobos-like orbit at float32); compression is still open.  
 
@@ -132,6 +151,10 @@ acceptance criterion declared yet; BLOCKED = could not run (missing input). `bas
 - **INFO** · 2026-12-02 21:56 UTC · research · tasks W6-01, W6-02 · `evidence/P2-MOON-NEW/20261202T215642_research.json`  
   264 independent Horizons epochs (2000-2040 and the scene +-30 d): phase error median 0.10 deg, max 63.8 deg; unreadable files: 0  
   Commit: `8135c3cf99b48008fa12b583ad41b061ccfbbdd1 (with uncommitted changes)` · command: `python3 moon_drift.py`  
+  Limitation: Mean-element orbits drift by design; this measures over which interval they stay usable.  
+- **INFO** · 2026-12-03 06:35 UTC · research · tasks W6-01, W6-02 · `evidence/P2-MOON-NEW/20261203T063544_research.json`  
+  264 independent Horizons epochs (2000-2040 and the scene +-30 d): phase error median 0.10 deg, max 63.8 deg; unreadable files: 0  
+  Commit: `fe77b842819dce660b457636fe549ce5a1ed9b82 (with uncommitted changes)` · command: `python3 moon_drift.py`  
   Limitation: Mean-element orbits drift by design; this measures over which interval they stay usable.  
 
 ## P2-MW-FIT
@@ -233,6 +256,11 @@ acceptance criterion declared yet; BLOCKED = could not run (missing input). `bas
   3 pre-registrations hashed; none changed since first frozen  
   Tolerance: a frozen file keeps its first hash, or lists a dated amendment  
   Commit: `914c092ced448e9a859356ae647ea5eb549b4aa8` · command: `python3 prereg_freeze.py`  
+  Limitation: A hash proves the text did not change after this commit; it cannot prove what was looked at before it.  
+- **PASS** · 2026-12-03 06:30 UTC · research · tasks NOV-02, W4-02, W6-02 · `evidence/P2-PILOTB-FREEZE/20261203T063036_research.json`  
+  6 pre-registrations hashed; none changed since first frozen  
+  Tolerance: a frozen file keeps its first hash, or lists a dated amendment  
+  Commit: `fe77b842819dce660b457636fe549ce5a1ed9b82 (with uncommitted changes)` · command: `python3 prereg_freeze.py`  
   Limitation: A hash proves the text did not change after this commit; it cannot prove what was looked at before it.  
 
 ## P2-R0

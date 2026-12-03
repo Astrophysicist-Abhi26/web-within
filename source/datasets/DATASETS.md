@@ -101,16 +101,31 @@ the VIIRS Black Marble tiles that hold a station.
 
 | Dataset | Source | Licence | Here | Status |
 |---|---|---|---|---|
-| Globe at Night naked-eye reports, 2006-2025 (yearly CSV) | [globeatnight.org](https://globeatnight.org/maps.php) (NOIRLab) | open, with attribution | `data/pilot_B/globe_at_night/` | to download |
-| TESS-W photometer network, monthly files (zenith brightness, sky and ambient temperature) | STARS4ALL community on [Zenodo](https://zenodo.org); [GUAIX](https://guaix.fis.ucm.es/tess/) | CC BY 4.0 | `data/pilot_B/tess_w/` | to download |
-| VIIRS Black Marble VNP46A4 (yearly) and VNP46A3 (monthly), tiles holding a station | [NASA LAADS DAAC](https://ladsweb.modaps.eosdis.nasa.gov) | NASA open data (Earthdata token) | `data/pilot_B/viirs/` | needs a token |
+| Globe at Night naked-eye reports, 2006-2025 (yearly CSV) | [globeatnight.org](https://globeatnight.org/maps.php) (NOIRLab) | open, with attribution | `data/pilot_B/globe_at_night/` | here (3 Dec 2026) |
+| TESS-W photometer network, monthly files (zenith brightness, sky and ambient temperature) | STARS4ALL community on [Zenodo](https://zenodo.org); [GUAIX](https://guaix.fis.ucm.es/tess/) | CC BY 4.0 | `data/pilot_B/tess_w/` | to download (the first try failed on Zenodo's page-size limit for anonymous searches, 25 since November 2025; fixed 3 Dec) |
+| VIIRS Black Marble VNP46A4 (yearly) and VNP46A3 (monthly), tiles holding a station | [NASA LAADS DAAC](https://ladsweb.modaps.eosdis.nasa.gov) | NASA open data (Earthdata token) | `data/pilot_B/viirs/` | needs a token. VNP46 comes from Suomi NPP, whose data delivery NASA ends on 2 November 2026; the archive to that date stays available, which covers the pilot's 2006-2025 window |
 | GaN-MN (SQM-LE) monthly files | [globeatnight.org/gan-mn](https://globeatnight.org/gan-mn) | open, with attribution | - | to add (secondary check) |
 | Aerosol optical depth (MERRA-2 or CAMS) | NASA GES DISC or Copernicus | open (account) | - | to add in week 2 |
 
 ## World 6 · Moon ephemerides for W6-02 (decision D4)
-187 JPL Horizons requests (about 1.5 GB of text): vectors of 35 moons from 2000 to 2050 TDB at a step of 1/24 of each
-orbit, for fitting, and 200 random validation epochs per moon (seed 20261203), in `data/06_solar_system/horizons_fit/` and
-`horizons_validation_w602/`. Tolerance and window: `web-within/science/prereg/W6-02_moons.json`.
+JPL Horizons vectors of the 30 fitted tier-1 moons from 2000 to 2050 TDB, for fitting, in `data/06_solar_system/horizons_fit/`
+(about 1.5 GB of text), and 200 random validation epochs per moon (seed 20261203) for all 35 tier-1 moons in
+`horizons_validation_w602/` (280 requests of 25 epochs: Horizons refuses longer URLs). The step is 1/24 of the moon's
+period, denser for the eccentric moons; amendment 1 (`web-within/science/prereg/W6-02_amendment_1.json`) asks for Phobos
+every 14 minutes, Iapetus every 950 minutes and Hydra every 380 minutes, because a planet-centred vector also carries the
+planet's own wobble about its system's barycentre (Titan's pull on Saturn, Charon's on Pluto). The first, coarser files
+of those three are kept in `horizons_fit_superseded/`. JPL's ephemeris for Janus and Epimetheus ends on 9 January 2050.
+The fitted coefficients go to `data/06_solar_system/moon_fits/`. Tolerance and window: `web-within/science/prereg/W6-02_moons.json`.
+
+## Cosmic microwave background (for FEAT-01 and the dipole check P2-CMB-DIPOLE)
+| Dataset | Source | Licence | Here | Status |
+|---|---|---|---|---|
+| Planck 2018 (PR3) legacy maps: the four component-separated CMB maps (Commander, NILC, SEVEM, SMICA; temperature and polarisation, HEALPix N_side 2048) and the nine frequency maps | [Planck Legacy Archive](https://pla.esac.esa.int) (ESA), also NASA [LAMBDA](https://lambda.gsfc.nasa.gov) | ESA Planck data policy: use with the Planck acknowledgement | `data/CMB/PLANCK_PR3-*.zip` (nine parts of a Google Drive download, 14 GB, from Abhishek's own research copy; unzip all parts into one folder before use) | here |
+
+The solar dipole has been removed from these maps, so the dipole check uses Planck's published values (3362.08 ± 0.99 μK
+towards l = 264.021°, b = 48.253°). `data/CMB/cmb-*.zip` holds only folder names from Abhishek's cosmology work and is not
+needed here. Gaia DR4 (ESA planned its release for 2 December 2026) will be the next source for World 5's star catalogue; per rule 7 of the
+charter it waits until the foundations pass.
 
 ## Papers
 The books and reports we worked from are in `papers/`; `papers/READING_LIST.md` lists every paper the worlds cite, with

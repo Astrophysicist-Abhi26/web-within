@@ -1,0 +1,71 @@
+{
+ "check": "P2-PILOTB-FREEZE",
+ "tasks": [
+  "NOV-02",
+  "W4-02",
+  "W6-02"
+ ],
+ "verdict": "PASS",
+ "summary": "6 pre-registrations hashed; none changed since first frozen",
+ "date_utc": "2026-12-03 06:30",
+ "commit": "fe77b842819dce660b457636fe549ce5a1ed9b82 (with uncommitted changes)",
+ "command": "python3 prereg_freeze.py",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1157-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/home/claude/web-within/science/pilot_B/PREREGISTRATION.md": "bc189d9cbd02c650d5bc912e309f3a2d774781257ba49516a1bc9beb6f7d7485",
+  "/home/claude/web-within/science/prereg/W3-04_lg_potential.json": "6a29993b7db271dc3ff3f7852b90c46882df7d7fa2f0b66384e0d476ada67912",
+  "/home/claude/web-within/science/prereg/W4-02_refit.json": "8a2e74e932bf8c3ba039b17cdcc96ebb3c71b18adbed414fac521249d15dfb26",
+  "/home/claude/web-within/science/prereg/W4-04_raytrace.json": "e10091411c630ec289e9a51e44969b4ace39ef09bb444df0e4bd7774f1b06402",
+  "/home/claude/web-within/science/prereg/W6-02_amendment_1.json": "2433910b743f750f33809f29de2034610ab813c385cb616211ec3d9ad6823118",
+  "/home/claude/web-within/science/prereg/W6-02_moons.json": "15de19e931b3d7e56363107d5d88b14767d5d6c790487d30f910311e7d3f7511"
+ },
+ "tolerance": "a frozen file keeps its first hash, or lists a dated amendment",
+ "results": {
+  "files": {
+   "science/pilot_B/PREREGISTRATION.md": {
+    "sha256": "bc189d9cbd02c650d5bc912e309f3a2d774781257ba49516a1bc9beb6f7d7485",
+    "first_frozen_sha256": "bc189d9cbd02c650d5bc912e309f3a2d774781257ba49516a1bc9beb6f7d7485",
+    "unchanged_since_first_freeze": true,
+    "lists_amendment": false
+   },
+   "science/prereg/W3-04_lg_potential.json": {
+    "sha256": "6a29993b7db271dc3ff3f7852b90c46882df7d7fa2f0b66384e0d476ada67912",
+    "first_frozen_sha256": "6a29993b7db271dc3ff3f7852b90c46882df7d7fa2f0b66384e0d476ada67912",
+    "unchanged_since_first_freeze": true,
+    "lists_amendment": false
+   },
+   "science/prereg/W4-02_refit.json": {
+    "sha256": "8a2e74e932bf8c3ba039b17cdcc96ebb3c71b18adbed414fac521249d15dfb26",
+    "first_frozen_sha256": "8a2e74e932bf8c3ba039b17cdcc96ebb3c71b18adbed414fac521249d15dfb26",
+    "unchanged_since_first_freeze": true,
+    "lists_amendment": false
+   },
+   "science/prereg/W4-04_raytrace.json": {
+    "sha256": "e10091411c630ec289e9a51e44969b4ace39ef09bb444df0e4bd7774f1b06402",
+    "first_frozen_sha256": "e10091411c630ec289e9a51e44969b4ace39ef09bb444df0e4bd7774f1b06402",
+    "unchanged_since_first_freeze": true,
+    "lists_amendment": false
+   },
+   "science/prereg/W6-02_amendment_1.json": {
+    "sha256": "2433910b743f750f33809f29de2034610ab813c385cb616211ec3d9ad6823118",
+    "first_frozen_sha256": "2433910b743f750f33809f29de2034610ab813c385cb616211ec3d9ad6823118",
+    "unchanged_since_first_freeze": true,
+    "lists_amendment": false
+   },
+   "science/prereg/W6-02_moons.json": {
+    "sha256": "15de19e931b3d7e56363107d5d88b14767d5d6c790487d30f910311e7d3f7511",
+    "first_frozen_sha256": "15de19e931b3d7e56363107d5d88b14767d5d6c790487d30f910311e7d3f7511",
+    "unchanged_since_first_freeze": true,
+    "lists_amendment": false
+   }
+  }
+ },
+ "limitations": [
+  "A hash proves the text did not change after this commit; it cannot prove what was looked at before it."
+ ],
+ "notes": [],
+ "label": "research"
+}

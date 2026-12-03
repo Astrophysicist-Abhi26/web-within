@@ -18,6 +18,9 @@ PLACES = {   # logical name -> candidate locations (first that exists wins)
     'solar_data': [ROOT / 'workspace/solar/data', '/home/claude/solar/data'],
     'moon_ref':   [REPO / 'source/solar-system/test/verify', '/home/claude/solar/test/verify'],
     'horizons_val': [ROOT / 'data/06_solar_system/horizons_validation'],
+    'horizons_val_w602': [ROOT / 'data/06_solar_system/horizons_validation_w602'],
+    'horizons_fit': [ROOT / 'data/06_solar_system/horizons_fit'],
+    'moon_fits':  [ROOT / 'data/06_solar_system/moon_fits', '/home/claude/moonfit_out'],
     'fitsmini':   [REPO / 'source/web-within/build', '/home/claude/zoom/build'],
 }
 

@@ -1,0 +1,124 @@
+{
+ "check": "P2-MOON-FITTER",
+ "tasks": [
+  "W6-02"
+ ],
+ "verdict": "PASS",
+ "summary": "6/6 synthetic orbits within tolerance; worst Titan-like at 9.8% of it; storage 11.5 MB (float32, 50 years)",
+ "date_utc": "2026-12-03 06:35",
+ "commit": "fe77b842819dce660b457636fe549ce5a1ed9b82 (with uncommitted changes)",
+ "command": "python3 moon_fitter.py",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1157-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/home/claude/web-within/source/solar-system/moon_fit.py": "9bfbc24160685309af407e6612199253dd35cb4efd7e6e11336e8a28813200a7",
+  "/home/claude/web-within/science/prereg/W6-02_moons.json": "15de19e931b3d7e56363107d5d88b14767d5d6c790487d30f910311e7d3f7511"
+ },
+ "tolerance": "5.7e-4 a per orbit (prereg/W6-02_moons.json); the fitter aims at 10% of it on held-out samples",
+ "results": {
+  "fast inner moon (Phobos-like)": {
+   "tolerance_km": 5.34432,
+   "segment_orbits": 2,
+   "degree": 22,
+   "heldout_max_err_km": 0.4452688684501569,
+   "heldout_fraction_of_tolerance": 0.08331628129493686,
+   "chunks": 1,
+   "duplicates_removed": 0,
+   "joins_wider_than_2_steps": [],
+   "segments": 28634,
+   "coefficients": 1975746,
+   "float32_bytes": 7902984,
+   "validation_max_err_km": 0.4033219400000213,
+   "validation_max_over_tol": 0.07546740090414147,
+   "pass": true
+  },
+  "Mimas-like with libration": {
+   "tolerance_km": 105.75722999999999,
+   "segment_orbits": 1,
+   "degree": 12,
+   "heldout_max_err_km": 5.636370728337614,
+   "heldout_fraction_of_tolerance": 0.05329537023934547,
+   "chunks": 1,
+   "duplicates_removed": 0,
+   "joins_wider_than_2_steps": [],
+   "segments": 19379,
+   "coefficients": 755781,
+   "float32_bytes": 3023124,
+   "validation_max_err_km": 5.34065948609377,
+   "validation_max_over_tol": 0.050499237603838246,
+   "pass": true
+  },
+  "Titan-like": {
+   "tolerance_km": 696.4658999999999,
+   "segment_orbits": 1,
+   "degree": 12,
+   "heldout_max_err_km": 66.27844094515964,
+   "heldout_fraction_of_tolerance": 0.09516394262110989,
+   "chunks": 1,
+   "duplicates_removed": 0,
+   "joins_wider_than_2_steps": [],
+   "segments": 1146,
+   "coefficients": 44694,
+   "float32_bytes": 178776,
+   "validation_max_err_km": 68.15082849772433,
+   "validation_max_over_tol": 0.09785235500793986,
+   "pass": true
+  },
+  "Himalia-like, P/96": {
+   "tolerance_km": 6532.7699999999995,
+   "segment_orbits": 2,
+   "degree": 30,
+   "heldout_max_err_km": 585.9938755022247,
+   "heldout_fraction_of_tolerance": 0.08970067452278661,
+   "chunks": 1,
+   "duplicates_removed": 0,
+   "joins_wider_than_2_steps": [],
+   "segments": 37,
+   "coefficients": 3441,
+   "float32_bytes": 13764,
+   "validation_max_err_km": 276.07135232319393,
+   "validation_max_over_tol": 0.04225946303378107,
+   "pass": true
+  },
+  "Nereid-like, P/256": {
+   "tolerance_km": 3142.87626,
+   "segment_orbits": 0.125,
+   "degree": 14,
+   "heldout_max_err_km": 250.53931163814912,
+   "heldout_fraction_of_tolerance": 0.07971656880890027,
+   "chunks": 1,
+   "duplicates_removed": 0,
+   "joins_wider_than_2_steps": [],
+   "segments": 406,
+   "coefficients": 18270,
+   "float32_bytes": 73080,
+   "validation_max_err_km": 108.51409878573585,
+   "validation_max_over_tol": 0.03452700323166266,
+   "pass": true
+  },
+  "Mimas-like, three downloads with off-grid joins": {
+   "tolerance_km": 105.75722999999999,
+   "segment_orbits": 2,
+   "degree": 24,
+   "heldout_max_err_km": 9.349989289603613,
+   "heldout_fraction_of_tolerance": 0.08840992988946111,
+   "chunks": 3,
+   "duplicates_removed": 1,
+   "joins_wider_than_2_steps": [],
+   "segments": 1163,
+   "coefficients": 87225,
+   "float32_bytes": 348900,
+   "validation_max_err_km": 7.58202448805332,
+   "validation_max_over_tol": 0.0716927295472217,
+   "pass": true
+  }
+ },
+ "limitations": [
+  "Synthetic orbits, not real ones: real perturbations may contain frequencies these lack.",
+  "Storage for the fast inner moons is large (about 8 MB for a Phobos-like orbit at float32); compression is still open."
+ ],
+ "notes": [],
+ "label": "research"
+}

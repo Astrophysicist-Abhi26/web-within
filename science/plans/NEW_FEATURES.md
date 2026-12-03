@@ -33,22 +33,39 @@ first detection, reached a strain of about 10⁻²¹ at Earth.
 1. A "chirp" player: the measured strain of GW150914 (or a chosen event) as a curve and as sound, with the best-fit
    waveform over the noisy data (observed and modelled, labelled).
 2. The merger: two black holes spiralling in, drawn from an SXS simulation, with the waves spreading out (simulated).
-3. What it does to Earth: a ring of test masses on Earth's surface stretching and squeezing. The real change is about
-   4 × 10⁻¹⁸ m over LIGO's 4 km arms, about 1/400 of a proton's width; the animation must say how much it is magnified
-   (illustrative scaling, labelled with the factor).
+3. What it does to Earth, at true scale and magnified (Abhishek, 3 Dec). The real effect is tiny: GW150914's peak strain
+   of about 10⁻²¹ changed each 4 km LIGO arm by about 4 × 10⁻¹⁸ m (about 1/400 of a proton's width) and Earth's
+   diameter by about 10⁻¹⁴ m (about the width of an atomic nucleus). So the view has:
+   - a **true-scale view** that is always available and shows, honestly, no visible motion, with a scale bar;
+   - a **magnifying glass**: a circular lens the viewer moves over the scene (an arm's end mirror, a ring of test
+     masses on Earth's surface), inside which the displacement is enlarged by a stated factor, while the rest of the
+     scene stays at true scale;
+   - **magnification buttons** (×1 true, then ×10⁶, ×10¹², ×10¹⁸, ×10²¹ where the motion becomes visible), with the
+     factor always shown on the lens and beside the scale bar ("displacement × 10¹⁸");
+   - the motion is driven by the measured strain of the chosen event from GWOSC (observed), multiplied only by the
+     stated factor; the time can be played at real speed (the GW150914 signal lasts about 0.2 s in LIGO's band) or slowed,
+     and the slow-down factor is shown too. Label: observed strain, illustrative magnification.
 4. Where it happened: the event's sky area on the celestial sphere, and its distance, placed in the right world.
 
 ## FEAT-03 Gravitational lensing
 
-Real cases at each scale, each with its own data:
+Only real, detected lenses (Abhishek, 3 Dec: "it must be a real one detected, not cooked up or synthetic"). Every
+lens shown is a published detection with its observed image or measurement; a lens model appears only beside the
+observation it was fitted to, with its paper, and labelled modelled. No synthetic lensed backgrounds. Real cases at each
+scale:
 - **World 6, the Sun:** starlight bent by 1.75″ at the solar limb (1919 eclipse); computed exactly (modelled), with the
   measured value.
 - **Worlds 4-5, microlensing:** the isolated stellar-mass black hole OGLE-2011-BLG-0462, found by astrometric
   microlensing (Sahu et al. 2022; Lam et al. 2022, whose mass estimates differ), placed at its distance (observed).
-- **World 4, Sgr A*:** the photon ring and shadow (see `SGRA_PLAN.md`, BH-04).
+- **World 4, Sgr A*:** the photon ring and shadow, ray-traced (modelled, see `SGRA_PLAN.md`, BH-04), shown beside the Event
+  Horizon Telescope's 2022 image of Sgr A* (observed) so the viewer can compare the two.
 - **World 2, an Einstein ring:** ESO 325-G004 (z = 0.035, about 450 million light-years), whose ring of 2.95″ radius gave
   γ = 0.97 ± 0.09, a test of general relativity on galaxy scales (Collett et al. 2018, Science); the Hubble image
   (observed) beside a lens model (modelled).
+- **Candidates to add, all detected and published:** the first lensed quasar Q0957+561 (Walsh, Carswell & Weymann 1979); the
+  Einstein Cross Q2237+0305; SN Refsdal, a supernova seen four times behind the cluster MACS J1149.5+2223 and again in 2015
+  as predicted (Kelly et al. 2015, 2016); the cluster Abell 1689 or JWST's SMACS 0723 for strong cluster lensing. Each needs
+  its image licence checked before use.
 
 ## FEAT-04 Playable controls
 
