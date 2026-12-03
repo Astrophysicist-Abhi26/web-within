@@ -50,6 +50,13 @@ acceptance criterion declared yet; BLOCKED = could not run (missing input). `bas
   Limitation: SwiftShader emulates the GPU on the CPU with IEEE single precision; real GPUs may differ in transcendental functions (exp, pow, log) at the 1e-6 level.  
   Limitation: One view (the far observer). Cameras near the hole use the same integrator and emission code; their frame (the static observer) is tested only by construction.  
   Limitation: The page starts rays at 3000 M, the reference at 10,000 M (an offset of about M b / R = 0.002 M).  
+- **PASS** · 2026-12-03 21:42 UTC · research · tasks W4-06 · `evidence/P2-BH-GPU/20261203T214206_research.json`  
+  [W4-06 sub-Keplerian (Pu et al. 2016, alpha = beta = 0.5)] shadow radius +0.00%, ring 51.93 vs 51.93 uas (+0.00%), flux +0.03%, correlation 1.0000: PASS (tolerances 1%, 1%, 5%, 0.98)  
+  Tolerance: P2-BH-GPU, re-run on the sub-Keplerian reference images with the BH-K tolerances: shadow boundary radius within 1%, unblurred ring diameter within 1%, total flux within 5%, normalized cross-correlation >= 0.98.  
+  Commit: `866c8b6a380f814277579b235086c3f249b39253 (with uncommitted changes)` · command: `python3 bh_gpu.py`  
+  Limitation: SwiftShader emulates the GPU on the CPU with IEEE single precision; real GPUs may differ in transcendental functions (exp, pow, log) at the 1e-6 level.  
+  Limitation: One view (the far observer). Cameras near the hole use the same integrator and emission code; their frame (the static observer) is tested only by construction.  
+  Limitation: The page starts rays at 3000 M, the reference at 10,000 M (an offset of about M b / R = 0.002 M).  
 
 ## P2-BH-KERR
 - **PASS** · 2026-12-03 16:55 UTC · research · tasks W4-05 · `evidence/P2-BH-KERR/20261203T165558_research.json`  
@@ -81,6 +88,16 @@ acceptance criterion declared yet; BLOCKED = could not run (missing input). `bas
   Limitation: The loop is re-implemented in numpy float32; GPU rounding (fused multiply-add, pow) can differ in the last bits.  
   Limitation: Only the geometry of the rays is tested; the accretion-flow emission is a model sized to the EHT measurement, not tested here.  
   Limitation: The camera is placed far away (10^4 M); a camera inside 80 M starts its rays where it is.  
+
+## P2-BH-SUBK
+- **PASS** · 2026-12-03 21:41 UTC · research · tasks W4-06 · `evidence/P2-BH-SUBK/20261203T214107_research.json`  
+  F1 flow code PASS; n0 = 1.521e+07 cm^-3 gives 2.403 Jy; at 20 uas the m-ring is 51.08 uas vs EHT 51.8 +- 2.3 (PASS), asymmetry m = 0.61 (W4-05 Keplerian: 39.2, 0.75); 86/345 GHz 2.09/1.78 Jy (INFO); free fall 56.9 uas, m = 0.42 (INFO)  
+  Tolerance: P2-BH-SUBK. On r from r_h + 0.05 to 100 M (200 values, logarithmic) and theta from 0.05 to pi - 0.05 (60 values): |u.u + 1| <= 1e-10 wherever the flow is timelike; alpha = beta = 1 reproduces the W4-05 flow (kerr.flow_u_bl) to 1e-12 relative; alpha = beta = 0 gives -u_t = 1 and u_phi = 0 to 1e-9 (free fall from rest at infinity with zero angular momentum). The same three checks of the GLSL function are made through G1's images, not separately. | P2-BH-SUBK. The 230 GHz image (192 x 192 pixels over +-20 M, eps = 0.01, after the 2.4 Jy normalization) blurred with a circular Gaussian of 20 microarcseconds FWHM; the ring diameter is 2R of the m-ring fit (riaf.mring_fit: a Gaussian ring of radius R and width w with brightness 1 + m cos(phi - phi0), convolved with the same beam, fitted by least squares). PASS if |2R - 51.8| <= 4.6 microarcseconds (2 sigma of EHT 2022 Sgr A* Paper I: 51.8 +- 2.3; the threshold of BH-K E1). INFO: the BH-K E1 estimator (amended), the estimator with the centre fixed at the hole, the m-ring fit at 15 and 25 microarcseconds, and the fitted asymmetry m.  
+  Commit: `866c8b6a380f814277579b235086c3f249b39253 (with uncommitted changes)` · command: `python3 bh_subk.py`  
+  Limitation: A time-averaged semi-analytic flow with parameters from Pu et al. (2016), not a GRMHD flow and not fitted to EHT data.  
+  Limitation: Unpolarized, isotropic thermal synchrotron; no non-thermal electrons.  
+  Limitation: The ring is measured on the model image with a Gaussian blur, not by imaging synthetic EHT data with the EHT pipelines.  
+  Limitation: Where the W4-05 Keplerian flow is not timelike the sub-Keplerian velocity is undefined and the point carries no emission (counted in nontimelike_density_fraction).  
 
 ## P2-CF4-FLOW
 - **PASS** · 2026-12-02 19:55 UTC · baseline · tasks W2-02 · `evidence/P2-CF4-FLOW/20261202T195501_baseline.json`  
@@ -435,11 +452,25 @@ acceptance criterion declared yet; BLOCKED = could not run (missing input). `bas
   Limitation: Screenshots for review, not a test: no pass mark was declared. SwiftShader, not a real GPU; the iPad must be checked by eye.  
   Limitation: Near the hole the sky behind it is a sky map built from the engine's Galactic-centre particles plus a statistical star field (illustrative), not the engine's rendered scene.  
   Limitation: Escaping rays leave the integration at 400 M; the outgoing chart's azimuth differs from the asymptotic one by about a/r = 0.002 rad there (up to ~2 pixels in the lensed background).  
+- **INFO** · 2026-12-03 21:48 UTC · research · tasks W4-05 · `evidence/W4-05-ENGINE/20261203T214838_research.json`  
+  six views of the patched engine rendered headless; 0 page errors  
+  Commit: `866c8b6a380f814277579b235086c3f249b39253 (with uncommitted changes)` · command: `python3 bh_engine.py`  
+  Note: Screenshot files renamed with this run's stamp after the run (their SHA-256 unchanged), so that the earlier run's images keep their names.  
+  Limitation: Screenshots for review, not a test: no pass mark was declared. SwiftShader, not a real GPU; the iPad must be checked by eye.  
+  Limitation: Near the hole the sky behind it is a sky map built from the engine's Galactic-centre particles plus a statistical star field (illustrative), not the engine's rendered scene.  
+  Limitation: Escaping rays leave the integration at 400 M; the outgoing chart's azimuth differs from the asymptotic one by about a/r = 0.002 rad there (up to ~2 pixels in the lensed background).  
 
 ## W4-05-PHONE
 - **INFO** · 2026-12-03 21:30 UTC · research · tasks W4-05 · `evidence/W4-05-PHONE/20261203T213033_research.json`  
   the reported phone view reproduced (build 0242b68) and the fixed page rendered in five views; no page errors or NaN  
   Commit: `0242b68e8b743f32877e7653f92184dd7c99340e (with uncommitted changes)` · command: `python3 bh_phone.py`  
+  Note: W4-05-PHONE (task W4-05): the Sgr A* page as a phone and an iPad show it, before and after the fix of 4 Dec 2026.  
+  Limitation: Software rendering (SwiftShader), not a phone or iPad GPU; Abhishek's devices are the real test.  
+  Limitation: Screenshots after one full-resolution pass (no jittered accumulation): edges are slightly rougher than on a device left still.  
+  Limitation: The gas model is unchanged: its ring is too lopsided for the EHT (P2-BH-EHT FAIL, W4-06).  
+- **INFO** · 2026-12-03 21:50 UTC · research · tasks W4-05 · `evidence/W4-05-PHONE/20261203T215013_research.json`  
+  the reported phone view reproduced (build 0242b68) and the fixed page rendered in five views; no page errors or NaN  
+  Commit: `866c8b6a380f814277579b235086c3f249b39253 (with uncommitted changes)` · command: `python3 bh_phone.py`  
   Note: W4-05-PHONE (task W4-05): the Sgr A* page as a phone and an iPad show it, before and after the fix of 4 Dec 2026.  
   Limitation: Software rendering (SwiftShader), not a phone or iPad GPU; Abhishek's devices are the real test.  
   Limitation: Screenshots after one full-resolution pass (no jittered accumulation): edges are slightly rougher than on a device left still.  

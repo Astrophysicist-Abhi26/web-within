@@ -189,10 +189,17 @@ def bl_metric(r, th, a):
     return gtt, gtp, gpp, S / D, S, D
 
 
-def flow_u_bl(r, th, a):
+def flow_u_bl(r, th, a, alpha=None, beta=None):
     """contravariant BL four-velocity (u^t, u^r, u^phi) and a validity mask. Keplerian at radius r outside the ISCO,
     plunging inside it with the ISCO's E and L (both as functions of the BL radius r, taken from the equatorial
-    plane), normalized at the actual (r, theta)."""
+    plane), normalized at the actual (r, theta) (W4-05).
+    With alpha and beta given: the sub-Keplerian flow of Pu, Akiyama & Asada (2016, ApJ 831, 4, flow ii), pre-registered
+    in science/prereg/W4-06_subkeplerian.json: u^r = u^r_K + (1 - alpha)(u^r_ff - u^r_K) and
+    Omega = Omega_K + (1 - beta)(Omega_ff - Omega_K), where u^r_K and Omega_K are the W4-05 flow's at (r, theta) and the
+    free fall from rest at infinity with zero angular momentum has u^r_ff = -sqrt(2 r (r^2 + a^2)) / Sigma and
+    Omega_ff = 2 a r / A (their flow iii); u^theta = 0 and u^t follows from u.u = -1 with u^r given. alpha = beta = 1
+    gives the W4-05 flow again, alpha = beta = 0 pure free fall. Where the W4-05 flow is not timelike, u^r_K is
+    undefined and the point carries no emission."""
     r = np.asarray(r, float)
     th = np.asarray(th, float)
     ri = r_isco(a)
@@ -215,16 +222,27 @@ def flow_u_bl(r, th, a):
     den = -(gtt + 2 * gtp * Om + gpp * Om * Om + grr * vr * vr)
     ok = (den > 0) & (r > horizon(a))
     ut = np.where(ok, 1 / np.sqrt(np.where(ok, den, 1.0)), 0.0)
-    return ut, ut * vr, ut * Om, ok
+    if alpha is None:
+        return ut, ut * vr, ut * Om, ok
+    urK = ut * vr
+    ra = r * r + a * a
+    ur_ff = -np.sqrt(2 * r * ra) / S
+    Om_ff = 2 * a * r / (ra * ra - a * a * D * np.sin(th) ** 2)
+    ur = urK + (1 - alpha) * (ur_ff - urK)
+    Om2 = Om + (1 - beta) * (Om_ff - Om)
+    d0 = -(gtt + 2 * gtp * Om2 + gpp * Om2 * Om2)
+    ok2 = ok & (d0 > 0)
+    ut2 = np.where(ok2, np.sqrt((1 + grr * ur * ur) / np.where(ok2, d0, 1.0)), 0.0)
+    return ut2, np.where(ok2, ur, 0.0), ut2 * Om2, ok2
 
 
-def flow_u_ks(X, a):
+def flow_u_ks(X, a, alpha=None, beta=None):
     """the same four-velocity in the integration chart (outgoing Kerr-Schild, Cartesian): (u^T', u^x, u^y, u^z),
     with T' = t - int 2r/Delta dr and phi' = phi - int a/Delta dr, and the mask"""
     x, y, z = X
     r, _ = ks_r(x, y, z, a)
     th = np.arccos(np.clip(z / r, -1, 1))
-    ut, ur, up, ok = flow_u_bl(r, th, a)
+    ut, ur, up, ok = flow_u_bl(r, th, a, alpha, beta)
     D = r * r - 2 * r + a * a
     D = np.where(np.abs(D) < 1e-12, 1e-12, D)
     uT = ut - 2 * r / D * ur
@@ -234,10 +252,10 @@ def flow_u_ks(X, a):
     return np.array([uT, lx * ur - y * upo, ly * ur + x * upo, lz * ur]), ok, r, th
 
 
-def fluid_energy(X, P, a):
+def fluid_energy(X, P, a, alpha=None, beta=None):
     """photon energy in the fluid frame, nu_fluid / nu_infinity = p . u for the traced (past-directed) momentum p = -k,
     with p_T' = -P[0] in the outgoing chart"""
-    u, ok, r, th = flow_u_ks(X, a)
+    u, ok, r, th = flow_u_ks(X, a, alpha, beta)
     return -P[0] * u[0] + P[1] * u[1] + P[2] * u[2] + P[3] * u[3], ok, r, th
 
 

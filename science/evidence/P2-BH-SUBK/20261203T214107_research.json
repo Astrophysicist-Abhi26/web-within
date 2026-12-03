@@ -1,0 +1,181 @@
+{
+ "check": "P2-BH-SUBK",
+ "tasks": [
+  "W4-06"
+ ],
+ "verdict": "PASS",
+ "summary": "F1 flow code PASS; n0 = 1.521e+07 cm^-3 gives 2.403 Jy; at 20 uas the m-ring is 51.08 uas vs EHT 51.8 +- 2.3 (PASS), asymmetry m = 0.61 (W4-05 Keplerian: 39.2, 0.75); 86/345 GHz 2.09/1.78 Jy (INFO); free fall 56.9 uas, m = 0.42 (INFO)",
+ "date_utc": "2026-12-03 21:41",
+ "commit": "866c8b6a380f814277579b235086c3f249b39253 (with uncommitted changes)",
+ "command": "python3 bh_subk.py",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1157-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/home/claude/web-within/science/prereg/W4-06_subkeplerian.json": "cf8f3120f2572e856e797fb0c013b064e3b82ebb06dedc90ffc6b555064681d0",
+  "/home/claude/web-within/source/sgra/kerr.py": "4fe9eb27a1f253bae3c7d3a4666d134c76b480e947bb5162e15ded0543832e18",
+  "/home/claude/web-within/source/sgra/riaf.py": "fcc02b712699532d50c732a307de34fc4ecbc778e214c06c3ee79b543001f2c0"
+ },
+ "tolerance": "P2-BH-SUBK. On r from r_h + 0.05 to 100 M (200 values, logarithmic) and theta from 0.05 to pi - 0.05 (60 values): |u.u + 1| <= 1e-10 wherever the flow is timelike; alpha = beta = 1 reproduces the W4-05 flow (kerr.flow_u_bl) to 1e-12 relative; alpha = beta = 0 gives -u_t = 1 and u_phi = 0 to 1e-9 (free fall from rest at infinity with zero angular momentum). The same three checks of the GLSL function are made through G1's images, not separately. | P2-BH-SUBK. The 230 GHz image (192 x 192 pixels over +-20 M, eps = 0.01, after the 2.4 Jy normalization) blurred with a circular Gaussian of 20 microarcseconds FWHM; the ring diameter is 2R of the m-ring fit (riaf.mring_fit: a Gaussian ring of radius R and width w with brightness 1 + m cos(phi - phi0), convolved with the same beam, fitted by least squares). PASS if |2R - 51.8| <= 4.6 microarcseconds (2 sigma of EHT 2022 Sgr A* Paper I: 51.8 +- 2.3; the threshold of BH-K E1). INFO: the BH-K E1 estimator (amended), the estimator with the centre fixed at the hole, the m-ring fit at 15 and 25 microarcseconds, and the fitted asymmetry m.",
+ "results": {
+  "F1_flow_code": {
+   "max_abs_norm_plus_1_subkeplerian": 6.252776074688882e-13,
+   "timelike_fraction_subkeplerian": 1.0,
+   "max_abs_norm_plus_1_free_fall": 1.6484591469634324e-12,
+   "timelike_fraction_free_fall": 1.0,
+   "max_abs_norm_plus_1_alpha_beta_1": 6.261657858885883e-14,
+   "timelike_fraction_alpha_beta_1": 1.0,
+   "alpha_beta_1_vs_w405_max_rel": 4.15457819852529e-16,
+   "free_fall_max_abs_E_minus_1": 1.4210854715202004e-14,
+   "free_fall_max_abs_u_phi": 5.684341886080802e-14,
+   "pass": true
+  },
+  "n0_cm3": 15206293.806424392,
+  "flux_Jy_86_230_345": [
+   2.0896841765276637,
+   2.4031115835330836,
+   1.779073760099582
+  ],
+  "image": {
+   "npix": 192,
+   "fov_M": 20.0,
+   "pix_uas": 1.0676013395720394
+  },
+  "nontimelike_density_fraction": 0.0,
+  "peak_brightness_temperature_K_230GHz": 66470259185.72412,
+  "E1": {
+   "mring_diameter_uas": 51.083326021856415,
+   "eht_uas": 51.8,
+   "eht_sigma_uas": 2.3,
+   "difference_uas": -0.7166739781435822,
+   "pass": true,
+   "asymmetry_m_INFO": 0.6132612371496128,
+   "all": {
+    "15uas": {
+     "mring_diameter_uas": 51.26489086553242,
+     "mring": {
+      "R_uas": 25.63244543276621,
+      "width_uas": 7.571578539489742,
+      "m": 0.6260087016489418,
+      "phi0_deg": 178.671231846153,
+      "centre_uas": [
+       1.793187339463315,
+       -2.2242755472388094
+      ],
+      "rms_residual_rel": 0.020739482493558857
+     }
+    },
+    "20uas": {
+     "mring_diameter_uas": 51.083326021856415,
+     "mring": {
+      "R_uas": 25.541663010928207,
+      "width_uas": 7.930227453863834,
+      "m": 0.6132612371496128,
+      "phi0_deg": 178.45247827648038,
+      "centre_uas": [
+       1.3528270162733762,
+       -2.380169195844476
+      ],
+      "rms_residual_rel": 0.0190204164744448
+     }
+    },
+    "25uas": {
+     "mring_diameter_uas": 50.925810306988886,
+     "mring": {
+      "R_uas": 25.462905153494443,
+      "width_uas": 8.19167754302013,
+      "m": 0.5986784728947195,
+      "phi0_deg": 178.329127840794,
+      "centre_uas": [
+       0.9486776593827185,
+       -2.4731173624396496
+      ],
+      "rms_residual_rel": 0.017395049172708003
+     }
+    },
+    "20uas_INFO_other": {
+     "bhk_e1_estimator_uas": 49.00138888888916,
+     "bhk_e1_centre_offset_uas": [
+      2.7771860244265594,
+      -1.8334534593834881
+     ],
+     "centre_fixed_at_hole_uas": 48.36111111111138
+    },
+    "unblurred_ring_diameter_uas": 51.93000000000031
+   }
+  },
+  "E2_INFO": {
+   "flux_86GHz_Jy": 2.0896841765276637,
+   "flux_345GHz_Jy": 1.779073760099582
+  },
+  "E3_free_fall_INFO": {
+   "n0_cm3": 19834491.13008963,
+   "mring_diameter_20uas": 56.93417308766367,
+   "asymmetry_m": 0.4242459335344352,
+   "rings": {
+    "15uas": {
+     "mring_diameter_uas": 56.73309435447325,
+     "mring": {
+      "R_uas": 28.366547177236626,
+      "width_uas": 7.225159962926263,
+      "m": 0.42980227111587044,
+      "phi0_deg": 178.19172726700748,
+      "centre_uas": [
+       3.658302202743451,
+       -2.125194502331395
+      ],
+      "rms_residual_rel": 0.02247211766249942
+     }
+    },
+    "20uas": {
+     "mring_diameter_uas": 56.93417308766367,
+     "mring": {
+      "R_uas": 28.467086543831837,
+      "width_uas": 7.705923115000948,
+      "m": 0.4242459335344352,
+      "phi0_deg": 178.83171967061196,
+      "centre_uas": [
+       3.4062261591651772,
+       -2.417862824866612
+      ],
+      "rms_residual_rel": 0.01949792969789075
+     }
+    },
+    "25uas": {
+     "mring_diameter_uas": 57.059626431428185,
+     "mring": {
+      "R_uas": 28.529813215714093,
+      "width_uas": 8.065400995300632,
+      "m": 0.4192287740032876,
+      "phi0_deg": 179.05303284200966,
+      "centre_uas": [
+       3.1916143307860234,
+       -2.6337140148016354
+      ],
+      "rms_residual_rel": 0.017344490486846924
+     }
+    },
+    "20uas_INFO_other": {
+     "bhk_e1_estimator_uas": 53.6430555555559,
+     "bhk_e1_centre_offset_uas": [
+      3.9154748889550035,
+      -1.3074943572331623
+     ],
+     "centre_fixed_at_hole_uas": 53.02333333333366
+    },
+    "unblurred_ring_diameter_uas": 53.08722222222255
+   }
+  },
+  "W405_keplerian_for_comparison": "P2-BH-EHT: m-ring 39.2 uas, m = 0.75 (INFO estimator there)",
+  "seconds": 299.0
+ },
+ "limitations": [
+  "A time-averaged semi-analytic flow with parameters from Pu et al. (2016), not a GRMHD flow and not fitted to EHT data.",
+  "Unpolarized, isotropic thermal synchrotron; no non-thermal electrons.",
+  "The ring is measured on the model image with a Gaussian blur, not by imaging synthetic EHT data with the EHT pipelines.",
+  "Where the W4-05 Keplerian flow is not timelike the sub-Keplerian velocity is undefined and the point carries no emission (counted in nontimelike_density_fraction)."
+ ],
+ "notes": [],
+ "label": "research"
+}

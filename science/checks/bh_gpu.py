@@ -13,7 +13,12 @@ import riaf as RF
 
 PRE = REPO / 'science' / 'prereg' / 'BH-K_kerr.json'
 EVD = REPO / 'science' / 'evidence' / 'P2-BH-GPU'
-REFNPZ = REPO / 'science' / 'evidence' / 'P2-BH-EHT_reference_images.npz'
+# FLOW=kepler: the W4-05 Keplerian flow against P2-BH-EHT's images; otherwise (default since W4-06) the sub-Keplerian
+# flow of Pu et al. (2016) against P2-BH-SUBK's, pre-registered as G1 in science/prereg/W4-06_subkeplerian.json
+FLOW = os.environ.get('FLOW', 'subk')
+REFNPZ = REPO / 'science' / 'evidence' / ('P2-BH-EHT_reference_images.npz' if FLOW == 'kepler' else 'P2-BH-SUBK_reference_images.npz')
+if FLOW != 'kepler':
+    PRE = REPO / 'science' / 'prereg' / 'W4-06_subkeplerian.json'
 WEB = REPO / 'source' / 'sgra' / 'web'
 CAPTURE = '''
 import asyncio, json, sys
@@ -42,7 +47,7 @@ def capture():
         cap = pathlib.Path('/tmp/sgra_capture.py'); cap.write_text(CAPTURE)
         (EVD / 'data').mkdir(parents=True, exist_ok=True)
         dst = EVD / 'data' / 'gpu_readback.json'          # in a subfolder: the registers read only evidence records
-        subprocess.run([sys.executable, str(cap), f'http://127.0.0.1:{port}/index.html?validate', str(dst), os.environ.get('CHROME', '/usr/bin/google-chrome')], check=True, timeout=1200)
+        subprocess.run([sys.executable, str(cap), f'http://127.0.0.1:{port}/index.html?validate&flow={FLOW}', str(dst), os.environ.get('CHROME', '/usr/bin/google-chrome')], check=True, timeout=1200)
     finally:
         srv.terminate()
     return dst, out / 'index.html'
@@ -69,7 +74,9 @@ def main():
     ok = abs(rad_rel) <= 0.01 and abs(dg / dr - 1) <= 0.01 and abs(flux_rel) <= 0.05 and ncc >= 0.98
     summary = (f"shadow radius {rad_rel*100:+.2f}%, ring {dg:.2f} vs {dr:.2f} uas ({(dg/dr-1)*100:+.2f}%), flux {flux_rel*100:+.2f}%, "
                f"correlation {ncc:.4f}: {'PASS' if ok else 'FAIL'} (tolerances 1%, 1%, 5%, 0.98)")
-    record('P2-BH-GPU', ['W4-05'], 'PASS' if ok else 'FAIL', summary, res, inputs=[PRE, REFNPZ, dst, page, WEB / 'kerr_glsl.js'],
+    res['flow'] = 'W4-05 Keplerian' if FLOW == 'kepler' else 'W4-06 sub-Keplerian (Pu et al. 2016, alpha = beta = 0.5)'
+    summary = ('[' + res['flow'] + '] ') + summary
+    record('P2-BH-GPU', ['W4-05' if FLOW == 'kepler' else 'W4-06'], 'PASS' if ok else 'FAIL', summary, res, inputs=[PRE, REFNPZ, dst, page, WEB / 'kerr_glsl.js'],
            tolerance=json.loads(PRE.read_text())['tests']['G1_gpu'],
            limitations=['SwiftShader emulates the GPU on the CPU with IEEE single precision; real GPUs may differ in transcendental functions (exp, pow, log) at the 1e-6 level.',
                         'One view (the far observer). Cameras near the hole use the same integrator and emission code; their frame (the static observer) is tested only by construction.',

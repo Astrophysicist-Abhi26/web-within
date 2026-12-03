@@ -368,6 +368,23 @@ weak-field bending still to come, and two scrolling rows of buttons on phones. P
 against reference: shadow 0.00%, ring 0.00%, flux +0.03%). What remains is physics: the Keplerian gas makes a lopsided
 crescent, so "As the EHT sees it" does not look like the EHT's image (P2-BH-EHT FAIL); that is W4-06.
 
+## Tenth round: a flow that passes the EHT ring test (4 December 2026, 03:20-04:00 IST)
+
+**W4-06: the sub-Keplerian flow passes (P2-BH-SUBK PASS; P2-BH-GPU PASS).** Pre-registered first
+(`science/prereg/W4-06_subkeplerian.json`, commit 866c8b6, before any code): the flow (ii) of Pu, Akiyama & Asada
+(2016), whose radial velocity and angular velocity lie halfway (alpha = beta = 0.5, their values, not fitted) between the
+W4-05 Keplerian flow and free fall from rest at infinity; everything else unchanged; the m-ring fit as the ring
+estimator, with the 4.6 µas (2 sigma) limit of W4-05. The flow's code passes its own checks (normalization to 1.6e-12;
+the Keplerian limit to 4e-16; the free-fall limit gives E = 1 and L = 0 to 6e-14). With n0 = 1.521e7 cm^-3 for 2.40 Jy,
+the image blurred to 20 µas has an m-ring 51.08 µas across against the EHT's 51.8 ± 2.3, asymmetry m = 0.61 (the
+Keplerian flow, measured the same way: 39.2 µas, m = 0.75). The other estimators agree (49.0 and 48.4 µas); unblurred
+51.9 µas. Pure free fall (INFO): 56.9 µas, m = 0.42. 86 and 345 GHz: 2.09 and 1.78 Jy (INFO; the measured spectrum
+rises, so the model's electrons are still too simple). The shader matches the new reference (ring 0.00%, flux +0.03%,
+correlation 1.0000). As pre-registered, the Sgr A* page and the Milky Way engine now use this flow; the engine's
+illustrative turbulence is off (the smooth flow is what the tests check). What this does not show: that Sgr A*'s gas
+moves like this. Pu et al.'s halfway flow is one plausible sub-Keplerian flow, not a fit to the EHT's visibilities;
+comparing with the EHT's public 2017 data (CyVerse) and with GRMHD flows are the next tests.
+
 ## Changed on the research branch
 
 1. `source/milky-way/physics.py`, `src/08_ui.js`: component curves keep their sign.
@@ -398,3 +415,4 @@ crescent, so "As the EHT sees it" does not look like the EHT's image (P2-BH-EHT 
 25. `source/milky-way/src/11_gc.js`, `sheet.html`; the built `milky-way/index.html`, `index.html`, `source/web-within/src/mw_embed.js` (patched): Sgr A* in the Kerr metric (W4-05).
 26. `source/datasets/viirs_trim.py` (new), `pilot_b_fetch.py` (`viirs`: trimmed yearly tiles; on a redirect the token goes only to nasa.gov hosts), `get_pilot_b.sh` (finds a Python with h5py, keeps the Mac awake, runs the manifest), `pilot_b_manifest.sh` (hashes the trimmed tiles), `tests/test_viirs.py` and `tests/fake_h5py/` (new); `science/pilot_B/VIIRS_PLAN.md` (new); `science/checks/pilot_b_data.py` (reads `viirs/index.csv`); `DATASETS.md`.
 27. `source/sgra/web/page.html`, `kerr_glsl.js`: field of view, defaults, star field, escape direction, turbulence texture, phone layout; `science/checks/bh_phone.py` (W4-05-PHONE, new).
+28. `science/prereg/W4-06_subkeplerian.json`, `science/checks/bh_subk.py` (P2-BH-SUBK, new), `bh_gpu.py` (FLOW), `bh_engine.py` (stamped screenshots); `source/sgra/kerr.py`, `riaf.py` (the sub-Keplerian flow), `web/kerr_glsl.js`, `page.html`, `build.py`; `source/milky-way/src/11_gc.js`, `sheet.html` and the patched built pages (W4-06).

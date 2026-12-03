@@ -1,0 +1,51 @@
+{
+ "check": "P2-BH-GPU",
+ "tasks": [
+  "W4-06"
+ ],
+ "verdict": "PASS",
+ "summary": "[W4-06 sub-Keplerian (Pu et al. 2016, alpha = beta = 0.5)] shadow radius +0.00%, ring 51.93 vs 51.93 uas (+0.00%), flux +0.03%, correlation 1.0000: PASS (tolerances 1%, 1%, 5%, 0.98)",
+ "date_utc": "2026-12-03 21:42",
+ "commit": "866c8b6a380f814277579b235086c3f249b39253 (with uncommitted changes)",
+ "command": "python3 bh_gpu.py",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1157-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/home/claude/web-within/science/prereg/W4-06_subkeplerian.json": "cf8f3120f2572e856e797fb0c013b064e3b82ebb06dedc90ffc6b555064681d0",
+  "/home/claude/web-within/science/evidence/P2-BH-SUBK_reference_images.npz": "c52fa3c7690b6582a976bd7809e6199cbf50b0c3bbb3b44e3ea7e311848386e7",
+  "/home/claude/web-within/science/evidence/P2-BH-GPU/data/gpu_readback.json": "0e6684b01e40814bbfeaa6b02bd3a2a0b5401b91266259736081aae56abfe434",
+  "/tmp/sgra_val_build/index.html": "78101023801be746f564e1d0323c28ed6dcef776b121ca429c535b899d8aec08",
+  "/home/claude/web-within/source/sgra/web/kerr_glsl.js": "dda9d39e721e5e3e8620c3a7d1ba1fecec4a03b1f58f8551b4d0d573a613c102"
+ },
+ "tolerance": "P2-BH-GPU, re-run on the sub-Keplerian reference images with the BH-K tolerances: shadow boundary radius within 1%, unblurred ring diameter within 1%, total flux within 5%, normalized cross-correlation >= 0.98.",
+ "results": {
+  "shadow_pixels_gpu_ref": [
+   1750,
+   1750
+  ],
+  "shadow_radius_rel_diff": 0.0,
+  "ring_diameter_gpu_ref_uas": [
+   51.93194444444476,
+   51.93000000000031
+  ],
+  "ring_rel_diff": 3.7443567195261096e-05,
+  "flux_rel_diff": 0.0002857862388434551,
+  "flux_Jy_gpu": 2.4006858869732244,
+  "ncc": 0.9999996911122332,
+  "peak_Tb_gpu_ref_K": [
+   66471527099.609375,
+   66470259185.72412
+  ],
+  "max_abs_pixel_diff_over_peak": 0.005476579476033323,
+  "flow": "W4-06 sub-Keplerian (Pu et al. 2016, alpha = beta = 0.5)"
+ },
+ "limitations": [
+  "SwiftShader emulates the GPU on the CPU with IEEE single precision; real GPUs may differ in transcendental functions (exp, pow, log) at the 1e-6 level.",
+  "One view (the far observer). Cameras near the hole use the same integrator and emission code; their frame (the static observer) is tested only by construction.",
+  "The page starts rays at 3000 M, the reference at 10,000 M (an offset of about M b / R = 0.002 M)."
+ ],
+ "notes": [],
+ "label": "research"
+}

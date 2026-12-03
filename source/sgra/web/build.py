@@ -19,6 +19,11 @@ def reference():
     ref = {'n0': r['n0_cm3'], 'flux230': r['flux_Jy_86_230_345'][1], 'k1': k['results']['K1']['worst_rel_dev'],
            'k2': max(k['results']['K2']['first_crossing_max_rel_diff'], k['results']['K2']['second_crossing_max_rel_diff']),
            'ring_unbl': r['unblurred_ring_diameter_uas'], 'ring_blur_lo': min(blur), 'ring_blur_hi': max(blur), 'gpu': None}
+    sk = latest('P2-BH-SUBK')
+    if sk:
+        rs = sk['results']
+        ref.update({'n0_subk': rs['n0_cm3'], 'flux230_subk': rs['flux_Jy_86_230_345'][1], 'ring_subk': rs['E1']['mring_diameter_uas'],
+                    'm_subk': rs['E1']['asymmetry_m_INFO'], 'pass_subk': bool(rs['E1']['pass']), 'm_kepler': e['results']['E1']['other_estimators_INFO']['mring_params']['m']})
     if g:
         gr = g['results']
         ref['gpu'] = (('<span class="pass">PASS</span> ' if g['verdict'] == 'PASS' else '<span class="fail">FAIL</span> ') +

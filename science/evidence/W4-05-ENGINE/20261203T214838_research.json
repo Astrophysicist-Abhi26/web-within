@@ -1,0 +1,61 @@
+{
+ "check": "W4-05-ENGINE",
+ "tasks": [
+  "W4-05"
+ ],
+ "verdict": "INFO",
+ "summary": "six views of the patched engine rendered headless; 0 page errors",
+ "date_utc": "2026-12-03 21:48",
+ "commit": "866c8b6a380f814277579b235086c3f249b39253 (with uncommitted changes)",
+ "command": "python3 bh_engine.py",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1157-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/home/claude/web-within/milky-way/index.html": "844b1744c2fa6c752ff5b8dbfe62ce4abbb547da9a1f66adc36dfbe9ad10205f",
+  "/home/claude/web-within/source/milky-way/src/11_gc.js": "cd92045b379a3bbdc78431de33bace836915fca4f04aa41733ff5ae2ffaadca7",
+  "/home/claude/web-within/science/evidence/W4-05-ENGINE/20261203T214838_view00_face_on.png": "31fb06043c5cba08b91397a99346e88fa8220d9a7ace9427a74c6264f9d3fe33",
+  "/home/claude/web-within/science/evidence/W4-05-ENGINE/20261203T214838_view07_bar.png": "16155caa3172d4eab82eeb0326faa7736b40a9fffb4acaa94c6d0317f891fc17",
+  "/home/claude/web-within/science/evidence/W4-05-ENGINE/20261203T214838_view14_galactic_centre.png": "a6e44dc05c0e30fd26c90ee4ec0cbc0dba5cb4f476c38556a422a25875504a9c",
+  "/home/claude/web-within/science/evidence/W4-05-ENGINE/20261203T214838_view15_nuclear_cluster.png": "59a0a0d15ccd37699c45dbab3b34bc5c530755824841e58f071e5043eb413815",
+  "/home/claude/web-within/science/evidence/W4-05-ENGINE/20261203T214838_view16_sstars.png": "4485ddc529bca5ef2383dc35041ee28073bf1f079067b4d6c80d647a64eab332",
+  "/home/claude/web-within/science/evidence/W4-05-ENGINE/20261203T214838_view17_sgra.png": "cfad2ae82b7269d68f4875e9f76844a34f7714377ac74302fbec5ba0a49b5751"
+ },
+ "tolerance": null,
+ "results": {
+  "sgra": {
+   "view": 17,
+   "errors": []
+  },
+  "sstars": {
+   "view": 16,
+   "errors": []
+  },
+  "nuclear_cluster": {
+   "view": 15,
+   "errors": []
+  },
+  "galactic_centre": {
+   "view": 14,
+   "errors": []
+  },
+  "face_on": {
+   "view": 0,
+   "errors": []
+  },
+  "bar": {
+   "view": 7,
+   "errors": []
+  }
+ },
+ "limitations": [
+  "Screenshots for review, not a test: no pass mark was declared. SwiftShader, not a real GPU; the iPad must be checked by eye.",
+  "Near the hole the sky behind it is a sky map built from the engine's Galactic-centre particles plus a statistical star field (illustrative), not the engine's rendered scene.",
+  "Escaping rays leave the integration at 400 M; the outgoing chart's azimuth differs from the asymptotic one by about a/r = 0.002 rad there (up to ~2 pixels in the lensed background)."
+ ],
+ "notes": [
+  "Screenshot files renamed with this run's stamp after the run (their SHA-256 unchanged), so that the earlier run's images keep their names."
+ ],
+ "label": "research"
+}

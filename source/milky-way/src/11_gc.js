@@ -104,8 +104,9 @@ const SGA = (() => {
   const z1 = 1 + Math.cbrt(1 - a * a) * (Math.cbrt(1 + a) + Math.cbrt(1 - a)), z2 = Math.sqrt(3 * a * a + z1 * z1), ri = 3 + z2 - Math.sqrt((3 - z1) * (3 + z1 + 2 * z2));
   const q = ri ** 0.75 * Math.sqrt(ri ** 1.5 - 3 * Math.sqrt(ri) + 2 * a);
   const L = 6.6743e-8 * BH.M * 1.98847e33 / (2.99792458e10 ** 2);
-  // n0 from P2-BH-EHT (run 20261203T170439): 1.161e7 cm^-3 gives 2.40 Jy at 230 GHz with T0 = 3e11 K, beta = 10
-  return { a, rh, ri, E: (ri ** 1.5 - 2 * Math.sqrt(ri) + a) / q, Lz: (ri * ri - 2 * a * Math.sqrt(ri) + a * a) / q, L, n0: 1.161187e7, T0: 3e11, beta: 10, nu: 2.3e11, C2n: 7.729305738792741e17 / (2.3e11 * 2.3e11), tg: L / 2.99792458e10 };
+  // the sub-Keplerian flow of Pu, Akiyama & Asada (2016), alpha = beta = 0.5 (W4-06); n0 from P2-BH-SUBK (run 20261203T214107):
+  // 1.521e7 cm^-3 gives 2.40 Jy at 230 GHz with T0 = 3e11 K, beta = 10 (the Keplerian flow of W4-05 needed 1.161e7)
+  return { a, rh, ri, E: (ri ** 1.5 - 2 * Math.sqrt(ri) + a) / q, Lz: (ri * ri - 2 * a * Math.sqrt(ri) + a * a) / q, L, n0: 1.5206294e7, T0: 3e11, beta: 10, nu: 2.3e11, C2n: 7.729305738792741e17 / (2.3e11 * 2.3e11), tg: L / 2.99792458e10, subA: 0.5, subB: 0.5 };
 })();
 const FS_BHT = `#version 300 es
 precision highp float; precision highp sampler2D; precision highp samplerCube;
@@ -177,7 +178,7 @@ void main() {
 const P_BHT = prog(`#version 300 es
 void main() { vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)); gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }`, FS_BHT,
   ['uRes', 'uJit', 'uTan', 'uCam', 'uR', 'uU', 'uF', 'uE0', 'uE1', 'uE2', 'uE3', 'uNear', 'uBmax', 'uPix', 'uScreen', 'uDisk', 'uVP', 'uS', 'uSky', 'uSS', 'uNS', 'uSkyK',
-   'uA', 'uRh', 'uRisco', 'uEisco', 'uLisco', 'uEps', 'uRout', 'uResc', 'uMaxSteps', 'uFlow', 'uN0', 'uT0', 'uBetaP', 'uNu', 'uL', 'uC2n', 'uTurb', 'uTime']);
+   'uA', 'uRh', 'uRisco', 'uEisco', 'uLisco', 'uEps', 'uRout', 'uResc', 'uMaxSteps', 'uFlow', 'uN0', 'uT0', 'uBetaP', 'uNu', 'uL', 'uC2n', 'uTurb', 'uTime', 'uSub', 'uSubA', 'uSubB']);
 const P_BHC = prog(VS_QUAD, FS_BHC, ['uS', 'uB', 'uAd', 'uCam', 'uR', 'uU', 'uF', 'uTan', 'uBmax', 'uAll', 'uFixEx', 'uFixW', 'uBeta', 'uTref', 'uGam', 'uFlow']);
 // the accretion flow's axis: 30 deg from our line of sight, turning clockwise as seen from Earth (the sense of the flares
 // GRAVITY followed, and of the young stars' disc): EHT's inclination of 150 deg
@@ -281,7 +282,8 @@ postPasses.push((B, VP, src, ad, bl) => {
     gl.uniform1f(U.uA, SGA.a); gl.uniform1f(U.uRh, SGA.rh); gl.uniform1f(U.uRisco, SGA.ri); gl.uniform1f(U.uEisco, SGA.E); gl.uniform1f(U.uLisco, SGA.Lz);
     gl.uniform1f(U.uEps, MOB ? 0.03 : 0.022); gl.uniform1f(U.uRout, 60); gl.uniform1f(U.uResc, 400); gl.uniform1i(U.uMaxSteps, 1400);
     gl.uniform1f(U.uFlow, layers.neb ? 1 : 0); gl.uniform1f(U.uN0, SGA.n0); gl.uniform1f(U.uT0, SGA.T0); gl.uniform1f(U.uBetaP, SGA.beta); gl.uniform1f(U.uNu, SGA.nu);
-    gl.uniform1f(U.uL, SGA.L); gl.uniform1f(U.uC2n, SGA.C2n); gl.uniform1f(U.uTurb, 0.7); gl.uniform1f(U.uTime, BHS.t);
+    gl.uniform1f(U.uL, SGA.L); gl.uniform1f(U.uC2n, SGA.C2n); gl.uniform1f(U.uTurb, 0); gl.uniform1f(U.uTime, BHS.t);   // the smooth model the tests check
+    gl.uniform1f(U.uSub, 1); gl.uniform1f(U.uSubA, SGA.subA); gl.uniform1f(U.uSubB, SGA.subB);
     gl.bindFramebuffer(gl.FRAMEBUFFER, BHS.tT.f); gl.viewport(0, 0, tw, th); gl.bindVertexArray(BH_VAO); gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.bindFramebuffer(gl.FRAMEBUFFER, BHS.tB.f); gl.useProgram(P_COPY.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, BHS.tT.t); gl.uniform1i(P_COPY.u.uS, 0);
     if (BHS.acc > 0) { gl.enable(gl.BLEND); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA); gl.blendColor(0, 0, 0, 1 / (BHS.acc + 1)); }

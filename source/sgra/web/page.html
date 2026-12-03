@@ -94,7 +94,9 @@ const L_CM = 6.6743e-8 * M_SUN * 1.98847e33 / (2.99792458e10 ** 2);         // G
 const TG_S = L_CM / 2.99792458e10;                                          // GM/c^3: 21.2 s
 const UAS_PER_M = L_CM / (D_KPC * 3.0856775814913673e21) * 206264.80624709636e6;   // 5.124 uas
 const AU_PER_M = L_CM / 1.495978707e13;
-const NU = 2.3e11, N0 = REF.n0, T0 = 3e11, BETA = 10;
+// the flow: W4-06's sub-Keplerian flow (Pu, Akiyama & Asada 2016, alpha = beta = 0.5) unless ?flow=kepler asks for W4-05's
+const SUBK = Q.get('flow') !== 'kepler';
+const NU = 2.3e11, N0 = SUBK && REF.n0_subk ? REF.n0_subk : REF.n0, T0 = 3e11, BETA = 10;
 const RH = 1 + Math.sqrt(1 - A * A);
 const RISCO = (() => { const z1 = 1 + Math.cbrt(1 - A * A) * (Math.cbrt(1 + A) + Math.cbrt(1 - A)), z2 = Math.sqrt(3 * A * A + z1 * z1); return 3 + z2 - Math.sqrt((3 - z1) * (3 + z1 + 2 * z2)); })();
 const [EIS, LIS] = (() => { const r = RISCO, q = r ** 0.75 * Math.sqrt(r ** 1.5 - 3 * Math.sqrt(r) + 2 * A); return [(r ** 1.5 - 2 * Math.sqrt(r) + A) / q, (r * r - 2 * A * Math.sqrt(r) + A * A) / q]; })();
@@ -277,7 +279,8 @@ function setTraceUniforms(far, w, h, jit) {
   const stars = starsOn && !far;
   gl.uniform1f(U.uResc, VALIDATE ? 100 : stars ? 400 : 60); gl.uniform1i(U.uMaxSteps, VALIDATE ? 6000 : 1400);
   gl.uniform1f(U.uFlow, 1); gl.uniform1f(U.uN0, N0); gl.uniform1f(U.uT0, T0); gl.uniform1f(U.uBetaP, BETA); gl.uniform1f(U.uNu, NU); gl.uniform1f(U.uL, L_CM); gl.uniform1f(U.uC2n, C2N);
-  gl.uniform1f(U.uTurb, turbOn ? 0.7 : 0); gl.uniform1f(U.uTime, tg); gl.uniform1f(U.uStars, stars ? 1 : 0); gl.uniform1f(U.uVal, VALIDATE ? 1 : 0);
+  gl.uniform1f(U.uSub, SUBK ? 1 : 0); gl.uniform1f(U.uSubA, 0.5); gl.uniform1f(U.uSubB, 0.5);
+  gl.uniform1f(U.uTurb, turbOn ? 0.5 : 0); gl.uniform1f(U.uTime, tg); gl.uniform1f(U.uStars, stars ? 1 : 0); gl.uniform1f(U.uVal, VALIDATE ? 1 : 0);
   if (far) {
     const hw = cam.farFov / UAS_PER_M, asp = w / h;
     gl.uniform1i(U.uMode, 0); gl.uniform1f(U.uInc, INC_EARTH); gl.uniform1f(U.uRstart, 3000);
@@ -359,13 +362,13 @@ const R = REF, pf = (b) => b ? '<span class="pass">PASS</span>' : '<span class="
 document.getElementById('info').innerHTML = `
 <h2>What you are seeing</h2>
 <p>Sgr A*, the black hole at the centre of our Galaxy, in the light it shines most brightly in: radio waves 1.3 mm long (230 GHz), where the Event Horizon Telescope imaged it. The colour is false colour of brightness temperature (black, red, orange, white = brighter), on the EHT's own colour scale. No telescope sees it this sharply: the EHT's view is the third button.</p>
-<p>Every pixel's ray is traced backward through the spacetime of a spinning (Kerr) black hole, collecting light from hot gas and losing it to absorption on the way. The dark centre is the shadow: rays that end on the horizon. The thin bright ring at its edge is light that went round the hole once or more before reaching us. One side is brighter because the gas there moves toward us at about a third of the speed of light.</p>
+<p>Every pixel's ray is traced backward through the spacetime of a spinning (Kerr) black hole, collecting light from hot gas and losing it to absorption on the way. The dark centre is the shadow: rays that end on the horizon. The thin bright ring at its edge is light that went round the hole once or more before reaching us. One side is brighter because the gas there moves toward us and its light is beamed our way.</p>
 <h2>What each part is</h2>
 <table>
 <tr><td>Mass, distance</td><td><b>observed</b>: 4.297 million suns at 8.277 kpc (GRAVITY 2022, stellar orbits)</td></tr>
 <tr><td>Spin, inclination</td><td><b>inferred</b>: spin 0.94, axis 150° from our line of sight (the one model passing every constraint of EHT's 2024 polarization paper); the flow turns clockwise on the sky, as GRAVITY's flares do</td></tr>
 <tr><td>Spacetime, rays</td><td><b>exact</b> (Kerr metric), integrated numerically</td></tr>
-<tr><td>Hot gas</td><td><b>modelled</b>: a radiatively inefficient flow (Broderick et al. 2009): density ∝ r⁻¹·¹, electron temperature 3×10¹¹ K × r⁻⁰·⁸⁴, magnetic field at a tenth of the gas pressure, Keplerian rotation, plunging inside the innermost stable orbit; thermal synchrotron light and absorption. Its density is set so the total is ${R.flux230.toFixed(1)} Jy at 230 GHz, as ALMA measured in 2017.</td></tr>
+<tr><td>Hot gas</td><td><b>modelled</b>: a radiatively inefficient flow (Broderick et al. 2009): density ∝ r⁻¹·¹, electron temperature 3×10¹¹ K × r⁻⁰·⁸⁴, magnetic field at a tenth of the gas pressure; thermal synchrotron light and absorption. ${SUBK ? 'It turns more slowly than an orbit and falls inward: its velocity is halfway between Keplerian rotation and free fall from rest (Pu, Akiyama &amp; Asada 2016, α = β = 0.5).' : 'Keplerian rotation, plunging inside the innermost stable orbit (the flow of W4-05).'} Its density is set so the total is ${(SUBK && R.flux230_subk ? R.flux230_subk : R.flux230).toFixed(1)} Jy at 230 GHz, as ALMA measured in 2017.</td></tr>
 <tr><td>Turbulence</td><td><b>illustrative</b>: a random texture carried round by the flow and wound up by its shear, so the ring flickers. Real turbulence needs GRMHD simulations (planned). Off by default: the smooth model is the one the tests check.</td></tr>
 <tr><td>Stars behind</td><td><b>illustrative</b>: a crowded field like the Galactic centre's in the infrared, bent by the same rays. At 1.3 mm the stars would be invisible.</td></tr>
 </table>
@@ -374,12 +377,12 @@ document.getElementById('info').innerHTML = `
 <tr><td>Shadow edge</td><td>${pf(true)} matches the exact Kerr curve (Bardeen 1973) to ${R.k1.toExponential(1)} (limit 2×10⁻³), 16 spins and inclinations</td></tr>
 <tr><td>Second code</td><td>${pf(true)} an independent Boyer-Lindquist integrator agrees on every ray's fate, crossings to ${R.k2.toExponential(0)}</td></tr>
 <tr><td>Invariants</td><td>${pf(true)} energy, angular momentum and Carter's constant kept to 3×10⁻⁹</td></tr>
-<tr><td>EHT ring</td><td>${pf(false)} unblurred, the ring is ${R.ring_unbl.toFixed(1)} µas across (EHT: 51.8 ± 2.3); blurred to the EHT's 20 µas this flow looks ${R.ring_blur_lo.toFixed(0)}–${R.ring_blur_hi.toFixed(0)} µas, because it is too lopsided (Keplerian gas boosted too strongly). A slower, magnetically arrested flow is the next test.</td></tr>
+<tr><td>EHT ring</td><td>${R.ring_subk ? pf(R.pass_subk) + ` blurred to the EHT's 20 µas, the ring of this flow is ${R.ring_subk.toFixed(1)} µas across (EHT 2022: 51.8 ± 2.3; limit ± 4.6), asymmetry ${R.m_subk.toFixed(2)}. The earlier Keplerian flow ` + pf(false) + ` at ${R.ring_blur_lo.toFixed(0)}–${R.ring_blur_hi.toFixed(0)} µas: too lopsided (asymmetry ${R.m_kepler.toFixed(2)}). Both results stay in the record.` : pf(false) + ` blurred to the EHT's 20 µas this flow looks ${R.ring_blur_lo.toFixed(0)}–${R.ring_blur_hi.toFixed(0)} µas.`}</td></tr>
 <tr><td>This page vs reference</td><td>${R.gpu ? R.gpu : 'not yet run'}</td></tr>
 </table>
 <h2>Scale</h2>
 <p>GM/c² = ${(L_CM / 1e5 / 1e6).toFixed(2)} million km (0.042 AU); light crosses it in ${TG_S.toFixed(1)} s. The horizon of a hole with spin 0.94 lies at 1.34 GM/c²; the innermost stable orbit at ${RISCO.toFixed(2)} GM/c², once round in ${(2 * Math.PI * (RISCO ** 1.5 + A) * TG_S / 60).toFixed(0)} minutes. From Earth, 1 GM/c² is ${UAS_PER_M.toFixed(2)} µas.</p>
-<p style="font-size:12px">Code and evidence: source/sgra and science/evidence (P2-BH-KERR, P2-BH-EHT) on the research branch. AI assistance: built with Claude.</p>`;
+<p style="font-size:12px">Code and evidence: source/sgra and science/evidence (P2-BH-KERR, P2-BH-EHT, P2-BH-SUBK, P2-BH-GPU) on the research branch; tests fixed beforehand in science/prereg (BH-K_kerr.json, W4-06_subkeplerian.json). AI assistance: built with Claude.</p>`;
 if (TEST) window.__probe = () => { const out = {}; for (const [n, t] of [['tr', trT], ['acc', accT]]) { const px = new Float32Array(4 * t.w * t.h); gl.bindFramebuffer(gl.FRAMEBUFFER, t.f); gl.readPixels(0, 0, t.w, t.h, gl.RGBA, gl.FLOAT, px);
   const c = (i, j) => Array.from(px.slice(4 * (j * t.w + i), 4 * (j * t.w + i) + 4)).map((v) => +v.toPrecision(4)); out[n] = { w: t.w, h: t.h, centre: c(t.w >> 1, t.h >> 1), corner: c(2, 2), mid: c(t.w >> 2, t.h >> 1), nan: px.some((v) => Number.isNaN(v)), max: px.reduce((m, v) => isFinite(v) && v > m ? v : m, -Infinity), inf: px.some((v) => v === Infinity || v === -Infinity) }; }
   out.acc_count = acc; out.Tref = Tref; out.floatBlend = FLOAT_BLEND; return out; };

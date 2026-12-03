@@ -74,8 +74,10 @@ def planck(nu, T):
 
 
 class RIAF:
-    def __init__(self, n0, T0=3.0e11, beta=10.0, a=0.94, k2=None):
-        self.n0, self.T0, self.beta, self.a, self.k2 = n0, T0, beta, a, k2
+    def __init__(self, n0, T0=3.0e11, beta=10.0, a=0.94, k2=None, flow=None):
+        """flow: None for the W4-05 Keplerian/plunging flow, or (alpha, beta) of the sub-Keplerian flow of Pu et al.
+        (2016) (kerr.flow_u_bl; W4-06 uses (0.5, 0.5)). beta here is the plasma beta, not the flow's."""
+        self.n0, self.T0, self.beta, self.a, self.k2, self.flow = n0, T0, beta, a, k2, flow
 
     def plasma(self, r, th):
         ne = self.n0 * r ** -1.1 * np.exp(-0.5 / np.tan(th) ** 2)
@@ -105,7 +107,7 @@ def render(model, sgr, inc, nus, fov=16.0, npix=128, eps=0.01, R=1.0e4, r_out=10
         if not np.any(sel):
             return
         j = np.where(sel)[0]
-        E, ok, rr, th = K.fluid_energy(Xm[:, j], Pm[:, j], a)
+        E, ok, rr, th = K.fluid_energy(Xm[:, j], Pm[:, j], a, *(model.flow or (None, None)))
         ne, Te, B = model.plasma(rr, th)
         if texture is not None:
             ne = ne * texture(Xm[:, j], rr, th)

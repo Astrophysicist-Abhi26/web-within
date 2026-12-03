@@ -7,7 +7,7 @@
 // step h = eps r / max(1, |dx/dlambda|). Tested in P2-BH-KERR (shadow edge vs Bardeen 1973, a second code, invariants).
 // Plasma: RIAF of Broderick et al. (2009), n_e = n0 r^-1.1 exp(-cot^2 theta / 2), T_e = T0 r^-0.84,
 // B^2/8pi = n_e m_p c^2 / (6 r beta). Flow: Keplerian outside the ISCO, plunging inside with the ISCO's E and L, normalized
-// at (r, theta). Emission: thermal synchrotron of Leung, Gammie & Noble (2011), averaged over pitch angles (8-point
+// at (r, theta) (W4-05); with uSub = 1, mixed with free fall as Pu, Akiyama & Asada (2016) do (W4-06). Emission: thermal synchrotron of Leung, Gammie & Noble (2011), averaged over pitch angles (8-point
 // Gauss-Legendre); absorption by Kirchhoff's law; the transfer is accumulated as brightness temperature at the observed
 // frequency, T_b = sum exp(-tau) S (1 - exp(-dtau)), S = (T_e / E_f) x / (e^x - 1), x = h nu_f / k T_e, E_f = nu_f / nu_obs.
 // In these units no intermediate quantity leaves the range of a 32-bit float.
@@ -16,6 +16,7 @@ uniform float uA, uRh, uRisco, uEisco, uLisco;
 uniform float uEps, uRout, uResc;
 uniform int uMaxSteps;
 uniform float uFlow, uN0, uT0, uBetaP, uNu, uL, uC2n, uTurb, uTime;
+uniform float uSub, uSubA, uSubB;   // uSub = 1: sub-Keplerian flow of Pu, Akiyama & Asada (2016) with alpha = uSubA, beta = uSubB (W4-06)
 const float GLMU[8] = float[8](0.019855072, 0.101666761, 0.237233795, 0.408282679, 0.591717321, 0.762766205, 0.898333239, 0.980144928);
 const float GLSN[8] = float[8](0.999802869, 0.994818511, 0.971452586, 0.912855549, 0.806145528, 0.646674351, 0.439314685, 0.198282424);
 const float GLW[8] = float[8](0.050614268, 0.111190517, 0.156853323, 0.181341892, 0.181341892, 0.156853323, 0.111190517, 0.050614268);
@@ -95,8 +96,18 @@ float kFluidE(vec3 X, vec3 p, float pt, float r, out bool ok, out float cth) {
   float den = -(gtt + 2.0 * gtp * Om + gpp * Om * Om + grr * vr * vr);
   ok = den > 0.0 && r > uRh;
   if (!ok) return 0.0;
-  float ut = inversesqrt(den), ur = ut * vr, up = ut * Om;
-  float uT = ut - 2.0 * r / D * ur, upo = up - a / D * ur, ra = r * r + a * a;
+  float ut = inversesqrt(den), ur = ut * vr, up = ut * Om, ra = r * r + a * a;
+  if (uSub > 0.5) {
+    // u^r and Omega mixed with free fall from rest at infinity (u^r_ff = -sqrt(2 r (r^2 + a^2)) / Sigma, Omega_ff = 2 a r / A),
+    // then u^t from u.u = -1 with u^r given; as kerr.flow_u_bl(r, theta, a, alpha, beta)
+    float urm = ur + (1.0 - uSubA) * (-sqrt(2.0 * r * ra) / S - ur);
+    float Omm = Om + (1.0 - uSubB) * (2.0 * a * r / (ra * ra - a * a * D * s2) - Om);
+    float d0 = -(gtt + 2.0 * gtp * Omm + gpp * Omm * Omm);
+    ok = d0 > 0.0;
+    if (!ok) return 0.0;
+    ut = sqrt((1.0 + grr * urm * urm) / d0); ur = urm; up = ut * Omm;
+  }
+  float uT = ut - 2.0 * r / D * ur, upo = up - a / D * ur;
   vec3 lo = vec3((r * X.x - a * X.y) / ra, (r * X.y + a * X.x) / ra, X.z / r);
   return -pt * uT + dot(p, vec3(lo.x * ur - X.y * upo, lo.y * ur + X.x * upo, lo.z * ur));
 }
