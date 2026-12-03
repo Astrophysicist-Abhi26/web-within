@@ -2,7 +2,7 @@
 
 Forty-one sources for candidate B, from the survey of 3 December 2026 (`science/survey/SURVEY_2026-12-03.md`), arranged by the
 link of the chain from a lamp to a star seen by eye. "Finding" is what the survey recorded from each source's abstract or
-summary (Consensus, publisher pages); **none has yet been read in full**, so every row is marked `summary`. The baselines
+summary (Consensus, publisher pages). Read in full so far: L18 (Buhler et al. 2025, on 3 December); the other rows are marked `summary`. The baselines
 (L03, L15, L16) and the closest competitor (L18) are read in full in week 1, and their rows are then updated.
 
 Machine-readable copy: `literature_matrix.csv`.
@@ -23,10 +23,10 @@ Machine-readable copy: `literature_matrix.csv`.
 | L12 | 3 propagation | [Cinzano et al. 2001](https://consensus.app/papers/details/w:f42cd5d7-23d2-439e-99b8-608990487dab/), MNRAS | first world atlas of artificial sky brightness | global map from DMSP-OLS | static, cloud-free | method heritage |
 | L13 | 3 propagation | [Cinzano et al. 2004](https://consensus.app/papers/details/w:dcb6ebbf-d6cc-457a-ae6b-2afd053a8ee5/), MNRAS | sky brightness at sites from DMSP-OLS | site predictions compared with measurements | VIIRS-era calibration | method heritage |
 | L14 | 3 propagation | [Cinzano & Falchi 2012](https://consensus.app/papers/details/w:40a1a076-0a44-4f36-b15d-3c9b713a05aa/), MNRAS | light-pollution propagation model (LPTRAN-type) | propagation through atmosphere with aerosols, terrain, curvature | per-night aerosols and clouds | method for our propagation term |
-| L15 | 3 propagation | [Falchi et al. 2016](https://consensus.app/papers/details/w:3212a82f-2d6c-400e-b25a-8bdeb6c19c38/), Science Advances | new world atlas from VIIRS 2014 with SQM calibration | global artificial zenith brightness; most of humanity under light-polluted skies | static (2014), clear sky, one spectrum | baseline B1 |
+| L15 | 3 propagation | [Falchi et al. 2016](https://consensus.app/papers/details/w:3212a82f-2d6c-400e-b25a-8bdeb6c19c38/), Science Advances | new world atlas from VIIRS 2014 with SQM calibration; data: 2.9 GB GeoTIFF, 30 arcsec grid, artificial zenith radiance in mcd/m2 (natural sky must be added), GFZ Data Services doi:10.5880/GFZ.1.4.2016.001 | global artificial zenith brightness; most of humanity under light-polluted skies | static (2014), clear sky, one spectrum | baseline B1 |
 | L16 | 3 propagation | [Duriscoe et al. 2018](https://consensus.app/papers/details/w:b2cd6d20-9236-48c0-8ad5-446aea8c4518/), JQSRT | simplified all-sky skyglow model from VIIRS DNB, calibrated with US national park data | all-sky artificial brightness from VIIRS | spectral change; clouds | baseline B2 |
 | L17 | 3 propagation | [Kolláth et al. 2021](https://consensus.app/papers/details/w:09076cc4-fab2-449d-98d7-0d8730976be5/), Remote Sensing | satellite plus ground-based modelling of sky brightness | combined satellite and ground calibration | network-wide test | method comparison |
-| L18 | 3 propagation | [Buhler et al. 2025](https://arxiv.org/pdf/2510.02977), arXiv:2510.02977 | multi-faceted modelling calibrated on 139 sites in France | illuminance down 23% from 2013-18 to 2019-24 | other countries; per-night | closest competing approach; read in full in week 1 |
+| L18 | 3 propagation | [Buhler et al. 2025](https://arxiv.org/pdf/2510.02977), arXiv:2510.02977 | Black Marble VIIRS (2013-2018 and 2019-2024 composites, near- and off-nadir); Ninox SQM-LU photometers (>25 million readings, >400 sites in France, Chile, Arizona); Garstang-type emission, SkyGlow kernels, fixed AOD 0.1, photopic | fitted to clear-sky brightness at 139 French sites (maximum likelihood; reduced chi-squared of one sets an 18% uncertainty); middle-of-night artificial ground illuminance fell 23% from 2013-18 to 2019-24 | no station or year held out; no MAE, RMSE or bias reported; no interval coverage; composite maps, not individual nights; illuminance not validated | closest competitor: H1 differs by per-night prediction, held-out stations and years, and calibrated intervals; its public 139-site data could serve as a second, independent test set (needs an amendment before the primary test) (read in full) |
 | L19 | 6 eye | [Cinzano & Falchi 2020](https://consensus.app/papers/details/w:6c146edd-47f9-45a5-a9ef-140d744d65f8/), JQSRT | atlas of the number of visible stars | maps of visible stars from sky brightness and contrast thresholds | observer state | H2 observation model |
 | L20 | 3 propagation | [Cavazzani et al. 2020](https://consensus.app/papers/details/w:7143558f-a707-4ae7-a60d-f95d6bb48f85/), MNRAS | aerosol effects on satellite night-light measurements | aerosols alter the satellite signal | per-night correction at scale | input (aerosol term) |
 | L21 | 1 emission | [Simons et al. 2020](https://consensus.app/papers/details/w:f5cc8ffd-9ae1-4e04-b00e-8ae8460c348d/), Environmental Research Communications | satellite night lights vs terrestrial exposure | high correlation but scale-dependent variance | downscaling to observer sites | B0 radii choice; glare term |
@@ -57,5 +57,7 @@ Machine-readable copy: `literature_matrix.csv`.
   source tests a per-night model at photometers held out from its fit. That is the gap H1 and H2 test.
 - The nearest work: Buhler et al. 2025 (calibrated multi-faceted model, France, 139 sites, not per night and not held
   out), Bará et al. 2025 (analytic, no per-observation model), Kocifaj et al. 2025 (clouds, no network test).
-- Unknown until read in full: whether Buhler et al. or Kolláth et al. held out stations; whether Duriscoe et al.'s
+- Buhler et al. 2025, read in full: no station or year held out, no error metric beyond a reduced chi-squared, composites
+  rather than nights. The gap H1 tests is open against this nearest work.
+- Unknown until read in full: whether Kolláth et al. held out stations; whether Duriscoe et al.'s
   calibration sites overlap the TESS-W network. These decide how much of G2 survives; they are checked in week 1.

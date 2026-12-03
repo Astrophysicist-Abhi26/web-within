@@ -148,6 +148,41 @@ twice; the Horizons comparison will decide which entry is right.
 4,587 lines; the doors sit at the new Sun; the Milky Way engine takes over World 4 in 13 s; no errors other than the
 blocked web fonts of the test machine.
 
+## Third round: work done while the downloads wait (3 December 2026, morning)
+
+**Sgr A*'s light bending was wrong far from the hole (task W4-04, fixed).** The engine's ray tracer was re-implemented
+step for step in single precision and compared with the exact deflection in Schwarzschild spacetime, with tolerances
+fixed first (`prereg/W4-04_raytrace.json`). The shadow edge was right (5.188 M against 3√3 M = 5.196 M, −0.16%) and so
+was the strong bending near the hole, but rays were left straight outside 80 M: the bending was 14% short at 60 M, 83%
+short at 80 M and missing beyond. Seen from more than about 30 M, background stars were therefore not lensed into the
+Einstein ring they should form. The fix integrates each ray from max(80, 3b) M and adds the small remaining bending in
+closed form, (2 − 3c + c³)/b with c = √(1 − b²/R²), which follows from the first-order orbit in the coordinates the
+engine draws in and was checked against a numerical integration. A first attempt used the flat-space formula and
+overshot by 5%; the check caught it (that FAIL stays in the register). Now: bending within 0.6% at 5.5 M and within 0.1%
+from 7 M outwards, all below a pixel except near the photon ring. Check P2-BH-RAY: PASS.
+
+**World 3's orbits now use World 4's Milky Way (task W3-04).** The orbits had their own Galaxy (v_c(R0) = 232.6 km/s,
+halo 10¹² M☉). They now use the refitted mass model: its halo exactly and its stars and gas approximated by
+Miyamoto-Nagai discs and a Hernquist bulge. The pre-registered one-disc version failed (circular speed off by 2.9%); with
+the total mass fixed, positive-mass discs put too much mass far out. Amended, before the re-run, to three discs whose
+masses may be negative (as Smith et al. 2015 do for exponential discs): circular speed within 0.2% on 1-30 kpc, density
+non-negative everywhere tested, enclosed mass within 0.2% at 50-200 kpc. An independent integrator (DOP853) reproduces
+81 of 82 paths within 1 kpc or 1%; Tucana III, which dives to 2 kpc from the centre, differs by 3 kpc. Check P2-LG-POT:
+PASS. The lighter halo (M200 = 6.7 × 10¹¹ against 10¹²) changes the outer orbits: the LMC was 294 kpc away 2 Gyr ago,
+not 196. That outer mass is extrapolated (the fit only sees the rotation curve inside 25 kpc); the About page says so.
+
+**The moon fitter is ready, and the download list changed before the download (task W6-02).** The fitter
+(`source/solar-system/moon_fit.py`) chooses segment length and polynomial degree from held-out samples. On synthetic
+orbits from Phobos-like to Nereid-like it stays within 10% of the tolerance (check P2-MOON-FITTER: PASS). The tests showed
+that orbits with e > 0.1 sampled every 1/24 of an orbit cannot reach the tolerance, so the Horizons requests for Himalia,
+Phoebe, S/2004 S 31 (P/96), Hyperion (P/48) and Nereid (P/2048, e = 0.75) were made denser before anything was
+downloaded. Storage for the fast inner moons is large (about 8 MB for Phobos over 50 years); compression is open.
+
+**Pilot B: the closest competitor read in full.** Buhler et al. (2025) calibrate a skyglow model on 139 French sites but
+hold out no station or year, report no error metric beyond a reduced chi-squared, and map six-year composites rather than
+nights. The gap H1 tests is open against it. Their public site data could become a second test set (it would need an
+amendment before the primary test).
+
 ## Changed on the research branch
 
 1. `source/milky-way/physics.py`, `src/08_ui.js`: component curves keep their sign.
@@ -161,3 +196,7 @@ blocked web fonts of the test machine.
 8. `source/web-within/build/w3_frame.py`, `lg_orbits.py`, `data/w3*`: World 3 in the new frame (D3).
 9. `source/solar-system/src/07_ui.js`: the moons' measured accuracy on the credits sheet (D4).
 10. `science/checks/mw_refit.py`, `r0_consistency.py`; `build/build_research.sh`; `deploy_app.sh` guarded.
+11. `source/milky-way/src/11_gc.js`: Sgr A*'s ray tracing bends rays correctly far from the hole (W4-04).
+12. `source/web-within/build/lg_orbits.py`, `data/w3_orbits.*`, `src/about.html`: World 3's orbits in the refitted Milky Way (W3-04).
+13. `source/solar-system/moon_fit.py`; `source/datasets/datasets.tsv` denser for eccentric moons (W6-02).
+14. `science/checks/bh_raytrace.py`, `lg_potential.py`, `moon_fitter.py`; `prereg/W4-04_raytrace.json`, `W3-04_lg_potential.json`.

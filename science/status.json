@@ -17,7 +17,7 @@
  },
  "W6-02": {
   "state": "IN PROGRESS (D4): pre-registered; Horizons downloads ready",
-  "note": "tolerance 5.7e-4 a (0.033 deg of phase) and window 2000-2050 TDB fixed in prereg/W6-02_moons.json; 187 Horizons requests (about 1.5 GB) added to datasets.tsv for 35 tier-1 moons; the Solar System page's credits now state the measured accuracy (within 0.8 deg for 30 days around 24 Nov 2026, Enceladus 1.8 deg; Mimas 64 deg off by 2000). Puck appears twice with different elements and is drawn twice: to be settled by the Horizons comparison."
+  "note": "tolerance 5.7e-4 a (0.033 deg of phase) and window 2000-2050 TDB fixed in prereg/W6-02_moons.json; 187 Horizons requests (about 1.5 GB) added to datasets.tsv for 35 tier-1 moons; the Solar System page's credits now state the measured accuracy (within 0.8 deg for 30 days around 24 Nov 2026, Enceladus 1.8 deg; Mimas 64 deg off by 2000). Puck appears twice with different elements and is drawn twice: to be settled by the Horizons comparison. Fitter ready (source/solar-system/moon_fit.py): piecewise Chebyshev, segment and degree chosen by held-out samples; P2-MOON-FITTER (synthetic truth, E-B) PASS for 5 orbits from Phobos-like to Nereid-like, worst 9.8% of tolerance. The synthetic tests showed that eccentric orbits need denser sampling: the download list now asks Horizons for Himalia, Phoebe and S/2004 S 31 at P/96, Hyperion at P/48 and Nereid at P/2048 (3 Dec, before any download). Storage for the fast inner moons is large (about 8 MB for a Phobos-like orbit over 50 years at float32): compression is open."
  },
  "BIO-01": {
   "state": "DONE (reviewed by Abhishek, D5, 3 Dec 2026)",
@@ -33,7 +33,7 @@
  },
  "NOV-02": {
   "state": "APPROVED (D6); pre-registration frozen",
-  "note": "pilot_B/PREREGISTRATION.md frozen at commit 914c092 (P2-PILOTB-FREEZE records its SHA-256); literature matrix of 41 sources (pilot_B/LITERATURE_MATRIX.md; all read at summary level so far; the baselines and Buhler et al. 2025 to be read in full in week 1); download scripts ready (Globe at Night in datasets.tsv; TESS-W and VIIRS in get_pilot_b.sh, VIIRS needs an Earthdata token)."
+  "note": "pilot_B/PREREGISTRATION.md frozen at commit 914c092 (P2-PILOTB-FREEZE records its SHA-256); literature matrix of 41 sources (pilot_B/LITERATURE_MATRIX.md; all read at summary level so far; the baselines and Buhler et al. 2025 to be read in full in week 1); download scripts ready (Globe at Night in datasets.tsv; TESS-W and VIIRS in get_pilot_b.sh, VIIRS needs an Earthdata token). 3 Dec: Buhler et al. 2025 read in full: no station or year held out, no MAE/RMSE/bias, no interval coverage, composite maps rather than nights; the gap H1 tests stays open against the nearest work. Its 139-site clear-sky data (Zenodo) could be a second test set (amendment needed before the primary test). Falchi atlas data: 2.9 GB GeoTIFF (GFZ doi:10.5880/GFZ.1.4.2016.001), direct link still to be confirmed."
  },
  "W3-01": {
   "state": "OPEN (finding 3 Dec)",

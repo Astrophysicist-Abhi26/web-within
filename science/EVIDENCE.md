@@ -108,6 +108,14 @@ acceptance criterion declared yet; BLOCKED = could not run (missing input). `bas
   Commit: `8135c3cf99b48008fa12b583ad41b061ccfbbdd1 (with uncommitted changes)` · command: `python3 moon_drift.py`  
   Limitation: Two epochs per moon only; see P2-MOON-NEW for independent epochs.  
 
+## P2-MOON-FITTER
+- **PASS** · 2026-12-03 01:43 UTC · research · tasks W6-02 · `evidence/P2-MOON-FITTER/20261203T014334_research.json`  
+  5/5 synthetic orbits within tolerance; worst Titan-like at 9.8% of it; storage 11.2 MB (float32, 50 years)  
+  Tolerance: 5.7e-4 a per orbit (prereg/W6-02_moons.json); the fitter aims at 10% of it on held-out samples  
+  Commit: `213cc8447628ae2d7161edf7ae8ed19e2ba5816f (with uncommitted changes)` · command: `python3 moon_fitter.py`  
+  Limitation: Synthetic orbits, not real ones: real perturbations may contain frequencies these lack.  
+  Limitation: Storage for the fast inner moons is large (about 8 MB for a Phobos-like orbit at float32); compression is still open.  
+
 ## P2-MOON-NEW
 - **BLOCKED** · 2026-12-02 19:55 UTC · baseline · tasks W6-01, W6-02 · `evidence/P2-MOON-NEW/20261202T195550_baseline.json`  
   input "horizons_val/" not found in /home/claude/data/06_solar_system/horizons_validation  
