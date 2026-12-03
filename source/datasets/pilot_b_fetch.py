@@ -214,6 +214,12 @@ def viirs(data, monthly):
     if not pts:
         print('VIIRS skipped: no station coordinates yet (data/pilot_B/stations.csv is written in week 1 from the TESS-W files)')
         return 0
+    if not os.path.exists(os.path.join(data, 'viirs_plan.json')):
+        # 3 Dec 2026: the station list exists, but the model needs the tiles around each station too, and ten years of
+        # whole tiles may not fit on the disk; the download waits for a plan that lists the tiles, layers and areas to keep
+        print(f'VIIRS not yet: {len(pts)} stations are placed, and the download is being trimmed to fit the disk '
+              '(it waits for data/pilot_B/viirs_plan.json); nothing was downloaded')
+        return 0
     tiles = sorted({f'h{int(math.floor((lon + 180) / 10)):02d}v{int(math.floor((90 - lat) / 10)):02d}' for lat, lon in pts.values()})
     print(f'{len(pts)} stations in {len(tiles)} Black Marble tiles: {" ".join(tiles)}', flush=True)
     todo = []
