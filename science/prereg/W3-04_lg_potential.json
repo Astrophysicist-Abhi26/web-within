@@ -1,0 +1,13 @@
+{
+ "task": "W3-04 (with W3-03)",
+ "check": "P2-LG-POT",
+ "written": "2026-12-03, before the new potential was fitted or any orbit integrated with it",
+ "what": "World 3's Local Group orbits (source/web-within/build/lg_orbits.py) move from their own Milky Way (NFW 1e12 Msun c = 10, Miyamoto-Nagai disc 7.6e10, Hernquist bulge 1.2e10; v_c(R0) = 232.6 km/s) to the refitted mass model of task W4-02: its NFW halo exactly (rho0, rh from galaxy/halo_fit.json) and McMillan (2017)'s baryons approximated for 3-D orbits by one Miyamoto-Nagai disc (b = 0.3 kpc) and one Hernquist bulge, fitted to the baryons' circular-speed curve on 1-30 kpc with their total mass fixed to the integral of the five components. M31's two-body pull uses the Milky Way's M200 plus its baryons instead of 1e12 Msun.",
+ "tests": {
+  "T1_rotation_curve": "v_c(R) of the orbit potential within 2% of the mass model's total v_c for 4 <= R <= 30 kpc, and within 5% for 1 <= R < 4 kpc",
+  "T2_enclosed_mass": "spherically averaged enclosed mass within 2% of the mass model's at r = 50, 100 and 200 kpc",
+  "T3_integrator": "independent integrator (scipy DOP853, rtol 1e-10, atol 1e-10) against the leapfrog of the page (0.5 Myr steps), the same forces: at least 90% of the objects within max(1 kpc, 1% of their distance) at every stored sample over the 2 Gyr; the others are listed",
+  "INFO_changes": "for every object, pericentre and apocentre over the past 2 Gyr before and after the change of potential"
+ },
+ "verdict_rule": "PASS only if T1, T2 and T3 pass"
+}
