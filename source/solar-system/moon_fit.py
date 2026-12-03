@@ -41,26 +41,35 @@ def load_moon(files):
 
 def fit_pieces(jd, xyz, seg_days, deg, t0=None, t1=None):
     """piecewise Chebyshev fits. Horizons tables are evenly spaced, so segments are defined by sample index: segment j
-    holds samples j*n .. j*n + n (n steps), all segments share one design matrix and are fitted in one matrix product.
+    holds samples j*n .. j*n + n (n steps), and every evenly sampled segment shares one design matrix (one matrix product).
     The last segment ends at the last sample and may overlap the one before (evaluation picks the latest that started).
-    Uneven sampling (a gap or a change of step) falls back to one least-squares fit per segment."""
+    A segment that spans a join between two downloads (where the step is broken by less than one step) is fitted by
+    least squares at its actual sample times, so there is no gap, and no extrapolation, at a join."""
     d = np.diff(jd); step = float(np.median(d)); n = max(int(round(seg_days / step)), 1)
     if n + 1 < deg + 2 or len(jd) < n + 1: return None
-    even = np.abs(d - step).max() < 1e-6 * max(step, 1.0)
     first = list(range(0, len(jd) - n, n))
     if first[-1] + n < len(jd) - 1: first.append(len(jd) - 1 - n)           # overlapping last segment
-    first = np.array(first)
-    if even:
-        V = C.chebvander(np.linspace(-1, 1, n + 1), deg); Pinv = np.linalg.pinv(V)
-        idx = first[:, None] + np.arange(n + 1)[None, :]
-        coef = np.einsum('dn,snk->skd', Pinv, xyz[idx])
-        return [(jd[i], jd[i + n], c) for i, c in zip(first, coef)]
-    segs = []
-    for i in first:
-        a, b = jd[i], jd[i + n]; m = (jd >= a) & (jd <= b)
-        if m.sum() < deg + 2: return None
-        u = 2 * (jd[m] - a) / (b - a) - 1; segs.append((a, b, np.stack([C.chebfit(u, xyz[m, j], deg) for j in range(3)])))
-    return segs
+    first = np.array(first); idx = first[:, None] + np.arange(n + 1)[None, :]
+    broken = np.concatenate([[0], np.cumsum(np.abs(d - step) > 1e-6 * max(step, 1.0))])
+    uneven = broken[first + n] - broken[first] > 0
+    coef = np.empty((len(first), 3, deg + 1))
+    if (~uneven).any():
+        Pinv = np.linalg.pinv(C.chebvander(np.linspace(-1, 1, n + 1), deg))
+        coef[~uneven] = np.einsum('dn,snk->skd', Pinv, xyz[idx[~uneven]])
+    for s in np.nonzero(uneven)[0]:
+        i = first[s]; a, b = jd[i], jd[i + n]; u = 2 * (jd[i:i + n + 1] - a) / (b - a) - 1
+        coef[s] = np.stack([C.chebfit(u, xyz[i:i + n + 1, j], deg) for j in range(3)])
+    return [(jd[i], jd[i + n], c) for i, c in zip(first, coef)]
+
+
+def join_chunks(chunks):
+    """one series from the downloads of one moon: time order, exact duplicates at joins removed; joins wider than
+    two steps are reported, because a segment spanning them would be poorly constrained"""
+    jd = np.concatenate([c[0] for c in chunks]); xyz = np.concatenate([c[1] for c in chunks])
+    o = np.argsort(jd, kind='stable'); jd, xyz = jd[o], xyz[o]
+    keep = np.concatenate([[True], np.diff(jd) > 1e-5]); jd, xyz = jd[keep], xyz[keep]          # repeats within 0.86 s
+    step = float(np.median(np.diff(jd))); wide = np.nonzero(np.diff(jd) > 2 * step)[0]
+    return jd, xyz, {'duplicates_removed': int((~keep).sum()), 'joins_wider_than_2_steps': [float(jd[i]) for i in wide]}
 
 
 def evaluate(segs, t):
@@ -115,18 +124,21 @@ def choose(jd, xyz, period, tol_km):
 
 
 def fit_moon(jd, xyz, period, a_km, chunks=None):
-    """choose segment length and degree on the longest evenly sampled chunk, then fit every chunk with them"""
+    """choose segment length and degree on the longest evenly sampled chunk, then fit the joined series with them
+    (segments run across the joins between downloads, see fit_pieces)"""
     chunks = chunks or [(jd, xyz)]
     tol = TOL_FRAC * a_km; ref = max(chunks, key=lambda c: len(c[0])); best, tried = choose(ref[0], ref[1], period, tol)
     if best is None:
-        return None, {'tolerance_km': tol, 'chosen': None, 'tried': tried[-6:]}
-    k, deg, err, _ = best; segs = []
-    for cj, cx in chunks:
-        p = fit_pieces(cj, cx, k * period, deg)
-        if p is None: return None, {'tolerance_km': tol, 'chosen': None, 'note': 'a chunk too short for the chosen form'}
-        segs += p
-    segs.sort(key=lambda q: q[0])
-    return segs, {'tolerance_km': tol, 'segment_orbits': k, 'degree': deg, 'heldout_max_err_km': err, 'chunks': len(chunks),
+        lowest = min(tried, key=lambda q: q[2]) if tried else None
+        return None, {'tolerance_km': tol, 'chosen': None, 'tried': tried,
+                      'lowest_heldout': None if lowest is None else {'segment_orbits': lowest[0], 'degree': lowest[1],
+                                                                     'heldout_max_err_km': lowest[2], 'fraction_of_tolerance': lowest[2] / tol}}
+    k, deg, err, _ = best
+    J, X, joins = join_chunks(chunks)
+    segs = fit_pieces(J, X, k * period, deg)
+    if segs is None: return None, {'tolerance_km': tol, 'chosen': None, 'note': 'data too short for the chosen form'}
+    return segs, {'tolerance_km': tol, 'segment_orbits': k, 'degree': deg, 'heldout_max_err_km': err,
+                  'heldout_fraction_of_tolerance': err / tol, 'chunks': len(chunks), **joins,
                   'segments': len(segs), 'coefficients': len(segs) * (deg + 1) * 3, 'float32_bytes': len(segs) * (deg + 1) * 3 * 4}
 
 
@@ -160,6 +172,22 @@ def selftest():
         err = np.linalg.norm(evaluate(segs, tv) - f(tv), axis=1) if segs else np.array([np.inf])
         out[name] = {**{k: v for k, v in info.items() if k != 'tried'}, 'validation_max_err_km': float(err.max()),
                      'validation_max_over_tol': float(err.max() / info['tolerance_km']), 'pass': bool(err.max() < info['tolerance_km'])}
+    # three downloads whose grids do not line up (joins 0.4 and 0.9 of a step wide) plus one duplicated sample at a join;
+    # validation epochs are drawn inside the join gaps, where a chunk-by-chunk fit would have to extrapolate
+    P, a, e = 0.9424, 185539.0, 0.0196
+    jd, xyz, f = synthetic(P, a, e, years=6.0, seed=3)
+    st = P / 24; t1, t2 = jd[0] + 2.0 * 365.25, jd[0] + 4.0 * 365.25
+    pieces = [jd[jd < t1], np.arange(jd[jd < t1][-1] + 0.4 * st, t2, st), None]
+    pieces[2] = np.arange(pieces[1][-1], jd[-1], st)[1:]; pieces[2] = np.concatenate([[pieces[1][-1] + 0.9 * st], pieces[2][1:] + 0.9 * st - st])
+    pieces[2] = np.concatenate([[pieces[1][-1]], pieces[2]])                      # the duplicate sample at the second join
+    chunks = [(p, f(p)) for p in pieces]
+    segs, info = fit_moon(None, None, P, a, chunks)
+    gaps = [(pieces[0][-1], pieces[1][0]), (pieces[1][-1], pieces[2][1])]
+    tv = np.concatenate([np.linspace(g0, g1, 7)[1:-1] for g0, g1 in gaps] + [np.random.default_rng(7).uniform(pieces[0][0], pieces[2][-1], 200)])
+    err = np.linalg.norm(evaluate(segs, tv) - f(tv), axis=1)
+    out['Mimas-like, three downloads with off-grid joins'] = {**{k: v for k, v in info.items() if k != 'tried'},
+        'validation_max_err_km': float(err.max()), 'validation_max_over_tol': float(err.max() / info['tolerance_km']),
+        'pass': bool(err.max() < info['tolerance_km'])}
     return out
 
 
@@ -173,12 +201,22 @@ if __name__ == '__main__':
         for fpath in glob.glob(os.path.join(data, 'horizons_fit', '*.txt')):
             m = re.match(r'(\d+)_(.+)_\d+\.txt$', os.path.basename(fpath)); groups.setdefault((m.group(1), m.group(2)), []).append(fpath)
         report = {}
+        W0, W1 = 2451544.5, 2470172.5                                       # pre-registered window 2000-01-01 .. 2051-01-01 TDB
         for (nid, nm), files in sorted(groups.items()):
-            chunks = load_moon(files); jd = np.concatenate([c[0] for c in chunks]); xyz = np.concatenate([c[1] for c in chunks])
+            good, skipped = [], {}
+            for fpath in files:                                             # a Horizons error reply holds no $$SOE block
+                txt = open(fpath, errors='ignore').read(4000)
+                if '$$SOE' in txt or os.path.getsize(fpath) > 4000: good.append(fpath)
+                else: skipped[os.path.basename(fpath)] = ' '.join(txt.split('\n', 3)[-1].split())[:200]
+            chunks = load_moon(good); jd = np.concatenate([c[0] for c in chunks]); xyz = np.concatenate([c[1] for c in chunks])
             mo = next((q for q in (moons if isinstance(moons, list) else moons.get('moons', [])) if str(q.get('id')) == nid), None)
             P = float(mo['P']) if mo and 'P' in mo else float(np.median(np.diff(jd))) * 24
             a = float(mo['a']) if mo and 'a' in mo else float(np.median(np.linalg.norm(xyz, axis=1)))
             segs, info = fit_moon(jd, xyz, P, a, chunks); report[f'{nid}_{nm}'] = {k: v for k, v in info.items() if k != 'tried'}
+            report[f'{nid}_{nm}'].update({'P_days': P, 'a_km': a, 'samples': int(len(jd)), 'files': len(good),
+                                          'data_jd': [float(jd.min()), float(jd.max())],
+                                          'window_covered': bool(jd.min() <= W0 + 1e-6 and jd.max() >= W1 - 1e-6),
+                                          'skipped_files': skipped})
             if segs:
                 np.savez_compressed(os.path.join(outdir, f'{nid}_{nm}.npz'), starts=np.array([s[0] for s in segs]), ends=np.array([s[1] for s in segs]),
                                     coef=np.stack([s[2] for s in segs]).astype(np.float64))

@@ -39,10 +39,16 @@ if [ $CHECK = 0 ]; then
 fi
 
 # ---------- 2. data files ----------
+# JPL Horizons answers a refused request with HTTP 200 and a text message, so its files must hold a $$SOE data block
+horizons_ok() { case "$2" in *horizons.api*) grep -q '\$\$SOE' "$1" 2>/dev/null;; *) return 0;; esac; }
+export -f horizons_ok
 # one file in one stream, resumable; URL may list alternatives separated by |
 get() {
   local dest="$1" urls="$2" url code rc resume try
-  [ -s "$dest" ] && { echo "have    $dest"; return 0; }
+  if [ -s "$dest" ]; then
+    horizons_ok "$dest" "$urls" && { echo "have    $dest"; return 0; }
+    mv -f "$dest" "$dest.err"; echo "redo    $dest (the file held a Horizons message, not data)"
+  fi
   mkdir -p "$(dirname "$dest")"
   while read -r url; do
     [ -z "$url" ] && continue
@@ -51,6 +57,9 @@ get() {
       [ -z "$resume" ] && rm -f "$dest.part"
       code=$(curl -L --fail -sS -A "$UA" --connect-timeout 30 --speed-limit 500 --speed-time 120 $resume -o "$dest.part" -w "%{http_code}" "$url" 2>>"$dest.err"); rc=$?
       if [ $rc -eq 33 ]; then rm -f "$dest.part"; resume=""; continue; fi   # server cannot resume: start again in one stream
+      if { [ $rc -eq 0 ] || [ "$code" = "416" ]; } && ! horizons_ok "$dest.part" "$url"; then
+        mv -f "$dest.part" "$dest.err"; echo "FAILED  $dest (Horizons: $(grep -v -e '^API' -e '^ *$' "$dest.err" | head -2 | tr -s ' ' | cut -c1-150))"; return 1
+      fi
       if [ $rc -eq 0 ] || [ "$code" = "416" ]; then mv "$dest.part" "$dest"; rm -f "$dest.err"; printf "done    %-70s %6s\n" "$dest" "$(du -h "$dest" | cut -f1)"; return 0; fi
       case "$code" in 404|403|400) break;; esac          # this URL will not work; try the next one
       sleep $((try * 5))
@@ -98,7 +107,7 @@ if [ $CHECK = 1 ]; then
   have=0; miss=0
   while IFS="$(printf '\t')" read -r dest url mode note; do
     case "$dest" in '#'*|'') continue;; esac
-    if [ -s "$dest" ]; then have=$((have + 1)); else miss=$((miss + 1)); echo "missing  $dest"; fi
+    if [ -s "$dest" ] && horizons_ok "$dest" "$url"; then have=$((have + 1)); else miss=$((miss + 1)); echo "missing  $dest"; fi
   done < "$LIST"
   echo; echo "$have of $rows files are here, $miss missing."; exit 0
 fi
@@ -115,7 +124,7 @@ kill $ticker 2>/dev/null
 miss=0
 while IFS="$(printf '\t')" read -r dest url mode note; do
   case "$dest" in '#'*|'') continue;; esac
-  [ -s "$dest" ] || { echo "still missing: $dest" | tee -a "$LOG"; miss=$((miss + 1)); }
+  { [ -s "$dest" ] && horizons_ok "$dest" "$url"; } || { echo "still missing: $dest" | tee -a "$LOG"; miss=$((miss + 1)); }
 done < "$LIST"
 echo
 if [ $miss -eq 0 ]; then

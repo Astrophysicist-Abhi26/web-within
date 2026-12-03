@@ -9,7 +9,7 @@
 Safe to run again: files already complete (size and, where given, checksum) are skipped. Before downloading, the total
 size is printed and compared with the free disk space. Python standard library only. The token is sent only to
 ladsweb.modaps.eosdis.nasa.gov and is never written anywhere by this script."""
-import csv, glob, hashlib, io, json, math, os, re, shutil, sys, time, urllib.parse, urllib.request
+import csv, glob, hashlib, io, json, math, os, re, shutil, sys, time, urllib.error, urllib.parse, urllib.request
 
 UA = 'CosmicWeb-pilotB/1.0 (research use; IISc Bangalore)'
 LAADS = 'https://ladsweb.modaps.eosdis.nasa.gov/archive/allData/5200'
@@ -22,6 +22,11 @@ def get(url, headers=None, tries=4):
             req = urllib.request.Request(url, headers={'User-Agent': UA, **(headers or {})})
             with urllib.request.urlopen(req, timeout=180) as r:
                 return r.read()
+        except urllib.error.HTTPError as e:
+            body = e.read()[:300].decode('utf-8', 'ignore') if hasattr(e, 'read') else ''
+            if e.code in (400, 401, 403, 404) or i == tries - 1:     # the request itself is wrong: retrying will not help
+                raise IOError(f'HTTP {e.code} for {url[:120]}: {body}')
+            print(f'  retry {i + 1} after HTTP {e.code}', flush=True); time.sleep(10 * (i + 1))
         except Exception as e:
             if i == tries - 1:
                 raise
@@ -67,21 +72,24 @@ def enough_space(where, need):
 
 # ---------------------------------------------------------------- TESS-W network files on Zenodo
 def zenodo_hits(params):
+    """all records of a Zenodo search. Since November 2025 Zenodo allows at most 25 results per page and 30 requests per
+    minute without an account, so pages are 25 long and requests at least 2.5 s apart."""
     out, page = [], 1
     while True:
-        q = urllib.parse.urlencode({**params, 'size': 100, 'page': page})
-        d = json.loads(get('https://zenodo.org/api/records?' + q))
+        q = urllib.parse.urlencode({**params, 'size': 25, 'page': page})
+        d = json.loads(get('https://zenodo.org/api/records?' + q)); time.sleep(2.5)
         hits = d.get('hits', {}).get('hits', [])
         out += hits
-        if len(hits) < 100:
+        total = d.get('hits', {}).get('total', 0); total = total.get('value', 0) if isinstance(total, dict) else total
+        if len(hits) < 25 or len(out) >= total:
             return out
-        page += 1; time.sleep(1)
+        page += 1
 
 
 def record_files(rec):
     files = rec.get('files')
     if not files:
-        d = json.loads(get(f"https://zenodo.org/api/records/{rec['id']}/files"))
+        d = json.loads(get(f"https://zenodo.org/api/records/{rec['id']}/files")); time.sleep(2.5)
         files = d.get('entries', [])
     out = []
     for f in files:
@@ -97,8 +105,8 @@ def tessw(data):
     for comm in ('stars4all', 'stars4all-project', 'stars4allproject'):
         try:
             recs = zenodo_hits({'communities': comm, 'sort': 'oldest'}); how = f'community "{comm}"'
-        except Exception:
-            recs = []
+        except Exception as e:
+            print(f'  community "{comm}": {e}', flush=True); recs = []
         if recs:
             break
     if not recs:

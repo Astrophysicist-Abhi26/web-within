@@ -1,0 +1,40 @@
+{
+ "task": "W6-02",
+ "amends": "science/prereg/W6-02_moons.json (frozen 2026-12-02T21:25Z)",
+ "written_utc": "2026-12-03T06:20Z",
+ "status": "written after the fits were made and before any validation epoch was compared with them. Known when writing: the fit report (held-out errors inside the fit data), the coverage of the downloads and two Horizons error replies. Not known: any validation result. The 200-random-epoch files have not been downloaded, and the 264 existing epochs in horizons_validation/ had not been compared with any fit.",
+ "changes": [
+  {
+   "id": "A1",
+   "subject": "Janus and Epimetheus end in 2050",
+   "found": "JPL's ephemeris for these two moons (Horizons source sat415_merged_DE437) ends 2050-01-09 00:00 TDB. The request for 2044-08-15 to 2051-01-01 was refused: 'No ephemeris for target \"Janus\" after A.D. 2050-JAN-09 00:00:00.0000 TDB' (the same for Epimetheus), so their fit data end 2044-08-15.",
+   "change": "Their window ends 2050-01-09 00:00 TDB. The last download is requested again with STOP_TIME JD 2469815.4. Horizons cannot return the two validation epochs per moon that fall after the end of the ephemeris (Janus JD 2469840.264978 and 2469941.658291; Epimetheus JD 2469840.686338 and 2470113.036482), so they are removed from the request. They are listed here and not replaced, so each of these moons has 198 random epochs."
+  },
+  {
+   "id": "A2",
+   "subject": "end of the window for the other moons",
+   "found": "The downloads stop at JD 2470171.5 (2050-12-31 00:00 TDB), one day before the frozen window's end (2050-12-31 24:00 TDB). With each moon's own step, the last sample lies between JD 2470164.06 (S/2004 S 31, step 9 days, 2050-12-23) and JD 2470171.50.",
+   "change": "Each moon's window ends at its last fitted sample, and later instants are labelled as outside the window, like those after 2050. No validation epoch lies after any moon's last sample (the latest is JD 2470167.632727) apart from A1's four, so no epoch is dropped for this."
+  },
+  {
+   "id": "A3",
+   "subject": "denser sampling for Phobos, Iapetus and Hydra",
+   "found": "With samples every 1/24 of the moon's own period, no segment length and degree reached the method rule (held-out error below 10% of the tolerance) for three moons. Phobos: the lowest held-out error was 1.23 km, 23% of its 5.34 km tolerance (longest download; 0.52 km on another download). Iapetus: 666 km, 33% of 2,030 km. Hydra: 5,298 km, 143 times its 37.2 km tolerance. For Iapetus and Hydra the cause is physical: a planet-centred vector also carries the planet's own motion about its system's barycentre, and that motion is faster than these moons. Saturn's centre circles the barycentre by 289 km with Titan's period of 15.95 days (GM_Titan / GM_Saturn x a_Titan), Pluto's centre by 2,131 km with Charon's period of 6.387 days (GM_Charon / (GM_Pluto + GM_Charon) x a_Charon). Steps of 3.3 days (Iapetus) and 1.59 days (Hydra) resolve these poorly. Phobos's motion is simply too curved for 19-minute samples at this margin.",
+   "change": "New downloads: Phobos every 14 minutes (its period / 33; 25 requests), Iapetus every 950 minutes (Titan's period / 24), Hydra every 380 minutes (Charon's period / 24), each running past 2051-01-01. The earlier files are moved to data/06_solar_system/horizons_fit_superseded/. The method rule is unchanged. These three moons are fitted, and compared with validation epochs, only after the new data arrive.",
+   "other_moons_checked": "The same reflex terms are slower than the steps of all the other fitted moons, or small against their tolerances where they are not resolved: Jupiter's centre moves up to about 230 km (Galilean moons) against Himalia's 6,520 km tolerance; Saturn's 289 km against 7,370 km (Phoebe) and 9,973 km (S/2004 S 31); Neptune's 74 km (Triton) is resolved by Nereid's 253-minute step."
+  },
+  {
+   "id": "A4",
+   "subject": "joins between downloads",
+   "found": "Consecutive downloads of one moon start 0 to 0.98 of a step after the previous one ends (off the previous grid) or repeat its last sample. Fitting each download separately would leave gaps of up to one step in which a segment is extrapolated.",
+   "change": "The downloads of one moon are joined into one series (repeats within 0.86 s dropped). Segments that span a join are fitted by least squares at their actual sample times, so no instant inside the data is extrapolated. The self-test gains a case with validation epochs inside the join gaps (result: 7.2% of the tolerance, pass; recorded with the fit evidence)."
+  },
+  {
+   "id": "A5",
+   "subject": "Puck listed twice in data/moons.json",
+   "found": "Two entries for Puck (715): P 0.761833 d, a 86,004 km and P 0.7618 d, a 86,007 km.",
+   "change": "The fit uses the first entry. The tolerance differs by 0.002 km between them. Removing the duplicate is part of the engine work."
+  }
+ ],
+ "unchanged": "The tolerance (5.7e-4 a), the validation epochs drawn with numpy.random.default_rng(20261203) apart from A1's four, the 264 existing epochs, the metrics, the verdict rule, the method rule (held-out error below 10% of the tolerance) and the Build 17 baseline."
+}
