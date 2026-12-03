@@ -1,0 +1,289 @@
+{
+ "check": "P2-BH-KERR",
+ "tasks": [
+  "W4-05"
+ ],
+ "verdict": "PASS",
+ "summary": "K1 shadow edge vs Bardeen: worst 7.4e-04 (tol 2e-3) PASS; K2 second code: fate 1.000, crossings 8.3e-11/2.6e-09, g 6.8e-10 PASS; K3 |H| 2.5e-09, L_z 3.0e-09, Q 1.4e-10 PASS",
+ "date_utc": "2026-12-03 16:55",
+ "commit": "d7707df4f654d29708b1149ff0a7044cdef4f69d (with uncommitted changes)",
+ "command": "python3 bh_kerr.py",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1157-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/home/claude/web-within/science/prereg/BH-K_kerr.json": "a5c1e2ffd7463aca94d80629b333073832e48f18c82fa4f6e810da4a9f0df00d",
+  "/home/claude/web-within/source/sgra/kerr.py": "e0b427faee59033138617676a8288ba35bd33a0ef2533cf7e9fb3ee77cd94135"
+ },
+ "tolerance": {
+  "K1_shadow": "P2-BH-KERR. Capture boundary of the reference tracer (float64) against the exact Kerr critical curve of Bardeen (1973) for a = 0, 0.5, 0.94, 0.998 and i = 17, 60, 90, 150 deg: at 72 screen angles about the image origin, the boundary radius found by bisection to 1e-6 M; PASS if max |rho_num / rho_exact - 1| <= 2e-3 in every case.",
+  "K2_second_code": "P2-BH-KERR. 200 rays (seed 1, alpha and beta uniform in [-9, 9] M), a = 0.94, i = 150 deg, traced again with an independent code: Boyer-Lindquist geodesic equations from the Hamiltonian in those coordinates, scipy DOP853 with rtol = atol = 1e-11. PASS if (a) every ray farther than 0.01 M from the critical curve has the same fate (captured or escaped), (b) the Boyer-Lindquist radii of the first and second equatorial crossings agree to 1e-4 relative, and (c) the redshift factor g of the flow at the first crossing agrees to 1e-4 relative.",
+  "K3_invariants": "P2-BH-KERR. Along the same 200 production rays: |H| <= 1e-8 (with E = 1), relative drift of L_z and of Carter's constant Q <= 1e-5. The threshold is set by need: image positions to 1e-3 of the shadow radius.",
+  "K4_convergence": "P2-BH-KERR, INFO. Total 230 GHz flux of the Sgr A* model with step factor halved and doubled.",
+  "E1_ring": "P2-BH-EHT. The 230 GHz model image (after the 2.4 Jy normalization) blurred with a circular Gaussian of 20 microarcseconds FWHM; ring diameter = twice the mean radius of the brightness peak along 360 directions about the centre that minimizes the spread of those radii. PASS if |d - 51.8| <= 4.6 microarcseconds (2 sigma of EHT 2022, Sgr A* Paper I: 51.8 +- 2.3). INFO: the same at 15 and 25 microarcseconds.",
+  "E2_spectrum": "P2-BH-EHT, INFO. The same model's flux at 86 and 345 GHz, reported against published values without a pass mark.",
+  "G1_gpu": "P2-BH-GPU. The WebGL2 shader against the reference at the same camera (far observer, a = 0.94, i = 150 deg, same n0): shadow boundary radius within 1%, unblurred ring diameter within 1%, total flux within 5%, normalized cross-correlation of the two images >= 0.98."
+ },
+ "results": {
+  "K1": {
+   "cases": [
+    {
+     "a": 0.0,
+     "inclination_deg": 17.0,
+     "max_rel_dev": 4.227409400314741e-08,
+     "rho_exact_min_max": [
+      5.196152422706632,
+      5.196152422706633
+     ],
+     "rho_num_min_max": [
+      5.1961526423692685,
+      5.1961526423692685
+     ]
+    },
+    {
+     "a": 0.0,
+     "inclination_deg": 60.0,
+     "max_rel_dev": 4.227409400314741e-08,
+     "rho_exact_min_max": [
+      5.196152422706632,
+      5.196152422706633
+     ],
+     "rho_num_min_max": [
+      5.1961526423692685,
+      5.1961526423692685
+     ]
+    },
+    {
+     "a": 0.0,
+     "inclination_deg": 90.0,
+     "max_rel_dev": 4.227409400314741e-08,
+     "rho_exact_min_max": [
+      5.196152422706632,
+      5.196152422706633
+     ],
+     "rho_num_min_max": [
+      5.1961526423692685,
+      5.1961526423692685
+     ]
+    },
+    {
+     "a": 0.0,
+     "inclination_deg": 150.0,
+     "max_rel_dev": 4.227409400314741e-08,
+     "rho_exact_min_max": [
+      5.196152422706632,
+      5.196152422706633
+     ],
+     "rho_num_min_max": [
+      5.1961526423692685,
+      5.1961526423692685
+     ]
+    },
+    {
+     "a": 0.5,
+     "inclination_deg": 17.0,
+     "max_rel_dev": 6.009463653589009e-06,
+     "rho_exact_min_max": [
+      4.818793683365233,
+      5.421142541121754
+     ],
+     "rho_num_min_max": [
+      4.818781068921089,
+      5.421175119280816
+     ]
+    },
+    {
+     "a": 0.5,
+     "inclination_deg": 60.0,
+     "max_rel_dev": 4.3203595112562e-06,
+     "rho_exact_min_max": [
+      4.23099955019395,
+      6.003798471274663
+     ],
+     "rho_num_min_max": [
+      4.230999103188514,
+      6.003824409842492
+     ]
+    },
+    {
+     "a": 0.5,
+     "inclination_deg": 90.0,
+     "max_rel_dev": 1.550937742156311e-05,
+     "rho_exact_min_max": [
+      4.096329911479071,
+      6.138109964579564
+     ],
+     "rho_num_min_max": [
+      4.09626637995243,
+      6.138155445456507
+     ]
+    },
+    {
+     "a": 0.5,
+     "inclination_deg": 150.0,
+     "max_rel_dev": 1.0948527944032449e-05,
+     "rho_exact_min_max": [
+      4.604819154141783,
+      5.6333302270318
+     ],
+     "rho_num_min_max": [
+      4.604768738150597,
+      5.6333491712808605
+     ]
+    },
+    {
+     "a": 0.94,
+     "inclination_deg": 17.0,
+     "max_rel_dev": 1.6519727882302604e-05,
+     "rho_exact_min_max": [
+      4.225932752405013,
+      5.50614344704638
+     ],
+     "rho_num_min_max": [
+      4.225862941145895,
+      5.506229683756828
+     ]
+    },
+    {
+     "a": 0.94,
+     "inclination_deg": 60.0,
+     "max_rel_dev": 4.900162836563027e-05,
+     "rho_exact_min_max": [
+      2.907874473649897,
+      6.64572054672744
+     ],
+     "rho_num_min_max": [
+      2.9077319830656054,
+      6.645795151591301
+     ]
+    },
+    {
+     "a": 0.94,
+     "inclination_deg": 90.0,
+     "max_rel_dev": 1.3144428728795177e-05,
+     "rho_exact_min_max": [
+      2.6415078414439557,
+      6.899548024769117
+     ],
+     "rho_num_min_max": [
+      2.6415079325437545,
+      6.89963871538639
+     ]
+    },
+    {
+     "a": 0.94,
+     "inclination_deg": 150.0,
+     "max_rel_dev": 1.1430569427539616e-05,
+     "rho_exact_min_max": [
+      3.739694203309486,
+      5.929678187418984
+     ],
+     "rho_num_min_max": [
+      3.7396514564752574,
+      5.929745122790337
+     ]
+    },
+    {
+     "a": 0.998,
+     "inclination_deg": 17.0,
+     "max_rel_dev": 2.2057056478286263e-05,
+     "rho_exact_min_max": [
+      4.092294438368929,
+      5.507781370113434
+     ],
+     "rho_num_min_max": [
+      4.092204174399376,
+      5.507794591784476
+     ]
+    },
+    {
+     "a": 0.998,
+     "inclination_deg": 60.0,
+     "max_rel_dev": 0.00023738078377810723,
+     "rho_exact_min_max": [
+      2.4128718868656054,
+      6.726842078812452
+     ],
+     "rho_num_min_max": [
+      2.412299117445945,
+      6.726943024992943
+     ]
+    },
+    {
+     "a": 0.998,
+     "inclination_deg": 90.0,
+     "max_rel_dev": 0.0007398848872774977,
+     "rho_exact_min_max": [
+      2.1124506199441586,
+      6.9966662713999614
+     ],
+     "rho_num_min_max": [
+      2.110887649655342,
+      6.996666499972342
+     ]
+    },
+    {
+     "a": 0.998,
+     "inclination_deg": 150.0,
+     "max_rel_dev": 1.77938635178565e-05,
+     "rho_exact_min_max": [
+      3.5108489184954665,
+      5.962958972663715
+     ],
+     "rho_num_min_max": [
+      3.510786446928979,
+      5.962980589270591
+     ]
+    }
+   ],
+   "worst_rel_dev": 0.0007398848872774977,
+   "tolerance": 0.002,
+   "pass": true,
+   "seconds": 298.3
+  },
+  "K2": {
+   "rays": 200,
+   "rays_farther_than_0.01M_from_critical_curve": 199,
+   "same_fate_fraction": 1.0,
+   "fates_ks_captured_escaped_unfinished": [
+    51,
+    149,
+    0
+   ],
+   "first_crossing_pairs": 188,
+   "first_crossing_present_in_one_code_only": 0,
+   "first_crossing_max_rel_diff": 8.295542031078185e-11,
+   "second_crossing_pairs": 36,
+   "second_crossing_max_rel_diff": 2.6005693154473875e-09,
+   "redshift_pairs": 188,
+   "redshift_max_rel_diff": 6.789536710627431e-10,
+   "redshift_range": [
+    0.06897277707430513,
+    0.9902437958634328
+   ],
+   "seconds_ks": 1.8,
+   "seconds_bl": 3.3,
+   "pass": true
+  },
+  "K3": {
+   "max_abs_H_start": 2.7755612714003195e-16,
+   "max_abs_H_end": 2.4835493661612418e-09,
+   "max_rel_drift_Lz": 3.039525520165398e-09,
+   "max_rel_drift_Q_at_crossings": 1.355819900794586e-10,
+   "camera_vs_bardeen_Lz_max_rel": 2.220446049250313e-16,
+   "camera_vs_bardeen_Q_max_abs": 9.721787819216843e-10,
+   "pass": true
+  },
+  "settings": {
+   "eps": 0.005,
+   "R": 100000.0
+  }
+ },
+ "limitations": [
+  "The second code shares the camera set-up (initial states are transformed from the same Kerr-Schild ones); the camera itself is tested by Bardeen's constants (K3 camera_vs_bardeen) and by K1.",
+  "K1 tests rays from a distant observer (R = 1e5 M); cameras close to the hole are not covered by these tests."
+ ],
+ "notes": [],
+ "label": "research"
+}
