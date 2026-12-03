@@ -1,0 +1,41 @@
+{
+ "check": "W4-05-BEFORE",
+ "tasks": [
+  "W4-05"
+ ],
+ "verdict": "INFO",
+ "summary": "the Sgr A* view reproduced: four visible faults and four physics gaps",
+ "date_utc": "2026-12-03 16:38",
+ "commit": "47ec8efa9621b9d4b4753b7adfdfdcc90067adc0 (with uncommitted changes)",
+ "command": "python3 bh_before.py",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1157-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/home/claude/web-within/science/evidence/W4-05-BEFORE/sgra_view_research_build.png": "1c0784c642ded3ba436b124da0feca1c754e563a861d7f1b32c6799a84324c20",
+  "/home/claude/web-within/source/milky-way/src/11_gc.js": "c301000d4605ceed282c1f085e71e240402883ae5a0474cefa6c6301232cdef2"
+ },
+ "tolerance": null,
+ "results": {
+  "screenshot": "science/evidence/W4-05-BEFORE/sgra_view_research_build.png",
+  "view": "Sgr A*, the black hole (camera 1.24 AU = 29 GM/c^2 from the hole, 50 deg field)",
+  "visible_faults": [
+   "a hard white ring at a fixed screen radius (about 0.5 of the screen height): no source in the scene makes it",
+   "a disc around the hole whose background is a procedural average-sky fill, brighter and flatter than the scene outside it",
+   "the accretion flow drawn as one smooth orange crescent: no photon ring, no structure at the event-horizon scale",
+   "stars smeared into streaks across the whole frame by screen-space lensing"
+  ],
+  "physics_gaps": [
+   "Schwarzschild geometry (spin 0), while EHT 2024 favours spin 0.94",
+   "emissivity j ~ r^-3.6 with a noise texture and an arbitrary gain (I * 32): no radiative transfer, no absorption, no physical units",
+   "flow velocity capped at 0.62 c and a Doppler factor g^3 without the plasma spectrum",
+   "colours set against the camera exposure by eye; the total 230 GHz flux is undefined"
+  ]
+ },
+ "limitations": [
+  "Headless SwiftShader rendering; the iPad image may differ in noise and speed, not in these faults."
+ ],
+ "notes": [],
+ "label": "research"
+}

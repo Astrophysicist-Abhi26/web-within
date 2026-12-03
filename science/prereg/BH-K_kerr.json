@@ -1,0 +1,25 @@
+{
+ "task": "W4-05",
+ "check": "P2-BH-KERR, P2-BH-EHT, P2-BH-GPU",
+ "written": "2026-12-03 22:40 IST, before any of these checks was run",
+ "why": "Abhishek, 3 Dec 2026 21:50 IST: the Sgr A* view is 'nothing near a black hole'. Reproduced first (science/evidence/W4-05-BEFORE): a hard white ring at a fixed screen radius, a disc of different background around the hole, the flow drawn as one smooth crescent with no photon ring, no absorption and no physical units, and star streaks across the whole frame. The engine also uses a non-spinning hole while EHT favours spin 0.94.",
+ "replacement": {
+  "spacetime": "Kerr, spin a = 0.94 M (EHT 2024, Sgr A* Paper VIII: the one model passing every applied constraint is MAD, a = 0.94, i = 150 deg). Null geodesics from the Hamiltonian H = 1/2 g^{mu nu} p_mu p_nu in Cartesian Kerr-Schild coordinates (horizon-penetrating), fourth-order Runge-Kutta with steps proportional to r.",
+  "black_hole": "M = 4.297e6 Msun at 8.277 kpc (GRAVITY 2022, source/constants/galactic.json): GM/c^2 = 6.345e11 cm, 5.124 microarcseconds",
+  "observer": "inclination 150 deg (angular momentum pointing away from us, so the flow turns clockwise on the sky, as GRAVITY's flares do); image axes as in Bardeen (1973): alpha = -L_z / sin(i) for the arriving photon",
+  "plasma": "RIAF of Broderick et al. (2009, ApJ 697, 45): n_e = n0 r^-1.1 exp(-z^2 / 2 rho^2), T_e = T0 r^-0.84 with T0 = 3e11 K (r in GM/c^2; Pu & Broderick 2018 as used by Wong et al. 2025), toroidal field with B^2/8pi = n_e m_p c^2 / (6 r beta), beta = 10. Thermal synchrotron emissivity of Leung, Gammie & Noble (2011) averaged over isotropic pitch angles (8-point Gauss-Legendre), absorption by Kirchhoff's law, unpolarized transfer of I_nu / nu^3 along each ray.",
+  "flow": "Keplerian (prograde) at the Boyer-Lindquist radius r outside the ISCO, plunging inside it with the ISCO's energy and angular momentum (Broderick et al. 2009); the four-velocity is normalized at the actual (r, theta); where that is not timelike the emissivity is set to zero and the density-weighted fraction is reported",
+  "normalization": "n0 is the one free number: set so that the 230 GHz flux is 2.4 Jy (ALMA during the 2017 EHT campaign: 2.45 +- 0.25 Jy). Nothing else is tuned."
+ },
+ "tests": {
+  "K1_shadow": "P2-BH-KERR. Capture boundary of the reference tracer (float64) against the exact Kerr critical curve of Bardeen (1973) for a = 0, 0.5, 0.94, 0.998 and i = 17, 60, 90, 150 deg: at 72 screen angles about the image origin, the boundary radius found by bisection to 1e-6 M; PASS if max |rho_num / rho_exact - 1| <= 2e-3 in every case.",
+  "K2_second_code": "P2-BH-KERR. 200 rays (seed 1, alpha and beta uniform in [-9, 9] M), a = 0.94, i = 150 deg, traced again with an independent code: Boyer-Lindquist geodesic equations from the Hamiltonian in those coordinates, scipy DOP853 with rtol = atol = 1e-11. PASS if (a) every ray farther than 0.01 M from the critical curve has the same fate (captured or escaped), (b) the Boyer-Lindquist radii of the first and second equatorial crossings agree to 1e-4 relative, and (c) the redshift factor g of the flow at the first crossing agrees to 1e-4 relative.",
+  "K3_invariants": "P2-BH-KERR. Along the same 200 production rays: |H| <= 1e-8 (with E = 1), relative drift of L_z and of Carter's constant Q <= 1e-5. The threshold is set by need: image positions to 1e-3 of the shadow radius.",
+  "K4_convergence": "P2-BH-KERR, INFO. Total 230 GHz flux of the Sgr A* model with step factor halved and doubled.",
+  "E1_ring": "P2-BH-EHT. The 230 GHz model image (after the 2.4 Jy normalization) blurred with a circular Gaussian of 20 microarcseconds FWHM; ring diameter = twice the mean radius of the brightness peak along 360 directions about the centre that minimizes the spread of those radii. PASS if |d - 51.8| <= 4.6 microarcseconds (2 sigma of EHT 2022, Sgr A* Paper I: 51.8 +- 2.3). INFO: the same at 15 and 25 microarcseconds.",
+  "E2_spectrum": "P2-BH-EHT, INFO. The same model's flux at 86 and 345 GHz, reported against published values without a pass mark.",
+  "G1_gpu": "P2-BH-GPU. The WebGL2 shader against the reference at the same camera (far observer, a = 0.94, i = 150 deg, same n0): shadow boundary radius within 1%, unblurred ring diameter within 1%, total flux within 5%, normalized cross-correlation of the two images >= 0.98."
+ },
+ "verdict_rule": "Each check's verdict is PASS only if every non-INFO test in it passes. A FAIL stays in the register; a fix is a new run, not an edit.",
+ "not_tested": "The GRMHD-level structure of the flow (turbulence, MAD dynamics) is not modelled: the flow is a time-averaged RIAF with a labelled statistical texture added for the view. The sky orientation of the spin axis is taken for display only and not tested."
+}
