@@ -1,0 +1,817 @@
+{
+ "check": "P2-LG-POT",
+ "tasks": [
+  "W3-04",
+  "W3-03"
+ ],
+ "verdict": "FAIL",
+ "summary": "v_c of the orbit potential within 2.9% (4-30 kpc) and 3.0% (1-4 kpc) of the mass model, v_c(R0) 233.6 vs 239.31 (FAIL); enclosed mass pass; DOP853 vs leapfrog: 99% of objects within tolerance (pass)",
+ "date_utc": "2026-12-03 01:05",
+ "commit": "9e9f63006abd0c495208126df0542b0f7d6f0556 (with uncommitted changes)",
+ "command": "python3 lg_potential.py",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1157-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/home/claude/web-within/science/prereg/W3-04_lg_potential.json": "7a7e449ac42e8948e6d67cd4d1ae22d157b2aa1d048b904c48c6e9e792651614",
+  "/home/claude/web-within/data/w3_orbits.json": "173faad396ccead8ea9b9cd89ec1f16a36b6cd438d1282154eecebe62c31c07d",
+  "/home/claude/web-within/source/milky-way/model.json": "3c7a62f882ad4a0c1a7590721cb0224a0dbde1bb390b31a36ce0757a7dd792b8"
+ },
+ "tolerance": "fixed in science/prereg/W3-04_lg_potential.json before the fit",
+ "results": {
+  "T1_rotation_curve": {
+   "max_rel_4_30kpc": 0.0286,
+   "max_rel_1_4kpc": 0.0297,
+   "v_c_R0_orbit_potential": 233.64,
+   "v_c_R0_mass_model": 239.31,
+   "pass": false,
+   "curve": [
+    [
+     1.02,
+     177.0,
+     171.9
+    ],
+    [
+     2.52,
+     214.7,
+     213.2
+    ],
+    [
+     4.02,
+     234.4,
+     229.0
+    ],
+    [
+     5.52,
+     238.1,
+     237.2
+    ],
+    [
+     7.02,
+     236.3,
+     239.9
+    ],
+    [
+     8.52,
+     233.1,
+     239.0
+    ],
+    [
+     10.02,
+     229.6,
+     236.3
+    ],
+    [
+     11.52,
+     226.3,
+     232.9
+    ],
+    [
+     13.02,
+     223.2,
+     229.3
+    ],
+    [
+     14.52,
+     220.4,
+     225.9
+    ],
+    [
+     16.02,
+     217.8,
+     222.7
+    ],
+    [
+     17.52,
+     215.3,
+     219.6
+    ],
+    [
+     19.02,
+     213.0,
+     216.9
+    ],
+    [
+     20.52,
+     210.9,
+     214.3
+    ],
+    [
+     22.02,
+     208.8,
+     211.8
+    ],
+    [
+     23.52,
+     206.9,
+     209.5
+    ],
+    [
+     25.02,
+     205.0,
+     207.4
+    ],
+    [
+     26.52,
+     203.2,
+     205.4
+    ],
+    [
+     28.02,
+     201.5,
+     203.4
+    ],
+    [
+     29.52,
+     199.9,
+     201.7
+    ]
+   ]
+  },
+  "T2_enclosed_mass": {
+   "rows": [
+    {
+     "r_kpc": 50.0,
+     "mass_model_Msun": 384900000000.0,
+     "orbit_potential_Msun": 381400000000.0,
+     "rel": -0.0091,
+     "pass": true
+    },
+    {
+     "r_kpc": 100.0,
+     "mass_model_Msun": 560300000000.0,
+     "orbit_potential_Msun": 558500000000.0,
+     "rel": -0.0032,
+     "pass": true
+    },
+    {
+     "r_kpc": 200.0,
+     "mass_model_Msun": 759500000000.0,
+     "orbit_potential_Msun": 758600000000.0,
+     "rel": -0.0012,
+     "pass": true
+    }
+   ],
+   "pass": true
+  },
+  "T3_integrator": {
+   "fraction_within": 0.988,
+   "pass": true,
+   "dop853_status": "The solver successfully reached the end of the integration interval.",
+   "median_max_deviation_kpc": 0.0001,
+   "outside": [
+    {
+     "name": "Tucana III",
+     "max_dev_kpc": 12.35,
+     "at_distance_kpc": 5.6
+    }
+   ]
+  },
+  "INFO_changes": {
+   "median_rel_change_peri": 0.0016,
+   "median_rel_change_apo": 0.0416,
+   "largest": [
+    {
+     "name": "Bootes II",
+     "peri_old": 39.5,
+     "peri_new": 39.5,
+     "apo_old": 235.7,
+     "apo_new": 349.3
+    },
+    {
+     "name": "LMC",
+     "peri_old": 47.3,
+     "peri_new": 47.4,
+     "apo_old": 195.8,
+     "apo_new": 295.8
+    },
+    {
+     "name": "SMC",
+     "peri_old": 56.7,
+     "peri_new": 58.3,
+     "apo_old": 190.0,
+     "apo_new": 287.3
+    },
+    {
+     "name": "DELVE 2",
+     "peri_old": 69.3,
+     "peri_new": 69.3,
+     "apo_old": 208.4,
+     "apo_new": 305.7
+    },
+    {
+     "name": "Reticulum II",
+     "peri_old": 33.0,
+     "peri_new": 33.0,
+     "apo_old": 217.6,
+     "apo_new": 314.1
+    },
+    {
+     "name": "Phoenix II",
+     "peri_old": 80.2,
+     "peri_new": 80.2,
+     "apo_old": 222.3,
+     "apo_new": 317.9
+    },
+    {
+     "name": "Pictor II",
+     "peri_old": 39.7,
+     "peri_new": 39.9,
+     "apo_old": 201.4,
+     "apo_new": 295.4
+    },
+    {
+     "name": "Carina II",
+     "peri_old": 29.9,
+     "peri_new": 30.0,
+     "apo_old": 148.0,
+     "apo_new": 241.2
+    }
+   ],
+   "all": [
+    {
+     "name": "Antlia II",
+     "peri_old": 34.2,
+     "peri_new": 38.5,
+     "apo_old": 136.6,
+     "apo_new": 136.6
+    },
+    {
+     "name": "Aquarius II",
+     "peri_old": 60.5,
+     "peri_new": 67.9,
+     "apo_old": 151.8,
+     "apo_new": 158.5
+    },
+    {
+     "name": "Aquarius III",
+     "peri_old": 76.3,
+     "peri_new": 76.9,
+     "apo_old": 441.1,
+     "apo_new": 489.1
+    },
+    {
+     "name": "Bootes I",
+     "peri_old": 41.0,
+     "peri_new": 45.0,
+     "apo_old": 77.7,
+     "apo_new": 88.3
+    },
+    {
+     "name": "Bootes II",
+     "peri_old": 39.5,
+     "peri_new": 39.5,
+     "apo_old": 235.7,
+     "apo_new": 349.3
+    },
+    {
+     "name": "Bootes III",
+     "peri_old": 10.0,
+     "peri_new": 10.0,
+     "apo_old": 116.5,
+     "apo_new": 147.6
+    },
+    {
+     "name": "Bootes V",
+     "peri_old": 19.9,
+     "peri_new": 21.1,
+     "apo_old": 100.7,
+     "apo_new": 104.3
+    },
+    {
+     "name": "Canes Venatici I",
+     "peri_old": 94.5,
+     "peri_new": 115.3,
+     "apo_old": 210.7,
+     "apo_new": 210.7
+    },
+    {
+     "name": "Canes Venatici II",
+     "peri_old": 160.6,
+     "peri_new": 160.6,
+     "apo_old": 235.1,
+     "apo_new": 285.7
+    },
+    {
+     "name": "Carina",
+     "peri_old": 87.3,
+     "peri_new": 104.2,
+     "apo_old": 139.1,
+     "apo_new": 148.0
+    },
+    {
+     "name": "Carina II",
+     "peri_old": 29.9,
+     "peri_new": 30.0,
+     "apo_old": 148.0,
+     "apo_new": 241.2
+    },
+    {
+     "name": "Carina III",
+     "peri_old": 28.8,
+     "peri_new": 28.8,
+     "apo_old": 204.3,
+     "apo_new": 288.5
+    },
+    {
+     "name": "Centaurus I",
+     "peri_old": 114.1,
+     "peri_new": 114.1,
+     "apo_old": 200.2,
+     "apo_new": 266.4
+    },
+    {
+     "name": "Columba I",
+     "peri_old": 187.4,
+     "peri_new": 187.4,
+     "apo_old": 414.7,
+     "apo_new": 458.0
+    },
+    {
+     "name": "Coma Berenices",
+     "peri_old": 38.6,
+     "peri_new": 43.2,
+     "apo_old": 88.0,
+     "apo_new": 114.2
+    },
+    {
+     "name": "Crater II",
+     "peri_old": 27.3,
+     "peri_new": 112.2,
+     "apo_old": 144.0,
+     "apo_new": 161.4
+    },
+    {
+     "name": "DELVE 2",
+     "peri_old": 69.3,
+     "peri_new": 69.3,
+     "apo_old": 208.4,
+     "apo_new": 305.7
+    },
+    {
+     "name": "Draco",
+     "peri_old": 81.5,
+     "peri_new": 81.5,
+     "apo_old": 140.9,
+     "apo_new": 203.3
+    },
+    {
+     "name": "Draco II",
+     "peri_old": 23.9,
+     "peri_new": 23.9,
+     "apo_old": 136.4,
+     "apo_new": 214.7
+    },
+    {
+     "name": "Eridanus II",
+     "peri_old": 371.7,
+     "peri_new": 371.7,
+     "apo_old": 467.9,
+     "apo_new": 487.8
+    },
+    {
+     "name": "Eridanus IV",
+     "peri_old": 42.9,
+     "peri_new": 76.4,
+     "apo_old": 121.3,
+     "apo_new": 150.1
+    },
+    {
+     "name": "Fornax",
+     "peri_old": 76.7,
+     "peri_new": 103.9,
+     "apo_old": 148.0,
+     "apo_new": 148.8
+    },
+    {
+     "name": "Grus I",
+     "peri_old": 122.6,
+     "peri_new": 122.6,
+     "apo_old": 215.2,
+     "apo_new": 274.1
+    },
+    {
+     "name": "Grus II",
+     "peri_old": 35.2,
+     "peri_new": 40.1,
+     "apo_old": 66.3,
+     "apo_new": 69.0
+    },
+    {
+     "name": "Hercules",
+     "peri_old": 71.9,
+     "peri_new": 76.9,
+     "apo_old": 252.5,
+     "apo_new": 274.3
+    },
+    {
+     "name": "Horologium I",
+     "peri_old": 74.6,
+     "peri_new": 79.7,
+     "apo_old": 212.6,
+     "apo_new": 290.4
+    },
+    {
+     "name": "Hydra II",
+     "peri_old": 90.8,
+     "peri_new": 99.1,
+     "apo_old": 221.0,
+     "apo_new": 239.3
+    },
+    {
+     "name": "Hydrus I",
+     "peri_old": 25.7,
+     "peri_new": 25.7,
+     "apo_old": 192.0,
+     "apo_new": 274.4
+    },
+    {
+     "name": "Leo I",
+     "peri_old": 58.7,
+     "peri_new": 66.2,
+     "apo_old": 262.1,
+     "apo_new": 262.1
+    },
+    {
+     "name": "Leo II",
+     "peri_old": 126.5,
+     "peri_new": 181.5,
+     "apo_old": 211.5,
+     "apo_new": 211.5
+    },
+    {
+     "name": "Leo IV",
+     "peri_old": 72.5,
+     "peri_new": 125.2,
+     "apo_old": 152.0,
+     "apo_new": 155.8
+    },
+    {
+     "name": "Leo V",
+     "peri_old": 165.5,
+     "peri_new": 166.2,
+     "apo_old": 291.5,
+     "apo_new": 336.0
+    },
+    {
+     "name": "Leo VI",
+     "peri_old": 45.7,
+     "peri_new": 50.9,
+     "apo_old": 137.2,
+     "apo_new": 154.0
+    },
+    {
+     "name": "Leo Minor I",
+     "peri_old": 85.3,
+     "peri_new": 85.3,
+     "apo_old": 322.7,
+     "apo_new": 409.7
+    },
+    {
+     "name": "LMC",
+     "peri_old": 47.3,
+     "peri_new": 47.4,
+     "apo_old": 195.8,
+     "apo_new": 295.8
+    },
+    {
+     "name": "Pegasus III",
+     "peri_old": 212.8,
+     "peri_new": 212.8,
+     "apo_old": 912.7,
+     "apo_new": 945.2
+    },
+    {
+     "name": "Pegasus IV",
+     "peri_old": 27.9,
+     "peri_new": 30.0,
+     "apo_old": 95.5,
+     "apo_new": 95.7
+    },
+    {
+     "name": "Phoenix II",
+     "peri_old": 80.2,
+     "peri_new": 80.2,
+     "apo_old": 222.3,
+     "apo_new": 317.9
+    },
+    {
+     "name": "Pictor II",
+     "peri_old": 39.7,
+     "peri_new": 39.9,
+     "apo_old": 201.4,
+     "apo_new": 295.4
+    },
+    {
+     "name": "Pisces II",
+     "peri_old": 181.9,
+     "peri_new": 181.9,
+     "apo_old": 1258.0,
+     "apo_new": 1287.0
+    },
+    {
+     "name": "Reticulum II",
+     "peri_old": 33.0,
+     "peri_new": 33.0,
+     "apo_old": 217.6,
+     "apo_new": 314.1
+    },
+    {
+     "name": "Reticulum III",
+     "peri_old": 57.0,
+     "peri_new": 60.8,
+     "apo_old": 181.6,
+     "apo_new": 227.1
+    },
+    {
+     "name": "Sagittarius",
+     "peri_old": 15.0,
+     "peri_new": 15.0,
+     "apo_old": 52.6,
+     "apo_new": 56.4
+    },
+    {
+     "name": "Sculptor",
+     "peri_old": 49.3,
+     "peri_new": 52.6,
+     "apo_old": 171.7,
+     "apo_new": 216.8
+    },
+    {
+     "name": "Segue 1",
+     "peri_old": 20.5,
+     "peri_new": 20.3,
+     "apo_old": 52.0,
+     "apo_new": 56.3
+    },
+    {
+     "name": "Segue 2",
+     "peri_old": 19.4,
+     "peri_new": 19.8,
+     "apo_old": 48.4,
+     "apo_new": 49.6
+    },
+    {
+     "name": "Sextans",
+     "peri_old": 77.2,
+     "peri_new": 79.1,
+     "apo_old": 135.2,
+     "apo_new": 192.5
+    },
+    {
+     "name": "SMC",
+     "peri_old": 56.7,
+     "peri_new": 58.3,
+     "apo_old": 190.0,
+     "apo_new": 287.3
+    },
+    {
+     "name": "Triangulum II",
+     "peri_old": 11.6,
+     "peri_new": 9.9,
+     "apo_old": 104.1,
+     "apo_new": 126.4
+    },
+    {
+     "name": "Tucana II",
+     "peri_old": 46.7,
+     "peri_new": 52.4,
+     "apo_old": 106.4,
+     "apo_new": 128.3
+    },
+    {
+     "name": "Tucana III",
+     "peri_old": 0.8,
+     "peri_new": 0.4,
+     "apo_old": 49.2,
+     "apo_new": 51.5
+    },
+    {
+     "name": "Tucana IV",
+     "peri_old": 33.9,
+     "peri_new": 39.1,
+     "apo_old": 52.7,
+     "apo_new": 53.4
+    },
+    {
+     "name": "Tucana V",
+     "peri_old": 34.7,
+     "peri_new": 38.5,
+     "apo_old": 71.2,
+     "apo_new": 74.0
+    },
+    {
+     "name": "Ursa Major I",
+     "peri_old": 51.6,
+     "peri_new": 60.5,
+     "apo_old": 102.0,
+     "apo_new": 102.9
+    },
+    {
+     "name": "Ursa Major II",
+     "peri_old": 37.3,
+     "peri_new": 40.9,
+     "apo_old": 102.2,
+     "apo_new": 136.3
+    },
+    {
+     "name": "Ursa Minor",
+     "peri_old": 55.6,
+     "peri_new": 72.1,
+     "apo_old": 100.2,
+     "apo_new": 124.3
+    },
+    {
+     "name": "Willman 1",
+     "peri_old": 20.0,
+     "peri_new": 20.3,
+     "apo_old": 42.9,
+     "apo_new": 42.9
+    },
+    {
+     "name": "Andromeda III",
+     "peri_old": 724.8,
+     "peri_new": 724.8,
+     "apo_old": 1092.1,
+     "apo_new": 1103.9
+    },
+    {
+     "name": "Andromeda V",
+     "peri_old": 763.3,
+     "peri_new": 763.3,
+     "apo_old": 1077.6,
+     "apo_new": 1090.6
+    },
+    {
+     "name": "Andromeda VI",
+     "peri_old": 833.6,
+     "peri_new": 833.6,
+     "apo_old": 1033.8,
+     "apo_new": 1044.5
+    },
+    {
+     "name": "Andromeda VII",
+     "peri_old": 826.9,
+     "peri_new": 826.9,
+     "apo_old": 886.3,
+     "apo_new": 900.8
+    },
+    {
+     "name": "IC 10",
+     "peri_old": 773.2,
+     "peri_new": 773.2,
+     "apo_old": 1008.1,
+     "apo_new": 1018.1
+    },
+    {
+     "name": "LGS 3",
+     "peri_old": 609.1,
+     "peri_new": 609.1,
+     "apo_old": 853.8,
+     "apo_new": 867.6
+    },
+    {
+     "name": "NGC 147",
+     "peri_old": 738.3,
+     "peri_new": 738.3,
+     "apo_old": 1107.1,
+     "apo_new": 1118.1
+    },
+    {
+     "name": "NGC 185",
+     "peri_old": 652.8,
+     "peri_new": 652.8,
+     "apo_old": 906.0,
+     "apo_new": 927.2
+    },
+    {
+     "name": "Aquarius",
+     "peri_old": 916.9,
+     "peri_new": 928.4,
+     "apo_old": 983.2,
+     "apo_new": 983.3
+    },
+    {
+     "name": "Cetus",
+     "peri_old": 683.7,
+     "peri_new": 698.6,
+     "apo_old": 757.2,
+     "apo_new": 757.3
+    },
+    {
+     "name": "IC 1613",
+     "peri_old": 733.8,
+     "peri_new": 733.8,
+     "apo_old": 979.5,
+     "apo_new": 988.4
+    },
+    {
+     "name": "Leo A",
+     "peri_old": 802.9,
+     "peri_new": 802.9,
+     "apo_old": 894.0,
+     "apo_new": 902.7
+    },
+    {
+     "name": "Leo T",
+     "peri_old": 418.0,
+     "peri_new": 418.0,
+     "apo_old": 563.4,
+     "apo_new": 583.3
+    },
+    {
+     "name": "NGC 3109",
+     "peri_old": 1084.6,
+     "peri_new": 1083.6,
+     "apo_old": 1301.3,
+     "apo_new": 1301.3
+    },
+    {
+     "name": "NGC 6822",
+     "peri_old": 363.1,
+     "peri_new": 385.4,
+     "apo_old": 563.1,
+     "apo_new": 563.1
+    },
+    {
+     "name": "Pegasus dIrr",
+     "peri_old": 805.8,
+     "peri_new": 817.7,
+     "apo_old": 887.9,
+     "apo_new": 887.9
+    },
+    {
+     "name": "Phoenix",
+     "peri_old": 409.2,
+     "peri_new": 409.2,
+     "apo_old": 563.3,
+     "apo_new": 581.9
+    },
+    {
+     "name": "Sagittarius dIrr",
+     "peri_old": 1188.7,
+     "peri_new": 1188.8,
+     "apo_old": 1635.0,
+     "apo_new": 1636.2
+    },
+    {
+     "name": "Sextans A",
+     "peri_old": 1391.6,
+     "peri_new": 1391.6,
+     "apo_old": 2285.9,
+     "apo_new": 2287.9
+    },
+    {
+     "name": "Sextans B",
+     "peri_old": 1393.8,
+     "peri_new": 1393.8,
+     "apo_old": 5250.2,
+     "apo_new": 5256.3
+    },
+    {
+     "name": "Tucana",
+     "peri_old": 709.3,
+     "peri_new": 712.4,
+     "apo_old": 882.7,
+     "apo_new": 882.7
+    },
+    {
+     "name": "UGC 4879",
+     "peri_old": 1222.3,
+     "peri_new": 1223.3,
+     "apo_old": 1227.8,
+     "apo_new": 1229.8
+    },
+    {
+     "name": "WLM",
+     "peri_old": 988.9,
+     "peri_new": 988.9,
+     "apo_old": 1179.3,
+     "apo_new": 1190.5
+    },
+    {
+     "name": "Andromeda (M31)",
+     "peri_old": 789.0,
+     "peri_new": 789.0,
+     "apo_old": 989.0,
+     "apo_new": 992.2
+    },
+    {
+     "name": "Triangulum (M33)",
+     "peri_old": 843.9,
+     "peri_new": 844.9,
+     "apo_old": 856.6,
+     "apo_new": 858.8
+    }
+   ]
+  }
+ },
+ "limitations": [
+  "The model's baryons inside a sphere are counted by their surface density inside a cylinder (discs thin compared with r >= 50 kpc).",
+  "T3 tests the numerical integration with the same forces; it says nothing about the physics left out (dynamical friction, a moving and deforming halo).",
+  "The initial conditions are the catalogue values; their uncertainties are not sampled (task W3-02)."
+ ],
+ "notes": [],
+ "label": "research"
+}

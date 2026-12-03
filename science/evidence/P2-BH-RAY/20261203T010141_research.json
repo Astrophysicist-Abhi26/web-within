@@ -1,0 +1,276 @@
+{
+ "check": "P2-BH-RAY",
+ "tasks": [
+  "W4-04"
+ ],
+ "verdict": "PASS",
+ "summary": "shadow edge 5.18803 M vs 5.19615 (pass); strong deflection b = 5.5-10 M pass; weak deflection b = 12-80 M pass (worst b = 30 M: -0.1%, 0.1 px)",
+ "date_utc": "2026-12-03 01:01",
+ "commit": "27f8313c1f0008929a998f3d90d3421bd488944e (with uncommitted changes)",
+ "command": "python3 bh_raytrace.py",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1157-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/home/claude/web-within/science/prereg/W4-04_raytrace.json": "e10091411c630ec289e9a51e44969b4ace39ef09bb444df0e4bd7774f1b06402",
+  "/home/claude/web-within/source/milky-way/src/11_gc.js": "c301000d4605ceed282c1f085e71e240402883ae5a0474cefa6c6301232cdef2",
+  "/home/claude/web-within/source/constants/galactic.json": "0b5db307b0c5de9d3947857f046bcc22f66377af1d627bb4cc75d11e32635a7a"
+ },
+ "tolerance": "fixed in science/prereg/W4-04_raytrace.json before the first run: shadow edge within 0.5%; deflection within max(1%, 1e-3 rad)",
+ "results": {
+  "loop_read_from_shader": {
+   "version": 2,
+   "nmax": 360,
+   "k": 0.06,
+   "lo": 0.015,
+   "hi": 2.5,
+   "rfree": 40.0,
+   "rin": 80.0,
+   "kb": 3.0,
+   "rcap": 2.0
+  },
+  "T1_shadow_edge": {
+   "engine_b_M": 5.188027,
+   "exact_b_M": 5.196152,
+   "relative_error": -0.001564,
+   "pass": true
+  },
+  "T2_strong": {
+   "rows": [
+    {
+     "b_M": 5.5,
+     "engine_rad": 2.537441,
+     "exact_rad": 2.55302,
+     "error_rad": -0.01558,
+     "relative_error": -0.0061,
+     "error_pixels_1280x800": 13.36,
+     "steps": 142,
+     "ran_out_of_steps": false,
+     "captured": false,
+     "pass": true
+    },
+    {
+     "b_M": 6.0,
+     "engine_rad": 1.715756,
+     "exact_rad": 1.719388,
+     "error_rad": -0.003632,
+     "relative_error": -0.00211,
+     "error_pixels_1280x800": 3.12,
+     "steps": 130,
+     "ran_out_of_steps": false,
+     "captured": false,
+     "pass": true
+    },
+    {
+     "b_M": 7.0,
+     "engine_rad": 1.126884,
+     "exact_rad": 1.127639,
+     "error_rad": -0.000755,
+     "relative_error": -0.00067,
+     "error_pixels_1280x800": 0.65,
+     "steps": 119,
+     "ran_out_of_steps": false,
+     "captured": false,
+     "pass": true
+    },
+    {
+     "b_M": 8.0,
+     "engine_rad": 0.858491,
+     "exact_rad": 0.85873,
+     "error_rad": -0.000239,
+     "relative_error": -0.00028,
+     "error_pixels_1280x800": 0.21,
+     "steps": 111,
+     "ran_out_of_steps": false,
+     "captured": false,
+     "pass": true
+    },
+    {
+     "b_M": 10.0,
+     "engine_rad": 0.590364,
+     "exact_rad": 0.590396,
+     "error_rad": -3.1e-05,
+     "relative_error": -5e-05,
+     "error_pixels_1280x800": 0.03,
+     "steps": 101,
+     "ran_out_of_steps": false,
+     "captured": false,
+     "pass": true
+    }
+   ],
+   "pass": true
+  },
+  "T3_weak": {
+   "rows": [
+    {
+     "b_M": 12.0,
+     "engine_rad": 0.452591,
+     "exact_rad": 0.452605,
+     "error_rad": -1.4e-05,
+     "relative_error": -3e-05,
+     "error_pixels_1280x800": 0.01,
+     "steps": 93,
+     "ran_out_of_steps": false,
+     "captured": false,
+     "pass": true
+    },
+    {
+     "b_M": 15.0,
+     "engine_rad": 0.336324,
+     "exact_rad": 0.336366,
+     "error_rad": -4.2e-05,
+     "relative_error": -0.00012,
+     "error_pixels_1280x800": 0.04,
+     "steps": 84,
+     "ran_out_of_steps": false,
+     "captured": false,
+     "pass": true
+    },
+    {
+     "b_M": 20.0,
+     "engine_rad": 0.236031,
+     "exact_rad": 0.236136,
+     "error_rad": -0.000105,
+     "relative_error": -0.00045,
+     "error_pixels_1280x800": 0.09,
+     "steps": 73,
+     "ran_out_of_steps": false,
+     "captured": false,
+     "pass": true
+    },
+    {
+     "b_M": 30.0,
+     "engine_rad": 0.148118,
+     "exact_rad": 0.148248,
+     "error_rad": -0.000131,
+     "relative_error": -0.00088,
+     "error_pixels_1280x800": 0.11,
+     "steps": 62,
+     "ran_out_of_steps": false,
+     "captured": false,
+     "pass": true
+    },
+    {
+     "b_M": 40.0,
+     "engine_rad": 0.108051,
+     "exact_rad": 0.108104,
+     "error_rad": -5.3e-05,
+     "relative_error": -0.00049,
+     "error_pixels_1280x800": 0.05,
+     "steps": 61,
+     "ran_out_of_steps": false,
+     "captured": false,
+     "pass": true
+    },
+    {
+     "b_M": 60.0,
+     "engine_rad": 0.070143,
+     "exact_rad": 0.070151,
+     "error_rad": -8e-06,
+     "relative_error": -0.00012,
+     "error_pixels_1280x800": 0.01,
+     "steps": 60,
+     "ran_out_of_steps": false,
+     "captured": false,
+     "pass": true
+    },
+    {
+     "b_M": 80.0,
+     "engine_rad": 0.051932,
+     "exact_rad": 0.051928,
+     "error_rad": 3e-06,
+     "relative_error": 6e-05,
+     "error_pixels_1280x800": 0.0,
+     "steps": 60,
+     "ran_out_of_steps": false,
+     "captured": false,
+     "pass": true
+    }
+   ],
+   "pass": true
+  },
+  "INFO_beyond_80M": [
+   {
+    "b_M": 120.0,
+    "engine_rad": 0.034185,
+    "exact_rad_observer_at_1e4M": 0.0341758,
+    "relative_error": 0.00027,
+    "error_pixels_1280x800": 0.01,
+    "steps": 60
+   },
+   {
+    "b_M": 200.0,
+    "engine_rad": 0.0203075,
+    "exact_rad_observer_at_1e4M": 0.020298,
+    "relative_error": 0.00047,
+    "error_pixels_1280x800": 0.01,
+    "steps": 60
+   },
+   {
+    "b_M": 400.0,
+    "engine_rad": 0.010079,
+    "exact_rad_observer_at_1e4M": 0.0100703,
+    "relative_error": 0.00086,
+    "error_pixels_1280x800": 0.01,
+    "steps": 59
+   },
+   {
+    "b_M": 1000.0,
+    "engine_rad": 0.0040138,
+    "exact_rad_observer_at_1e4M": 0.0040018,
+    "relative_error": 0.00301,
+    "error_pixels_1280x800": 0.01,
+    "steps": 59
+   },
+   {
+    "b_M": 3000.0,
+    "engine_rad": 0.0013336,
+    "exact_rad_observer_at_1e4M": 0.0013039,
+    "relative_error": 0.02277,
+    "error_pixels_1280x800": 0.03,
+    "steps": 59
+   }
+  ],
+  "not_traced_beyond_uBmax_note": "uBmax = max(12, min(camera distance, 8 x focal length in pixels)) M: beyond it the dropped deflection is below half a pixel, or the ray cannot reach the hole",
+  "not_traced_beyond_uBmax": [
+   {
+    "b_M": 12.0,
+    "dropped_rad": 0.452605,
+    "dropped_pixels_1280x800": 388.25
+   },
+   {
+    "b_M": 24.0,
+    "dropped_rad": 0.190829,
+    "dropped_pixels_1280x800": 163.69
+   },
+   {
+    "b_M": 48.0,
+    "dropped_rad": 0.088868,
+    "dropped_pixels_1280x800": 76.23
+   },
+   {
+    "b_M": 96.0,
+    "dropped_rad": 0.042995,
+    "dropped_pixels_1280x800": 36.88
+   }
+  ],
+  "T4_step_budget": {
+   "impact_parameters_tested": 60,
+   "ran_out": 0,
+   "band_M": null
+  },
+  "photon_ring_from_earth": {
+   "theta_g_uas": 5.124,
+   "diameter_uas": 53.26,
+   "engine_label": "52 uas (EHT 2022 ring 51.8 +- 2.3)"
+  }
+ },
+ "limitations": [
+  "The loop is re-implemented in numpy float32; GPU rounding (fused multiply-add, pow) can differ in the last bits.",
+  "Only the geometry of the rays is tested; the accretion-flow emission is a model sized to the EHT measurement, not tested here.",
+  "The camera is placed far away (10^4 M); a camera inside 80 M starts its rays where it is."
+ ],
+ "notes": [],
+ "label": "research"
+}

@@ -98,5 +98,17 @@
  "P2-CMB-DIPOLE": {
   "state": "PLANNED",
   "note": "a check of our own frame against Planck's dipole; can run before any new feature"
+ },
+ "W4-04": {
+  "state": "DONE on research, awaiting Abhishek's review",
+  "note": "P2-BH-RAY: the engine's ray tracing re-implemented in float32 and compared with exact Schwarzschild results (tolerances fixed first, prereg/W4-04_raytrace.json). Build 17 FAILED for impact parameters above about 30 M (rays were straight outside 80 M: -14% of the bending at 60 M, -83% at 80 M, none beyond), so background stars were not lensed into their Einstein ring at most distances. Fix: integration from max(80, 3b) M and the remaining bending added in closed form, (2 - 3c + c^3)/b, derived from the first-order orbit and checked numerically. A first fix with the flat-space formula overshot by 5% (FAIL, kept). Now PASS: shadow edge -0.16%, bending within 0.6% (b = 5.5 M) and 0.1% (b >= 7 M)."
+ },
+ "W3-04": {
+  "state": "DONE on research, awaiting Abhishek's review",
+  "note": "P2-LG-POT: the orbits now use the refitted Milky Way (its NFW halo exactly; baryons as three signed-mass Miyamoto-Nagai discs and a Hernquist bulge, v_c within 0.2% on 1-30 kpc, total mass kept). The pre-registered one-disc version FAILED T1 (2.9%); amended (prereg/W3-04_lg_potential.json) and passed. The lighter halo (M200 6.7e11 vs 1e12) moves the LMC 2 Gyr ago from 196 to 294 kpc; the outer orbits depend on halo mass beyond 25 kpc, which the fit does not constrain (stated on the About page)."
+ },
+ "W3-03": {
+  "state": "PARTLY DONE",
+  "note": "P2-LG-POT T3: DOP853 (rtol 1e-10) reproduces the page's leapfrog for 81 of 82 objects within max(1 kpc, 1%); Tucana III, passing 1.7 kpc from the centre, differs by 2.8 kpc. galpy/gala comparison still open (not installable here)."
  }
 }

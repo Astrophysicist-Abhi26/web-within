@@ -1434,16 +1434,17 @@ void main() {
   vec3 x = uCamM, v = d;
   float b = length(cross(x, d));
   if (b > uBmax || (dot(x, d) > 0.0 && length(x) > 60.0)) { o = texture(uS, vUV); return; }
-  // start the integration where the ray comes within ~80 M (straight before that)
-  float r = length(x);
-  if (r > 80.0) { float tc = -dot(x, d), s = sqrt(max(80.0 * 80.0 - b * b, 0.0)); x += d * max(tc - s, 0.0); r = length(x); }
+  // start the integration where the ray comes within Rin = max(80, 3b) M (straight before that: the bending outside Rin is
+  // added after the loop, to first order in M; check P2-BH-RAY, task W4-04)
+  float r = length(x), r0 = r, Rin = max(80.0, 3.0 * b);
+  if (r > Rin) { float tc = -dot(x, d), s = sqrt(max(Rin * Rin - b * b, 0.0)); x += d * max(tc - s, 0.0); r = length(x); }
   vec3 hv = cross(x, v); float h2 = dot(hv, hv);
   float I = 0.0; bool cap = false;
   for (int i = 0; i < 360; i++) {
     r = length(x);
     if (r < 2.0) { cap = true; break; }
-    if (r > 82.0 && dot(x, v) > 0.0) break;
-    float dl = clamp(0.06 * r, 0.015, 2.5);
+    if (r > Rin + 2.0 && dot(x, v) > 0.0) break;
+    float dl = r > 40.0 ? 0.06 * r : clamp(0.06 * r, 0.015, 2.5);
     vec3 a = -3.0 * h2 * x / pow(r, 5.0);
     v += a * (0.5 * dl); x += v * dl; r = length(x);
     a = -3.0 * h2 * x / pow(r, 5.0); v += a * (0.5 * dl);
@@ -1459,6 +1460,16 @@ void main() {
       float g = sqrt(max(1.0 - 2.0 / r, 0.0)) / (inversesqrt(max(1.0 - dot(vel, vel), 1e-3)) * (1.0 + dot(vel, normalize(v))));
       I += g * g * g * j * dl;
     }
+  }
+  if (!cap) {                   // the bending on the straight parts outside the integrated region, to first order in M:
+    // beyond radius R the ray still turns by (2 - 3c + c^3)/b, c = sqrt(1 - b^2/R^2), in these (Schwarzschild) coordinates
+    // (from the first-order orbit u = sin(phi)/b + (1 + cos^2 phi)/b^2; checked numerically in P2-BH-RAY)
+    float rx = length(x), bb = max(b, 1e-3);
+    float cO = sqrt(max(1.0 - bb * bb / (rx * rx), 0.0)), cR = sqrt(max(1.0 - bb * bb / (Rin * Rin), 0.0)), c0 = sqrt(max(1.0 - bb * bb / (r0 * r0), 0.0));
+    float dOut = (2.0 - 3.0 * cO + cO * cO * cO) / bb;
+    float dIn = r0 > Rin ? (3.0 * (c0 - cR) - (c0 * c0 * c0 - cR * cR * cR)) / bb : 0.0;
+    vec3 vn = normalize(v), w = -x + dot(x, vn) * vn; float wl = length(w);
+    if (wl > 1e-6) { float da = dOut + dIn; v = length(v) * (cos(da) * vn + sin(da) * w / wl); }
   }
   vec3 bg = vec3(0.0);
   if (!cap) {                   // where the bent ray leaves for: the scene far away in that direction, as drawn

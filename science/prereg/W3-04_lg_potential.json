@@ -7,7 +7,18 @@
   "T1_rotation_curve": "v_c(R) of the orbit potential within 2% of the mass model's total v_c for 4 <= R <= 30 kpc, and within 5% for 1 <= R < 4 kpc",
   "T2_enclosed_mass": "spherically averaged enclosed mass within 2% of the mass model's at r = 50, 100 and 200 kpc",
   "T3_integrator": "independent integrator (scipy DOP853, rtol 1e-10, atol 1e-10) against the leapfrog of the page (0.5 Myr steps), the same forces: at least 90% of the objects within max(1 kpc, 1% of their distance) at every stored sample over the 2 Gyr; the others are listed",
-  "INFO_changes": "for every object, pericentre and apocentre over the past 2 Gyr before and after the change of potential"
+  "INFO_changes": "for every object, pericentre and apocentre over the past 2 Gyr before and after the change of potential",
+  "T1b_density": "added by amendment: the summed disc density non-negative for R <= 300 kpc, |z| <= 300 kpc"
  },
- "verdict_rule": "PASS only if T1, T2 and T3 pass"
+ "verdict_rule": "PASS only if T1, T1b, T2 and T3 pass",
+ "amendments": [
+  {
+   "date": "2026-12-03",
+   "after": "the first P2-LG-POT run (FAIL on T1: v_c within 2.9% for 4-30 kpc, v_c(R0) 233.6 vs 239.3 km/s; T2 and T3 passed). That run stays in the register.",
+   "why": "With the total baryonic mass fixed, Miyamoto-Nagai discs of positive mass put too much of it at large radius and too little inside 20 kpc; a scratch fit with three positive-mass discs also stopped at 2.9%.",
+   "change": "Three Miyamoto-Nagai discs whose masses may be negative (the approach of Smith et al. 2015, MNRAS 448, 2934, for exponential discs), b = 0.3 kpc, scale lengths free, plus the Hernquist bulge; total baryonic mass still fixed; 60 deterministic starting points (seeds 0-59).",
+   "added_test": "T1b: the summed disc density is non-negative on a grid R <= 300 kpc, |z| <= 300 kpc.",
+   "unchanged": "T1, T2 and T3 tolerances."
+  }
+ ]
 }

@@ -4,8 +4,10 @@
 (motion in the Milky Way's frame, solar reflex added back). The Sun's position and motion come from the project's constants
 file (decision D3, 3 Dec 2026): R0 = 8.277 kpc (GRAVITY 2022), 20.8 pc above the plane; (U, V + V_c, W) = (11.1, 251.55,
 7.25) km/s, with U and W from Schoenrich et al. (2010) and V + V_c = 4.74047 x 6.411 mas/yr x R0 from Sgr A*'s proper motion
-(Reid & Brunthaler 2020). (Build 17 used R0 = 8.15 kpc, the Sun in the plane and (10.6, 246.7, 7.6) km/s, Reid et al. 2019.) Orbits: leapfrog, 0.5 Myr steps, 2 Gyr back, in a static Milky Way (NFW halo
-1e12 Msun, c = 10; Miyamoto-Nagai disc; Hernquist bulge; v_c(R0) ~ 236 km/s) plus a moving LMC (Hernquist, 1.4e11 Msun)
+(Reid & Brunthaler 2020). (Build 17 used R0 = 8.15 kpc, the Sun in the plane and (10.6, 246.7, 7.6) km/s, Reid et al. 2019.) Orbits: leapfrog, 0.5 Myr steps, 2 Gyr back, in a static Milky Way: since 3 Dec 2026 (task W3-04) the refitted mass
+model of task W4-02 (its NFW halo exactly; McMillan 2017's baryons approximated by a Miyamoto-Nagai disc and a Hernquist
+bulge fitted to their circular speed on 1-30 kpc, total mass kept; science/prereg/W3-04_lg_potential.json). Before: NFW
+1e12 Msun, c = 10, Miyamoto-Nagai 7.6e10, Hernquist 1.2e10, v_c(R0) = 232.6 km/s. Plus a moving LMC (Hernquist, 1.4e11 Msun)
 and a moving M31 (NFW 1.5e12, c = 9), in the Milky Way's rest frame (its acceleration toward M31 and the LMC included).
 No dynamical friction: the oldest parts of the LMC's and Sagittarius's paths are approximate."""
 import csv, json, math, base64, os, numpy as np
@@ -60,7 +62,49 @@ lmc = next(o for o in objs if o['name'] == 'LMC'); print(f"LMC: r = {np.linalg.n
 rhoc = 2.775e11 * 0.674 ** 2 / 1e9
 def nfw_par(M200, c):
     R200 = (3 * M200 / (4 * math.pi * 200 * rhoc)) ** (1 / 3); return M200 / (math.log(1 + c) - c / (1 + c)), R200 / c
-MWH = nfw_par(1.0e12, 10.0); M31H = nfw_par(1.5e12, 9.0)
+M31H = nfw_par(1.5e12, 9.0)
+# the Milky Way of the refitted mass model (W4-02, W3-04)
+_HERE = os.path.dirname(os.path.abspath(__file__))
+GAL = next(p for p in ('/home/claude/galaxy', os.path.join(_HERE, '..', '..', 'milky-way')) if os.path.exists(os.path.join(p, 'halo_fit.json')))
+HF = json.load(open(os.path.join(GAL, 'halo_fit.json'))); MOD = json.load(open(os.path.join(GAL, 'model.json')))
+RHO0, RH = HF['halo']['rho0'], HF['halo']['rh']
+MWH = (4 * math.pi * RHO0 * RH ** 3, RH)
+def _m200():
+    from scipy.optimize import brentq
+    menc = lambda r: MWH[0] * (math.log(1 + r / RH) - (r / RH) / (1 + r / RH))
+    r200 = brentq(lambda r: menc(r) - 200 * rhoc * 4 / 3 * math.pi * r ** 3, 10, 1000); return r200, menc(r200)
+R200, M200 = _m200()
+def _mbar(pp):
+    from scipy.integrate import quad
+    m = 0.0
+    for k in ('thin', 'thick'): m += 2 * math.pi * pp[k]['S0'] * pp[k]['Rd'] ** 2
+    for k in ('HI', 'H2'): m += 2 * math.pi * pp[k]['S0'] * quad(lambda R: R * math.exp(-pp[k]['Rm'] / max(R, 1e-9) - R / pp[k]['Rd']), 0, 200, limit=400)[0]
+    b = pp['bulge']; m += quad(lambda q: 4 * math.pi * b['q'] * q * q * b['rho0'] / (1 + q / b['r0']) ** b['alpha'] * math.exp(-(q / b['rcut']) ** 2), 0, 50, limit=400)[0]
+    return m
+MBAR = _mbar(MOD['params'])
+def _fit_baryons():
+    """McMillan's baryons for 3-D orbits: three Miyamoto-Nagai discs with signed masses (as in Smith et al. 2015, MNRAS 448,
+    2934) and a Hernquist bulge, fitted to the baryons' v_c^2 on 1-30 kpc with the total mass fixed (W3-04, amended)"""
+    from scipy.optimize import least_squares
+    T = MOD['table']; R = np.array(T['R']); sel = (R >= 1.0) & (R <= 30.0); R = R[sel]
+    v2b = sum(np.sign(np.array(T['parts'][k])) * np.array(T['parts'][k]) ** 2 for k in ('thin', 'thick', 'HI', 'H2', 'bulge'))[sel]
+    v2t = np.array(T['vc'])[sel] ** 2; bz = 0.3
+    def unpack(p): return (p[0], p[1], 1 - p[0] - p[1] - p[2]), p[2], p[3:6], p[6]
+    def v2(p, R):
+        w, wb, a, ab = unpack(p); out = G * wb * MBAR * R / (R + ab) ** 2
+        for wi, ai in zip(w, a): out = out + G * wi * MBAR * R * R / (R * R + (ai + bz) ** 2) ** 1.5
+        return out
+    best = None
+    for seed in range(60):
+        rng = np.random.default_rng(seed); p0 = np.r_[rng.uniform(-1, 2, 2), rng.uniform(0.02, 0.3), rng.uniform(0.5, 10, 3), rng.uniform(0.05, 2)]
+        sol = least_squares(lambda p: (v2(p, R) - v2b) / v2t, p0, bounds=([-5, -5, 0.0, 0.1, 0.1, 0.1, 0.02], [5, 5, 0.5, 40, 40, 40, 5]))
+        if best is None or sol.cost < best.cost: best = sol
+    w, wb, a, ab = unpack(best.x)
+    return dict(discs=[dict(M=float(wi * MBAR), a=float(ai), b=bz) for wi, ai in zip(w, a)], Mb=float(wb * MBAR), ab=float(ab))
+BAR = _fit_baryons()
+print(f"refitted Milky Way: halo rho0 = {RHO0:.4g} Msun/kpc^3, rh = {RH:.3f} kpc, M200 = {M200:.3g} at r200 = {R200:.1f} kpc; "
+      f"baryons {MBAR:.3g} Msun -> MN discs " + ", ".join(f"{d['M']:.3g} (a = {d['a']:.3f})" for d in BAR['discs']) + f", Hernquist bulge {BAR['Mb']:.3g} (a = {BAR['ab']:.3f})")
+M_MW = M200 + MBAR                     # M31's two-body pull on the Milky Way
 def a_nfw(d, par):
     m0, rs = par; r = np.sqrt((d * d).sum(-1, keepdims=True)) + 1e-3; x = r / rs
     return -G * m0 * (np.log(1 + x) - x / (1 + x)) / r ** 3 * d
@@ -69,7 +113,7 @@ def a_hern(d, M, a):
 def a_mn(d, M, a, b):        # Miyamoto-Nagai disc in the display frame (Z = Galactic pole)
     R2 = d[..., 0:1] ** 2 + d[..., 1:2] ** 2; z = d[..., 2:3]; s = np.sqrt(z * z + b * b); D3 = (R2 + (a + s) ** 2) ** 1.5
     return -G * M * np.concatenate([d[..., 0:1] / D3, d[..., 1:2] / D3, z * (a + s) / (s * D3)], -1)
-def a_mw(d): return a_nfw(d, MWH) + a_mn(d, 7.6e10, 3.0, 0.28) + a_hern(d, 1.2e10, 0.7)
+def a_mw(d): return a_nfw(d, MWH) + sum(a_mn(d, q['M'], q['a'], q['b']) for q in BAR['discs']) + a_hern(d, BAR['Mb'], BAR['ab'])
 vc = lambda R: math.sqrt(-R * a_mw(np.array([[R, 0.0, 0.0]]))[0, 0])
 print(f'model Milky Way: v_c(R0 = {R0} kpc) = {vc(R0):.1f} km/s, v_c(50) = {vc(50):.0f}, v_c(100) = {vc(100):.0f}; Sun V = {VSUN[1]:.2f} km/s')
 M_LMC, A_LMC, M_M31 = 1.4e11, 15.0, 1.5e12
@@ -86,7 +130,7 @@ def acc(P):
     # the Milky Way's own acceleration toward the LMC and M31 (the frame is centred on the Milky Way)
     aMW = G * M_LMC * pL / (np.linalg.norm(pL) * (np.linalg.norm(pL) + A_LMC) ** 2) + G * M_M31 * pA / np.linalg.norm(pA) ** 3
     a -= aMW[None]
-    a[iA] = -G * (1.0e12 + M_M31) * pA / np.linalg.norm(pA) ** 3        # M31 relative to the Milky Way: two-body
+    a[iA] = -G * (M_MW + M_M31) * pA / np.linalg.norm(pA) ** 3         # M31 relative to the Milky Way: two-body
     return a
 tr = [P.copy()]
 a = acc(P)
@@ -109,10 +153,15 @@ for i, o in enumerate(objs):
     r = np.zeros((len(Q), 4), np.int16); r[:, :3] = np.clip(np.round(Q / 0.1), -32767, 32767)
     b = r.view(np.uint8).reshape(-1, 8); b[:, 6] = np.round(age).astype(np.uint8); b[:, 7] = o['cls']
     recs.append(b); lens.append(len(Q))
-    meta.append({'n': o['name'], 'c': o['cls'], 'p': [round(float(x), 2) for x in o['P']], 'v': [round(float(x), 1) for x in o['V']],
+    meta.append({'n': o['name'], 'c': o['cls'], 'p': [round(float(x), 5) for x in o['P']], 'v': [round(float(x), 4) for x in o['V']],
                  'vr': round(o['vr'], 1), 'vt': round(o['vt'], 1)})
 B = np.concatenate(recs)
 open(O + 'w3_orbits.txt', 'w').write(base64.b64encode(B.tobytes()).decode())
-json.dump({'objs': meta, 'lens': lens, 'pack': 0.1, 'T_Myr': T, 'note': 'Galactocentric, display frame (kpc, km/s); traced back 2 Gyr'}, open(O + 'w3_orbits.json', 'w'), separators=(',', ':'))
+POT = {'source': 'refitted mass model (W4-02) for the Milky Way; science/prereg/W3-04_lg_potential.json', 'G': G, 'kpc_per_kms_Myr': KC,
+       'dt_Myr': dt, 'every': every, 'mw_halo_nfw': {'Ms': MWH[0], 'rs': MWH[1], 'rho0': RHO0, 'rh': RH, 'M200': M200, 'r200': R200},
+       'mw_discs_mn': BAR['discs'], 'mw_bulge_hernquist': {'M': BAR['Mb'], 'a': BAR['ab']}, 'M_baryons': MBAR,
+       'M_MW_two_body': M_MW, 'lmc_hernquist': {'M': M_LMC, 'a': A_LMC}, 'm31_nfw': {'Ms': M31H[0], 'rs': M31H[1]},
+       'm31_hernquist': {'M': 1.0e11, 'a': 1.0}, 'M_M31': M_M31, 'i_lmc': iL, 'i_m31': iA, 'softening_kpc': 1e-3}
+json.dump({'objs': meta, 'lens': lens, 'pack': 0.1, 'T_Myr': T, 'potential': POT, 'note': 'Galactocentric, display frame (kpc, km/s); traced back 2 Gyr'}, open(O + 'w3_orbits.json', 'w'), separators=(',', ':'))
 import os
 print(len(objs), 'objects;', len(B), 'vertices;', round(os.path.getsize(O + 'w3_orbits.txt') / 1e3), 'kB')

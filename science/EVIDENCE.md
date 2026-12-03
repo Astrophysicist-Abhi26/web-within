@@ -5,6 +5,29 @@ Every recorded run of a scientific check, oldest first within each check. Genera
 acceptance criterion declared yet; BLOCKED = could not run (missing input). `baseline` runs use Build 17 inputs,
 `research` runs the current research branch.
 
+## P2-BH-RAY
+- **FAIL** · 2026-12-03 00:57 UTC · research · tasks W4-04 · `evidence/P2-BH-RAY/20261203T005742_research.json`  
+  shadow edge 5.18802 M vs 5.19615 (pass); strong deflection b = 5.5-10 M pass; weak deflection b = 12-80 M FAIL (worst b = 80 M: -82.8%, 36.9 px)  
+  Tolerance: fixed in science/prereg/W4-04_raytrace.json before the first run: shadow edge within 0.5%; deflection within max(1%, 1e-3 rad)  
+  Commit: `27f8313c1f0008929a998f3d90d3421bd488944e (with uncommitted changes)` · command: `python3 bh_raytrace.py`  
+  Limitation: The loop is re-implemented in numpy float32; GPU rounding (fused multiply-add, pow) can differ in the last bits.  
+  Limitation: Only the geometry of the rays is tested; the accretion-flow emission is a model sized to the EHT measurement, not tested here.  
+  Limitation: The camera is placed far away (10^4 M); a camera inside 80 M starts its rays where it is.  
+- **FAIL** · 2026-12-03 01:00 UTC · research · tasks W4-04 · `evidence/P2-BH-RAY/20261203T010009_research.json`  
+  shadow edge 5.18803 M vs 5.19615 (pass); strong deflection b = 5.5-10 M pass; weak deflection b = 12-80 M FAIL (worst b = 80 M: +4.9%, 2.2 px)  
+  Tolerance: fixed in science/prereg/W4-04_raytrace.json before the first run: shadow edge within 0.5%; deflection within max(1%, 1e-3 rad)  
+  Commit: `27f8313c1f0008929a998f3d90d3421bd488944e (with uncommitted changes)` · command: `python3 bh_raytrace.py`  
+  Limitation: The loop is re-implemented in numpy float32; GPU rounding (fused multiply-add, pow) can differ in the last bits.  
+  Limitation: Only the geometry of the rays is tested; the accretion-flow emission is a model sized to the EHT measurement, not tested here.  
+  Limitation: The camera is placed far away (10^4 M); a camera inside 80 M starts its rays where it is.  
+- **PASS** · 2026-12-03 01:01 UTC · research · tasks W4-04 · `evidence/P2-BH-RAY/20261203T010141_research.json`  
+  shadow edge 5.18803 M vs 5.19615 (pass); strong deflection b = 5.5-10 M pass; weak deflection b = 12-80 M pass (worst b = 30 M: -0.1%, 0.1 px)  
+  Tolerance: fixed in science/prereg/W4-04_raytrace.json before the first run: shadow edge within 0.5%; deflection within max(1%, 1e-3 rad)  
+  Commit: `27f8313c1f0008929a998f3d90d3421bd488944e (with uncommitted changes)` · command: `python3 bh_raytrace.py`  
+  Limitation: The loop is re-implemented in numpy float32; GPU rounding (fused multiply-add, pow) can differ in the last bits.  
+  Limitation: Only the geometry of the rays is tested; the accretion-flow emission is a model sized to the EHT measurement, not tested here.  
+  Limitation: The camera is placed far away (10^4 M); a camera inside 80 M starts its rays where it is.  
+
 ## P2-CF4-FLOW
 - **PASS** · 2026-12-02 19:55 UTC · baseline · tasks W2-02 · `evidence/P2-CF4-FLOW/20261202T195501_baseline.json`  
   file integrity OK: 3437 flow lines + the Local Group line, 37004 vertices; rebuild keeps 3437. Selection drops 1149 of 4586 seeds that start in basins 1-6 (25.1%) because their line ends in another basin or is too short; 132 kept lines run partly outside their basin  
@@ -50,6 +73,22 @@ acceptance criterion declared yet; BLOCKED = could not run (missing input). `bas
   Limitation: Voxel boundaries are uncertain by half a cell (3.9 Mpc/h = 5.7 Mpc); distances below that are not meaningful.  
   Limitation: Volumes compare the displayed envelope with the watershed voxels of one CF4 reconstruction; no posterior spread.  
   Limitation: The field 'vol' copied from the paper's table is shown as stored; its units are not stated in the build.  
+
+## P2-LG-POT
+- **FAIL** · 2026-12-03 01:05 UTC · research · tasks W3-04, W3-03 · `evidence/P2-LG-POT/20261203T010513_research.json`  
+  v_c of the orbit potential within 2.9% (4-30 kpc) and 3.0% (1-4 kpc) of the mass model, v_c(R0) 233.6 vs 239.31 (FAIL); enclosed mass pass; DOP853 vs leapfrog: 99% of objects within tolerance (pass)  
+  Tolerance: fixed in science/prereg/W3-04_lg_potential.json before the fit  
+  Commit: `9e9f63006abd0c495208126df0542b0f7d6f0556 (with uncommitted changes)` · command: `python3 lg_potential.py`  
+  Limitation: The model's baryons inside a sphere are counted by their surface density inside a cylinder (discs thin compared with r >= 50 kpc).  
+  Limitation: T3 tests the numerical integration with the same forces; it says nothing about the physics left out (dynamical friction, a moving and deforming halo).  
+  Limitation: The initial conditions are the catalogue values; their uncertainties are not sampled (task W3-02).  
+- **PASS** · 2026-12-03 01:06 UTC · research · tasks W3-04, W3-03 · `evidence/P2-LG-POT/20261203T010637_research.json`  
+  v_c of the orbit potential within 0.2% (4-30 kpc) and 0.1% (1-4 kpc) of the mass model, v_c(R0) 239.1 vs 239.31 (pass); disc density non-negative; enclosed mass pass; DOP853 vs leapfrog: 99% of objects within tolerance (pass)  
+  Tolerance: fixed in science/prereg/W3-04_lg_potential.json before the fit  
+  Commit: `9e9f63006abd0c495208126df0542b0f7d6f0556 (with uncommitted changes)` · command: `python3 lg_potential.py`  
+  Limitation: The model's baryons inside a sphere are counted by their surface density inside a cylinder (discs thin compared with r >= 50 kpc).  
+  Limitation: T3 tests the numerical integration with the same forces; it says nothing about the physics left out (dynamical friction, a moving and deforming halo).  
+  Limitation: The initial conditions are the catalogue values; their uncertainties are not sampled (task W3-02).  
 
 ## P2-MOON-24
 - **INFO** · 2026-12-02 19:55 UTC · baseline · tasks W6-01, W6-02 · `evidence/P2-MOON-24/20261202T195550_baseline.json`  
@@ -207,6 +246,13 @@ acceptance criterion declared yet; BLOCKED = could not run (missing input). `bas
   R0 = 8.277 kpc in 11 consumers; all agree; source scan of 56 files: 8 documented exceptions, 0 undocumented  
   Tolerance: exact agreement with the constants file (1e-6 kpc; doors 1e-7 Mpc); no undocumented R0-like literal in executable code  
   Commit: `8135c3cf99b48008fa12b583ad41b061ccfbbdd1 (with uncommitted changes)` · command: `python3 r0_consistency.py`  
+  Limitation: The scan looks for typical R0 values only; another hard-coded Sun position written differently would be missed.  
+  Limitation: ESA's map and Reid et al.'s arms are scaled uniformly about the centre; the true change is not uniform (heliocentric distances measured by parallax do not scale), at most 0.9% (map) and 1.6% (arms) of a distance.  
+  Limitation: World 3's subhalo positions (w3.json 'subs') were not moved: they are defined about the Milky Way's centre.  
+- **PASS** · 2026-12-03 01:13 UTC · research · tasks NUM-01, W4-02, W3-01 · `evidence/P2-R0/20261203T011316_research.json`  
+  R0 = 8.277 kpc in 11 consumers; all agree; source scan of 56 files: 8 documented exceptions, 0 undocumented  
+  Tolerance: exact agreement with the constants file (1e-6 kpc; doors 1e-7 Mpc); no undocumented R0-like literal in executable code  
+  Commit: `9e9f63006abd0c495208126df0542b0f7d6f0556 (with uncommitted changes)` · command: `python3 r0_consistency.py`  
   Limitation: The scan looks for typical R0 values only; another hard-coded Sun position written differently would be missed.  
   Limitation: ESA's map and Reid et al.'s arms are scaled uniformly about the centre; the true change is not uniform (heliocentric distances measured by parallax do not scale), at most 0.9% (map) and 1.6% (arms) of a distance.  
   Limitation: World 3's subhalo positions (w3.json 'subs') were not moved: they are defined about the Milky Way's centre.  
