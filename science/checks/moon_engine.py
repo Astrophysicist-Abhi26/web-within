@@ -13,7 +13,7 @@ def node_core(tmp):
     rot = find('solar_data', 'rot.json')
     core += ("\nROT = JSON.parse(require('fs').readFileSync(" + json.dumps(str(rot)) + ", 'utf8')).bodies;\n"
              "function planetPole(id) { const rm = rotModel(id); return rm ? { ra: rm.ra[0], dec: rm.dec[0] } : { ra: 0, dec: 90 }; }\n"
-             "module.exports = { moonOffset, planetPole, vlen, vsub };\n")
+             "module.exports = { moonOffset, planetPole, vlen, vsub, helioAE, eqj2ecl, AU, A };\n")
     (tmp / 'core_node.js').write_text("global.window = globalThis; global.location = { search: '' }; globalThis.Astronomy = require(" + json.dumps(str(ver / 'ae.js')) + ");\n" + core)
     return src / '01_core.js', rot
 
@@ -25,7 +25,15 @@ def engine_positions(cases, tmp):
 const C = require('./core_node.js'); const fs = require('fs');
 const moons = JSON.parse(fs.readFileSync({json.dumps(str(moons))}, 'utf8'));
 const PID = {json.dumps(PLANET)};
+// as the engine draws them (02_bodies.js updatePositions): the Moon from Astronomy Engine's HelioVector, the Galilean moons
+// from its JupiterMoons (L1.2), not from moonOffset; the epochs are TDB, taken as TT (they differ by < 2 ms)
+const AEID = {{ 301: 'moon', 501: 'io', 502: 'europa', 503: 'ganymede', 504: 'callisto' }};
 const out = JSON.parse(fs.readFileSync('cases.json', 'utf8')).map(([id, jd]) => {{
+  if (AEID[id]) {{
+    const at = C.A.AstroTime.FromTerrestrialTime(jd - 2451545.0);
+    if (id === 301) {{ const mo = C.helioAE(301, at), ea = C.helioAE(399, at); return [[mo[0] - ea[0], mo[1] - ea[1], mo[2] - ea[2]], null]; }}
+    const s = C.A.JupiterMoons(at)[AEID[id]]; return [C.eqj2ecl(s.x * C.AU, s.y * C.AU, s.z * C.AU), null];
+  }}
   const m = moons.find(x => x.id === id), e = C.moonOffset(m, jd, C.planetPole(PID[m.planet]));
   if (!m.bary) return [e, null];
   const ch = moons.find(q => q.id === 901);           // as drift.js: Horizons' Pluto-centred vector -> the engine's barycentric one

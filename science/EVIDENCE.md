@@ -120,6 +120,20 @@ acceptance criterion declared yet; BLOCKED = could not run (missing input). `bas
   Limitation: Compared in TDB; the page clock is UTC, so the UTC-to-TDB step is tested only when the fits run in the engine.  
   Limitation: Horizons is both the fit source and the reference: this measures how faithfully the fits reproduce JPL's ephemeris, not JPL's own accuracy.  
   Limitation: Storage is far above what a web page can load at once; the compact form for the engine must be validated on the same epochs.  
+- **FAIL** · 2026-12-03 10:31 UTC · research · tasks W6-02 · `evidence/P2-MOON-FIT/20261203T103144_research.json`  
+  30/30 fitted moons met the method rule; 264 existing epochs compared for 12 fitted moons, worst Miranda at 7.71% of its tolerance; failed: Moon (Astronomy Engine), Io (Astronomy Engine), Europa (Astronomy Engine), Ganymede (Astronomy Engine), Callisto (Astronomy Engine)  
+  Tolerance: per moon: largest error over its validation epochs below 5.7e-4 a (prereg/W6-02_moons.json)  
+  Commit: `baf4b96f89851991f86ef03aa6ab7a1df9b0ad0a (with uncommitted changes)` · command: `python3 moon_fits.py`  
+  Limitation: Compared in TDB; the page clock is UTC, so the UTC-to-TDB step is tested only when the fits run in the engine.  
+  Limitation: Horizons is both the fit source and the reference: this measures how faithfully the fits reproduce JPL's ephemeris, not JPL's own accuracy.  
+  Limitation: Storage is far above what a web page can load at once; the compact form for the engine must be validated on the same epochs.  
+- **FAIL** · 2026-12-03 10:33 UTC · research · tasks W6-02 · `evidence/P2-MOON-FIT/20261203T103310_research.json`  
+  30/30 fitted moons met the method rule; 264 existing epochs compared for 12 fitted moons, worst Miranda at 7.71% of its tolerance; failed: Io (Astronomy Engine)  
+  Tolerance: per moon: largest error over its validation epochs below 5.7e-4 a (prereg/W6-02_moons.json)  
+  Commit: `baf4b96f89851991f86ef03aa6ab7a1df9b0ad0a (with uncommitted changes)` · command: `python3 moon_fits.py`  
+  Limitation: Compared in TDB; the page clock is UTC, so the UTC-to-TDB step is tested only when the fits run in the engine.  
+  Limitation: Horizons is both the fit source and the reference: this measures how faithfully the fits reproduce JPL's ephemeris, not JPL's own accuracy.  
+  Limitation: Storage is far above what a web page can load at once; the compact form for the engine must be validated on the same epochs.  
 
 ## P2-MOON-FITTER
 - **PASS** · 2026-12-03 01:43 UTC · research · tasks W6-02 · `evidence/P2-MOON-FITTER/20261203T014334_research.json`  
@@ -261,6 +275,11 @@ acceptance criterion declared yet; BLOCKED = could not run (missing input). `bas
   6 pre-registrations hashed; none changed since first frozen  
   Tolerance: a frozen file keeps its first hash, or lists a dated amendment  
   Commit: `fe77b842819dce660b457636fe549ce5a1ed9b82 (with uncommitted changes)` · command: `python3 prereg_freeze.py`  
+  Limitation: A hash proves the text did not change after this commit; it cannot prove what was looked at before it.  
+- **PASS** · 2026-12-03 10:34 UTC · research · tasks NOV-02, W4-02, W6-02 · `evidence/P2-PILOTB-FREEZE/20261203T103437_research.json`  
+  7 pre-registrations hashed; none changed since first frozen  
+  Tolerance: a frozen file keeps its first hash, or lists a dated amendment  
+  Commit: `baf4b96f89851991f86ef03aa6ab7a1df9b0ad0a (with uncommitted changes)` · command: `python3 prereg_freeze.py`  
   Limitation: A hash proves the text did not change after this commit; it cannot prove what was looked at before it.  
 
 ## P2-R0

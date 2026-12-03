@@ -1,0 +1,2013 @@
+{
+ "check": "P2-MOON-FIT",
+ "tasks": [
+  "W6-02"
+ ],
+ "verdict": "FAIL",
+ "summary": "30/30 fitted moons met the method rule; 264 existing epochs compared for 12 fitted moons, worst Miranda at 7.71% of its tolerance; failed: Io (Astronomy Engine)",
+ "date_utc": "2026-12-03 10:33",
+ "commit": "baf4b96f89851991f86ef03aa6ab7a1df9b0ad0a (with uncommitted changes)",
+ "command": "python3 moon_fits.py",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1157-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/home/claude/web-within/source/solar-system/moon_fit.py": "9bfbc24160685309af407e6612199253dd35cb4efd7e6e11336e8a28813200a7",
+  "/home/claude/moonfit_out2/fit_report.json": "b221ea36248b202a63a20a769f7b3a71541331b119a743fae44cbef0e458bdb4",
+  "/home/claude/web-within/science/prereg/W6-02_moons.json": "15de19e931b3d7e56363107d5d88b14767d5d6c790487d30f910311e7d3f7511",
+  "/home/claude/web-within/science/prereg/W6-02_amendment_1.json": "2433910b743f750f33809f29de2034610ab813c385cb616211ec3d9ad6823118",
+  "/mnt/user-data/uploads/Cosmic_Web/data/06_solar_system/horizons_validation/401_Phobos_2000-2040_every5y.txt": "4ebefaeb77887e314c64e78106bb0fee63f1d1fe93e0071cd635826377cf43fb",
+  "/mnt/user-data/uploads/Cosmic_Web/data/06_solar_system/horizons_validation/401_Phobos_scene_pm30d.txt": "4a3c6591401f1cac58ef12bfe1beadbd6bce40db2023ca2a536dbd214bcdd2b9",
+  "/mnt/user-data/uploads/Cosmic_Web/data/06_solar_system/horizons_validation/506_Himalia_2000-2040_every5y.txt": "d1fc39cb10a5613030694c7ee6e2ac209c5e2ff94764e9833e3339bed10c60b7",
+  "/mnt/user-data/uploads/Cosmic_Web/data/06_solar_system/horizons_validation/506_Himalia_scene_pm30d.txt": "61a2b685c7e9bf5b207b34b2927c500c0be24909a62d7b9dc92128bf7b9bad42",
+  "/mnt/user-data/uploads/Cosmic_Web/data/06_solar_system/horizons_validation/601_Mimas_2000-2040_every5y.txt": "b840efa5555316f6dd7248fd77078b11d504e87a687f7061f46e42fc41eeb7f7",
+  "/mnt/user-data/uploads/Cosmic_Web/data/06_solar_system/horizons_validation/601_Mimas_scene_pm30d.txt": "dbd3645568f88d325da9f9c989cd5074b5c3c40c65406a06a6ef2830a8298838",
+  "/mnt/user-data/uploads/Cosmic_Web/data/06_solar_system/horizons_validation/602_Enceladus_2000-2040_every5y.txt": "ac6b865dfd3b51dc7fceabadb681ac4748b35d60801bd8d9dd03d2a05ca22e62",
+  "/mnt/user-data/uploads/Cosmic_Web/data/06_solar_system/horizons_validation/602_Enceladus_scene_pm30d.txt": "db7651b6443afe4c77740271fd28ecf9b93761fc5bfa3f2dc0d3a5e7d535877e",
+  "/mnt/user-data/uploads/Cosmic_Web/data/06_solar_system/horizons_validation/606_Titan_2000-2040_every5y.txt": "3e3278aebad2218c36da1e9ad2f8a7a31bf9fd58defbda3976e8d190e8122a8c",
+  "/mnt/user-data/uploads/Cosmic_Web/data/06_solar_system/horizons_validation/606_Titan_scene_pm30d.txt": "0304875dc4fddbdf5c4ea5d790ba539badc634708dd804eac3ec7025da2a16dd",
+  "/mnt/user-data/uploads/Cosmic_Web/data/06_solar_system/horizons_validation/608_Iapetus_2000-2040_every5y.txt": "64aa2bec91b9ee314c8c8552cce08cadf0ccebd8fdc99adaa71108f2ab38405a",
+  "/mnt/user-data/uploads/Cosmic_Web/data/06_solar_system/horizons_validation/608_Iapetus_scene_pm30d.txt": "6c0ffb05e41f2a66b15b889b1712c7cb735e3921e3ece8dda9fb18a4b749f791",
+  "/mnt/user-data/uploads/Cosmic_Web/data/06_solar_system/horizons_validation/65067_S2004_S31_2000-2040_every5y.txt": "cd59f92686f31f9d555c3c8719a4e54448ca39c3e4bfa9c10d3c18c7771cdfd1",
+  "/mnt/user-data/uploads/Cosmic_Web/data/06_solar_system/horizons_validation/65067_S2004_S31_scene_pm30d.txt": "3f2355304f0a6c171b6a1c23b6b44a7802239ed068b2f3334bf197a81a1ca415",
+  "/mnt/user-data/uploads/Cosmic_Web/data/06_solar_system/horizons_validation/705_Miranda_2000-2040_every5y.txt": "9fd30a119b699f0e5a8f366fc1c64e872327d1a4cb8e39b7d0929cb034af016d",
+  "/mnt/user-data/uploads/Cosmic_Web/data/06_solar_system/horizons_validation/705_Miranda_scene_pm30d.txt": "a50b8af63e37e8ceaa618a5efb8f75928fccfa43de1142884d09f1804daa57a4",
+  "/mnt/user-data/uploads/Cosmic_Web/data/06_solar_system/horizons_validation/801_Triton_2000-2040_every5y.txt": "421bc5cf05edbb23803941ebbc649435c824dd4d51912e4e96071f6d89b7d395",
+  "/mnt/user-data/uploads/Cosmic_Web/data/06_solar_system/horizons_validation/801_Triton_scene_pm30d.txt": "f0b3abb4d9f39dfe6e7b77408eead0b21b535fd9afff0a7fa663466c40762821",
+  "/mnt/user-data/uploads/Cosmic_Web/data/06_solar_system/horizons_validation/802_Nereid_2000-2040_every5y.txt": "91762fff47483278e79031213efca2ded8b6c9c0b91002dd0d5bc21245dd7a68",
+  "/mnt/user-data/uploads/Cosmic_Web/data/06_solar_system/horizons_validation/802_Nereid_scene_pm30d.txt": "002e98703c0b3c69a3de296a536ad178ee96cf2d31c473c03aec97acdf8f5f36",
+  "/mnt/user-data/uploads/Cosmic_Web/data/06_solar_system/horizons_validation/901_Charon_2000-2040_every5y.txt": "e62cfa0d922ec9ba5001d8939f0fcf79dad3f7803826ab9d7f0052bf120e6498",
+  "/mnt/user-data/uploads/Cosmic_Web/data/06_solar_system/horizons_validation/901_Charon_scene_pm30d.txt": "32e081635f3c81055af0cd2e66a261d962b9b85c06994b8b93fad662f87e7dc4",
+  "/mnt/user-data/uploads/Cosmic_Web/data/06_solar_system/horizons_validation/903_Hydra_2000-2040_every5y.txt": "9d4c19ffa54604e4eea2f67974243d80e67935acfbe5942555bf64596dac02a8",
+  "/mnt/user-data/uploads/Cosmic_Web/data/06_solar_system/horizons_validation/903_Hydra_scene_pm30d.txt": "f8f624d5eb7df105898ed40e7b7c8ce42327e612a6644c3314e76ee4b822fa6d",
+  "/home/claude/w602_val/horizons_validation_w602/301_Moon_200random_2of8.txt": "c0cbe7e2053a76a889260921346cb67d8287d0bb7bcb77e8a13c9dd689e93c67",
+  "/home/claude/w602_val/horizons_validation_w602/301_Moon_200random_4of8.txt": "fe9f5045e4245bab4db578f506e58a2a1a6aa648e2d20980a53a5f93f36f45a4",
+  "/home/claude/w602_val/horizons_validation_w602/301_Moon_200random_5of8.txt": "dd9f682a8289b7573f2b546088fa2f0e4fe7dd63db979378499cf902f6d31578",
+  "/home/claude/w602_val/horizons_validation_w602/301_Moon_200random_6of8.txt": "d44bb518dfd113a74f58123bfdc133abed3a995328c5a916beffdb8d12ab7617",
+  "/home/claude/w602_val/horizons_validation_w602/301_Moon_200random_7of8.txt": "ec17d8b67581353ec6bcbe826bf510ee49d34a816e4b6932f85b88d55f990bf1",
+  "/home/claude/w602_val/horizons_validation_w602/301_Moon_200random_8of8.txt": "5ec41b19af67615ac7118b0bad8b59ab61b918afe761bb80ae259ae8f5a4ff40",
+  "/home/claude/w602_val/horizons_validation_w602/401_Phobos_200random_1of8.txt": "637a2198e04b2084cfdd5af3088623b498cba386b760bb80c48de8893100d93c",
+  "/home/claude/w602_val/horizons_validation_w602/401_Phobos_200random_2of8.txt": "faa37681179ba2b9db0323b841e12368c15d058970a81c48d5a0b1104a309b74",
+  "/home/claude/w602_val/horizons_validation_w602/401_Phobos_200random_3of8.txt": "347537636e2f88608427c2ea0eac38e1589be6d950c940b0baf5ddfd5d6a0417",
+  "/home/claude/w602_val/horizons_validation_w602/401_Phobos_200random_4of8.txt": "b9975fccc2dfd815d2ec3bbbe9fbe8b3c838163d8d219e6384c08091add84abe",
+  "/home/claude/w602_val/horizons_validation_w602/401_Phobos_200random_5of8.txt": "db321bfa666c3c0c259273164ec8d8b6568a3f2267958255338f9320cd0bc3a3",
+  "/home/claude/w602_val/horizons_validation_w602/401_Phobos_200random_6of8.txt": "c7fd4df93f854d7f83debefb86afc7f7c281621d51a7165fb7b903657ed8391f",
+  "/home/claude/w602_val/horizons_validation_w602/401_Phobos_200random_7of8.txt": "038439891326f43bde0727f4d803373533df0cdcffbab13fbca9feeeeafafc82",
+  "/home/claude/w602_val/horizons_validation_w602/401_Phobos_200random_8of8.txt": "be8abf62c630e518855d1e955e928b00d05d211a2b3f11fd224f9651b88441b4",
+  "/home/claude/w602_val/horizons_validation_w602/501_Io_200random_1of8.txt": "afeeebec7f56513a10c7d1eb673a636df7ae9354ab21e6e404cd1205cfea3a5c",
+  "/home/claude/w602_val/horizons_validation_w602/501_Io_200random_2of8.txt": "8fb4eb7cd8e69a6d3dbb25cff1873e43caa923484c9a4de1ceb7d152c538760f",
+  "/home/claude/w602_val/horizons_validation_w602/501_Io_200random_3of8.txt": "e718bbc05810005c0cb73e600915a47f911f81c170530b7ad7dfe3ba93ffddbe",
+  "/home/claude/w602_val/horizons_validation_w602/501_Io_200random_4of8.txt": "2ea6ab154ff95fae4d6e6f5a7a6e2bef2908b71a0a4917769ae5819339d2ac7c",
+  "/home/claude/w602_val/horizons_validation_w602/501_Io_200random_5of8.txt": "bea4d6e3ae06dac6ad9f60974be1a99285562942fb6d96bf52aa00dbff4583a9",
+  "/home/claude/w602_val/horizons_validation_w602/501_Io_200random_6of8.txt": "be30b616a6af22fc8ab1bd7e47eafc3bba3b994f88c5f40178fea4fd10af147c",
+  "/home/claude/w602_val/horizons_validation_w602/501_Io_200random_7of8.txt": "51ca6d5b83671ad6ac5ccca209e43f415d5c757d44c6e78f21403998ebafcea1",
+  "/home/claude/w602_val/horizons_validation_w602/501_Io_200random_8of8.txt": "64aff0ef2db6735d6b3a6019165a72f0310767e23cf7bd14e10a6bb7093de632",
+  "/home/claude/w602_val/horizons_validation_w602/502_Europa_200random_1of8.txt": "2e29b9cfa05e41440c72e3563ac60c30ee4c867c14674b058687452e033772d3",
+  "/home/claude/w602_val/horizons_validation_w602/502_Europa_200random_2of8.txt": "64a439795d3829fff17488e3e5218c0f4a70cd8d5592cc89b1ff2d8f51a6d15a",
+  "/home/claude/w602_val/horizons_validation_w602/502_Europa_200random_3of8.txt": "925e4094a372a931593db1483be59d5ea3fd547956f1d808634f1f2d3080650b",
+  "/home/claude/w602_val/horizons_validation_w602/502_Europa_200random_4of8.txt": "6d213dbd52e10af5e2ece881a846e019f55fc0726fafddb75ab5dd02aff6848b",
+  "/home/claude/w602_val/horizons_validation_w602/502_Europa_200random_5of8.txt": "bede2d76d92588c735217e05480dd07ec9f89711e2f5fb109a7e2dfefa1c1bc7",
+  "/home/claude/w602_val/horizons_validation_w602/502_Europa_200random_6of8.txt": "6585756a306233a7282f47688308cabf00afa0673118eee4316d032d134adba8",
+  "/home/claude/w602_val/horizons_validation_w602/502_Europa_200random_7of8.txt": "fb76b4371cb81715f53ebece963320af50157fab75beda0ab99f1314d749e460",
+  "/home/claude/w602_val/horizons_validation_w602/502_Europa_200random_8of8.txt": "3fc73303f0f6f5ec82a8e8ab52e398d65902138abc9ad0b857bdc1d77953ca8f",
+  "/home/claude/w602_val/horizons_validation_w602/503_Ganymede_200random_1of8.txt": "61f24054986951adf45d1b319b7f98743f145d635ba156f0a209ada01632bf68",
+  "/home/claude/w602_val/horizons_validation_w602/503_Ganymede_200random_2of8.txt": "3cfda432e6515c8e0f5cad6d664206f304ffe433476bbbb6acd353a2ff7e5ba8",
+  "/home/claude/w602_val/horizons_validation_w602/503_Ganymede_200random_3of8.txt": "6ee78e97368e40b05d9dab8f5836d9c765a95b9bd24c46ebf34e6b35aab6df95",
+  "/home/claude/w602_val/horizons_validation_w602/503_Ganymede_200random_4of8.txt": "59848977b5d5cbf13190d6d19a47ebfc2675d39817cc15b3050058c60313c3e2",
+  "/home/claude/w602_val/horizons_validation_w602/503_Ganymede_200random_5of8.txt": "2da64d12c44f0fd8ea090eb228ccae146367ccb000daf8b9ad18fe384f04a80d",
+  "/home/claude/w602_val/horizons_validation_w602/503_Ganymede_200random_6of8.txt": "b6e860221be39d8b2aa6fc9313357ea66d66dc27f8fa8baf1c6d5457ada8c589",
+  "/home/claude/w602_val/horizons_validation_w602/503_Ganymede_200random_7of8.txt": "8c4fa26bc07f012dc76ee3d68b2036ed91cec874770b8fd611043ecf670d58fe",
+  "/home/claude/w602_val/horizons_validation_w602/503_Ganymede_200random_8of8.txt": "b94927fc8cd106170e93d96832e37d0715033a3014f4381a1a0a45f5644b2d97",
+  "/home/claude/w602_val/horizons_validation_w602/504_Callisto_200random_1of8.txt": "c810e77a68b227f6c7c7042893ef300bcc9ac872f6ad35945dbd7c1f1897dda3",
+  "/home/claude/w602_val/horizons_validation_w602/504_Callisto_200random_2of8.txt": "adab1d6eab5159853240977c0099ed67b7be63a08a98d15ce06751234be8141d",
+  "/home/claude/w602_val/horizons_validation_w602/504_Callisto_200random_3of8.txt": "f9c6d5b98d2513ae8b7be7ce20eeafaf9a2b960e56440841283ea5fce8298cad",
+  "/home/claude/w602_val/horizons_validation_w602/504_Callisto_200random_4of8.txt": "4231ff67acb00c8e80cb084b0e367803b72b9f10b168fbe88be1dcbc91f8409d",
+  "/home/claude/w602_val/horizons_validation_w602/504_Callisto_200random_5of8.txt": "9213e2b0824ea79706dd28a798173a81f181f87eb7ae617157679023dc9f98a1",
+  "/home/claude/w602_val/horizons_validation_w602/504_Callisto_200random_6of8.txt": "fd4abe0b6cc7d67cce9ab8b209743cc31214550d191cb08a2fbb2f7d16a87e6d",
+  "/home/claude/w602_val/horizons_validation_w602/504_Callisto_200random_7of8.txt": "8ec96d7ef47cf729aed11d54e5f28b9cf7517a4b238c771f5a2051f642cf6c42",
+  "/home/claude/w602_val/horizons_validation_w602/504_Callisto_200random_8of8.txt": "4c44da2e6c108ba74cbe8123b2ca709c875cd61c31541ac5411a18c279f1fdf7",
+  "/home/claude/w602_val/horizons_validation_w602/505_Amalthea_200random_1of8.txt": "2307a5870e7cdd510cfea228d373a589859675ed23fc13e1c216a3f9bca0a9ee",
+  "/home/claude/w602_val/horizons_validation_w602/505_Amalthea_200random_2of8.txt": "29073e991c1bcaa1fff958a3cc1cea8d2c1dd8cc3c56638a5b9dd9f82e06fe61",
+  "/home/claude/w602_val/horizons_validation_w602/505_Amalthea_200random_3of8.txt": "17ec5957071b478bc4666ce72b59e57267c98c2bb4d40a39ddf16ed75aa4af03",
+  "/home/claude/w602_val/horizons_validation_w602/505_Amalthea_200random_4of8.txt": "4aa465c2418e0966ce7a66c1867116c233bbab1abd6fff0e3db401e91a6e741f",
+  "/home/claude/w602_val/horizons_validation_w602/505_Amalthea_200random_5of8.txt": "df9e5a137c1682078335a05d4730ee5152caaf8f20b1a3af8bab37de8fdd163b",
+  "/home/claude/w602_val/horizons_validation_w602/505_Amalthea_200random_6of8.txt": "c8cfb356e447471121a6beefd9b0c60cfd35bba22ed4aaa1a2b75a4328d60ee1",
+  "/home/claude/w602_val/horizons_validation_w602/505_Amalthea_200random_7of8.txt": "7b6207f2c0e1c1e1dd3cbdb200084680a294c6177240dc67ea0162809128c096",
+  "/home/claude/w602_val/horizons_validation_w602/505_Amalthea_200random_8of8.txt": "ea6d2cd4a55cbeb0a8eadb772176480bd626cb7e8d51541734687c9198c732b3",
+  "/home/claude/w602_val/horizons_validation_w602/506_Himalia_200random_1of8.txt": "fe99c874d2588235e220e5478bb89c7f5f69519aa2bff66b9992785deb40081a",
+  "/home/claude/w602_val/horizons_validation_w602/506_Himalia_200random_2of8.txt": "770da21c3c52fdcd0e6a5e4fe40946fb45b74dcc622c8b94e450dcb7457adbb3",
+  "/home/claude/w602_val/horizons_validation_w602/506_Himalia_200random_3of8.txt": "69c20b5ba3eef3fac836ddb0827330c3f8796740d15b1121dde517cf6688124b",
+  "/home/claude/w602_val/horizons_validation_w602/506_Himalia_200random_4of8.txt": "c46ff0d8f30165f28f0d41c1e5cc79d619c1c964a1048c4a9ea85ff9cf72342b",
+  "/home/claude/w602_val/horizons_validation_w602/506_Himalia_200random_5of8.txt": "554dca447d0e40df116dc029a094afcd80fea34406d07232bd2220776460ed52",
+  "/home/claude/w602_val/horizons_validation_w602/506_Himalia_200random_6of8.txt": "8b969d4378d9fe6caf74b0d87930921997798c0a2338f278b5e4cf940e7db665",
+  "/home/claude/w602_val/horizons_validation_w602/506_Himalia_200random_7of8.txt": "f459df6b7ec753c248e830b57c6c9a58a393db6ce98d47f559da3551da8a962e",
+  "/home/claude/w602_val/horizons_validation_w602/506_Himalia_200random_8of8.txt": "cdc2dce20fa3f65a08530fe90020f515b8393c679b54333188779cf24d850805",
+  "/home/claude/w602_val/horizons_validation_w602/601_Mimas_200random_1of8.txt": "19afe3e6a92ea66895309860b5afa42284f780af4ae795f7c7b80303b04362a6",
+  "/home/claude/w602_val/horizons_validation_w602/601_Mimas_200random_2of8.txt": "5867ffd1dc13b6bbb6231958c3a818ad3d1f731965907d94295f0a4e342f7ac0",
+  "/home/claude/w602_val/horizons_validation_w602/601_Mimas_200random_3of8.txt": "5609872be31cc4ab245d0f3612d403317d84beecdf8ff4c8b19e5bf775e0f65a",
+  "/home/claude/w602_val/horizons_validation_w602/601_Mimas_200random_4of8.txt": "d1b2ab30c4d5e32a05efe1214043b8d332bd96c579844baa6c9936a9a19012ee",
+  "/home/claude/w602_val/horizons_validation_w602/601_Mimas_200random_5of8.txt": "6b1a2fcb6ea7389175390a5f406955a59f2e134615b13e3ade3b0fc9ccec8196",
+  "/home/claude/w602_val/horizons_validation_w602/601_Mimas_200random_6of8.txt": "9659b43b7f517552a017df2170a118dc8825dddc7215414b675d9ede6f756794",
+  "/home/claude/w602_val/horizons_validation_w602/601_Mimas_200random_7of8.txt": "4c90d4240fb895f01e69c90775bfa57a4456068d51172019a53404eb5f27abfb",
+  "/home/claude/w602_val/horizons_validation_w602/601_Mimas_200random_8of8.txt": "f315089bc8663ca453e73b51ac9e6f4f10a5f729679603dd56142acff51b248b",
+  "/home/claude/w602_val/horizons_validation_w602/602_Enceladus_200random_1of8.txt": "45c86a3e2d07cbf181c3ecbf4eb020cb4e0eba537e7dae3e67385d7e069bf6ac",
+  "/home/claude/w602_val/horizons_validation_w602/602_Enceladus_200random_2of8.txt": "b61e00fcb12a3c4bed92a21b9c0c46d6696223691d7aef2e9ea60d7399290d6c",
+  "/home/claude/w602_val/horizons_validation_w602/602_Enceladus_200random_3of8.txt": "2ff2fc4d89a02e5241e12ce0e5a7eee89ee13045eb0365aa5698a24ed6c87f6e",
+  "/home/claude/w602_val/horizons_validation_w602/602_Enceladus_200random_4of8.txt": "baf59f6898a288af1684d4c2a9dc4bd0da2f39a3516f17259b8f06f73de43c7d",
+  "/home/claude/w602_val/horizons_validation_w602/602_Enceladus_200random_5of8.txt": "74e1c038b491a40265875d4473c4db22754de137475cc4b5e4a70289a299453d",
+  "/home/claude/w602_val/horizons_validation_w602/602_Enceladus_200random_6of8.txt": "2597d3cba816910f0b776cc1432051d7fb8af241caeda4e84b0a5d12929ee245",
+  "/home/claude/w602_val/horizons_validation_w602/602_Enceladus_200random_7of8.txt": "10f98faa4d853aeba0afed9b7131dfd158b5bac1788aac4a6e335b9a3c163280",
+  "/home/claude/w602_val/horizons_validation_w602/602_Enceladus_200random_8of8.txt": "6cd71c7638dd3d3997a72ab5d3e9ca9f08709038dc524403e1e4af22af399289",
+  "/home/claude/w602_val/horizons_validation_w602/603_Tethys_200random_1of8.txt": "790bd13738045391c9d2d7dce76ee76184b0e96da8cb0e8a25eff74c4fc549e8",
+  "/home/claude/w602_val/horizons_validation_w602/603_Tethys_200random_2of8.txt": "c387c437f9ff1fb73313668e257566b80f1fd8defced2c1bfe78c0f8f0eac0f7",
+  "/home/claude/w602_val/horizons_validation_w602/603_Tethys_200random_3of8.txt": "d017ecc775b69bd06475d874104b67e69222e0ea418b7e15fef3e4adab115677",
+  "/home/claude/w602_val/horizons_validation_w602/603_Tethys_200random_4of8.txt": "a938cb82a813e8afdde9c202f63c7610b1ef4fac4058217fe80aa885b6c8f2eb",
+  "/home/claude/w602_val/horizons_validation_w602/603_Tethys_200random_5of8.txt": "9c8207f7d2cf15c8ce48a5b88321e8713a5d57a61e25ebe0f68ee7a3e75b2244",
+  "/home/claude/w602_val/horizons_validation_w602/603_Tethys_200random_6of8.txt": "300b32c749f9020995340fd5289711338033296fb167860167f5a65695b47aa9",
+  "/home/claude/w602_val/horizons_validation_w602/603_Tethys_200random_7of8.txt": "f35239c0cc9ce3f40951ac53b89fa5c74332db617a2bf94de7552746f86f0f7b",
+  "/home/claude/w602_val/horizons_validation_w602/603_Tethys_200random_8of8.txt": "9aaa5de36e4132b5c47f2e1ab5435101c4e34c266ee5d3f7c0b899e90d6b9e7a",
+  "/home/claude/w602_val/horizons_validation_w602/604_Dione_200random_1of8.txt": "9e6d2570dc51e02a2f8c60d289786743ed34df8ac7ef5e37411f637902628805",
+  "/home/claude/w602_val/horizons_validation_w602/604_Dione_200random_2of8.txt": "3ae74696401bcc70acfc008259027e7807feb0a554f23a6cbe6b7ec26e9257cc",
+  "/home/claude/w602_val/horizons_validation_w602/604_Dione_200random_3of8.txt": "b4c0e822b1970f9f856b866f5872ce2d2d5d9ee4f540ab4a0a11f3c114e70769",
+  "/home/claude/w602_val/horizons_validation_w602/604_Dione_200random_4of8.txt": "9df468cbd0ac4c8142e852a0aea88281370ed150cd7bbc8ddfe735faf218ba61",
+  "/home/claude/w602_val/horizons_validation_w602/604_Dione_200random_5of8.txt": "96958a8a8e1c6e771195d6c3c317e38997d066ca2f00d431882d755244b141d1",
+  "/home/claude/w602_val/horizons_validation_w602/604_Dione_200random_6of8.txt": "64ed4cdc73bf63a04f35a13054cf8c0a47174f4e8b049adf1c1e41b0b02c683c",
+  "/home/claude/w602_val/horizons_validation_w602/604_Dione_200random_7of8.txt": "d170fc852e8f74e905d0dea190eb3a69e68a1a6360b014390678ca5da3343f60",
+  "/home/claude/w602_val/horizons_validation_w602/604_Dione_200random_8of8.txt": "3865ed6c0e6ae4e5985aca73c29df57f43246155eca46cdf728425fc3764bd35",
+  "/home/claude/w602_val/horizons_validation_w602/605_Rhea_200random_1of8.txt": "6cb736899b5f10adba94e12a667e26f3f86ed048badfca0d8ebcb06ea30ff2a9",
+  "/home/claude/w602_val/horizons_validation_w602/605_Rhea_200random_2of8.txt": "a46ca0ccef658baaec52c6370cc19c61b41e3d3c5d846ab02dbdc8581b6db975",
+  "/home/claude/w602_val/horizons_validation_w602/605_Rhea_200random_3of8.txt": "8ac27b2495a79174289aca915ac8f75a534243289c998d2aaa6a06f4456699e5",
+  "/home/claude/w602_val/horizons_validation_w602/605_Rhea_200random_4of8.txt": "e18a3a259ec3104809e4388138072859d7df4db3a9058089adde7f269027a8fd",
+  "/home/claude/w602_val/horizons_validation_w602/605_Rhea_200random_5of8.txt": "00c5d7628fe5945b602a3c2012934e82c67b49b599022ee511753010c8d2f209",
+  "/home/claude/w602_val/horizons_validation_w602/605_Rhea_200random_6of8.txt": "25390d2412d04447f214b9c8cf8b1fc9728df69027d04251291c4e3496ac6223",
+  "/home/claude/w602_val/horizons_validation_w602/605_Rhea_200random_7of8.txt": "9e150f82f14755ca1c9bf04b788ab9f14fa06c379f628d34aee13805c0b92cf9",
+  "/home/claude/w602_val/horizons_validation_w602/605_Rhea_200random_8of8.txt": "d558a087637dfa938d9a0632dda285d59031fc380b7b67eb1c8acb367ff1e262",
+  "/home/claude/w602_val/horizons_validation_w602/606_Titan_200random_1of8.txt": "ffe38d8267e081dc0883faf1407e391807aeea7953fbd022e2e99db4e3b91975",
+  "/home/claude/w602_val/horizons_validation_w602/606_Titan_200random_2of8.txt": "6acccc9ac9bed49f7cac104caa879c44e348ad1144424ba2a71764a829a78516",
+  "/home/claude/w602_val/horizons_validation_w602/606_Titan_200random_3of8.txt": "cf49ac76e49c8f786d9dada4af5c633ce14a01e4060d4e97febf630cc9c86f40",
+  "/home/claude/w602_val/horizons_validation_w602/606_Titan_200random_4of8.txt": "b1e3fa67bced24c4f47d5b622646c7a7bb758440bb27233416a073987b74ebe4",
+  "/home/claude/w602_val/horizons_validation_w602/606_Titan_200random_5of8.txt": "5b9eb2dbef6604ab701fca724b47eda0ac5b7c0a554c2d19e528cdef3d6c5383",
+  "/home/claude/w602_val/horizons_validation_w602/606_Titan_200random_6of8.txt": "4fe461ae794f3e0870dfa1affa52e4f7bef761928ca4aa609dc6cc697b796b24",
+  "/home/claude/w602_val/horizons_validation_w602/606_Titan_200random_7of8.txt": "9d1234d3e1650339ebc71110fea411eda61277b1fde209f757fa2e4f66547fc6",
+  "/home/claude/w602_val/horizons_validation_w602/606_Titan_200random_8of8.txt": "51ae5e63dba9569e10ea82fa53ad7be1f0c27075eb1fc59668641fd7e6c2e87e",
+  "/home/claude/w602_val/horizons_validation_w602/607_Hyperion_200random_1of8.txt": "c68c50cca1e8f9c8b7059f6a5aaebf01d5624575d19dedb76cb990d2739836fa",
+  "/home/claude/w602_val/horizons_validation_w602/607_Hyperion_200random_2of8.txt": "ab240745a9d54af54360250ba16bfc0cbd96d7b24473f70b7292a6563c3d57d6",
+  "/home/claude/w602_val/horizons_validation_w602/607_Hyperion_200random_3of8.txt": "ce882cae0a736089a35cc0a1f0c027605da3fc3b718b5158bfecec6cf8191471",
+  "/home/claude/w602_val/horizons_validation_w602/607_Hyperion_200random_4of8.txt": "453c64292ffe88739f734339f1b8e25fecff57eabf37827fc9b8c654866fa856",
+  "/home/claude/w602_val/horizons_validation_w602/607_Hyperion_200random_5of8.txt": "02c000c22a07e3a11f080244d6945dfad7a053dc65f8912ce58162cb3a0324e3",
+  "/home/claude/w602_val/horizons_validation_w602/607_Hyperion_200random_6of8.txt": "7391becf9f1badd99144ab12642d821895d4baa95304f47751aa37c6955c119c",
+  "/home/claude/w602_val/horizons_validation_w602/607_Hyperion_200random_7of8.txt": "d792c7a603ecffe1201361040f8f1cf2e23f35e6860ffe188b8feb99ce7202fd",
+  "/home/claude/w602_val/horizons_validation_w602/607_Hyperion_200random_8of8.txt": "27c990434e8ea3694ec8f4a2e2456cc91ad8027ce1d44556b411edfd8d042f7c",
+  "/home/claude/w602_val/horizons_validation_w602/608_Iapetus_200random_1of8.txt": "ce80893b7b50e517e05a61836daabfdd989e2ad21c3052d780a9ffa71aca7edc",
+  "/home/claude/w602_val/horizons_validation_w602/608_Iapetus_200random_2of8.txt": "880009d09048511a96a2340041053bf787426325a432a959d541a4cba88570b8",
+  "/home/claude/w602_val/horizons_validation_w602/608_Iapetus_200random_3of8.txt": "14330f43a2a2bbc61e480766db4315ce3c3e2f50678027a063054ffc27d59f98",
+  "/home/claude/w602_val/horizons_validation_w602/608_Iapetus_200random_4of8.txt": "06c7765359d20d8f6d9f8f905a83b0296ba3e11dcf4fb2e7e0bbed0c616b9a9c",
+  "/home/claude/w602_val/horizons_validation_w602/608_Iapetus_200random_5of8.txt": "ff11da2e81d564672164aaf646fd206856c6c0faa09fc806217123296a2bc302",
+  "/home/claude/w602_val/horizons_validation_w602/608_Iapetus_200random_6of8.txt": "b2fa3854506e6df700707748f7f3a52cd769296ff4d9682f8406bee0831cca5d",
+  "/home/claude/w602_val/horizons_validation_w602/608_Iapetus_200random_7of8.txt": "69d64bc79d272af567f4bf12f2da95ccce1876503fabf0385ac3ef3adab4fc7a",
+  "/home/claude/w602_val/horizons_validation_w602/608_Iapetus_200random_8of8.txt": "0481f8ed36778a6183301e1d7aafde0e7f40f543f0fb38c76a41c1e0cd96a6c5",
+  "/home/claude/w602_val/horizons_validation_w602/609_Phoebe_200random_1of8.txt": "7e2b863826e65426bbf7aaab818153bc5451b66d5d3480cd728633796a557320",
+  "/home/claude/w602_val/horizons_validation_w602/609_Phoebe_200random_2of8.txt": "748f73d19665dcf446172d548c25690e368d9c2b14fd2ae4883d0d5de14c226a",
+  "/home/claude/w602_val/horizons_validation_w602/609_Phoebe_200random_3of8.txt": "8a1a766199ed964db200eac6ba9fc2d3d07cb0fd88bb1389094773056b96e2ce",
+  "/home/claude/w602_val/horizons_validation_w602/609_Phoebe_200random_4of8.txt": "731242566a4b62600212de93f3a40a68d79435f2b0a489ec61ed183ef72f3a9a",
+  "/home/claude/w602_val/horizons_validation_w602/609_Phoebe_200random_5of8.txt": "0819e3a606ebaae9bf8ea78d158f1a9fa93f7007264df241678e6b2cb8172625",
+  "/home/claude/w602_val/horizons_validation_w602/609_Phoebe_200random_6of8.txt": "507a412895a3e6d6daa3dfc095b255e1effcf539be6f3b649005b279e99beebd",
+  "/home/claude/w602_val/horizons_validation_w602/609_Phoebe_200random_7of8.txt": "786c46c24a1dd4dde17ff9c9651725be57a07d6b655f6426e2307976363854ba",
+  "/home/claude/w602_val/horizons_validation_w602/609_Phoebe_200random_8of8.txt": "5edb04e3dd72bc4cabc5c445cf5ad252aec0821420c413871a0ab3fd4723e2fb",
+  "/home/claude/w602_val/horizons_validation_w602/610_Janus_200random_1of8.txt": "cf1e78e69772d1d81b9345164eaea43ce247c26ad4f1842430249945abc3e799",
+  "/home/claude/w602_val/horizons_validation_w602/610_Janus_200random_2of8.txt": "73419bafc27c7ef9a94b465bf3c16505e015ca5be522bd5a5a923ca7f15dcbda",
+  "/home/claude/w602_val/horizons_validation_w602/610_Janus_200random_3of8.txt": "b957c3074f109bc17215a7b97e46348f7122c035ffd560e04bd0b32be28c0336",
+  "/home/claude/w602_val/horizons_validation_w602/610_Janus_200random_4of8.txt": "8e6aea3697d8277a314615d08c4de935a431a243588f74809b6a44a1c7f1744f",
+  "/home/claude/w602_val/horizons_validation_w602/610_Janus_200random_5of8.txt": "da8fa5ad3498e53f97c3b629277f31c40722f967591ae233f378b62f9633a2c9",
+  "/home/claude/w602_val/horizons_validation_w602/610_Janus_200random_6of8.txt": "3a5065832ca0e85160d7509700aa7f5c35624fe7e5adc099c9a64503774d90fe",
+  "/home/claude/w602_val/horizons_validation_w602/610_Janus_200random_7of8.txt": "939586624b5633e6267b14b1cc22cf773c828920482726ff46b54da0ba3c9164",
+  "/home/claude/w602_val/horizons_validation_w602/610_Janus_200random_8of8.txt": "b212c4cbfe576e391533b0a0cb75a9174547ea5e330c0386a6e039d6b3d37028",
+  "/home/claude/w602_val/horizons_validation_w602/611_Epimetheus_200random_1of8.txt": "ef18f170d1230c1037b7a99ea178a47d1e301b33ee1daa3f43ea713ad0b6f7de",
+  "/home/claude/w602_val/horizons_validation_w602/611_Epimetheus_200random_2of8.txt": "61d20bdb7944d175c537e40b2187d30834c521949d78328c975a1a008e72f66a",
+  "/home/claude/w602_val/horizons_validation_w602/611_Epimetheus_200random_3of8.txt": "508d4e11a86e4f8859aa7c2ae4f93aeeae0fcabcebb4f692e886e6d9848e916d",
+  "/home/claude/w602_val/horizons_validation_w602/611_Epimetheus_200random_4of8.txt": "d4d314643be819314e2e01c6db7edb81e26c447e08a53b7b24e5073fcbafa3ef",
+  "/home/claude/w602_val/horizons_validation_w602/611_Epimetheus_200random_5of8.txt": "e3edd6a810f2ae7895cb2a11083ae0dd0666c1082bbaf1101e56103a40a3744e",
+  "/home/claude/w602_val/horizons_validation_w602/611_Epimetheus_200random_6of8.txt": "064061925f619ddac3da4c7ce7dd5e9ef541bf1b096c928f8a0154ddfecf3a3f",
+  "/home/claude/w602_val/horizons_validation_w602/611_Epimetheus_200random_7of8.txt": "b32e9fd8bf666c48c5c27aa5b080f65abd124dbca3203d03a5241a5fcb6e5591",
+  "/home/claude/w602_val/horizons_validation_w602/611_Epimetheus_200random_8of8.txt": "ac33fcea1324f6cc9ce7d0c27be9bc0d09dfd1af2cc1adc08cb619149072fc75",
+  "/home/claude/w602_val/horizons_validation_w602/65067_S2004_S_31_200random_1of8.txt": "f1cdae78c96cb5256cbef81aef4414dcd045094e73e01531080bbfdfb0d9fec0",
+  "/home/claude/w602_val/horizons_validation_w602/65067_S2004_S_31_200random_2of8.txt": "f6066becfd4ad66e0be2fbf31681e6fae8dbcd7ebb3e065d2a95af8b4b6ed983",
+  "/home/claude/w602_val/horizons_validation_w602/65067_S2004_S_31_200random_3of8.txt": "3538c6669885160be3d0eb217b9a457a3297f038d4282f03b0d4a4049a4fd7b5",
+  "/home/claude/w602_val/horizons_validation_w602/65067_S2004_S_31_200random_4of8.txt": "8eaf70d38bdadfeda45b032702a5c9663d447d3a4d565999b480787459cc06d6",
+  "/home/claude/w602_val/horizons_validation_w602/65067_S2004_S_31_200random_5of8.txt": "56fef2880841e4ed00b1eb5423668d9d40bcbe9712a3b9a1594c8e54b391e7dc",
+  "/home/claude/w602_val/horizons_validation_w602/65067_S2004_S_31_200random_6of8.txt": "b48df78bcb83d7ecb78dbc8ccfe744543f5b7eced653e40fd5f53e7fdb2a1df6",
+  "/home/claude/w602_val/horizons_validation_w602/65067_S2004_S_31_200random_7of8.txt": "99b626d0d677907157249c9acda867b63f8d3e3291cdc5428d7b8c37f73e82c3",
+  "/home/claude/w602_val/horizons_validation_w602/65067_S2004_S_31_200random_8of8.txt": "acbe11957f47fe8cc23cc0120bf59e33473c445c2691dff444f33f701d73238d",
+  "/home/claude/w602_val/horizons_validation_w602/701_Ariel_200random_1of8.txt": "f495c71a424f4e5faabe9616ff01e0caa39f11cfb642db83564d2077cae29115",
+  "/home/claude/w602_val/horizons_validation_w602/701_Ariel_200random_2of8.txt": "7a617b497f68b1f9426779ec84defcd42608cb9fa3047c5ee6979ef11b4ad98a",
+  "/home/claude/w602_val/horizons_validation_w602/701_Ariel_200random_3of8.txt": "595b3889ceeda5d6f5ae0d80ae6a7c6cbb9519721f1b6b3481f3ab33136dd7d0",
+  "/home/claude/w602_val/horizons_validation_w602/701_Ariel_200random_4of8.txt": "8824421e0990a52adb7f43ae5565fd7575e9a87a8d1e629852dda4cd4342f66a",
+  "/home/claude/w602_val/horizons_validation_w602/701_Ariel_200random_5of8.txt": "d4924edd6d71f0746faac038edeee2daf0fbe4b61c14e2cd9a8995874af5f5ad",
+  "/home/claude/w602_val/horizons_validation_w602/701_Ariel_200random_6of8.txt": "620ae6e12f1c9fba55399e28b66baac2b0d064de3545edf84c213d2e65e1348c",
+  "/home/claude/w602_val/horizons_validation_w602/701_Ariel_200random_7of8.txt": "f9254e3ce7fd84107dcb352bb3244fd7c7dc9ebc893893e3d301a040881ca49d",
+  "/home/claude/w602_val/horizons_validation_w602/701_Ariel_200random_8of8.txt": "4ebebe92bdb2d107e42766073a0fabe067ca43f17680ae6609c1ec52720c3835",
+  "/home/claude/w602_val/horizons_validation_w602/702_Umbriel_200random_1of8.txt": "2f4075c50504d3d9e19def51de4a26579c2067fd1f639348d445f5c01aebcebc",
+  "/home/claude/w602_val/horizons_validation_w602/702_Umbriel_200random_2of8.txt": "ecfd47d4729ea386d3ce5cc6cee2f16e69fe0af36840ebf1c5f6c534949c0ab8",
+  "/home/claude/w602_val/horizons_validation_w602/702_Umbriel_200random_3of8.txt": "c959c1c4f342020e5205251a2f444f1877067785a967c2384d92ad75384add38",
+  "/home/claude/w602_val/horizons_validation_w602/702_Umbriel_200random_4of8.txt": "1af0b043e644a2afae55bbc5736c23061006cf05c6194b5d008ca87dc8ef7638",
+  "/home/claude/w602_val/horizons_validation_w602/702_Umbriel_200random_5of8.txt": "212392c70d9f29a157b811d0d544178b99450cd7db9a2f8f66634ce546ce8b94",
+  "/home/claude/w602_val/horizons_validation_w602/702_Umbriel_200random_6of8.txt": "fb68531a4f95aad92b6a02ce2f4e9129120928cc206ae750f074afd55cb8b288",
+  "/home/claude/w602_val/horizons_validation_w602/702_Umbriel_200random_7of8.txt": "69304a223dc236d7daa8141dba0d825842e0f4d8a2a185eb13d3a76db32342c1",
+  "/home/claude/w602_val/horizons_validation_w602/702_Umbriel_200random_8of8.txt": "4c183165d95b1728ae6640712cae36d6cbb9a740f5fb3e04a50b764c9f2e1008",
+  "/home/claude/w602_val/horizons_validation_w602/703_Titania_200random_1of8.txt": "81bb6750573cf311969b6d31d025899059fab78f634610bd09285891e97f2b20",
+  "/home/claude/w602_val/horizons_validation_w602/703_Titania_200random_2of8.txt": "b1c3581e6e4e337ffdff4e545a2d5c6bd9d05846a870de74d655aa84fe369843",
+  "/home/claude/w602_val/horizons_validation_w602/703_Titania_200random_3of8.txt": "1c572638c25535c7605aa7251a5520b83bd84aa2de7ef4b3147ad41fe9eacf0c",
+  "/home/claude/w602_val/horizons_validation_w602/703_Titania_200random_4of8.txt": "b1067cf542f725a4d145fdc4204ed21a592c313199ba72f1825400a0616cdcd2",
+  "/home/claude/w602_val/horizons_validation_w602/703_Titania_200random_5of8.txt": "8d2fd46a4bac9ccceceb69bc5f3d75259a4ca162be8fa96332e02fe4020e5563",
+  "/home/claude/w602_val/horizons_validation_w602/703_Titania_200random_6of8.txt": "0169a15bd7304f3520474c73ce014ad8ec6a092b7327f6cee0bcff8b6dba530c",
+  "/home/claude/w602_val/horizons_validation_w602/703_Titania_200random_7of8.txt": "b0032b634c751b4ee0d4d60cd027ab1c2a1f4ac952cbf33f70f44f267811b026",
+  "/home/claude/w602_val/horizons_validation_w602/703_Titania_200random_8of8.txt": "7a28c04595c7a316e612946a715e7666507dd04d3205cab422de9ea16e113c15",
+  "/home/claude/w602_val/horizons_validation_w602/704_Oberon_200random_1of8.txt": "4e667696a7ad1f078118601d3fc75392fb2176d6fdfa86c24027a51516f34145",
+  "/home/claude/w602_val/horizons_validation_w602/704_Oberon_200random_2of8.txt": "672b4d891356c7939c85d039ee26dfda48080904842f42fb67435a36a6318996",
+  "/home/claude/w602_val/horizons_validation_w602/704_Oberon_200random_3of8.txt": "7d7ef2506fd4c683154bc65aa3ef2e2693f8dc12b01f4d610260690eaf3c6b14",
+  "/home/claude/w602_val/horizons_validation_w602/704_Oberon_200random_4of8.txt": "e65cac8275cba1dfb03ff54ae505df52d471863b16ea3874a98eed3ddf18c6b9",
+  "/home/claude/w602_val/horizons_validation_w602/704_Oberon_200random_5of8.txt": "61960afb93f863489336ed76d59c90bd0570ce29f5772ab5af92ca58ef49c58c",
+  "/home/claude/w602_val/horizons_validation_w602/704_Oberon_200random_6of8.txt": "71eb7c2427f0c8d4243bffeba666a8729dc9d48a4c01b033007952670f306610",
+  "/home/claude/w602_val/horizons_validation_w602/704_Oberon_200random_7of8.txt": "ba7689002a771f19b77beaeaddccf46a40037a7c980a79af5ed067bc52f68cac",
+  "/home/claude/w602_val/horizons_validation_w602/704_Oberon_200random_8of8.txt": "31abb1534b07dc1c81e34405b24c370cbbde5b30c3c3c4c6151a112cef37ccab",
+  "/home/claude/w602_val/horizons_validation_w602/705_Miranda_200random_1of8.txt": "9d346e0713feb6d70bcce7a5f2b8999c3fc57c4542fb7790ea51b43f20db2c1e",
+  "/home/claude/w602_val/horizons_validation_w602/705_Miranda_200random_2of8.txt": "0d15674ce287aabbd11005ba201e5add53f143264191da3b5ca87acf4f85c8d0",
+  "/home/claude/w602_val/horizons_validation_w602/705_Miranda_200random_3of8.txt": "2d00c3f9de8eefff417db0070bd5b999dd925f501e3426e80f6dfb8e1850b179",
+  "/home/claude/w602_val/horizons_validation_w602/705_Miranda_200random_4of8.txt": "461c84b236dd503e802b5b808bfbbc5463b602acd878156df521d7d310dde598",
+  "/home/claude/w602_val/horizons_validation_w602/705_Miranda_200random_5of8.txt": "3663ee2cb37df2dbc6c9e3f1584b6110cf7dc1e0b3c13cfa34e45bed3df29f65",
+  "/home/claude/w602_val/horizons_validation_w602/705_Miranda_200random_6of8.txt": "f0a35ff1b18cd87a5038cba672412992d61a71796edca3ca1a8fda1743f0ea70",
+  "/home/claude/w602_val/horizons_validation_w602/705_Miranda_200random_7of8.txt": "b0233c80dfd02a1300a30a68e4559b0eb70ffcea13bd38f9d71384d2a9205ee9",
+  "/home/claude/w602_val/horizons_validation_w602/705_Miranda_200random_8of8.txt": "c0fc6f6c79a040a35ad515c27e410e3de9f99e9206658f4c47a3ed2273401bc2",
+  "/home/claude/w602_val/horizons_validation_w602/712_Portia_200random_1of8.txt": "9b7fabd34c8d775281d4ef717b45deb57aae29bb6cfbbe0b8427fda3003588d3",
+  "/home/claude/w602_val/horizons_validation_w602/712_Portia_200random_2of8.txt": "7a909e719809239fcdf72efd4f46082b6e359dd9ad95a0c3c5d11f8490f39d50",
+  "/home/claude/w602_val/horizons_validation_w602/712_Portia_200random_3of8.txt": "c80113b7f17f052c50ce8f9490da2f49abd4f0e1f0925e791930d8d83e21a402",
+  "/home/claude/w602_val/horizons_validation_w602/712_Portia_200random_4of8.txt": "eeb0347359cfdfcfc261fea16519f6725c56ac3ab856f1963293925f62099c9b",
+  "/home/claude/w602_val/horizons_validation_w602/712_Portia_200random_5of8.txt": "73a68b28399b8c987d42c9fd1deeabf556703aebbff05cbaebcbeded7c3ba915",
+  "/home/claude/w602_val/horizons_validation_w602/712_Portia_200random_6of8.txt": "e0762c5db14906339718bf0d5dd131168fafe853ffafefe4fdc11c2b28d2840b",
+  "/home/claude/w602_val/horizons_validation_w602/712_Portia_200random_7of8.txt": "a6288d978ac5be733d722eacc123cc17af725dbf1bd710418d5b163a53896456",
+  "/home/claude/w602_val/horizons_validation_w602/712_Portia_200random_8of8.txt": "dc4a4dd5b36ce14955b1d692eea6a50c8327358888a4f4326b51da19dab33aef",
+  "/home/claude/w602_val/horizons_validation_w602/715_Puck_200random_1of8.txt": "6f620f5be676ea3aac8574351eac0f9608ee3f2c9d86cce862fb83474f9f436d",
+  "/home/claude/w602_val/horizons_validation_w602/715_Puck_200random_2of8.txt": "96335e56d780f02c9d3f35ced93617e738002a9dfcb2fc6d8a263de8a655be4a",
+  "/home/claude/w602_val/horizons_validation_w602/715_Puck_200random_3of8.txt": "a2977be70a3e777789051e327181054c47b17db8c700fa4c2636ded853a6b610",
+  "/home/claude/w602_val/horizons_validation_w602/715_Puck_200random_4of8.txt": "26c919a745ca081f6d2e3e61f14704f3c03e59fdb318fa415c22421d21d55897",
+  "/home/claude/w602_val/horizons_validation_w602/715_Puck_200random_5of8.txt": "76d39b5411e4fd4dbc4559486f85d654b37504db6ce461e4ea65a6614828381f",
+  "/home/claude/w602_val/horizons_validation_w602/715_Puck_200random_6of8.txt": "0b4bd1eaa6d30df45fe5b55f00f17c386735906a71c128f8df0ab6ae0409a35e",
+  "/home/claude/w602_val/horizons_validation_w602/715_Puck_200random_7of8.txt": "250688fcd7ef47b0e00b670a775ea45d60c5e1d6574af2430fcba870c05b7e2b",
+  "/home/claude/w602_val/horizons_validation_w602/715_Puck_200random_8of8.txt": "b36e65582a8f9f563568e3fedbeb7618aa7309324204e910883c4331450ad3bf",
+  "/home/claude/w602_val/horizons_validation_w602/801_Triton_200random_1of8.txt": "c934ff0d94fdb2f386ba1b20fb5d38e4acb84666c1e23a5f44f8667c95434709",
+  "/home/claude/w602_val/horizons_validation_w602/801_Triton_200random_2of8.txt": "a0413b26080b5571a95c17632dea841b76f57892d7da31f07de1c2d05d3645e7",
+  "/home/claude/w602_val/horizons_validation_w602/801_Triton_200random_3of8.txt": "52c7577329b51319ece79a34e8ed376c22886d95573416fddf6b5af207118578",
+  "/home/claude/w602_val/horizons_validation_w602/801_Triton_200random_4of8.txt": "a314b6e33b8155504106ce61740455d0ee55e5e725b550d017914927a2afbd5a",
+  "/home/claude/w602_val/horizons_validation_w602/801_Triton_200random_5of8.txt": "39153f861029620648e8d8c5143e7a746b95cba634c5a1e7d226efd58838d3b1",
+  "/home/claude/w602_val/horizons_validation_w602/801_Triton_200random_6of8.txt": "60c66f1781774fcbbf1cda897a8acf6d15989b0537d985ae03e9c155d7486dda",
+  "/home/claude/w602_val/horizons_validation_w602/801_Triton_200random_7of8.txt": "06720f8d5d4aa8c3da341fbd384972809ae1db853c90e9da52d7fc4142a4885c",
+  "/home/claude/w602_val/horizons_validation_w602/801_Triton_200random_8of8.txt": "37689d9c537faaedeac63f10accdc0fac6188ddbf7ba53ff4ad5de58f5de1def",
+  "/home/claude/w602_val/horizons_validation_w602/802_Nereid_200random_1of8.txt": "5b743a0faf03f3b02f449ca2c04fd98cde365aadce7d361e1f85f1437c01e696",
+  "/home/claude/w602_val/horizons_validation_w602/802_Nereid_200random_2of8.txt": "7037350f7d840cb3bb2c547b57d3a58a9c546017e938eb7b9d1cd21143f88330",
+  "/home/claude/w602_val/horizons_validation_w602/802_Nereid_200random_3of8.txt": "fa878f1b0e15cba1115c47fcc194c9f8b96d9c916b172aed47b51b3a29d0afdf",
+  "/home/claude/w602_val/horizons_validation_w602/802_Nereid_200random_4of8.txt": "f6730f4103916e544608eacce76e81534c3e476f5169b7665c9acb3c00158baa",
+  "/home/claude/w602_val/horizons_validation_w602/802_Nereid_200random_5of8.txt": "909079f2d8f4e02789a23e3bbbb79460195216ed0b4dacc514f094e3c6b648e7",
+  "/home/claude/w602_val/horizons_validation_w602/802_Nereid_200random_6of8.txt": "58eaef336ca02564175af22fe40e4a4b4a0aaced5422dc588612d9ffc9562af8",
+  "/home/claude/w602_val/horizons_validation_w602/802_Nereid_200random_7of8.txt": "f4e05248f3c6309c6eddd590dbbaf9d49dc332ed91d661d88d081b6fddca5c62",
+  "/home/claude/w602_val/horizons_validation_w602/802_Nereid_200random_8of8.txt": "e007d0c967baaedd75149ec3f743bacebdd50b8dd48c10f786e83eb5b8625ceb",
+  "/home/claude/w602_val/horizons_validation_w602/805_Despina_200random_1of8.txt": "7a11ed0226a551939a89060991b7d754034c17994eb9d177d04b21e06a8e15d2",
+  "/home/claude/w602_val/horizons_validation_w602/805_Despina_200random_2of8.txt": "fe465fe036dd17205eed5aa1b5d888f3c8283b822f97c7d8e529d8d60917eacc",
+  "/home/claude/w602_val/horizons_validation_w602/805_Despina_200random_3of8.txt": "f53a23aacd6af9fcdc4c74b024534d644d47f6e22e93931d7f5c5a2a6ebfb060",
+  "/home/claude/w602_val/horizons_validation_w602/805_Despina_200random_4of8.txt": "f155d30901a7044cea604e8654d556f1982616a94874c7da172bc07f86e6c897",
+  "/home/claude/w602_val/horizons_validation_w602/805_Despina_200random_5of8.txt": "76edb770bc31f0859ac16ca25ce8db2ebc0772574596553210b67c62b1effec8",
+  "/home/claude/w602_val/horizons_validation_w602/805_Despina_200random_6of8.txt": "698de0f82c5b44a80405702f07aa6f70bac1e7bfcccd4b2fd2c3cf37ff42e13e",
+  "/home/claude/w602_val/horizons_validation_w602/805_Despina_200random_7of8.txt": "3a6084bf6e9771b6a33f122ccbd053a7b637c5b534007cd97a710947db602bd2",
+  "/home/claude/w602_val/horizons_validation_w602/805_Despina_200random_8of8.txt": "0042dededc9d5f9ed2ceabb6e1ef6c72f4d598fb963f3708394bf9891a547eeb",
+  "/home/claude/w602_val/horizons_validation_w602/806_Galatea_200random_1of8.txt": "4c6b392bce8cd8fa85b9e2b7d48fadc5292c05172fcff307041cf8c9b12f30b0",
+  "/home/claude/w602_val/horizons_validation_w602/806_Galatea_200random_2of8.txt": "3669da6d7e02642215c0bd9dbf9a9a0df82865a2cb3688b9a0ea0d9a2aa2f29e",
+  "/home/claude/w602_val/horizons_validation_w602/806_Galatea_200random_3of8.txt": "45fcdcafbf08baf45adf6f3b80f3d2ff61dbe9e54966e2b120a6c2199cdceab4",
+  "/home/claude/w602_val/horizons_validation_w602/806_Galatea_200random_4of8.txt": "5fbd85506f1fcd5b32ee9dfe7a90303f30f226dcf9422a13edcdf21af78c5e33",
+  "/home/claude/w602_val/horizons_validation_w602/806_Galatea_200random_5of8.txt": "7cf518b6f1140630e2e1bcb80bdd94dc60098f84439d5e3a9b335e8a1eb1dcc8",
+  "/home/claude/w602_val/horizons_validation_w602/806_Galatea_200random_6of8.txt": "af0ce291e26ac4addeb2a4194b8a2fffe969b24a32977065f4791f4f0d623200",
+  "/home/claude/w602_val/horizons_validation_w602/806_Galatea_200random_7of8.txt": "910bbda059f72de69a94c03d834fcee52490ecb47b00217aeadffb9a680507d4",
+  "/home/claude/w602_val/horizons_validation_w602/806_Galatea_200random_8of8.txt": "33a3edc5c8ebfa0d8093612ce0b8823d4b0b8bf2e86809729f0d73a1655dc53e",
+  "/home/claude/w602_val/horizons_validation_w602/807_Larissa_200random_1of8.txt": "9887a409d929bd5c9223089d92580683cf9ee9ed26eb62aaa53402d6b1451e41",
+  "/home/claude/w602_val/horizons_validation_w602/807_Larissa_200random_2of8.txt": "8087a6c72ad33cc44cfb93da76e772605e71707d1381dcbf5a143655126efb2c",
+  "/home/claude/w602_val/horizons_validation_w602/807_Larissa_200random_3of8.txt": "1b19d64188a163951a258e078618c19fbc80bcb3551a25b7ffa858def118417e",
+  "/home/claude/w602_val/horizons_validation_w602/807_Larissa_200random_4of8.txt": "a486e31ef097c9e311328e1ef535d7327f8ebb761b7fbfb0a1935045f43b3bc8",
+  "/home/claude/w602_val/horizons_validation_w602/807_Larissa_200random_5of8.txt": "30e697174e77fe3c28f28afd351af9d9bc87aebf631dfbe77f9f4d9a3a9cf926",
+  "/home/claude/w602_val/horizons_validation_w602/807_Larissa_200random_6of8.txt": "8f9b01c6615011b147e0ae75191633f65d29b07e6d8d1c7df3987ee14958569e",
+  "/home/claude/w602_val/horizons_validation_w602/807_Larissa_200random_7of8.txt": "969346835b63dc798062ab97e4c66b9b247d025acb4c461270fed620b43d049a",
+  "/home/claude/w602_val/horizons_validation_w602/807_Larissa_200random_8of8.txt": "4f74dd23c8e85717c11c8d12e8c9ff4ef11a98f0c007c5351a37dd451d46c381",
+  "/home/claude/w602_val/horizons_validation_w602/808_Proteus_200random_1of8.txt": "eba00c1ec06eb106ffdee50da674c61e1ab8cadd0c2c9a303760ba93bbb0fa46",
+  "/home/claude/w602_val/horizons_validation_w602/808_Proteus_200random_2of8.txt": "ecfa790f94d487a91395085c41e91ca67c956075ee3e7693f642a85cf8e00df8",
+  "/home/claude/w602_val/horizons_validation_w602/808_Proteus_200random_3of8.txt": "794459829e79b380ad212eeedb94d189a4cdc25db097bba70268c4eeae8ec0a4",
+  "/home/claude/w602_val/horizons_validation_w602/808_Proteus_200random_4of8.txt": "b2513cd9393bc953c7fe8f9350558fbfc2acaf06c80238c2e30f8b64b2b13d66",
+  "/home/claude/w602_val/horizons_validation_w602/808_Proteus_200random_5of8.txt": "4d83c47326b4d0978f87a5129a94eed8e4319b03aa78c4d3f11a2a501b0efb41",
+  "/home/claude/w602_val/horizons_validation_w602/808_Proteus_200random_6of8.txt": "e4d0c38d6784c657657c3eabd315b582a4b2ad8675d97746d3fb247d5969eb8f",
+  "/home/claude/w602_val/horizons_validation_w602/808_Proteus_200random_7of8.txt": "017815a393dc8a58a762e0600521acaa626c0a9f0604ddbfdfca7e9b2ac6eaa5",
+  "/home/claude/w602_val/horizons_validation_w602/808_Proteus_200random_8of8.txt": "d0216cc8a79f994aa2918591de66d08587bc3aaec918cc66125fe7a2db03990a",
+  "/home/claude/w602_val/horizons_validation_w602/901_Charon_200random_1of8.txt": "3646fda0537fface1e52834bbb5f2cbe35a91095fb9a30292337669b43b8e640",
+  "/home/claude/w602_val/horizons_validation_w602/901_Charon_200random_2of8.txt": "055336e4f141777b53ecc1d1b1189e20fddb8d304c4dcc5e34784c1c6f873fc4",
+  "/home/claude/w602_val/horizons_validation_w602/901_Charon_200random_3of8.txt": "fe825a1194bddce26dc3eb577000345ecc16a027ec6b8b17a9c298334dc0f610",
+  "/home/claude/w602_val/horizons_validation_w602/901_Charon_200random_4of8.txt": "f523c5b6b1713f3d69f4647cc77b87050e1f72cdc6ae5e3103137e827749f979",
+  "/home/claude/w602_val/horizons_validation_w602/901_Charon_200random_5of8.txt": "55c7a28b95ce29cc19b59d7e29d2992b12d9ec31ab510337b7f7cf1aeb0a8638",
+  "/home/claude/w602_val/horizons_validation_w602/901_Charon_200random_6of8.txt": "be678e202217af07daee65438ff80ecfd5c53fa4b73336ec8a43825581cf4b0a",
+  "/home/claude/w602_val/horizons_validation_w602/901_Charon_200random_7of8.txt": "cd08c9d414afc6840826e45c69eeb8363e7b52e55352bfafd3039bb8bf579f28",
+  "/home/claude/w602_val/horizons_validation_w602/901_Charon_200random_8of8.txt": "7d923fb71cc3381f075a35a4f2fd6c64963a8318ee9623476c8fb9f7aca6fdf9",
+  "/home/claude/w602_val/horizons_validation_w602/903_Hydra_200random_1of8.txt": "7415133249046a56b034f4d8570f25c1449b2d098b8b3e69e57c22ad4ed21825",
+  "/home/claude/w602_val/horizons_validation_w602/903_Hydra_200random_2of8.txt": "f127e9d8ba5e5e39a5150b9ede451242c2b792e6bb6baa50210e9a7b5b4a3ca2",
+  "/home/claude/w602_val/horizons_validation_w602/903_Hydra_200random_3of8.txt": "a3df6eda12b71cc10c9a3b4ade9618d244942ba943718fbb1e4ece02aa227ce8",
+  "/home/claude/w602_val/horizons_validation_w602/903_Hydra_200random_4of8.txt": "2c44bb1d6097a2cd76ae1610c1559e614c85e7f651f71a9963e0ba67469e2f4c",
+  "/home/claude/w602_val/horizons_validation_w602/903_Hydra_200random_5of8.txt": "681346293576349d4be730e3c946ec3548da195a09b7ad1bdb62ac83ff30eedb",
+  "/home/claude/w602_val/horizons_validation_w602/903_Hydra_200random_6of8.txt": "0c021f3bea2aaf797981a6bd8116ec852a1cc819568baea2408a3d8ec54904c0",
+  "/home/claude/w602_val/horizons_validation_w602/903_Hydra_200random_7of8.txt": "97100e516ff5b4d0eefc443bb415cca8cc4399a4399b9b4be664b79cad1344ef",
+  "/home/claude/w602_val/horizons_validation_w602/903_Hydra_200random_8of8.txt": "d551d9e9f96751f0a559395c23149c909921a284d6cc564c49520136e5f64b30",
+  "/home/claude/moonfit_out2/401_Phobos.npz": "54ab3c071238b241cb994fc9ec7edfb7de7898f13fee5d7dcaad2939b54d5619",
+  "/home/claude/moonfit_out2/505_Amalthea.npz": "9d83943c3f7082926d973b43b1bdf5ff42d0bba77edf7d6046dc5c79fe615fec",
+  "/home/claude/moonfit_out2/506_Himalia.npz": "e2c666317504b3bd095aeee93745e096bf6541d35416cddc1b425db30013e6fc",
+  "/home/claude/moonfit_out2/601_Mimas.npz": "62ff348d0b7562be0cc6af8f85be7fdcf705a6c5da2b2f34a10cd040b2ce88d7",
+  "/home/claude/moonfit_out2/602_Enceladus.npz": "543d8e83beade364e164958b45e5c51f918ce9b4c6cf532f4fa93840766bd2f1",
+  "/home/claude/moonfit_out2/603_Tethys.npz": "589406137066d93e9bc4f76c9026e5c2bf90fa038390e94719b575f940451e77",
+  "/home/claude/moonfit_out2/604_Dione.npz": "fc80abd467aebdc3c9b22634dc67ff39740fd407997499a7df4f5eeccd020f78",
+  "/home/claude/moonfit_out2/605_Rhea.npz": "98103d982a3b3cb1c2bcf6980e15b15a913eee627fd3065e9bb776da35f9f1ed",
+  "/home/claude/moonfit_out2/606_Titan.npz": "e26fbe2547c07dee8be941abf7f60f8d16a3156f8bbddca658cb9254c7b07eb1",
+  "/home/claude/moonfit_out2/607_Hyperion.npz": "2e217c76d65380ecee7d112267afee3181fe06817752f41f1689ca9789598d8c",
+  "/home/claude/moonfit_out2/608_Iapetus.npz": "8e0a724e82b439ea6d301d48e84d4bfbde41f521f5993a36cc3e75cec5d2f649",
+  "/home/claude/moonfit_out2/609_Phoebe.npz": "e69e34c5c91361cece07d8b13a15010bcd239e67bab698c9e22fd0b714be6ca4",
+  "/home/claude/moonfit_out2/610_Janus.npz": "ff34c2d54ecd8e04a1148470bd2edc81cf0e9961efb1dc03e90c61c31d8be9c2",
+  "/home/claude/moonfit_out2/611_Epimetheus.npz": "5da7bb071542a243530e29a491d6e986a562badba22c5fc77fb31acfd88ae153",
+  "/home/claude/moonfit_out2/701_Ariel.npz": "400430a427d4131489d25d00ad15c8ab3db334974869de70c1399193d6efe832",
+  "/home/claude/moonfit_out2/702_Umbriel.npz": "5b687bf7bd434ab98b5ab303194c663de353a7e7b44b7a3de39d2d4682dc5559",
+  "/home/claude/moonfit_out2/703_Titania.npz": "9f5dd8e7f986c0df380718c023a29a879c7958cbce268653074f1221481daf2b",
+  "/home/claude/moonfit_out2/704_Oberon.npz": "9240f8ec4d668205636fe0b09f29a9c09ef9ef3b9f4db2e8a62c85ef16139d1f",
+  "/home/claude/moonfit_out2/705_Miranda.npz": "15c865ebab44bbb20062254896f58925fee9a5f32d03c34712bd4ce22a83aabf",
+  "/home/claude/moonfit_out2/712_Portia.npz": "7ddfb4878aa2c8d5244c58742dbf2476469972f2ea30af1fa5532f7836518038",
+  "/home/claude/moonfit_out2/715_Puck.npz": "3536da2ec577635ab93ef9ca00afa8a9c1bd7c18a91ce0a10c61b2410f465cfe",
+  "/home/claude/moonfit_out2/801_Triton.npz": "ec53a456d9b39773ed04b7d770f98a23d695986201fae1f1b4078fa8104c5568",
+  "/home/claude/moonfit_out2/802_Nereid.npz": "64600fc57ff3036889a1385b1fe2ef124d7cc2d2b3cc95e7b172d5c3898a639d",
+  "/home/claude/moonfit_out2/805_Despina.npz": "ca895bff01b75a4a8e7b8f79405cff9e032eed8349db551f0a838f7751b6322d",
+  "/home/claude/moonfit_out2/806_Galatea.npz": "0355ed5c245dc543461225f3363e4464bb106e90cdfc8a65bf85a15cb281500b",
+  "/home/claude/moonfit_out2/807_Larissa.npz": "672318f2fa9ee5e98fefd02dc54049f29398ea4d869a95ab6b327159b59209b1",
+  "/home/claude/moonfit_out2/808_Proteus.npz": "00261ba763c0fa2b748bedb8c9072888aa688b3d452f7d682d206e7f59d0cef0",
+  "/home/claude/moonfit_out2/901_Charon.npz": "4e0dd67f3a17b8fe43d4cebf62fad8ed493556a90d8792d6c79bf7e087056b3c",
+  "/home/claude/moonfit_out2/903_Hydra.npz": "9e0f1f75a0921fb3e0b56fbd5e7c0ced7f4ee30a7df9147ddf244c43cf155d73",
+  "/home/claude/moonfit_out2/65067_S2004_S_31.npz": "84f7a3742800051f20c48251290e044748325e9504eef77fa6f54f5bcf6b1097",
+  "/home/claude/web-within/source/solar-system/src/01_core.js": "9af7bff073bcec0e653cc4cc7425a0e7ef479b5d1a491edba7a51f747a60a097",
+  "/home/claude/solar/data/rot.json": "8f68b965a8bf6f80f2a336fe965f9e3bdb1d2cc7df2dee0a9c928ddde21c0330"
+ },
+ "tolerance": "per moon: largest error over its validation epochs below 5.7e-4 a (prereg/W6-02_moons.json)",
+ "results": {
+  "T0_fits": {
+   "401": {
+    "name": "401_Phobos",
+    "met_method_rule": true,
+    "segment_orbits": 1,
+    "degree": 14,
+    "heldout_fraction_of_tolerance": 0.09206605926614189,
+    "float32_MB": 10.45134,
+    "data_jd": [
+     2451544.5,
+     2470172.997222222
+    ],
+    "skipped_files": {}
+   },
+   "505": {
+    "name": "505_Amalthea",
+    "met_method_rule": true,
+    "segment_orbits": 1,
+    "degree": 12,
+    "heldout_fraction_of_tolerance": 0.05357331082714719,
+    "float32_MB": 5.81178,
+    "data_jd": [
+     2451544.5,
+     2470171.491666667
+    ],
+    "skipped_files": {}
+   },
+   "506": {
+    "name": "506_Himalia",
+    "met_method_rule": true,
+    "segment_orbits": 1,
+    "degree": 20,
+    "heldout_fraction_of_tolerance": 0.09488236984520435,
+    "float32_MB": 0.0189,
+    "data_jd": [
+     2451544.5,
+     2470170.0875
+    ],
+    "skipped_files": {}
+   },
+   "601": {
+    "name": "601_Mimas",
+    "met_method_rule": true,
+    "segment_orbits": 1,
+    "degree": 12,
+    "heldout_fraction_of_tolerance": 0.055202473173412425,
+    "float32_MB": 3.058848,
+    "data_jd": [
+     2451544.5,
+     2470171.48125
+    ],
+    "skipped_files": {}
+   },
+   "602": {
+    "name": "602_Enceladus",
+    "met_method_rule": true,
+    "segment_orbits": 2,
+    "degree": 20,
+    "heldout_fraction_of_tolerance": 0.08962262043103694,
+    "float32_MB": 1.71738,
+    "data_jd": [
+     2451544.5,
+     2470171.4625
+    ],
+    "skipped_files": {}
+   },
+   "603": {
+    "name": "603_Tethys",
+    "met_method_rule": true,
+    "segment_orbits": 4,
+    "degree": 30,
+    "heldout_fraction_of_tolerance": 0.05771230145095912,
+    "float32_MB": 0.919956,
+    "data_jd": [
+     2451544.5,
+     2470171.457638889
+    ],
+    "skipped_files": {}
+   },
+   "604": {
+    "name": "604_Dione",
+    "met_method_rule": true,
+    "segment_orbits": 1,
+    "degree": 12,
+    "heldout_fraction_of_tolerance": 0.04817885026231168,
+    "float32_MB": 1.06314,
+    "data_jd": [
+     2451544.5,
+     2470171.494444444
+    ],
+    "skipped_files": {}
+   },
+   "605": {
+    "name": "605_Rhea",
+    "met_method_rule": true,
+    "segment_orbits": 2,
+    "degree": 18,
+    "heldout_fraction_of_tolerance": 0.024491202704981674,
+    "float32_MB": 0.470364,
+    "data_jd": [
+     2451544.5,
+     2470171.429166667
+    ],
+    "skipped_files": {}
+   },
+   "606": {
+    "name": "606_Titan",
+    "met_method_rule": true,
+    "segment_orbits": 1,
+    "degree": 14,
+    "heldout_fraction_of_tolerance": 0.029919737898875007,
+    "float32_MB": 0.21024,
+    "data_jd": [
+     2451544.5,
+     2470171.441666667
+    ],
+    "skipped_files": {}
+   },
+   "607": {
+    "name": "607_Hyperion",
+    "met_method_rule": true,
+    "segment_orbits": 0.5,
+    "degree": 12,
+    "heldout_fraction_of_tolerance": 0.0764777206399629,
+    "float32_MB": 0.273312,
+    "data_jd": [
+     2451544.5,
+     2470171.441666667
+    ],
+    "skipped_files": {}
+   },
+   "608": {
+    "name": "608_Iapetus",
+    "met_method_rule": true,
+    "segment_orbits": 1,
+    "degree": 20,
+    "heldout_fraction_of_tolerance": 0.04929153270581911,
+    "float32_MB": 0.059472,
+    "data_jd": [
+     2451544.5,
+     2470173.736111111
+    ],
+    "skipped_files": {}
+   },
+   "609": {
+    "name": "609_Phoebe",
+    "met_method_rule": true,
+    "segment_orbits": 1,
+    "degree": 16,
+    "heldout_fraction_of_tolerance": 0.08530138938312933,
+    "float32_MB": 0.006936,
+    "data_jd": [
+     2451544.5,
+     2470167.5875
+    ],
+    "skipped_files": {}
+   },
+   "610": {
+    "name": "610_Janus",
+    "met_method_rule": true,
+    "segment_orbits": 2,
+    "degree": 22,
+    "heldout_fraction_of_tolerance": 0.07881918632538695,
+    "float32_MB": 3.602076,
+    "data_jd": [
+     2451544.5,
+     2469815.379166667
+    ],
+    "skipped_files": {}
+   },
+   "611": {
+    "name": "611_Epimetheus",
+    "met_method_rule": true,
+    "segment_orbits": 1,
+    "degree": 12,
+    "heldout_fraction_of_tolerance": 0.026040063085660002,
+    "float32_MB": 4.071912,
+    "data_jd": [
+     2451544.5,
+     2469815.379166667
+    ],
+    "skipped_files": {}
+   },
+   "65067": {
+    "name": "65067_S2004_S_31",
+    "met_method_rule": true,
+    "segment_orbits": 0.25,
+    "degree": 8,
+    "heldout_fraction_of_tolerance": 0.08052624938816552,
+    "float32_MB": 0.009396,
+    "data_jd": [
+     2451544.5,
+     2470164.063194444
+    ],
+    "skipped_files": {}
+   },
+   "701": {
+    "name": "701_Ariel",
+    "met_method_rule": true,
+    "segment_orbits": 2,
+    "degree": 16,
+    "heldout_fraction_of_tolerance": 0.08034299404721791,
+    "float32_MB": 0.755004,
+    "data_jd": [
+     2451544.5,
+     2470171.43125
+    ],
+    "skipped_files": {}
+   },
+   "702": {
+    "name": "702_Umbriel",
+    "met_method_rule": true,
+    "segment_orbits": 2,
+    "degree": 20,
+    "heldout_fraction_of_tolerance": 0.09004474697128476,
+    "float32_MB": 0.56574,
+    "data_jd": [
+     2451544.5,
+     2470171.354166667
+    ],
+    "skipped_files": {}
+   },
+   "703": {
+    "name": "703_Titania",
+    "met_method_rule": true,
+    "segment_orbits": 2,
+    "degree": 18,
+    "heldout_fraction_of_tolerance": 0.08689374269443638,
+    "float32_MB": 0.244188,
+    "data_jd": [
+     2451544.5,
+     2470171.2
+    ],
+    "skipped_files": {}
+   },
+   "704": {
+    "name": "704_Oberon",
+    "met_method_rule": true,
+    "segment_orbits": 2,
+    "degree": 18,
+    "heldout_fraction_of_tolerance": 0.09865839941179218,
+    "float32_MB": 0.157776,
+    "data_jd": [
+     2451544.5,
+     2470171.144444444
+    ],
+    "skipped_files": {}
+   },
+   "705": {
+    "name": "705_Miranda",
+    "met_method_rule": true,
+    "segment_orbits": 2,
+    "degree": 16,
+    "heldout_fraction_of_tolerance": 0.0762684811368924,
+    "float32_MB": 1.3413,
+    "data_jd": [
+     2451544.5,
+     2470171.442361111
+    ],
+    "skipped_files": {}
+   },
+   "712": {
+    "name": "712_Portia",
+    "met_method_rule": true,
+    "segment_orbits": 2,
+    "degree": 20,
+    "heldout_fraction_of_tolerance": 0.05900587885624618,
+    "float32_MB": 4.542804,
+    "data_jd": [
+     2451544.5,
+     2470171.496527778
+    ],
+    "skipped_files": {}
+   },
+   "715": {
+    "name": "715_Puck",
+    "met_method_rule": true,
+    "segment_orbits": 1,
+    "degree": 12,
+    "heldout_fraction_of_tolerance": 0.022212000010138747,
+    "float32_MB": 3.790332,
+    "data_jd": [
+     2451544.5,
+     2470171.498611111
+    ],
+    "skipped_files": {}
+   },
+   "801": {
+    "name": "801_Triton",
+    "met_method_rule": true,
+    "segment_orbits": 4,
+    "degree": 30,
+    "heldout_fraction_of_tolerance": 0.07604324247042818,
+    "float32_MB": 0.294624,
+    "data_jd": [
+     2451544.5,
+     2470171.378472222
+    ],
+    "skipped_files": {}
+   },
+   "802": {
+    "name": "802_Nereid",
+    "met_method_rule": true,
+    "segment_orbits": 0.25,
+    "degree": 34,
+    "heldout_fraction_of_tolerance": 0.09815300377135561,
+    "float32_MB": 0.08736,
+    "data_jd": [
+     2451544.5,
+     2470171.449305556
+    ],
+    "skipped_files": {}
+   },
+   "805": {
+    "name": "805_Despina",
+    "met_method_rule": true,
+    "segment_orbits": 4,
+    "degree": 32,
+    "heldout_fraction_of_tolerance": 0.0702291100637718,
+    "float32_MB": 5.532516,
+    "data_jd": [
+     2451544.5,
+     2470171.494444444
+    ],
+    "skipped_files": {}
+   },
+   "806": {
+    "name": "806_Galatea",
+    "met_method_rule": true,
+    "segment_orbits": 2,
+    "degree": 16,
+    "heldout_fraction_of_tolerance": 0.014467257557474194,
+    "float32_MB": 4.384572,
+    "data_jd": [
+     2451544.5,
+     2470171.498611111
+    ],
+    "skipped_files": {}
+   },
+   "807": {
+    "name": "807_Larissa",
+    "met_method_rule": true,
+    "segment_orbits": 2,
+    "degree": 18,
+    "heldout_fraction_of_tolerance": 0.045218669884901815,
+    "float32_MB": 3.860952,
+    "data_jd": [
+     2451544.5,
+     2470171.48125
+    ],
+    "skipped_files": {}
+   },
+   "808": {
+    "name": "808_Proteus",
+    "met_method_rule": true,
+    "segment_orbits": 2,
+    "degree": 16,
+    "heldout_fraction_of_tolerance": 0.026398094166426935,
+    "float32_MB": 1.701564,
+    "data_jd": [
+     2451544.5,
+     2470171.472916667
+    ],
+    "skipped_files": {}
+   },
+   "901": {
+    "name": "901_Charon",
+    "met_method_rule": true,
+    "segment_orbits": 4,
+    "degree": 30,
+    "heldout_fraction_of_tolerance": 0.0940144578380563,
+    "float32_MB": 0.27156,
+    "data_jd": [
+     2451544.5,
+     2470171.332638889
+    ],
+    "skipped_files": {}
+   },
+   "903": {
+    "name": "903_Hydra",
+    "met_method_rule": true,
+    "segment_orbits": 0.5,
+    "degree": 18,
+    "heldout_fraction_of_tolerance": 0.08277746381260927,
+    "float32_MB": 0.223668,
+    "data_jd": [
+     2451544.5,
+     2470174.0
+    ],
+    "skipped_files": {}
+   }
+  },
+  "per_moon": {
+   "301": {
+    "name": "Moon",
+    "tolerance_km": 219.108,
+    "fit": "none (Astronomy Engine in the engine; compared in the baseline below)",
+    "astronomy_engine": {
+     "T2_random_200": {
+      "n": 150,
+      "max_km": 14.319100273191163,
+      "median_km": 10.958322719187024,
+      "max_over_tol": 0.06535179123168101,
+      "pass": true
+     }
+    },
+    "T2_epochs_present_of_requested": [
+     150,
+     200
+    ]
+   },
+   "401": {
+    "name": "Phobos",
+    "tolerance_km": 5.34375,
+    "T1_existing_264": {
+     "n": 22,
+     "n_inside_fit_span": 22,
+     "n_on_fit_nodes": 4,
+     "max_km": 0.0060696427600850965,
+     "median_km": 0.0018032245009286998,
+     "p95_km": 0.004785706428183715,
+     "max_over_tol": 0.001135839580834638,
+     "max_over_tol_off_nodes": 0.001135839580834638,
+     "worst_jd": 2461366.5,
+     "pass": true
+    },
+    "T2_random_200": {
+     "n": 200,
+     "n_inside_fit_span": 200,
+     "n_on_fit_nodes": 0,
+     "max_km": 0.02165788629652479,
+     "median_km": 0.00221804540804995,
+     "p95_km": 0.00688769116488618,
+     "max_over_tol": 0.004052937786484171,
+     "max_over_tol_off_nodes": 0.004052937786484171,
+     "worst_jd": 2468632.729886,
+     "pass": true
+    },
+    "T2_epochs_present_of_requested": [
+     200,
+     200
+    ]
+   },
+   "501": {
+    "name": "Io",
+    "tolerance_km": 240.426,
+    "fit": "none (Astronomy Engine in the engine; compared in the baseline below)",
+    "astronomy_engine": {
+     "T2_random_200": {
+      "n": 200,
+      "max_km": 284.87749506763936,
+      "median_km": 125.07012563236827,
+      "max_over_tol": 1.1848863894405737,
+      "pass": false
+     }
+    },
+    "T2_epochs_present_of_requested": [
+     200,
+     200
+    ]
+   },
+   "502": {
+    "name": "Europa",
+    "tolerance_km": 382.527,
+    "fit": "none (Astronomy Engine in the engine; compared in the baseline below)",
+    "astronomy_engine": {
+     "T2_random_200": {
+      "n": 200,
+      "max_km": 224.45734430834577,
+      "median_km": 93.64698248930503,
+      "max_over_tol": 0.5867751670034946,
+      "pass": true
+     }
+    },
+    "T2_epochs_present_of_requested": [
+     200,
+     200
+    ]
+   },
+   "503": {
+    "name": "Ganymede",
+    "tolerance_km": 610.1279999999999,
+    "fit": "none (Astronomy Engine in the engine; compared in the baseline below)",
+    "astronomy_engine": {
+     "T2_random_200": {
+      "n": 200,
+      "max_km": 297.9779684669596,
+      "median_km": 180.99689131672562,
+      "max_over_tol": 0.4883859919016332,
+      "pass": true
+     }
+    },
+    "T2_epochs_present_of_requested": [
+     200,
+     200
+    ]
+   },
+   "504": {
+    "name": "Callisto",
+    "tolerance_km": 1073.139,
+    "fit": "none (Astronomy Engine in the engine; compared in the baseline below)",
+    "astronomy_engine": {
+     "T2_random_200": {
+      "n": 200,
+      "max_km": 685.1371083875046,
+      "median_km": 375.0323129748066,
+      "max_over_tol": 0.6384420922056738,
+      "pass": true
+     }
+    },
+    "T2_epochs_present_of_requested": [
+     200,
+     200
+    ]
+   },
+   "505": {
+    "name": "Amalthea",
+    "tolerance_km": 103.398,
+    "T2_random_200": {
+     "n": 200,
+     "n_inside_fit_span": 200,
+     "n_on_fit_nodes": 0,
+     "max_km": 0.504975455867199,
+     "median_km": 0.06936958570052783,
+     "p95_km": 0.284238724034878,
+     "max_over_tol": 0.004883802934942639,
+     "max_over_tol_off_nodes": 0.004883802934942639,
+     "worst_jd": 2469654.38167,
+     "pass": true
+    },
+    "T2_epochs_present_of_requested": [
+     200,
+     200
+    ]
+   },
+   "506": {
+    "name": "Himalia",
+    "tolerance_km": 6520.23,
+    "T1_existing_264": {
+     "n": 22,
+     "n_inside_fit_span": 22,
+     "n_on_fit_nodes": 1,
+     "max_km": 224.53455201292982,
+     "median_km": 127.16615959641324,
+     "p95_km": 220.77184286078332,
+     "max_over_tol": 0.034436599937874866,
+     "max_over_tol_off_nodes": 0.034436599937874866,
+     "worst_jd": 2455196.5,
+     "pass": true
+    },
+    "T2_random_200": {
+     "n": 200,
+     "n_inside_fit_span": 200,
+     "n_on_fit_nodes": 0,
+     "max_km": 233.51361639505464,
+     "median_km": 118.25501506537032,
+     "p95_km": 207.4052458362012,
+     "max_over_tol": 0.03581370847271564,
+     "max_over_tol_off_nodes": 0.03581370847271564,
+     "worst_jd": 2453405.695169,
+     "pass": true
+    },
+    "T2_epochs_present_of_requested": [
+     200,
+     200
+    ]
+   },
+   "601": {
+    "name": "Mimas",
+    "tolerance_km": 106.02,
+    "T1_existing_264": {
+     "n": 22,
+     "n_inside_fit_span": 22,
+     "n_on_fit_nodes": 4,
+     "max_km": 2.4049860980210327,
+     "median_km": 0.40264112364432114,
+     "p95_km": 1.5659152171913582,
+     "max_over_tol": 0.02268426804396371,
+     "max_over_tol_off_nodes": 0.02268426804396371,
+     "worst_jd": 2466152.5,
+     "pass": true
+    },
+    "T2_random_200": {
+     "n": 200,
+     "n_inside_fit_span": 200,
+     "n_on_fit_nodes": 1,
+     "max_km": 3.9533791505287037,
+     "median_km": 0.5484659236739852,
+     "p95_km": 1.859307057165607,
+     "max_over_tol": 0.037288994062711786,
+     "max_over_tol_off_nodes": 0.037288994062711786,
+     "worst_jd": 2452559.121458,
+     "pass": true
+    },
+    "T2_epochs_present_of_requested": [
+     200,
+     200
+    ]
+   },
+   "602": {
+    "name": "Enceladus",
+    "tolerance_km": 135.888,
+    "T1_existing_264": {
+     "n": 22,
+     "n_inside_fit_span": 22,
+     "n_on_fit_nodes": 2,
+     "max_km": 0.4424255293200525,
+     "median_km": 0.17404226362130934,
+     "p95_km": 0.3423091304809435,
+     "max_over_tol": 0.0032558101474747772,
+     "max_over_tol_off_nodes": 0.0032558101474747772,
+     "worst_jd": 2461351.5,
+     "pass": true
+    },
+    "T2_random_200": {
+     "n": 200,
+     "n_inside_fit_span": 200,
+     "n_on_fit_nodes": 1,
+     "max_km": 2.3404561023908825,
+     "median_km": 0.17422563222969167,
+     "p95_km": 0.5637209343479775,
+     "max_over_tol": 0.01722342003996587,
+     "max_over_tol_off_nodes": 0.01722342003996587,
+     "worst_jd": 2460878.819471,
+     "pass": true
+    },
+    "T2_epochs_present_of_requested": [
+     200,
+     200
+    ]
+   },
+   "603": {
+    "name": "Tethys",
+    "tolerance_km": 168.15,
+    "T2_random_200": {
+     "n": 200,
+     "n_inside_fit_span": 200,
+     "n_on_fit_nodes": 0,
+     "max_km": 4.873832061726303,
+     "median_km": 0.257630062038113,
+     "p95_km": 0.5868432278259393,
+     "max_over_tol": 0.02898502564214275,
+     "max_over_tol_off_nodes": 0.02898502564214275,
+     "worst_jd": 2460396.166524,
+     "pass": true
+    },
+    "T2_epochs_present_of_requested": [
+     200,
+     200
+    ]
+   },
+   "604": {
+    "name": "Dione",
+    "tolerance_km": 215.289,
+    "T2_random_200": {
+     "n": 200,
+     "n_inside_fit_span": 200,
+     "n_on_fit_nodes": 0,
+     "max_km": 0.7068763527132989,
+     "median_km": 0.10279477425110875,
+     "p95_km": 0.5786288732431784,
+     "max_over_tol": 0.0032833835110632633,
+     "max_over_tol_off_nodes": 0.0032833835110632633,
+     "worst_jd": 2462988.82682,
+     "pass": true
+    },
+    "T2_epochs_present_of_requested": [
+     200,
+     200
+    ]
+   },
+   "605": {
+    "name": "Rhea",
+    "tolerance_km": 300.50399999999996,
+    "T2_random_200": {
+     "n": 200,
+     "n_inside_fit_span": 200,
+     "n_on_fit_nodes": 0,
+     "max_km": 3.18786305928961,
+     "median_km": 0.49769006503099333,
+     "p95_km": 1.498072411478103,
+     "max_over_tol": 0.010608388105614602,
+     "max_over_tol_off_nodes": 0.010608388105614602,
+     "worst_jd": 2455744.870374,
+     "pass": true
+    },
+    "T2_epochs_present_of_requested": [
+     200,
+     200
+    ]
+   },
+   "606": {
+    "name": "Titan",
+    "tolerance_km": 696.483,
+    "T1_existing_264": {
+     "n": 22,
+     "n_inside_fit_span": 22,
+     "n_on_fit_nodes": 1,
+     "max_km": 13.594784370757267,
+     "median_km": 1.5175125244980894,
+     "p95_km": 4.884134412170406,
+     "max_over_tol": 0.019519190519735972,
+     "max_over_tol_off_nodes": 0.019519190519735972,
+     "worst_jd": 2461401.5,
+     "pass": true
+    },
+    "T2_random_200": {
+     "n": 200,
+     "n_inside_fit_span": 200,
+     "n_on_fit_nodes": 0,
+     "max_km": 20.820369387981724,
+     "median_km": 1.554230185735463,
+     "p95_km": 10.128372960017693,
+     "max_over_tol": 0.029893578720488118,
+     "max_over_tol_off_nodes": 0.029893578720488118,
+     "worst_jd": 2451943.058069,
+     "pass": true
+    },
+    "T2_epochs_present_of_requested": [
+     200,
+     200
+    ]
+   },
+   "607": {
+    "name": "Hyperion",
+    "tolerance_km": 844.4549999999999,
+    "T2_random_200": {
+     "n": 200,
+     "n_inside_fit_span": 200,
+     "n_on_fit_nodes": 0,
+     "max_km": 5.3327285995868445,
+     "median_km": 0.3240737957838346,
+     "p95_km": 1.4278350285105827,
+     "max_over_tol": 0.006314994404185949,
+     "max_over_tol_off_nodes": 0.006314994404185949,
+     "worst_jd": 2452097.170696,
+     "pass": true
+    },
+    "T2_epochs_present_of_requested": [
+     200,
+     200
+    ]
+   },
+   "608": {
+    "name": "Iapetus",
+    "tolerance_km": 2030.1689999999999,
+    "T1_existing_264": {
+     "n": 22,
+     "n_inside_fit_span": 22,
+     "n_on_fit_nodes": 1,
+     "max_km": 8.753514142318421,
+     "median_km": 4.096961696833452,
+     "p95_km": 8.478072820845572,
+     "max_over_tol": 0.004311716976428279,
+     "max_over_tol_off_nodes": 0.004311716976428279,
+     "worst_jd": 2461386.5,
+     "pass": true
+    },
+    "T2_random_200": {
+     "n": 200,
+     "n_inside_fit_span": 200,
+     "n_on_fit_nodes": 0,
+     "max_km": 11.283708708808359,
+     "median_km": 4.8026493372410135,
+     "p95_km": 8.056762531578507,
+     "max_over_tol": 0.005558014484906606,
+     "max_over_tol_off_nodes": 0.005558014484906606,
+     "worst_jd": 2460938.843982,
+     "pass": true
+    },
+    "T2_epochs_present_of_requested": [
+     200,
+     200
+    ]
+   },
+   "609": {
+    "name": "Phoebe",
+    "tolerance_km": 7369.758,
+    "T2_random_200": {
+     "n": 200,
+     "n_inside_fit_span": 200,
+     "n_on_fit_nodes": 0,
+     "max_km": 479.3191041428373,
+     "median_km": 300.50163386585075,
+     "p95_km": 434.94745170015204,
+     "max_over_tol": 0.06503864904964822,
+     "max_over_tol_off_nodes": 0.06503864904964822,
+     "worst_jd": 2460279.720191,
+     "pass": true
+    },
+    "T2_epochs_present_of_requested": [
+     200,
+     200
+    ]
+   },
+   "610": {
+    "name": "Janus",
+    "tolerance_km": 86.35499999999999,
+    "T2_random_200": {
+     "n": 198,
+     "n_inside_fit_span": 198,
+     "n_on_fit_nodes": 1,
+     "max_km": 1.039638946879152,
+     "median_km": 0.05450657494953089,
+     "p95_km": 0.10913255171622255,
+     "max_over_tol": 0.012039128560930486,
+     "max_over_tol_off_nodes": 0.012039128560930486,
+     "worst_jd": 2467489.065631,
+     "pass": true
+    },
+    "T2_epochs_present_of_requested": [
+     198,
+     198
+    ]
+   },
+   "611": {
+    "name": "Epimetheus",
+    "tolerance_km": 86.298,
+    "T2_random_200": {
+     "n": 198,
+     "n_inside_fit_span": 198,
+     "n_on_fit_nodes": 0,
+     "max_km": 1.7042759585324754,
+     "median_km": 0.17281247070749883,
+     "p95_km": 0.6007613931977026,
+     "max_over_tol": 0.019748730660414788,
+     "max_over_tol_off_nodes": 0.019748730660414788,
+     "worst_jd": 2462485.465083,
+     "pass": true
+    },
+    "T2_epochs_present_of_requested": [
+     198,
+     198
+    ]
+   },
+   "701": {
+    "name": "Ariel",
+    "tolerance_km": 108.82952999999999,
+    "T2_random_200": {
+     "n": 200,
+     "n_inside_fit_span": 200,
+     "n_on_fit_nodes": 0,
+     "max_km": 4.820993387097437,
+     "median_km": 1.091357322376901,
+     "p95_km": 2.890754961749275,
+     "max_over_tol": 0.04429857766635065,
+     "max_over_tol_off_nodes": 0.04429857766635065,
+     "worst_jd": 2456139.902681,
+     "pass": true
+    },
+    "T2_epochs_present_of_requested": [
+     200,
+     200
+    ]
+   },
+   "702": {
+    "name": "Umbriel",
+    "tolerance_km": 151.61202,
+    "T2_random_200": {
+     "n": 200,
+     "n_inside_fit_span": 200,
+     "n_on_fit_nodes": 0,
+     "max_km": 2.922954136637471,
+     "median_km": 0.18693027458153394,
+     "p95_km": 0.46138672995187785,
+     "max_over_tol": 0.01927917151052714,
+     "max_over_tol_off_nodes": 0.01927917151052714,
+     "worst_jd": 2459296.654168,
+     "pass": true
+    },
+    "T2_epochs_present_of_requested": [
+     200,
+     200
+    ]
+   },
+   "703": {
+    "name": "Titania",
+    "tolerance_km": 248.68985999999998,
+    "T2_random_200": {
+     "n": 200,
+     "n_inside_fit_span": 200,
+     "n_on_fit_nodes": 0,
+     "max_km": 6.755814815492094,
+     "median_km": 1.9716878412188474,
+     "p95_km": 4.025331300576035,
+     "max_over_tol": 0.02716562233575625,
+     "max_over_tol_off_nodes": 0.02716562233575625,
+     "worst_jd": 2459235.13415,
+     "pass": true
+    },
+    "T2_epochs_present_of_requested": [
+     200,
+     200
+    ]
+   },
+   "704": {
+    "name": "Oberon",
+    "tolerance_km": 332.60127,
+    "T2_random_200": {
+     "n": 200,
+     "n_inside_fit_span": 200,
+     "n_on_fit_nodes": 0,
+     "max_km": 12.100369271721364,
+     "median_km": 3.0136555318111724,
+     "p95_km": 6.087703490119654,
+     "max_over_tol": 0.036381007419849495,
+     "max_over_tol_off_nodes": 0.036381007419849495,
+     "worst_jd": 2457550.745035,
+     "pass": true
+    },
+    "T2_epochs_present_of_requested": [
+     200,
+     200
+    ]
+   },
+   "705": {
+    "name": "Miranda",
+    "tolerance_km": 74.01222,
+    "T1_existing_264": {
+     "n": 22,
+     "n_inside_fit_span": 22,
+     "n_on_fit_nodes": 3,
+     "max_km": 1.8539400226792975,
+     "median_km": 1.0360458215916375,
+     "p95_km": 1.690683979988834,
+     "max_over_tol": 0.025049107062040533,
+     "max_over_tol_off_nodes": 0.025049107062040533,
+     "worst_jd": 2461346.5,
+     "pass": true
+    },
+    "T2_random_200": {
+     "n": 200,
+     "n_inside_fit_span": 200,
+     "n_on_fit_nodes": 0,
+     "max_km": 5.703975058107565,
+     "median_km": 1.265942850671604,
+     "p95_km": 2.292828940307429,
+     "max_over_tol": 0.07706801739101414,
+     "max_over_tol_off_nodes": 0.07706801739101414,
+     "worst_jd": 2460662.139434,
+     "pass": true
+    },
+    "T2_epochs_present_of_requested": [
+     200,
+     200
+    ]
+   },
+   "712": {
+    "name": "Portia",
+    "tolerance_km": 37.677569999999996,
+    "T2_random_200": {
+     "n": 200,
+     "n_inside_fit_span": 200,
+     "n_on_fit_nodes": 1,
+     "max_km": 0.5975145826065914,
+     "median_km": 0.03676136990407047,
+     "p95_km": 0.11558571558466157,
+     "max_over_tol": 0.01585862842552191,
+     "max_over_tol_off_nodes": 0.01585862842552191,
+     "worst_jd": 2455391.565526,
+     "pass": true
+    },
+    "T2_epochs_present_of_requested": [
+     200,
+     200
+    ]
+   },
+   "715": {
+    "name": "Puck",
+    "tolerance_km": 49.022279999999995,
+    "T2_random_200": {
+     "n": 200,
+     "n_inside_fit_span": 200,
+     "n_on_fit_nodes": 1,
+     "max_km": 0.7988744087352211,
+     "median_km": 0.11599040055080306,
+     "p95_km": 0.25605903279057796,
+     "max_over_tol": 0.016296149602491383,
+     "max_over_tol_off_nodes": 0.016296149602491383,
+     "worst_jd": 2461742.6198,
+     "pass": true
+    },
+    "T2_epochs_present_of_requested": [
+     200,
+     200
+    ]
+   },
+   "801": {
+    "name": "Triton",
+    "tolerance_km": 202.236,
+    "T1_existing_264": {
+     "n": 22,
+     "n_inside_fit_span": 22,
+     "n_on_fit_nodes": 1,
+     "max_km": 3.175508726639905,
+     "median_km": 0.11004999179950709,
+     "p95_km": 0.35699902181882104,
+     "max_over_tol": 0.015701995325460873,
+     "max_over_tol_off_nodes": 0.015701995325460873,
+     "worst_jd": 2461381.5,
+     "pass": true
+    },
+    "T2_random_200": {
+     "n": 200,
+     "n_inside_fit_span": 200,
+     "n_on_fit_nodes": 0,
+     "max_km": 2.8063086152471537,
+     "median_km": 0.23504009338452936,
+     "p95_km": 0.41850941209898207,
+     "max_over_tol": 0.0138764048697915,
+     "max_over_tol_off_nodes": 0.0138764048697915,
+     "worst_jd": 2466629.313744,
+     "pass": true
+    },
+    "T2_epochs_present_of_requested": [
+     200,
+     200
+    ]
+   },
+   "802": {
+    "name": "Nereid",
+    "tolerance_km": 3142.923,
+    "T1_existing_264": {
+     "n": 22,
+     "n_inside_fit_span": 22,
+     "n_on_fit_nodes": 1,
+     "max_km": 149.9010743333339,
+     "median_km": 59.807895366971735,
+     "p95_km": 126.05155717373918,
+     "max_over_tol": 0.0476947969559973,
+     "max_over_tol_off_nodes": 0.0476947969559973,
+     "worst_jd": 2461401.5,
+     "pass": true
+    },
+    "T2_random_200": {
+     "n": 200,
+     "n_inside_fit_span": 200,
+     "n_on_fit_nodes": 0,
+     "max_km": 213.82130923524036,
+     "median_km": 62.29730888189238,
+     "p95_km": 123.5085166409784,
+     "max_over_tol": 0.06803262734570346,
+     "max_over_tol_off_nodes": 0.06803262734570346,
+     "worst_jd": 2452757.676205,
+     "pass": true
+    },
+    "T2_epochs_present_of_requested": [
+     200,
+     200
+    ]
+   },
+   "805": {
+    "name": "Despina",
+    "tolerance_km": 29.982,
+    "T2_random_200": {
+     "n": 200,
+     "n_inside_fit_span": 200,
+     "n_on_fit_nodes": 1,
+     "max_km": 0.18190061258797455,
+     "median_km": 0.013621883612841678,
+     "p95_km": 0.022590129420562842,
+     "max_over_tol": 0.006066993949302066,
+     "max_over_tol_off_nodes": 0.006066993949302066,
+     "worst_jd": 2456805.809317,
+     "pass": true
+    },
+    "T2_epochs_present_of_requested": [
+     200,
+     200
+    ]
+   },
+   "806": {
+    "name": "Galatea",
+    "tolerance_km": 35.339999999999996,
+    "T2_random_200": {
+     "n": 200,
+     "n_inside_fit_span": 200,
+     "n_on_fit_nodes": 2,
+     "max_km": 0.5301735247183301,
+     "median_km": 0.08874340469253701,
+     "p95_km": 0.20205690188646724,
+     "max_over_tol": 0.015002080495708267,
+     "max_over_tol_off_nodes": 0.015002080495708267,
+     "worst_jd": 2461947.006336,
+     "pass": true
+    },
+    "T2_epochs_present_of_requested": [
+     200,
+     200
+    ]
+   },
+   "807": {
+    "name": "Larissa",
+    "tolerance_km": 41.952,
+    "T2_random_200": {
+     "n": 200,
+     "n_inside_fit_span": 200,
+     "n_on_fit_nodes": 3,
+     "max_km": 0.5025068512284961,
+     "median_km": 0.06833650806446584,
+     "p95_km": 0.16213309191205624,
+     "max_over_tol": 0.01197813813950458,
+     "max_over_tol_off_nodes": 0.01197813813950458,
+     "worst_jd": 2456966.386932,
+     "pass": true
+    },
+    "T2_epochs_present_of_requested": [
+     200,
+     200
+    ]
+   },
+   "808": {
+    "name": "Proteus",
+    "tolerance_km": 67.089,
+    "T2_random_200": {
+     "n": 200,
+     "n_inside_fit_span": 200,
+     "n_on_fit_nodes": 1,
+     "max_km": 1.627618331696147,
+     "median_km": 0.38539692968722783,
+     "p95_km": 0.6483546342372177,
+     "max_over_tol": 0.02426058417469551,
+     "max_over_tol_off_nodes": 0.02426058417469551,
+     "worst_jd": 2454934.703388,
+     "pass": true
+    },
+    "T2_epochs_present_of_requested": [
+     200,
+     200
+    ]
+   },
+   "901": {
+    "name": "Charon",
+    "tolerance_km": 11.171999999999999,
+    "T1_existing_264": {
+     "n": 22,
+     "n_inside_fit_span": 22,
+     "n_on_fit_nodes": 1,
+     "max_km": 0.02719395593141932,
+     "median_km": 0.009404900192088818,
+     "p95_km": 0.018726538686437175,
+     "max_over_tol": 0.00243411707227169,
+     "max_over_tol_off_nodes": 0.00243411707227169,
+     "worst_jd": 2455196.5,
+     "pass": true
+    },
+    "T2_random_200": {
+     "n": 200,
+     "n_inside_fit_span": 200,
+     "n_on_fit_nodes": 0,
+     "max_km": 0.20860611763412423,
+     "median_km": 0.014161899487162342,
+     "p95_km": 0.03521382945651792,
+     "max_over_tol": 0.018672226784293255,
+     "max_over_tol_off_nodes": 0.018672226784293255,
+     "worst_jd": 2464515.523683,
+     "pass": true
+    },
+    "T2_epochs_present_of_requested": [
+     200,
+     200
+    ]
+   },
+   "903": {
+    "name": "Hydra",
+    "tolerance_km": 37.164,
+    "T1_existing_264": {
+     "n": 22,
+     "n_inside_fit_span": 22,
+     "n_on_fit_nodes": 2,
+     "max_km": 2.0385543300027096,
+     "median_km": 0.9453121373548967,
+     "p95_km": 1.562167411490811,
+     "max_over_tol": 0.05485293106239128,
+     "max_over_tol_off_nodes": 0.05485293106239128,
+     "worst_jd": 2461361.5,
+     "pass": true
+    },
+    "T2_random_200": {
+     "n": 200,
+     "n_inside_fit_span": 200,
+     "n_on_fit_nodes": 0,
+     "max_km": 2.3774628469778762,
+     "median_km": 1.0877469986234911,
+     "p95_km": 1.9969319356578021,
+     "max_over_tol": 0.06397220016623281,
+     "max_over_tol_off_nodes": 0.06397220016623281,
+     "worst_jd": 2462697.418782,
+     "pass": true
+    },
+    "T2_epochs_present_of_requested": [
+     200,
+     200
+    ]
+   },
+   "65067": {
+    "name": "S2004_S_31",
+    "tolerance_km": 9973.347,
+    "T1_existing_264": {
+     "n": 22,
+     "n_inside_fit_span": 22,
+     "n_on_fit_nodes": 1,
+     "max_km": 370.22611786165095,
+     "median_km": 302.4201768675176,
+     "p95_km": 354.7909465628896,
+     "max_over_tol": 0.03712155185833311,
+     "max_over_tol_off_nodes": 0.03712155185833311,
+     "worst_jd": 2461346.5,
+     "pass": true
+    },
+    "T2_random_200": {
+     "n": 200,
+     "n_inside_fit_span": 200,
+     "n_on_fit_nodes": 0,
+     "max_km": 372.37202941861284,
+     "median_km": 292.26891985545325,
+     "p95_km": 343.7184209219108,
+     "max_over_tol": 0.03733671649232829,
+     "max_over_tol_off_nodes": 0.03733671649232829,
+     "worst_jd": 2461282.32191,
+     "pass": true
+    },
+    "T2_epochs_present_of_requested": [
+     200,
+     200
+    ]
+   }
+  },
+  "baseline_build17": {
+   "401": {
+    "T1_existing_264": {
+     "n": 22,
+     "max_km": 1942.4861795691836,
+     "median_km": 8.309854802364995,
+     "max_over_tol": 363.50618565037354,
+     "pass": false
+    },
+    "T2_random_200": {
+     "n": 200,
+     "max_km": 2333.3958054734503,
+     "median_km": 1035.677157755611,
+     "max_over_tol": 436.65886418216616,
+     "pass": false
+    }
+   },
+   "506": {
+    "T1_existing_264": {
+     "n": 22,
+     "max_km": 9392353.734715154,
+     "median_km": 47277.75630325805,
+     "max_over_tol": 1440.4942363559499,
+     "pass": false
+    },
+    "T2_random_200": {
+     "n": 200,
+     "max_km": 8847853.00623872,
+     "median_km": 2778656.16350549,
+     "max_over_tol": 1356.9848005727897,
+     "pass": false
+    }
+   },
+   "601": {
+    "T1_existing_264": {
+     "n": 22,
+     "max_km": 199135.7684451666,
+     "median_km": 1031.35773664773,
+     "max_over_tol": 1878.2849315710869,
+     "pass": false
+    },
+    "T2_random_200": {
+     "n": 200,
+     "max_km": 225580.45564102294,
+     "median_km": 53472.17294632086,
+     "max_over_tol": 2127.71605018886,
+     "pass": false
+    }
+   },
+   "602": {
+    "T1_existing_264": {
+     "n": 22,
+     "max_km": 7410.247453311982,
+     "median_km": 2838.361165790695,
+     "max_over_tol": 54.53202235158352,
+     "pass": false
+    },
+    "T2_random_200": {
+     "n": 200,
+     "max_km": 7475.803106897513,
+     "median_km": 3197.6492187762387,
+     "max_over_tol": 55.014446506663674,
+     "pass": false
+    }
+   },
+   "606": {
+    "T1_existing_264": {
+     "n": 22,
+     "max_km": 1257.3754479782565,
+     "median_km": 410.9910507514568,
+     "max_over_tol": 1.8053210889257263,
+     "pass": false
+    },
+    "T2_random_200": {
+     "n": 200,
+     "max_km": 1181.4338053075053,
+     "median_km": 560.2647214000931,
+     "max_over_tol": 1.6962852005110036,
+     "pass": false
+    }
+   },
+   "608": {
+    "T1_existing_264": {
+     "n": 22,
+     "max_km": 15076.6832659418,
+     "median_km": 4119.56569738859,
+     "max_over_tol": 7.426319319200421,
+     "pass": false
+    },
+    "T2_random_200": {
+     "n": 200,
+     "max_km": 15734.769126339104,
+     "median_km": 6515.34623795072,
+     "max_over_tol": 7.750472559840636,
+     "pass": false
+    }
+   },
+   "65067": {
+    "T1_existing_264": {
+     "n": 22,
+     "max_km": 4579485.467080432,
+     "median_km": 59117.30084475334,
+     "max_over_tol": 459.1723788493905,
+     "pass": false
+    },
+    "T2_random_200": {
+     "n": 200,
+     "max_km": 5620693.197000395,
+     "median_km": 1342306.7056442339,
+     "max_over_tol": 563.5714065699705,
+     "pass": false
+    }
+   },
+   "705": {
+    "T1_existing_264": {
+     "n": 22,
+     "max_km": 5291.4576013950145,
+     "median_km": 1009.8575938527393,
+     "max_over_tol": 71.49437756893408,
+     "pass": false
+    },
+    "T2_random_200": {
+     "n": 200,
+     "max_km": 5038.546967096094,
+     "median_km": 1801.1346470526119,
+     "max_over_tol": 68.07723058565321,
+     "pass": false
+    }
+   },
+   "801": {
+    "T1_existing_264": {
+     "n": 22,
+     "max_km": 43097.00945185005,
+     "median_km": 128.51997983338003,
+     "max_over_tol": 213.1025606313913,
+     "pass": false
+    },
+    "T2_random_200": {
+     "n": 200,
+     "max_km": 41932.57389329693,
+     "median_km": 11563.572503786898,
+     "max_over_tol": 207.3447551044173,
+     "pass": false
+    }
+   },
+   "802": {
+    "T1_existing_264": {
+     "n": 22,
+     "max_km": 69731.76152001857,
+     "median_km": 7969.549899525049,
+     "max_over_tol": 22.18691374876781,
+     "pass": false
+    },
+    "T2_random_200": {
+     "n": 200,
+     "max_km": 280844.23580215126,
+     "median_km": 46483.87887489244,
+     "max_over_tol": 89.35765712432385,
+     "pass": false
+    }
+   },
+   "901": {
+    "T1_existing_264": {
+     "n": 22,
+     "max_km": 13.376195127117645,
+     "median_km": 7.066606604687552,
+     "max_over_tol": 1.1972963772930225,
+     "pass": false
+    },
+    "T2_random_200": {
+     "n": 200,
+     "max_km": 13.897387581309077,
+     "median_km": 7.0631768005429585,
+     "max_over_tol": 1.2439480470201467,
+     "pass": false
+    }
+   },
+   "903": {
+    "T1_existing_264": {
+     "n": 22,
+     "max_km": 5570.880274403715,
+     "median_km": 937.3568354265985,
+     "max_over_tol": 149.89991051565264,
+     "pass": false
+    },
+    "T2_random_200": {
+     "n": 200,
+     "max_km": 6832.829811172536,
+     "median_km": 2665.4814370020426,
+     "max_over_tol": 183.85614603305714,
+     "pass": false
+    }
+   },
+   "301": {
+    "T2_random_200": {
+     "n": 150,
+     "max_km": 14.319100273191163,
+     "median_km": 10.958322719187024,
+     "max_over_tol": 0.06535179123168101,
+     "pass": true
+    }
+   },
+   "501": {
+    "T2_random_200": {
+     "n": 200,
+     "max_km": 284.87749506763936,
+     "median_km": 125.07012563236827,
+     "max_over_tol": 1.1848863894405737,
+     "pass": false
+    }
+   },
+   "502": {
+    "T2_random_200": {
+     "n": 200,
+     "max_km": 224.45734430834577,
+     "median_km": 93.64698248930503,
+     "max_over_tol": 0.5867751670034946,
+     "pass": true
+    }
+   },
+   "503": {
+    "T2_random_200": {
+     "n": 200,
+     "max_km": 297.9779684669596,
+     "median_km": 180.99689131672562,
+     "max_over_tol": 0.4883859919016332,
+     "pass": true
+    }
+   },
+   "504": {
+    "T2_random_200": {
+     "n": 200,
+     "max_km": 685.1371083875046,
+     "median_km": 375.0323129748066,
+     "max_over_tol": 0.6384420922056738,
+     "pass": true
+    }
+   },
+   "505": {
+    "T2_random_200": {
+     "n": 200,
+     "max_km": 12776.166090379726,
+     "median_km": 5229.405730012555,
+     "max_over_tol": 123.56299048704739,
+     "pass": false
+    }
+   },
+   "603": {
+    "T2_random_200": {
+     "n": 200,
+     "max_km": 19260.505980434544,
+     "median_km": 6959.054502664351,
+     "max_over_tol": 114.54359786163867,
+     "pass": false
+    }
+   },
+   "604": {
+    "T2_random_200": {
+     "n": 200,
+     "max_km": 4870.842242491621,
+     "median_km": 1870.7678547927817,
+     "max_over_tol": 22.624668434019487,
+     "pass": false
+    }
+   },
+   "605": {
+    "T2_random_200": {
+     "n": 200,
+     "max_km": 4511.114099037925,
+     "median_km": 1991.66641690842,
+     "max_over_tol": 15.011827127219357,
+     "pass": false
+    }
+   },
+   "607": {
+    "T2_random_200": {
+     "n": 200,
+     "max_km": 3180293.7044146433,
+     "median_km": 2122651.7833798258,
+     "max_over_tol": 3766.0902054160892,
+     "pass": false
+    }
+   },
+   "609": {
+    "T2_random_200": {
+     "n": 200,
+     "max_km": 781663.4163140787,
+     "median_km": 310673.8028853398,
+     "max_over_tol": 106.06364772277173,
+     "pass": false
+    }
+   },
+   "610": {
+    "T2_random_200": {
+     "n": 198,
+     "max_km": 303788.7612936038,
+     "median_km": 223838.44896479335,
+     "max_over_tol": 3517.905868723338,
+     "pass": false
+    }
+   },
+   "611": {
+    "T2_random_200": {
+     "n": 198,
+     "max_km": 303367.55038982065,
+     "median_km": 207336.8616437228,
+     "max_over_tol": 3515.348564159316,
+     "pass": false
+    }
+   },
+   "701": {
+    "T2_random_200": {
+     "n": 200,
+     "max_km": 1022.2729428127864,
+     "median_km": 337.4386241668012,
+     "max_over_tol": 9.393341520566949,
+     "pass": false
+    }
+   },
+   "702": {
+    "T2_random_200": {
+     "n": 200,
+     "max_km": 8252.500463366872,
+     "median_km": 4724.852390543098,
+     "max_over_tol": 54.431703128596745,
+     "pass": false
+    }
+   },
+   "703": {
+    "T2_random_200": {
+     "n": 200,
+     "max_km": 6219.790554496062,
+     "median_km": 2641.0005617676125,
+     "max_over_tol": 25.010229828011735,
+     "pass": false
+    }
+   },
+   "704": {
+    "T2_random_200": {
+     "n": 200,
+     "max_km": 8273.36543333755,
+     "median_km": 3402.4663269528974,
+     "max_over_tol": 24.874725924340428,
+     "pass": false
+    }
+   },
+   "712": {
+    "T2_random_200": {
+     "n": 200,
+     "max_km": 115976.42638402758,
+     "median_km": 68341.4331597129,
+     "max_over_tol": 3078.1291464398473,
+     "pass": false
+    }
+   },
+   "715": {
+    "T2_random_200": {
+     "n": 200,
+     "max_km": 5065.611910438398,
+     "median_km": 2487.7442308551167,
+     "max_over_tol": 103.33285009261908,
+     "pass": false
+    }
+   },
+   "805": {
+    "T2_random_200": {
+     "n": 200,
+     "max_km": 27417.462655097243,
+     "median_km": 14185.351353937313,
+     "max_over_tol": 914.4641002967528,
+     "pass": false
+    }
+   },
+   "806": {
+    "T2_random_200": {
+     "n": 200,
+     "max_km": 5290.13136351233,
+     "median_km": 2534.8427098374827,
+     "max_over_tol": 149.6924551078758,
+     "pass": false
+    }
+   },
+   "807": {
+    "T2_random_200": {
+     "n": 200,
+     "max_km": 14038.949554731395,
+     "median_km": 5731.483998341098,
+     "max_over_tol": 334.6431530017972,
+     "pass": false
+    }
+   },
+   "808": {
+    "T2_random_200": {
+     "n": 200,
+     "max_km": 5132.720744598786,
+     "median_km": 2834.8841806570144,
+     "max_over_tol": 76.50614474204096,
+     "pass": false
+    }
+   }
+  },
+  "reflex_diagnostic_S2004_S31": {
+   "T1_existing_264": {
+    "n": 22,
+    "rms_residual_km": 293.92909248758934,
+    "rms_after_removing_titan_reflex_km": 73.88022424256258,
+    "correlation": 0.9680588200198817
+   },
+   "T2_random_200": {
+    "n": 200,
+    "rms_residual_km": 294.40522394719596,
+    "rms_after_removing_titan_reflex_km": 51.86331485485321,
+    "correlation": 0.9843621490964054
+   }
+  },
+  "missing_fit": [],
+  "missing_random_epochs": [
+   301
+  ],
+  "storage_float32_MB_total": 59.499012
+ },
+ "limitations": [
+  "Compared in TDB; the page clock is UTC, so the UTC-to-TDB step is tested only when the fits run in the engine.",
+  "Horizons is both the fit source and the reference: this measures how faithfully the fits reproduce JPL's ephemeris, not JPL's own accuracy.",
+  "Storage is far above what a web page can load at once; the compact form for the engine must be validated on the same epochs."
+ ],
+ "notes": [],
+ "label": "research"
+}

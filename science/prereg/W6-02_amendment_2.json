@@ -1,0 +1,32 @@
+{
+ "task": "W6-02",
+ "amends": "science/prereg/W6-02_moons.json (frozen 2026-12-02T21:25Z) and W6-02_amendment_1.json",
+ "written_utc": "2026-12-03T10:45Z",
+ "status": "written after the full validation run of 3 Dec (P2-MOON-FIT, evidence 20261203T103144 and its rerun) and before any Horizons fit data for the Galilean moons were requested. This amendment changes a method after a failure; the failure stays in the register.",
+ "result_that_prompted_it": {
+  "check": "P2-MOON-FIT, validation epochs drawn with seed 20261203 (200 per moon)",
+  "astronomy_engine_moons": {
+   "Io (501)": "largest error 284.9 km against a tolerance of 240.4 km (1.19 times): FAIL; median 125.1 km",
+   "Europa (502)": "224.5 km against 382.5 km (0.59): pass",
+   "Ganymede (503)": "298.0 km against 610.1 km (0.49): pass",
+   "Callisto (504)": "685.1 km against 1,073.1 km (0.64): pass",
+   "Moon (301)": "14.3 km against 219.1 km (0.065) on 150 of its 200 epochs: pass so far; two of its eight requests failed with HTTP 503 and are requested again"
+  },
+  "fitted_moons": "all 30 below tolerance on all their epochs (worst Miranda 7.7%)",
+  "note_on_the_first_run": "The first run of 3 Dec (evidence 20261203T103144) computed the Moon and the Galilean moons with the engine's mean-element function instead of Astronomy Engine, which the engine actually uses for them, and so reported errors of up to 3,500 times the tolerance. That was an error in the check's harness, not in the engine; it is kept in the register and corrected in science/checks/moon_engine.py."
+ },
+ "changes": [
+  {
+   "id": "A6",
+   "subject": "the Galilean moons are fitted to Horizons like the other moons",
+   "change": "Io, Europa, Ganymede and Callisto get JPL Horizons vectors, Jupiter-centred, J2000 ecliptic, TDB, from 2000-01-01 to past 2051-01-01, every 1/24 of each period (106, 212, 429 and 1001 minutes; 8 requests), and the same fitting method and method rule as the other moons (held-out error below 10% of the tolerance). They are validated on the same 200 random epochs per moon already drawn and downloaded. Those epochs were never used and will not be used in any fit, so they remain an independent test. The tolerance and the verdict rule are unchanged. One method for all four, even though only Io failed, so that the Galilean system is drawn consistently.",
+   "sampling_check": "Jupiter's centre circles its barycentre because of the Galilean moons themselves (about 20 km in Io's 1.77 days, 17 km in Europa's 3.55 days, 84 km in Ganymede's 7.15 days, 107 km in Callisto's 16.7 days). Every one of these is resolved by Io's, Europa's and Ganymede's steps; for Callisto (step 16.7 h) Io's 20 km term is sampled 2.5 times per period, small against 10% of Callisto's tolerance (107 km)."
+  },
+  {
+   "id": "A7",
+   "subject": "the Moon",
+   "change": "The Moon stays on Astronomy Engine, which passed on 150 of its 200 epochs. Its verdict waits for the two missing requests (301_Moon_200random_1of8 and 3of8)."
+  }
+ ],
+ "unchanged": "The tolerance (5.7e-4 a), the validation epochs, the 264 existing epochs, the metrics, the verdict rule, the method rule and amendment 1."
+}

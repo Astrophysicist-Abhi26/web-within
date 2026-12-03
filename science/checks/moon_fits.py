@@ -9,7 +9,7 @@ Verdict (pre-registered): a moon passes if its largest error over all its valida
 The check is FAIL if any moon fails on any epoch available, BLOCKED while a tier-1 moon lacks a fit or its random epochs,
 and PASS only when all 35 tier-1 moons are complete and pass. Positions are compared in TDB, planet-centred, J2000 ecliptic;
 the page's UTC-to-TDB step is tested when the fits run in the engine."""
-import importlib.util, json, pathlib, re, tempfile
+import importlib.util, json, pathlib, re, tempfile, urllib.parse
 import numpy as np
 from common import find, record, run, Blocked, REPO
 
@@ -45,6 +45,17 @@ def grids(fitdir, nid):
         t0 = float(s[1].strip().split(',')[0]); step = float(m.group(1)) / 1440.0
         out.append((t0, step))
     return out
+
+
+def expected_random_epochs():
+    """number of random validation epochs requested per moon, read from the download list (amendment 1 removed four)"""
+    n = {}
+    for line in (REPO / 'source' / 'datasets' / 'datasets.tsv').read_text().splitlines():
+        f = line.split('\t')
+        if len(f) > 1 and 'horizons_validation_w602/' in f[0] and 'TLIST' in f[1]:
+            q = urllib.parse.unquote(f[1]); m = re.search(r"TLIST=(.*?)(&|$)", q)
+            nid = int(f[0].split('/')[-1].split('_')[0]); n[nid] = n.get(nid, 0) + len(m.group(1).split())
+    return n
 
 
 def on_node(t, gr):
@@ -91,7 +102,7 @@ def main():
         cs = [c for c in cases if c[1] == nid]; tol = TOL * a_of[nid]
         row = {'name': moons[nid]['name'], 'tolerance_km': tol}
         npz = next(iter(sorted(fits.glob(f'{nid}_*.npz'))), None)
-        if nid in AE_MOONS:
+        if nid in AE_MOONS and npz is None:
             row['fit'] = 'none (Astronomy Engine in the engine; compared in the baseline below)'
         elif npz is None:
             row['fit'] = 'none yet (' + ('method rule not met, new data requested' if nid in t0 and not t0[nid]['met_method_rule'] else 'no fit') + ')'
@@ -148,9 +159,15 @@ def main():
         reflex = {'note': 'needs the Titan and S/2004 S 31 fits'}
     # ---- verdict
     failed = [out[n]['name'] for n in out for s in val_sets if isinstance(out[n].get(s), dict) and out[n][s]['pass'] is False]
-    failed += [out[n]['name'] + ' (Astronomy Engine)' for n in out if n in AE_MOONS and any(not v['pass'] for v in out[n].get('astronomy_engine', {}).values())]
-    have_fit = {n for n in TIER1 if n in AE_MOONS or (n in t0 and t0[n]['met_method_rule'])}
-    have_t2 = {n for n in out if isinstance(out[n].get('T2_random_200'), dict) or (n in AE_MOONS and 'T2_random_200' in out[n].get('astronomy_engine', {}))}
+    # Astronomy Engine decides a moon's verdict only while that moon has no fit (amendment 2 moves the Galilean moons to fits)
+    ae_method = {n for n in AE_MOONS if not any(fits.glob(f'{n}_*.npz'))}
+    failed += [out[n]['name'] + ' (Astronomy Engine)' for n in out if n in ae_method and any(not v['pass'] for v in out[n].get('astronomy_engine', {}).values())]
+    have_fit = {n for n in TIER1 if n in ae_method or (n in t0 and t0[n]['met_method_rule'])}
+    expect = expected_random_epochs(); got = {}
+    for c in cases:
+        if c[0] == 'T2_random_200': got[c[1]] = got.get(c[1], 0) + 1
+    for n in out: out[n]['T2_epochs_present_of_requested'] = [got.get(n, 0), expect.get(n, 0)]
+    have_t2 = {n for n in TIER1 if expect.get(n, 0) > 0 and got.get(n, 0) == expect.get(n, 0)}
     missing_fit = [n for n in TIER1 if n not in have_fit]; missing_t2 = [n for n in TIER1 if n not in have_t2]
     tested = [n for n in out if any(isinstance(out[n].get(s), dict) for s in val_sets)]
     verdict = 'FAIL' if failed else ('BLOCKED' if (missing_fit or missing_t2) else 'PASS')
