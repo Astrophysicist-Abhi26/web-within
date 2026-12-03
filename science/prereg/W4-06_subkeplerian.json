@@ -1,0 +1,22 @@
+{
+  "task": "W4-06",
+  "check": "P2-BH-SUBK (new), P2-BH-GPU (re-run)",
+  "written": "2026-12-04 03:20 IST, before any code for this flow was written or run",
+  "why": "P2-BH-EHT failed on 3 Dec 2026: blurred to the EHT's 20 microarcseconds, the W4-05 model's ring measures 36.5-39.2 microarcseconds against the EHT's 51.8 +- 2.3, because its Keplerian gas, Doppler-boosted on one side, makes a lopsided crescent (fitted m-ring asymmetry m = 0.75). Abhishek, 4 Dec 2026 02:50 IST: the page does not look like a black hole; after the display fix (W4-05-PHONE) the remaining difference from the EHT's image is this lopsidedness. Radiatively inefficient flows are expected to rotate below the Keplerian rate and to fall inward (Pu, Akiyama & Asada 2016; GRMHD simulations).",
+  "flow": {
+    "source": "Pu, Akiyama & Asada (2016, ApJ 831, 4), flow (ii): u^r = u^r_K + (1 - alpha)(u^r_ff - u^r_K), Omega = Omega_K + (1 - beta)(Omega_ff - Omega_K), with alpha = beta = 0.5 as in that paper (not fitted here)",
+    "keplerian_part": "the W4-05 flow: Omega_K = 1/(r^1.5 + a) and u^r_K = 0 outside the ISCO; inside it, the geodesic plunge with the ISCO's energy and angular momentum (Pu et al. use Cunningham's approximation there; ours is the exact geodesic)",
+    "free_fall_part": "u^r_ff = -sqrt(2 r (r^2 + a^2)) / Sigma, Omega_ff = 2 a r / A (Pu et al. 2016, flow iii), Sigma = r^2 + a^2 cos^2 theta, A = (r^2 + a^2)^2 - a^2 Delta sin^2 theta",
+    "normalization": "u^theta = 0; u^t from u.u = -1 with u^r and Omega given: u^t = sqrt((1 + g_rr (u^r)^2) / -(g_tt + 2 g_tphi Omega + g_phiphi Omega^2)); points where this is not timelike carry no emission and are counted",
+    "unchanged": "Kerr a = 0.94, inclination 150 deg, M and D as W4-05; RIAF of Broderick et al. (2009): n_e = n0 r^-1.1 exp(-cot^2 theta / 2), T_e = 3e11 K r^-0.84, B^2/8pi = n_e m_p c^2 / (6 r beta) with beta = 10; thermal synchrotron of Leung et al. (2011); n0 set again so that the 230 GHz flux is 2.4 Jy (ALMA 2017: 2.45 +- 0.25)"
+  },
+  "tests": {
+    "F1_flow_code": "P2-BH-SUBK. On r from r_h + 0.05 to 100 M (200 values, logarithmic) and theta from 0.05 to pi - 0.05 (60 values): |u.u + 1| <= 1e-10 wherever the flow is timelike; alpha = beta = 1 reproduces the W4-05 flow (kerr.flow_u_bl) to 1e-12 relative; alpha = beta = 0 gives -u_t = 1 and u_phi = 0 to 1e-9 (free fall from rest at infinity with zero angular momentum). The same three checks of the GLSL function are made through G1's images, not separately.",
+    "E1_ring": "P2-BH-SUBK. The 230 GHz image (192 x 192 pixels over +-20 M, eps = 0.01, after the 2.4 Jy normalization) blurred with a circular Gaussian of 20 microarcseconds FWHM; the ring diameter is 2R of the m-ring fit (riaf.mring_fit: a Gaussian ring of radius R and width w with brightness 1 + m cos(phi - phi0), convolved with the same beam, fitted by least squares). PASS if |2R - 51.8| <= 4.6 microarcseconds (2 sigma of EHT 2022 Sgr A* Paper I: 51.8 +- 2.3; the threshold of BH-K E1). INFO: the BH-K E1 estimator (amended), the estimator with the centre fixed at the hole, the m-ring fit at 15 and 25 microarcseconds, and the fitted asymmetry m.",
+    "E2_spectrum": "P2-BH-SUBK, INFO. The fluxes at 86 and 345 GHz.",
+    "E3_free_fall": "P2-BH-SUBK, INFO. The same measurements for alpha = beta = 0 (pure free fall), for comparison; no pass mark, and this flow is not a candidate for the page.",
+    "G1_gpu": "P2-BH-GPU, re-run on the sub-Keplerian reference images with the BH-K tolerances: shadow boundary radius within 1%, unblurred ring diameter within 1%, total flux within 5%, normalized cross-correlation >= 0.98."
+  },
+  "decision_rule": "The Sgr A* page and the Milky Way engine use the sub-Keplerian flow (alpha = beta = 0.5) from now on, whatever E1's verdict, because it is the better-motivated of the two flows; the page states E1's verdict either way. The Keplerian W4-05 results stay in the register. If E1 fails, no other values of alpha and beta are tried without a new pre-registration.",
+  "not_tested": "Turbulence and variability (GRMHD), polarization, non-thermal electrons, the EHT's own visibilities (the calibrated 2017 data are public on CyVerse; comparing with them is a later task), and the 86 and 345 GHz fluxes against published values (INFO only)."
+}
