@@ -1,0 +1,15 @@
+{
+ "task": "W4-04",
+ "check": "P2-BH-RAY",
+ "written": "2026-12-03, before the check was run",
+ "what": "The Milky Way engine's Sgr A* pass (source/milky-way/src/11_gc.js, FS_BH) traces each pixel's ray through the Schwarzschild metric with x'' = -3 h^2 x / r^5 (G = c = M = 1), a kick-drift-kick step dl = clamp(0.06 r, 0.015, 2.5), straight lines outside r = 80, capture at r < 2, at most 360 steps, and no tracing when b > uBmax (at least 12 M). The check re-implements that loop step for step in single precision (the GPU's highp float) and compares it with exact results.",
+ "reference": "exact deflection of a light ray in Schwarzschild: alpha(b) = 2 * integral_0^u0 du / sqrt(1/b^2 - u^2 + 2 u^3) - pi, u0 = 1/r0 the turning point (Darwin 1959; e.g. Bozza 2002, PRD 66, 103001); critical impact parameter 3 sqrt(3) M = 5.19615 M",
+ "tests": {
+  "T1_shadow_edge": "the smallest impact parameter the engine does not capture, found by bisection to 1e-5 M, within 0.5% of 3 sqrt(3) M",
+  "T2_strong": "deflection for b = 5.5, 6, 7, 8, 10 M within max(1% of the exact value, 1e-3 rad)",
+  "T3_weak": "deflection for b = 12, 15, 20, 30, 40, 60, 80 M within max(1% of the exact value, 1e-3 rad); rays with b > uBmax are not traced by design and are reported separately",
+  "T4_step_budget": "INFO: the band of impact parameters above the shadow edge in which rays run out of the 360 steps"
+ },
+ "verdict_rule": "PASS only if T1, T2 and T3 all pass; T4 is information",
+ "pixel_scale_note": "INFO only: errors are also given in pixels for a 1280 x 800 view with the engine's 50 deg vertical field of view"
+}
