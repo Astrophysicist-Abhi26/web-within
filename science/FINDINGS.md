@@ -242,6 +242,6 @@ approached only when stages M1 to M4 pass. The Planck 2018 maps in `data/CMB/` a
 13. `source/solar-system/moon_fit.py`; `source/datasets/datasets.tsv` denser for eccentric moons (W6-02).
 14. `science/checks/bh_raytrace.py`, `lg_potential.py`, `moon_fitter.py`; `prereg/W4-04_raytrace.json`, `W3-04_lg_potential.json`.
 15. `science/prereg/W6-02_amendment_1.json`; `source/solar-system/moon_fit.py`: fits span the joins between downloads, error replies are skipped and reported (W6-02).
-16. `source/datasets/datasets.tsv`: denser Phobos, Iapetus and Hydra, Janus and Epimetheus end in 2050, validation requests in parts of 25 epochs; `get_everything.sh` detects Horizons error replies; `pilot_b_fetch.py` uses Zenodo's page size.
+16. `source/datasets/datasets.tsv`: denser Phobos, Iapetus and Hydra, Janus and Epimetheus end in 2050, validation requests in parts of 25 epochs, each epoch quoted on its own as the Horizons API documents (the first version put all 25 in one pair of quotes); `get_everything.sh` detects Horizons error replies; `pilot_b_fetch.py` uses Zenodo's page size and keeps cookies for LAADS.
 17. `science/checks/moon_fits.py` (P2-MOON-FIT, new), `moon_engine.py` (the engine's moon positions, now shared by `moon_drift.py` and `moon_fits.py`), `common.py`, `run_all.py`.
 18. `science/plans/NEW_FEATURES.md`, `SUN_PLAN.md`, `backlog.json` (W6-05, SUN-09, FEAT-02, FEAT-03); `source/datasets/DATASETS.md` (Planck, pilot B, moons).
