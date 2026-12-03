@@ -9,9 +9,12 @@
 Safe to run again: files already complete (size and, where given, checksum) are skipped. Before downloading, the total
 size is printed and compared with the free disk space. Python standard library only. The token is sent only to
 ladsweb.modaps.eosdis.nasa.gov and is never written anywhere by this script."""
-import csv, glob, hashlib, io, json, math, os, re, shutil, sys, time, urllib.error, urllib.parse, urllib.request
+import csv, glob, hashlib, io, json, math, os, re, shutil, sys, time, urllib.error, urllib.parse, urllib.request, http.cookiejar
 
 UA = 'CosmicWeb-pilotB/1.0 (research use; IISc Bangalore)'
+# LAADS may answer a token request through a redirect that sets a session cookie (its own curl example uses -L -b),
+# so all requests share one cookie jar
+OPENER = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
 LAADS = 'https://ladsweb.modaps.eosdis.nasa.gov/archive/allData/5200'
 YEARS = range(2016, 2026)
 
@@ -20,7 +23,7 @@ def get(url, headers=None, tries=4):
     for i in range(tries):
         try:
             req = urllib.request.Request(url, headers={'User-Agent': UA, **(headers or {})})
-            with urllib.request.urlopen(req, timeout=180) as r:
+            with OPENER.open(req, timeout=180) as r:
                 return r.read()
         except urllib.error.HTTPError as e:
             body = e.read()[:300].decode('utf-8', 'ignore') if hasattr(e, 'read') else ''
@@ -49,7 +52,7 @@ def download(url, dest, size=None, md5=None, headers=None):
     for i in range(4):
         try:
             req = urllib.request.Request(url, headers={'User-Agent': UA, **(headers or {})})
-            with urllib.request.urlopen(req, timeout=600) as r, open(tmp, 'wb') as f:
+            with OPENER.open(req, timeout=600) as r, open(tmp, 'wb') as f:
                 shutil.copyfileobj(r, f, 1 << 20)
             if size is not None and os.path.getsize(tmp) != size:
                 raise IOError(f'size {os.path.getsize(tmp)} != {size}')
