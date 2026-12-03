@@ -3,7 +3,8 @@
 # TESS-W monthly files, and the station list the VIIRS download needs. Run it from any folder:
 #   bash ~/Desktop/Cosmic_Web/scripts/pilot_b_manifest.sh
 # Writes, in data/pilot_B:
-#   SHA256SUMS.txt                      SHA-256 of every file as stored (the TESS-W files are kept gzipped)
+#   SHA256SUMS.txt                      SHA-256 of every file as stored (the TESS-W files are kept gzipped; the VIIRS
+#                                       tiles as trimmed, their sources' SHA-256 being in viirs/index.csv)
 #   tess_w/md5_uncompressed.tsv         md5 of each decompressed TESS-W file against the md5 Zenodo publishes
 #   stations.csv                        one row per photometer position; a move of more than 1 km starts a new station
 #   stations_without_coordinates.csv    names that never carry coordinates in the Zenodo files
@@ -27,6 +28,7 @@ export -f md5of one
 cd "$P" || exit 1
 ls tess_w/*.csv.gz | xargs -P 4 -I{} bash -c 'one "$1"' _ {}
 cat "$W"/m_*.tsv > "$W/md5.tsv"; cat "$W"/c/*.tsv > "$W/coords.tsv" 2>/dev/null; cat "$W"/n/*.tsv > "$W/names.tsv"
-find tess_w globe_at_night -type f ! -name .DS_Store ! -name md5_uncompressed.tsv | sort | while IFS= read -r f; do sha "$f"; done > "$W/sha256.txt"
+find tess_w globe_at_night viirs -type f ! -name .DS_Store ! -name md5_uncompressed.tsv ! -name '*.part' ! -path 'viirs/_*' 2>/dev/null \
+  | sort | while IFS= read -r f; do sha "$f"; done > "$W/sha256.txt"
 python3 "$HERE/pilot_b_stations.py" "$P" "$W"
 rm -rf "$W"

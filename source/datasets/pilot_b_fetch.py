@@ -1,22 +1,53 @@
 #!/usr/bin/env python3
 """Pilot B downloads that need an index first (decision D6, 3 Dec 2026; see science/pilot_B/PREREGISTRATION.md).
 
-  python3 pilot_b_fetch.py tessw DATA_DIR              TESS-W monthly network files, STARS4ALL community on Zenodo (CC BY 4.0)
-  python3 pilot_b_fetch.py viirs DATA_DIR [--monthly]  VIIRS Black Marble tiles holding a TESS-W station: yearly VNP46A4,
-                                                       and with --monthly also VNP46A3; needs a NASA Earthdata download token
-                                                       in $EARTHDATA_TOKEN or in the file ~/.earthdata_token
+  python3 pilot_b_fetch.py tessw DATA_DIR   TESS-W monthly network files, STARS4ALL community on Zenodo (CC BY 4.0)
+  python3 pilot_b_fetch.py viirs DATA_DIR   VIIRS Black Marble yearly tiles (VNP46A4, 2016-2025) within 300 km of a
+                                            station, trimmed as science/pilot_B/VIIRS_PLAN.md says: each tile is
+                                            downloaded, trimmed, read back and compared, then the full tile is deleted.
+                                            Needs numpy and h5py, and a NASA Earthdata download token in
+                                            $EARTHDATA_TOKEN or in the file ~/.earthdata_token
 
-Safe to run again: files already complete (size and, where given, checksum) are skipped. Before downloading, the total
-size is printed and compared with the free disk space. Python standard library only. The token is sent only to
-ladsweb.modaps.eosdis.nasa.gov and is never written anywhere by this script."""
-import csv, glob, gzip, hashlib, io, json, math, os, re, shutil, sys, time, urllib.error, urllib.parse, urllib.request, http.cookiejar
+Safe to run again: finished files are skipped (TESS-W by size and checksum, VIIRS by data/pilot_B/viirs/index.csv).
+Before downloading, the space needed is printed and compared with the free disk space. The TESS-W part needs only the
+Python standard library. The token is sent only to LAADS (on a redirect to another host it is dropped, as curl does)
+and is never written anywhere by this script.
+
+Settings, for tests or a slow disk: PILOTB_WORKERS (parallel tiles, default 3), PILOTB_RESERVE_GB (free space kept,
+default 8), PILOTB_YEARS (e.g. 2016-2025), PILOTB_LAADS (archive address)."""
+import concurrent.futures, csv, glob, gzip, hashlib, io, json, math, os, re, shutil, ssl, sys, threading, time, traceback
+import urllib.error, urllib.parse, urllib.request, http.cookiejar
 
 UA = 'CosmicWeb-pilotB/1.0 (research use; IISc Bangalore)'
+
+
+class SameHostAuth(urllib.request.HTTPRedirectHandler):
+    """follow redirects, but keep the Authorization header only while the host stays the same (curl's rule), so the
+    Earthdata token goes to LAADS and nowhere else"""
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        new = urllib.request.HTTPRedirectHandler.redirect_request(self, req, fp, code, msg, headers, newurl)
+        if new is not None and urllib.parse.urlsplit(newurl).hostname != urllib.parse.urlsplit(req.full_url).hostname:
+            for k in [k for k in new.headers if k.lower() == 'authorization']:
+                del new.headers[k]
+        return new
+
+
+def _https():
+    """certificates from certifi when it is installed (conda Pythons sometimes lack system ones), else the default"""
+    try:
+        import certifi
+        return urllib.request.HTTPSHandler(context=ssl.create_default_context(cafile=certifi.where()))
+    except Exception:
+        return urllib.request.HTTPSHandler()
+
+
 # LAADS may answer a token request through a redirect that sets a session cookie (its own curl example uses -L -b),
 # so all requests share one cookie jar
-OPENER = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
-LAADS = 'https://ladsweb.modaps.eosdis.nasa.gov/archive/allData/5200'
-YEARS = range(2016, 2026)
+OPENER = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()), SameHostAuth(), _https())
+LAADS = os.environ.get('PILOTB_LAADS', 'https://ladsweb.modaps.eosdis.nasa.gov/archive/allData/5200').rstrip('/')
+PRODUCT = 'VNP46A4'
+_y = re.match(r'^(\d{4})-(\d{4})$', os.environ.get('PILOTB_YEARS', '2016-2025'))
+YEARS = range(int(_y.group(1)), int(_y.group(2)) + 1) if _y else range(2016, 2026)
 
 
 def get(url, headers=None, tries=4):
@@ -160,85 +191,250 @@ def tessw(data):
     return 0
 
 
-# ---------------------------------------------------------------- VIIRS Black Marble tiles holding a station
+
+# ---------------------------------------------------------------- VIIRS Black Marble, trimmed (science/pilot_B/VIIRS_PLAN.md)
+class AuthError(IOError):
+    pass
+
+
 def token():
     t = os.environ.get('EARTHDATA_TOKEN', '').strip()
     p = os.path.expanduser('~/.earthdata_token')
     if not t and os.path.exists(p):
-        t = open(p).read().strip().split()[0]
+        t = (open(p).read().strip().split() or [''])[0]
     return t
-
-
-def stations(data):
-    """station coordinates: data/pilot_B/stations.csv (name,lat,lon) if present, else any lat/lon columns in the TESS-W files"""
-    p = os.path.join(data, 'stations.csv'); pts = {}
-    if os.path.exists(p):
-        for row in csv.DictReader(open(p)):
-            pts[row['name']] = (float(row['lat']), float(row['lon']))
-        return pts
-    for f in sorted(glob.glob(os.path.join(data, 'tess_w', '*.csv'))):
-        with open(f, newline='', errors='ignore') as fh:
-            head = fh.readline(); sep = ';' if head.count(';') > head.count(',') else ','
-            cols = [c.strip().lower() for c in head.split(sep)]
-            ilat = next((i for i, c in enumerate(cols) if c in ('lat', 'latitude')), None)
-            ilon = next((i for i, c in enumerate(cols) if c in ('lon', 'long', 'longitude')), None)
-            inam = next((i for i, c in enumerate(cols) if c in ('name', 'tess', 'photometer', 'device', 'station')), None)
-            if ilat is None or ilon is None:
-                continue
-            for n, line in enumerate(fh):
-                v = line.split(sep)
-                try:
-                    pts[v[inam] if inam is not None else f'{float(v[ilat]):.3f},{float(v[ilon]):.3f}'] = (float(v[ilat]), float(v[ilon]))
-                except (ValueError, IndexError):
-                    pass
-                if n > 2_000_000:
-                    break
-    return pts
 
 
 def laads_list(path, tok):
     """file names and sizes in a LAADS archive directory (the archive serves a .csv listing of each directory)"""
     raw = get(f'{LAADS}/{path}.csv', {'Authorization': f'Bearer {tok}'}).decode('utf-8', 'ignore')
     if raw.lstrip().startswith('<'):
-        raise IOError('LAADS answered with a web page: the Earthdata token is missing, expired or wrong')
+        raise IOError('LAADS answered with a web page, not a listing')
     return [(r['name'], int(r.get('size') or 0)) for r in csv.DictReader(io.StringIO(raw))]
 
 
-def viirs(data, monthly):
+def fetch(url, dest, size, headers, tries=4):
+    """download url to dest through dest + '.part', checking the size against the listing; returns the file's SHA-256"""
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    tmp = dest + '.part'
+    try:
+        for i in range(tries):
+            try:
+                req = urllib.request.Request(url, headers={'User-Agent': UA, **headers})
+                h = hashlib.sha256()
+                with OPENER.open(req, timeout=600) as r, open(tmp, 'wb') as f:
+                    if 'text/html' in (r.headers.get('Content-Type') or '').lower():
+                        raise AuthError('LAADS sent a web page instead of the file: the Earthdata token is missing, expired or wrong')
+                    for b in iter(lambda: r.read(1 << 20), b''):
+                        h.update(b); f.write(b)
+                if size and os.path.getsize(tmp) != size:
+                    raise IOError(f'{os.path.getsize(tmp)} bytes, the listing says {size}')
+                os.replace(tmp, dest)
+                return h.hexdigest()
+            except urllib.error.HTTPError as e:
+                if e.code in (401, 403):
+                    raise AuthError(f'HTTP {e.code}: the Earthdata token is missing, expired or wrong')
+                if e.code == 404 or i == tries - 1:
+                    raise IOError(f'HTTP {e.code} for {url}')
+                wait = int(e.headers.get('Retry-After') or 0) if e.headers else 0
+                print(f'  retry {i + 1} for {os.path.basename(dest)} after HTTP {e.code}', flush=True)
+                time.sleep(max(wait, 15 * (i + 1)))
+            except AuthError:
+                raise
+            except Exception as e:
+                if i == tries - 1:
+                    raise
+                print(f'  retry {i + 1} for {os.path.basename(dest)}: {e}', flush=True); time.sleep(15 * (i + 1))
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+
+
+def sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, 'rb') as f:
+        for b in iter(lambda: f.read(1 << 20), b''):
+            h.update(b)
+    return h.hexdigest()
+
+
+INDEX_COLS = ['product', 'year', 'tile', 'source_file', 'source_bytes', 'source_sha256', 'trim_file', 'trim_bytes',
+              'trim_sha256', 'zone1_pixels', 'zone2_blocks', 'masks_sha256', 'done_utc']
+
+
+def read_index(work):
+    p = os.path.join(work, 'index.csv'); out = {}
+    if os.path.exists(p):
+        for r in csv.DictReader(open(p)):
+            out[(r['product'], int(r['year']), r['tile'])] = r          # a later row for the same tile-year wins
+    return out
+
+
+def viirs(data, monthly=False):
+    if monthly:
+        print('Monthly composites (VNP46A3) are not downloaded: as whole tiles they would be roughly half a terabyte for the\n'
+              'stations\' tiles over ten years. Only the yearly composites are fetched (science/pilot_B/VIIRS_PLAN.md).')
     tok = token()
     if not tok:
         print('VIIRS skipped: no NASA Earthdata token. Run scripts/get_pilot_b.sh, which asks for it once, or save the token\n'
               '(https://urs.earthdata.nasa.gov/profile, tab Generate Token) in a file called .earthdata_token in your home folder.')
         return 0
-    pts = stations(data)
-    if not pts:
-        print('VIIRS skipped: no station coordinates yet (data/pilot_B/stations.csv is written in week 1 from the TESS-W files)')
-        return 0
-    if not os.path.exists(os.path.join(data, 'viirs_plan.json')):
-        # 3 Dec 2026: the station list exists, but the model needs the tiles around each station too, and ten years of
-        # whole tiles may not fit on the disk; the download waits for a plan that lists the tiles, layers and areas to keep
-        print(f'VIIRS not yet: {len(pts)} stations are placed, and the download is being trimmed to fit the disk '
-              '(it waits for data/pilot_B/viirs_plan.json); nothing was downloaded')
-        return 0
-    tiles = sorted({f'h{int(math.floor((lon + 180) / 10)):02d}v{int(math.floor((90 - lat) / 10)):02d}' for lat, lon in pts.values()})
-    print(f'{len(pts)} stations in {len(tiles)} Black Marble tiles: {" ".join(tiles)}', flush=True)
-    todo = []
-    for prod in (['VNP46A4', 'VNP46A3'] if monthly else ['VNP46A4']):
-        for y in YEARS:
-            try:
-                days = [n for n, _ in laads_list(f'{prod}/{y}', tok)]
-            except Exception as e:
-                print(f'  {prod} {y}: no listing ({e})'); continue
-            for d in days:
-                for name, size in laads_list(f'{prod}/{y}/{d}', tok):
-                    if any(f'.{t}.' in name for t in tiles):
-                        todo.append((f'{LAADS}/{prod}/{y}/{d}/{name}', os.path.join(data, 'viirs', prod, str(y), name), size))
-    need = sum(s for u, p, s in todo if not (os.path.exists(p) and os.path.getsize(p) == s))
-    if not enough_space(data, need):
+    try:
+        import numpy as np
+        import h5py
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import viirs_trim as vt
+    except ImportError as e:
+        print(f'VIIRS needs numpy and h5py, which this Python ({sys.executable}) lacks ({e}). get_pilot_b.sh looks for a\n'
+              'Python that has both; set PILOTB_PYTHON to one if it finds none.')
         return 1
-    for i, (u, p, s) in enumerate(todo, 1):
-        st = download(u, p, s or None, None, {'Authorization': f'Bearer {tok}'})
-        print(f'[{i}/{len(todo)}] {st:4s} {os.path.relpath(p, data)}', flush=True)
+    stp = os.path.join(data, 'stations.csv')
+    if not os.path.exists(stp):
+        print('VIIRS skipped: no station coordinates yet (data/pilot_B/stations.csv is written by scripts/pilot_b_manifest.sh)')
+        return 0
+    rows = list(csv.DictReader(open(stp)))
+    pts = [(float(r['lat']), float(r['lon'])) for r in rows]
+    work = os.path.join(data, 'viirs'); incoming = os.path.join(work, '_incoming')
+    os.makedirs(incoming, exist_ok=True)
+    for p in glob.glob(os.path.join(incoming, '*')):                      # leftovers of an interrupted run
+        os.remove(p)
+    workers = max(1, int(os.environ.get('PILOTB_WORKERS', '3')))
+    reserve = float(os.environ.get('PILOTB_RESERVE_GB', '8')) * 1e9
+
+    print(f'VIIRS: checking the trim on a synthetic tile with this Python ({sys.executable}; numpy {np.__version__}, '
+          f'h5py {h5py.__version__}) ...', flush=True)
+    try:
+        st = vt.self_test(os.path.join(work, '_selftest'))
+    except Exception:
+        print('the self-test failed, so nothing was downloaded. Please send this log to Claude:'); traceback.print_exc()
+        return 1
+    print(f"  passed in {st['seconds']} s: zone 1 and 2 read back bit for bit; the masks hold every pixel within range", flush=True)
+
+    masks = vt.zone_masks(pts)
+    me = {'fetch': sha256_file(os.path.abspath(__file__)), 'trim': sha256_file(vt.__file__)}
+    plan = {'created_utc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'product': PRODUCT, 'collection': LAADS.rsplit('/', 1)[-1],
+            'years': [YEARS[0], YEARS[-1]], 'stations_csv_sha256': sha256_file(stp), 'stations': len(pts),
+            'r1_km': vt.R1_KM, 'r2_km': vt.R2_KM, 'block_px': vt.BLOCK, 'zone1_layers': vt.ZONE1_LAYERS,
+            'zone2_layers': [a for a, b in vt.ZONE2_LAYERS], 'scripts_sha256': me,
+            'tiles': {t: {'zone1_blocks': int(m1.sum()), 'zone2_blocks': int(m2.sum()), 'masks_sha256': vt.masks_sha256(m1, m2)}
+                      for t, (m1, m2) in masks.items()}}
+    with open(os.path.join(data, 'viirs_plan.json'), 'w') as f:
+        json.dump(plan, f, indent=1)
+    z1 = sum(int(m1.sum()) for m1, m2 in masks.values()) * vt.BLOCK ** 2
+    z2 = sum(int(m2.sum()) for m1, m2 in masks.values())
+    print(f'{len(pts)} stations: {len(masks)} tiles within {vt.R2_KM:.0f} km ({sum(1 for m1, m2 in masks.values() if m1.any())} within '
+          f'{vt.R1_KM:.0f} km); kept per year: {z1 / 1e6:.1f} million full-resolution pixels and {z2 / 1e6:.2f} million blocks', flush=True)
+
+    want = {}
+    for y in YEARS:
+        try:
+            days = [n for n, _ in laads_list(f'{PRODUCT}/{y}', tok)]
+        except Exception as e:
+            print(f'  {PRODUCT} {y}: no listing ({e})', flush=True); continue
+        for d in days:
+            for name, size in laads_list(f'{PRODUCT}/{y}/{d}', tok):
+                m = re.match(r'^%s\.A(\d{4})\d{3}\.(h\d\dv\d\d)\.\d{3}\.(\d{13})\.h5$' % PRODUCT, name)
+                if m and m.group(2) in masks:
+                    k = (int(m.group(1)), m.group(2))
+                    if k not in want or m.group(3) > want[k][3]:             # the latest production of a tile-year
+                        want[k] = (name, size, f'{LAADS}/{PRODUCT}/{y}/{d}/{name}', m.group(3))
+    absent = [f'{y} {t}' for y in YEARS for t in masks if (y, t) not in want]
+    index = read_index(work)
+    todo, kept = [], 0
+    for (y, t), (name, size, url, _) in sorted(want.items(), key=lambda kv: (kv[0][1], kv[0][0])):
+        m1, m2 = masks[t]
+        r = index.get((PRODUCT, y, t))
+        dst = os.path.join(work, PRODUCT, str(y), name[:-3] + '.trim.h5')
+        if r and r['source_file'] == name and os.path.exists(dst) and os.path.getsize(dst) == int(r['trim_bytes']):
+            if r['masks_sha256'] == vt.masks_sha256(m1, m2):
+                kept += 1; continue
+            with h5py.File(dst, 'r') as f:                                   # stations added since: redo if the zone grew
+                o1, o2 = f['mask/zone1'][()].astype(bool), f['mask/zone2'][()].astype(bool)
+            if not ((m1.astype(bool) & ~o1).any() or (m2.astype(bool) & ~o2).any()):
+                kept += 1; continue
+        todo.append((y, t, name, size, url, dst))
+    # bytes kept per tile-year, uncompressed (an upper bound): 27 bytes per zone-1 pixel (5 float32, 1 uint16, 5 uint8 layers),
+    # the 300 x 300 block statistics and masks; the real size is measured after 5 and 20 tiles
+    est = lambda t: int(masks[t][0].sum()) * vt.BLOCK ** 2 * 27 + vt.NB * vt.NB * (4 * 6 + 2)
+    need = sum(est(t) for y, t, *_ in todo)
+    print(f'{len(want)} tile-years in the archive ({len(absent)} absent, mostly open ocean); {kept} already trimmed; '
+          f'{len(todo)} to fetch: {sum(s for y, t, n, s, u, d in todo) / 1e9:.1f} GB to transfer, at most {need / 1e9:.1f} GB kept', flush=True)
+    with open(os.path.join(work, 'archive_listing.json'), 'w') as f:      # for the data check: what the archive holds
+        json.dump({'listed_utc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'years': [YEARS[0], YEARS[-1]],
+                   'in_archive': sorted(f'{y} {t} {v[0]}' for (y, t), v in want.items()), 'absent': absent}, f, indent=1)
+    if not todo:
+        print('VIIRS done'); return 0
+    if not enough_space(work, need + workers * max(s for y, t, n, s, u, d in todo), reserve):
+        return 1
+
+    lock, stop = threading.Lock(), threading.Event()
+    ip = os.path.join(work, 'index.csv')
+    if not os.path.exists(ip):
+        with open(ip, 'w', newline='') as f:
+            csv.writer(f).writerow(INDEX_COLS)
+    stats = {'done': 0, 'failed': 0, 'in_a_row': 0, 'got': 0, 'kept': 0, 'est': 0, 't0': time.time()}
+
+    def one(item):
+        y, t, name, size, url, dst = item
+        if stop.is_set():
+            return
+        with lock:                                   # the next full tile must fit beside the reserve
+            if shutil.disk_usage(work).free < reserve + workers * size:
+                if not stop.is_set():
+                    print('stopping: the free disk space fell to the reserve; finished tiles are kept', flush=True)
+                stop.set(); return
+        src = os.path.join(incoming, name)
+        try:
+            sha = fetch(url, src, size, {'Authorization': f'Bearer {tok}'})
+            m1, m2 = masks[t]
+            prov = vt.trim_file(src, dst, t, m1, m2, {
+                'product': PRODUCT, 'year': y, 'source_file': name, 'source_url': url, 'source_bytes': size, 'source_sha256': sha,
+                'downloaded_utc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'stations_csv_sha256': plan['stations_csv_sha256'],
+                'scripts_sha256': me})
+            os.remove(src)
+            row = [PRODUCT, y, t, name, size, sha, os.path.relpath(dst, work), os.path.getsize(dst), sha256_file(dst),
+                   prov['zone1_pixels'], prov['zone2_blocks'], prov['masks_sha256'], time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())]
+            with lock:
+                with open(ip, 'a', newline='') as f:
+                    csv.writer(f).writerow(row)
+                stats['done'] += 1; stats['in_a_row'] = 0; stats['got'] += size; stats['kept'] += row[7]; stats['est'] += est(t)
+                rate = stats['got'] / max(time.time() - stats['t0'], 1)
+                rest = sum(it[3] for it in todo) - stats['got']
+                print(f"[{stats['done']}/{len(todo)}] {y} {t}: {size / 1e6:.0f} MB -> {row[7] / 1e6:.1f} MB kept "
+                      f"({prov['zone1_pixels'] / 1e6:.2f} M pixels, {prov['zone2_blocks']} blocks); {stats['got'] / 1e9:.1f} GB fetched at "
+                      f"{rate / 1e6:.1f} MB/s, about {rest / max(rate, 1) / 3600:.1f} h left", flush=True)
+                if stats['done'] in (5, 20) and stats['est']:         # check the size estimate against what is written
+                    proj = (need - stats['est']) * stats['kept'] / stats['est']
+                    if shutil.disk_usage(work).free - workers * size < proj + reserve:
+                        print(f'stopping: at the measured size the rest would need {proj / 1e9:.1f} GB plus the reserve', flush=True)
+                        stop.set()
+        except AuthError as e:
+            print(f'stopping: {e}. Run scripts/get_pilot_b.sh --new-token, then run it again: finished tiles are kept.', flush=True)
+            stop.set()
+        except vt.TrimError as e:
+            bad = os.path.join(work, '_failed'); os.makedirs(bad, exist_ok=True)
+            if os.path.exists(src):
+                os.replace(src, os.path.join(bad, name))
+            print(f'stopping: {y} {t} did not trim as expected ({e}); the source file is kept in viirs/_failed. '
+                  'Please send this log to Claude.', flush=True)
+            stop.set()
+        except Exception as e:
+            if os.path.exists(src):
+                os.remove(src)
+            with lock:
+                stats['failed'] += 1; stats['in_a_row'] += 1
+                print(f'  {y} {t} failed ({e!r}); it will be tried again on the next run', flush=True)
+                if stats['in_a_row'] >= 5:
+                    print('stopping: five tiles failed in a row', flush=True); stop.set()
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as ex:
+        list(ex.map(one, todo))
+    shutil.rmtree(incoming, ignore_errors=True)
+    print(f"VIIRS: {stats['done']} tile-years trimmed now, {kept} before, {stats['failed']} failed; "
+          f"{stats['got'] / 1e9:.1f} GB fetched, {stats['kept'] / 1e9:.2f} GB kept; index in viirs/index.csv")
+    if stats['done'] + kept < len(want):
+        print('Not finished: run the same command again to continue.')
+        return 1
     print('VIIRS done')
     return 0
 

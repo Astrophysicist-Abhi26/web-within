@@ -335,6 +335,23 @@ the sky behind the hole near it (the engine's Galactic-centre particles seen fro
 field). The engine's build still needs the old workspace, so the three built files were patched with
 `source/sgra/patch_engine.py`, which checks that each holds the old text exactly once (REP-01 stays open).
 
+
+## Eighth round: pilot B's night lights, trimmed to fit (4 December 2026, early morning)
+
+**The VIIRS download is ready to run, and keeps only what the pre-registered tests need (VIIRS_PLAN.md).** Abhishek's
+run of 3 December stopped before VIIRS because the station list did not exist yet; it does now (211 stations,
+P2-PILOTB-DATA). The 300 km over which Duriscoe et al. (2018) sum VIIRS radiance for baseline B2 sets the area: 88
+Black Marble tiles, of which 46 hold a station. Each yearly tile (2016-2025, about 100 MB) is downloaded, trimmed to
+full resolution within 100 km of a station (baseline B0's widest ring, so B0 stays exact) and to 2-arc-minute block
+sums out to 300 km, read back and compared bit for bit, and only then deleted; its SHA-256 stays in `viirs/index.csv`.
+About 90 GB pass through, at most 7.6 GB stay. Collection 2 stores radiance as 32-bit floats, not the 16-bit integers
+of Collection 1, which is why the trim, not the disk, decides. The masks were checked by brute force on every tile of
+the real plan (no pixel within range left out), and the downloader against a stand-in archive (a wrong token, a size
+mismatch, a cross-host redirect, a rerun, an added station). Not tested here: the real h5py and the real archive, which
+the script checks itself on the Mac before the first download. The monthly and daily composites are not fetched
+(0.5 to several TB as whole tiles); that narrows what our model may use, not the baselines, and is proposed to Abhishek
+as amendment 1 to the pre-registration.
+
 ## Changed on the research branch
 
 1. `source/milky-way/physics.py`, `src/08_ui.js`: component curves keep their sign.
@@ -363,3 +380,4 @@ field). The engine's build still needs the old workspace, so the three built fil
 23. `source/datasets/DATASETS.md`: Gaia DR4 released; the Manticore folder explained; the TESS-W months Zenodo lacks.
 24. `source/sgra/` (new): `kerr.py`, `riaf.py`, `web/` (the Sgr A* module page and its shader), `patch_engine.py`; `science/prereg/BH-K_kerr.json` with amendment 1; `science/checks/bh_before.py`, `bh_kerr.py`, `bh_eht.py`, `bh_gpu.py`, `bh_engine.py` (W4-05).
 25. `source/milky-way/src/11_gc.js`, `sheet.html`; the built `milky-way/index.html`, `index.html`, `source/web-within/src/mw_embed.js` (patched): Sgr A* in the Kerr metric (W4-05).
+26. `source/datasets/viirs_trim.py` (new), `pilot_b_fetch.py` (`viirs`: trimmed yearly tiles, token kept to LAADS on redirects), `get_pilot_b.sh` (finds a Python with h5py, keeps the Mac awake, runs the manifest), `pilot_b_manifest.sh` (hashes the trimmed tiles), `tests/test_viirs.py` and `tests/fake_h5py/` (new); `science/pilot_B/VIIRS_PLAN.md` (new); `science/checks/pilot_b_data.py` (reads `viirs/index.csv`); `DATASETS.md`.

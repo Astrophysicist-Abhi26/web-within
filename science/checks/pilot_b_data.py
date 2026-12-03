@@ -9,6 +9,7 @@ Verdict: FAIL if any TESS-W file differs from what Zenodo publishes; BLOCKED whi
 (the VIIRS tiles; the TESS-W test years); PASS when everything is present and intact."""
 import collections
 import csv
+import json
 import re
 
 from common import Blocked, REPO, find, record, run
@@ -45,23 +46,40 @@ def main():
     stations = list(csv.DictReader(open(files['stations'])))
     noc = list(csv.DictReader(open(files['without_coordinates'])))
     moved = sorted({s['archive_name'] for s in stations if s['name'] != s['archive_name']})
-    viirs = sorted((P / 'viirs').rglob('*.h5')) if (P / 'viirs').exists() else []
-    tiles = sorted({re.search(r'\.(h\d\dv\d\d)\.', v.name).group(1) for v in viirs if re.search(r'\.(h\d\dv\d\d)\.', v.name)})
+    # VIIRS (science/pilot_B/VIIRS_PLAN.md): trimmed tile-years in viirs/index.csv against what the archive listed
+    vx = P / 'viirs' / 'index.csv'; vl = P / 'viirs' / 'archive_listing.json'; vp = P / 'viirs_plan.json'
+    vrows = {}
+    if vx.exists():
+        for r in csv.DictReader(open(vx)):
+            vrows[(int(r['year']), r['tile'])] = r                     # a later row for the same tile-year wins
+    listing = json.load(open(vl)) if vl.exists() else {'in_archive': [], 'absent': []}
+    in_archive = {(int(x.split()[0]), x.split()[1]) for x in listing['in_archive']}
+    not_trimmed = sorted(f'{y} {t}' for y, t in in_archive - set(vrows))
+    hashed_viirs = {p for p in hashed if p.startswith('viirs/')}
+    unhashed = sorted(r['trim_file'] for r in vrows.values() if 'viirs/' + r['trim_file'] not in hashed_viirs)
     res = {
         'T1_tess_w_integrity': {'zenodo_records': len(rows), 'csv_files': len(csvs), 'md5_match': len(csvs) - len(mismatch),
                                 'md5_mismatch': mismatch, 'records_that_are_not_csv': [r['file'] for r in rows if r['result'] == 'not a CSV here']},
-        'T2_checksums': {'files_hashed': len(hashed), 'tess_w': sum(p.startswith('tess_w/') for p in hashed), 'globe_at_night': len(gan)},
+        'T2_checksums': {'files_hashed': len(hashed), 'tess_w': sum(p.startswith('tess_w/') for p in hashed), 'globe_at_night': len(gan),
+                         'viirs': len(hashed_viirs)},
         'T3_months': {'expected_oct2016_to_dec2025': len(expected), 'present': len(have), 'missing_in_fitting_years': fit_missing,
                       'missing_in_test_years': len(test_missing)},
         'T4_stations': {'stations': len(stations), 'archive_names_with_coordinates': len({s['archive_name'] for s in stations}),
                         'moved_more_than_1km': moved, 'names_without_coordinates': len(noc),
                         'readings_without_coordinates': sum(int(r['readings']) for r in noc)},
-        'T5_viirs': {'files': len(viirs), 'tiles': tiles},
+        'T5_viirs': {'plan_tiles': len(json.load(open(vp))['tiles']) if vp.exists() else 0, 'tile_years_in_archive': len(in_archive),
+                     'absent_from_archive': len(listing['absent']), 'trimmed': len(vrows), 'not_trimmed': not_trimmed,
+                     'trimmed_without_sha256_in_manifest': unhashed,
+                     'source_bytes': sum(int(r['source_bytes']) for r in vrows.values()),
+                     'trim_bytes': sum(int(r['trim_bytes']) for r in vrows.values()),
+                     'years': sorted({y for y, t in vrows}), 'tiles': len({t for y, t in vrows})},
         'globe_at_night_years': sorted(int(re.search(r'(\d{4})', p).group(1)) for p in gan if re.search(r'(\d{4})', p)),
     }
     blocked = []
-    if not viirs:
+    if not vrows:
         blocked.append('the VIIRS Black Marble tiles are not downloaded yet')
+    elif not_trimmed or unhashed:
+        blocked.append(f'{len(not_trimmed)} VIIRS tile-years of the archive are not trimmed yet and {len(unhashed)} trimmed ones are not in SHA256SUMS')
     if test_missing:
         blocked.append(f'{len(test_missing)} of the 48 test-year months of TESS-W are missing (UCM files on request, NOV-03)')
     verdict = 'FAIL' if mismatch else ('BLOCKED' if blocked else 'PASS')
@@ -69,13 +87,13 @@ def main():
                f"{len(have)} of {len(expected)} months present; {len(stations)} stations ({len(moved)} moved more than 1 km), "
                f"{len(noc)} names without coordinates" + (f"; missing: {'; '.join(blocked)}" if blocked else ''))
     record('P2-PILOTB-DATA', ['DATA-04', 'NOV-02', 'NOV-03'], verdict, summary, res,
-           inputs=list(files.values()) + [REPO / 'science/pilot_B/PREREGISTRATION.md'],
+           inputs=list(files.values()) + [f for f in (vx, vl, vp) if f.exists()] + [REPO / 'science/pilot_B/PREREGISTRATION.md'],
            tolerance='every TESS-W file identical to Zenodo\'s published md5; every pre-registered data set present',
            limitations=['The md5 is taken on the decompressed stream, because the files are kept gzipped; SHA256SUMS.txt freezes them as stored.',
                         'Coordinates come only from the readings\' own latitude and longitude columns, which 34 of the 42 Zenodo files carry.',
                         'A photometer moved without its coordinates being updated in the archive cannot be detected here.',
-                        'The station list gives the Black Marble tile holding each station; the emission model needs light within a few hundred km, '
-                        'so neighbouring tiles must be added before the VIIRS download.'],
+                        'VIIRS tiles are kept trimmed (science/pilot_B/VIIRS_PLAN.md): full resolution within 100 km of a station, 2-arc-minute '
+                        'block sums to 300 km; the full source tiles are deleted after a bit-for-bit read-back, their SHA-256 kept in viirs/index.csv.'],
            notes=['Produced on the Mac by scripts/pilot_b_manifest.sh and scripts/pilot_b_stations.py (source/datasets/ in the repository).'])
 
 

@@ -96,15 +96,15 @@ vessel growth by space colonisation). No outside data files; the results are `we
 
 ## Pilot B · What can a stargazer see? (decision D6)
 Pre-registration: `web-within/science/pilot_B/PREREGISTRATION.md`. `get_everything.sh` fetches the Globe at Night files;
-`get_pilot_b.sh` fetches the TESS-W network files and, once a NASA Earthdata download token is saved in `~/.earthdata_token`,
-the VIIRS Black Marble tiles that hold a station.
+`get_pilot_b.sh` fetches the TESS-W network files and, with the NASA Earthdata download token saved in `~/.earthdata_token`,
+the VIIRS Black Marble yearly tiles within 300 km of a station, trimmed as `web-within/science/pilot_B/VIIRS_PLAN.md` says.
 
 | Dataset | Source | Licence | Here | Status |
 |---|---|---|---|---|
 | Globe at Night naked-eye reports, 2006-2025 (yearly CSV) | [globeatnight.org](https://globeatnight.org/maps.php) (NOIRLab) | open, with attribution | `data/pilot_B/globe_at_night/` | here (3 Dec 2026) |
 | TESS-W photometer network, monthly files (zenith brightness, sky and ambient temperature), October 2016 to July 2020 | STARS4ALL community on [Zenodo](https://zenodo.org) | CC BY 4.0 | `data/pilot_B/tess_w/` (kept gzipped) | here: 42 monthly CSV files, identical to Zenodo's md5 (P2-PILOTB-DATA); August 2017, August 2018, May and June 2020 are not on Zenodo; the 7 other Zenodo records are STARS4ALL software, not needed |
 | TESS-W monthly files per photometer (IDA format), August 2020 onwards, including the test years 2022-2025 | STARS4ALL / [GUAIX](https://guaix.fis.ucm.es/tess/) NextCloud server at UCM, read with [TESS-IDA-TOOLS](https://github.com/STARS4ALL/TESS-IDA-TOOLS) | ODbL 1.0 | `data/pilot_B/tess_ida/` | the server address (IDA_URL) is given on request by the tools' author, Rafael González, rafael08@ucm.es ([PyPI page](https://pypi.org/project/tess-ida-tools/)); Abhishek writes (NOV-03) |
-| VIIRS Black Marble VNP46A4 (yearly) and VNP46A3 (monthly), tiles holding a station | [NASA LAADS DAAC](https://ladsweb.modaps.eosdis.nasa.gov) | NASA open data (Earthdata token) | `data/pilot_B/viirs/` | needs a token. VNP46 comes from Suomi NPP, whose data delivery NASA ends on 2 November 2026; the archive to that date stays available, which covers the pilot's 2006-2025 window |
+| VIIRS Black Marble VNP46A4 (yearly, Collection 2), 2016-2025, the 88 tiles within 300 km of a station | [NASA LAADS DAAC](https://ladsweb.modaps.eosdis.nasa.gov) | NASA open data (Earthdata token) | `data/pilot_B/viirs/` (trimmed: full resolution within 100 km, 2-arc-minute block sums to 300 km; `index.csv` keeps each source file's SHA-256) | about 90 GB to transfer, a few GB kept; ready to run (4 Dec 2026). Monthly (VNP46A3) and daily (VNP46A2) composites are not fetched: whole tiles would be 0.5 to several TB (VIIRS_PLAN.md). VNP46 comes from Suomi NPP, whose data delivery NASA ended on 2 November 2026; the archive to that date stays available |
 | GaN-MN (SQM-LE) monthly files | [globeatnight.org/gan-mn](https://globeatnight.org/gan-mn) | open, with attribution | - | to add (secondary check) |
 | Aerosol optical depth (MERRA-2 or CAMS) | NASA GES DISC or Copernicus | open (account) | - | to add in week 2 |
 
