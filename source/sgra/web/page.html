@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sgr A* · research build</title>
+<style>
+  :root { --fg: #f2efe9; --dim: #b9b3a8; --acc: #ffb46b; --bg: #000; --panel: rgba(18,16,14,.82); --line: rgba(255,255,255,.14); }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; overflow: hidden; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
+  #hud { position: fixed; left: 16px; top: 12px; max-width: min(460px, 62vw); pointer-events: none; text-shadow: 0 1px 3px #000; }
+  #hud h1 { font-size: 22px; margin: 0 0 2px; font-weight: 650; letter-spacing: .2px; }
+  #hud .tag { display: inline-block; font-size: 11px; color: #000; background: var(--acc); border-radius: 3px; padding: 1px 6px; margin-left: 6px; vertical-align: 3px; }
+  #hud p { margin: 4px 0; color: var(--dim); font-size: 13.5px; }
+  #hud .mono { font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--fg); }
+  #hud .mono b { color: var(--acc); font-weight: 500; }
+  .bar { position: fixed; display: flex; gap: 6px; flex-wrap: wrap; }
+  #modes { top: 12px; right: 12px; justify-content: flex-end; max-width: 52vw; }
+  #toggles { left: 12px; bottom: 12px; flex-direction: column; align-items: flex-start; }
+  #zoom { right: 12px; bottom: 12px; flex-direction: column; }
+  button { font: inherit; font-size: 13.5px; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 6px 13px; cursor: pointer; -webkit-tap-highlight-color: transparent; backdrop-filter: blur(6px); }
+  button.on { background: var(--acc); color: #1a1208; border-color: var(--acc); }
+  #zoom button { width: 40px; height: 40px; padding: 0; border-radius: 20px; font-size: 18px; }
+  #info { position: fixed; right: 12px; top: 58px; width: min(440px, calc(100vw - 24px)); max-height: calc(100vh - 140px); overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: none; backdrop-filter: blur(8px); font-size: 13.5px; }
+  #info.open { display: block; }
+  #info h2 { font-size: 15px; margin: 12px 0 4px; color: var(--acc); font-weight: 600; }
+  #info h2:first-child { margin-top: 0; }
+  #info p, #info li { color: var(--dim); margin: 4px 0; }
+  #info table { border-collapse: collapse; width: 100%; font-size: 12.5px; margin: 4px 0; }
+  #info td { border-top: 1px solid var(--line); padding: 3px 4px; vertical-align: top; color: var(--dim); }
+  #info td:first-child { color: var(--fg); white-space: nowrap; }
+  .pass { color: #8fd18f !important; } .fail { color: #ff8f7a !important; }
+  #key { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; font: 12px ui-monospace, Menlo, monospace; color: var(--dim); text-shadow: 0 1px 2px #000; pointer-events: none; }
+  #key canvas { position: static; width: 160px; height: 10px; border-radius: 2px; }
+  #err { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 30px; color: var(--fg); }
+  #scale { position: fixed; pointer-events: none; height: 2px; background: var(--fg); box-shadow: 0 1px 2px #000; }
+  #scaleT { position: fixed; pointer-events: none; font: 12px ui-monospace, Menlo, monospace; color: var(--fg); text-shadow: 0 1px 2px #000; }
+  @media (max-width: 640px) { #hud h1 { font-size: 18px; } #hud p { display: none; } #modes { max-width: 100vw; left: 12px; top: auto; bottom: 64px; justify-content: flex-start; } #toggles { bottom: 112px; } }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="hud">
+  <h1>Sgr A*<span class="tag">Research build · not reviewed</span></h1>
+  <p id="sub">The black hole at the centre of the Milky Way, 4.3 million times the Sun's mass. Each pixel's light is traced back through the spinning hole's curved spacetime to the hot gas that sent it.</p>
+  <div class="mono" id="read"></div>
+</div>
+<div id="modes" class="bar">
+  <button data-mode="close" class="on">Up close</button>
+  <button data-mode="far">From Earth, full resolution</button>
+  <button data-mode="eht">As the EHT sees it</button>
+  <button id="ib">Physics and tests</button>
+</div>
+<div id="toggles" class="bar">
+  <button id="tPlay">Play time</button>
+  <button id="tTurb" class="on">Turbulence</button>
+  <button id="tStars" class="on">Stars behind</button>
+  <button id="tGam">Linear brightness</button>
+</div>
+<div id="zoom" class="bar"><button id="zIn">+</button><button id="zOut">−</button></div>
+<div id="key"><span id="k0">0</span><canvas id="kc" width="160" height="1"></canvas><span id="k1"></span></div>
+<div id="scale"></div><div id="scaleT"></div>
+<div id="info"></div>
+<div id="err"></div>
+<script>
+/*__KERR_GLSL__*/
+/*__REFERENCE__*/
+(() => {
+'use strict';
+const Q = new URLSearchParams(location.search), VALIDATE = Q.has('validate'), TEST = Q.has('test') || VALIDATE;
+const cv = document.getElementById('gl');
+const gl = cv.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false, preserveDrawingBuffer: TEST, powerPreference: 'high-performance' });
+const fail = (m) => { const e = document.getElementById('err'); e.style.display = 'flex'; e.textContent = m; throw new Error(m); };
+if (!gl) fail('This page needs WebGL 2.');
+if (!gl.getExtension('EXT_color_buffer_float')) fail('This page needs floating-point render targets (EXT_color_buffer_float).');
+const MOB = /Mobi|Android|iPhone|iPad/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+
+// ---------------------------------------------------------------- physical set-up (see the Physics panel)
+const REF = SGRA_REF;                                   // numbers from the reference runs (science/evidence)
+const A = 0.94, M_SUN = 4.297e6, D_KPC = 8.277;         // spin (EHT 2024), mass and distance (GRAVITY 2022)
+const L_CM = 6.6743e-8 * M_SUN * 1.98847e33 / (2.99792458e10 ** 2);         // GM/c^2 in cm
+const TG_S = L_CM / 2.99792458e10;                                          // GM/c^3: 21.2 s
+const UAS_PER_M = L_CM / (D_KPC * 3.0856775814913673e21) * 206264.80624709636e6;   // 5.124 uas
+const AU_PER_M = L_CM / 1.495978707e13;
+const NU = 2.3e11, N0 = REF.n0, T0 = 3e11, BETA = 10;
+const RH = 1 + Math.sqrt(1 - A * A);
+const RISCO = (() => { const z1 = 1 + Math.cbrt(1 - A * A) * (Math.cbrt(1 + A) + Math.cbrt(1 - A)), z2 = Math.sqrt(3 * A * A + z1 * z1); return 3 + z2 - Math.sqrt((3 - z1) * (3 + z1 + 2 * z2)); })();
+const [EIS, LIS] = (() => { const r = RISCO, q = r ** 0.75 * Math.sqrt(r ** 1.5 - 3 * Math.sqrt(r) + 2 * A); return [(r ** 1.5 - 2 * Math.sqrt(r) + A) / q, (r * r - 2 * A * Math.sqrt(r) + A * A) / q]; })();
+const C2N = 7.729305738792741e17 / (NU * NU);
+const INC_EARTH = 150 * Math.PI / 180;                  // the flow's axis 30 deg from our line of sight, turning clockwise on the sky
+
+// ---------------------------------------------------------------- shaders
+const VS = `#version 300 es
+void main() { vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)); gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }`;
+const FS_TRACE = `#version 300 es
+precision highp float;
+out vec4 o;
+uniform vec2 uRes, uJit;
+uniform int uMode;                       // 0: far observer (screen in M), 1: camera near the hole
+uniform float uInc, uRstart;
+uniform vec4 uWin;                       // far: alpha0, beta0, half-width x, half-width y (M)
+uniform vec4 uE0, uE1, uE2, uE3;         // near: the camera's tetrad, covariant (chart components)
+uniform vec3 uCam; uniform vec2 uTan;
+uniform float uStars, uPixAng, uVal;
+${KERR_GLSL}
+float hash2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+// the background (illustrative): a crowded star field like the Galactic centre's in the near infrared - mostly old red
+// giants with a few hot young stars - placed by hashing directions, so every lensed image of a star is the same star
+vec3 starLayer(vec3 d, float cells, float prob, float lum) {
+  vec3 ad = abs(d); vec2 f; float face;
+  if (ad.x >= ad.y && ad.x >= ad.z) { f = d.yz / ad.x; face = d.x > 0.0 ? 0.0 : 1.0; }
+  else if (ad.y >= ad.z) { f = d.xz / ad.y; face = d.y > 0.0 ? 2.0 : 3.0; }
+  else { f = d.xy / ad.z; face = d.z > 0.0 ? 4.0 : 5.0; }
+  vec2 g = (f * 0.5 + 0.5) * cells, c = floor(g), fr = g - c;
+  float h = hash2(c + face * 1013.0);
+  if (h > prob) return vec3(0.0);
+  vec2 sp = vec2(hash2(c + 17.0 + face), hash2(c + 41.0 + face)) * 0.8 + 0.1;
+  float ang = length(fr - sp) * 2.0 / cells;                        // angular distance (rad, roughly)
+  float sig = max(uPixAng * 0.7, 0.35 / cells * 0.15);
+  float b = lum * pow(hash2(c + 7.0 + face), 6.0) * exp(-0.5 * ang * ang / (sig * sig)) * (uPixAng * uPixAng) / (sig * sig);
+  float t = hash2(c + 99.0 + face);
+  vec3 col = t < 0.08 ? vec3(0.62, 0.74, 1.0) : t < 0.5 ? vec3(1.0, 0.72, 0.45) : vec3(1.0, 0.58, 0.32);
+  return col * b;
+}
+vec3 sky(vec3 d) {
+  if (uStars < 0.5) return vec3(0.0);
+  vec3 s = starLayer(d, 60.0, 0.30, 3.0) + starLayer(d, 200.0, 0.16, 0.9) + starLayer(d, 600.0, 0.06, 0.35);
+  return s + vec3(0.005, 0.0032, 0.0022);                           // unresolved starlight of the nuclear cluster
+}
+void main() {
+  vec2 ndc = (gl_FragCoord.xy + uJit) / uRes * 2.0 - 1.0;
+  vec3 X, p; float pt;
+  if (uMode == 0) {
+    float al = uWin.x + ndc.x * uWin.z, be = uWin.y + ndc.y * uWin.w;
+    float si = sin(uInc), ci = cos(uInc);
+    vec3 n = vec3(si, 0.0, ci);
+    X = uRstart * n + al * vec3(0.0, 1.0, 0.0) + be * vec3(-ci, 0.0, si);
+    pt = -1.0; p = kNull(X, -n, pt, -uA);
+  } else {
+    vec3 d = normalize(vec3(ndc.x * uTan.x, ndc.y * uTan.y, 1.0));
+    vec4 P = uE0 + d.x * uE1 + d.y * uE2 + d.z * uE3;
+    X = uCam; pt = P.x; p = P.yzw;
+  }
+  float fate, tau; float Tb = kTrace(X, p, pt, fate, tau);
+  vec3 bg = fate == 0.0 ? sky(p) : vec3(0.0);
+  o = vec4(Tb * 1e-9, uVal > 0.5 ? vec3(fate, tau, 0.0) : bg);      // the validation run reads fate and optical depth
+}`;
+const FS_ACC = `#version 300 es
+precision highp float; out vec4 o; uniform sampler2D uS; uniform vec2 uRes;
+void main() { o = texelFetch(uS, ivec2(gl_FragCoord.xy), 0); }`;
+const FS_BLUR = `#version 300 es
+precision highp float; out vec4 o; uniform sampler2D uS; uniform vec2 uDir; uniform float uSig;
+void main() {
+  ivec2 q = ivec2(gl_FragCoord.xy); ivec2 sz = textureSize(uS, 0);
+  vec4 s = vec4(0.0); float w = 0.0; int R = int(ceil(3.5 * uSig));
+  for (int k = -60; k <= 60; k++) { if (k < -R || k > R) continue;
+    ivec2 c = clamp(q + ivec2(uDir) * k, ivec2(0), sz - 1); float g = exp(-0.5 * float(k * k) / (uSig * uSig));
+    s += g * texelFetch(uS, c, 0); w += g; }
+  o = s / w;
+}`;
+const FS_SHOW = `#version 300 es
+precision highp float; out vec4 o; uniform sampler2D uS; uniform vec2 uRes; uniform float uTref, uGam, uSkyK;
+vec3 afmhot(float x) { return clamp(vec3(2.0 * x, 2.0 * x - 0.5, 2.0 * x - 1.0), 0.0, 1.0); }
+vec3 toSRGB(vec3 c) { return mix(12.92 * c, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
+vec4 bilinear(vec2 uv) {                                   // float32 textures are not filterable everywhere: interpolate by hand
+  ivec2 sz = textureSize(uS, 0); vec2 q = uv * vec2(sz) - 0.5; ivec2 i0 = ivec2(floor(q)); vec2 f = q - vec2(i0);
+  ivec2 a = clamp(i0, ivec2(0), sz - 1), b = clamp(i0 + 1, ivec2(0), sz - 1);
+  return mix(mix(texelFetch(uS, a, 0), texelFetch(uS, ivec2(b.x, a.y), 0), f.x), mix(texelFetch(uS, ivec2(a.x, b.y), 0), texelFetch(uS, b, 0), f.x), f.y);
+}
+void main() {
+  vec4 v = bilinear(gl_FragCoord.xy / uRes);
+  float x = pow(clamp(v.r * 1e9 / uTref, 0.0, 1.0), uGam);
+  vec3 plasma = afmhot(x);                                   // EHT's false-colour scale, already display-referred
+  vec3 stars = 1.0 - exp(-v.gba * uSkyK);                    // the star field, exposed and compressed
+  vec3 lin = pow(plasma, vec3(2.2)) + stars * (1.0 - x);
+  o = vec4(toSRGB(clamp(lin, 0.0, 1.0)), 1.0);
+}`;
+function sh(t, s) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) { console.error(s.split('\n').map((l, i) => (i + 1) + ': ' + l).join('\n')); fail('Shader error: ' + gl.getShaderInfoLog(o)); } return o; }
+function prog(fs) { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) fail('Link error: ' + gl.getProgramInfoLog(p));
+  const u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name.replace(/\[0\]$/, '')] = gl.getUniformLocation(p, a.name); } return { p, u }; }
+const P_TR = prog(FS_TRACE), P_ACC = prog(FS_ACC), P_BL = prog(FS_BLUR), P_SH = prog(FS_SHOW);
+const vao = gl.createVertexArray();
+function target(w, h, fmt = gl.RGBA32F) { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texImage2D(gl.TEXTURE_2D, 0, fmt, w, h, 0, gl.RGBA, gl.FLOAT, null);
+  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return { t, f, w, h }; }
+const FLOAT_BLEND = !!gl.getExtension('EXT_float_blend');
+const ACC_FMT = FLOAT_BLEND ? gl.RGBA32F : gl.RGBA16F;
+
+// ---------------------------------------------------------------- the camera near the hole: a static observer's frame
+// The chart metric g = eta + f l l (chart spin s = -a); e0 = d_T / sqrt(-g_TT); the camera's right, up and forward
+// directions made orthonormal to it and to each other with the metric (Gram-Schmidt). A photon leaving in direction d
+// has P = e0 + d^i e_i (energy 1 for this observer), lowered with the metric.
+function chart(X, s) { const [x, y, z] = X, w = x * x + y * y + z * z - s * s, sq = Math.sqrt(w * w + 4 * s * s * z * z), r = Math.sqrt(0.5 * (w + sq)), ra = r * r + s * s;
+  const l = [1, (r * x + s * y) / ra, (r * y - s * x) / ra, z / r], f = 2 * r ** 3 / (r ** 4 + s * s * z * z), eta = [-1, 1, 1, 1];
+  const lower = (v) => { const lv = l[0] * v[0] + l[1] * v[1] + l[2] * v[2] + l[3] * v[3]; return v.map((c, i) => eta[i] * c + f * l[i] * lv); };
+  const dot = (u, v) => { const lu = lower(u); return lu[0] * v[0] + lu[1] * v[1] + lu[2] * v[2] + lu[3] * v[3]; };
+  return { r, f, lower, dot }; }
+function tetrad(X, R3, U3, F3) {
+  const C = chart(X, -A);
+  if (C.f >= 1) return null;                                          // inside the ergosphere: no static observer
+  const e0 = [1 / Math.sqrt(1 - C.f), 0, 0, 0];
+  const es = [];
+  for (const v3 of [R3, U3, F3]) { let v = [0, ...v3];
+    const g0 = C.dot(v, e0); v = v.map((c, i) => c + g0 * e0[i]);
+    for (const e of es) { const g = C.dot(v, e); v = v.map((c, i) => c - g * e[i]); }
+    const n = Math.sqrt(C.dot(v, v)); es.push(v.map((c) => c / n)); }
+  return [e0, ...es].map(C.lower); }
+
+// ---------------------------------------------------------------- state and controls
+const cam = { dist: 22, th: INC_EARTH, ph: 0, fov: 52 * Math.PI / 180, farFov: 70 };   // farFov: half-width in uas
+let mode = VALIDATE ? 'far' : 'close', playing = false, turbOn = !VALIDATE, starsOn = !VALIDATE, linear = false, linearSet = false;
+let tg = 0, acc = 0, band = 0, shownHi = false, lastKey = '', W = 1, H = 1, RW = 1, RH_ = 1, accT = null, tmpT = null, trT = null, loT = null, blT = [null, null], moving = 0, Tref = 7e10;
+const LOK = 0.45, NB = VALIDATE ? 1 : MOB ? 8 : 4;          // low-resolution preview scale; bands per full-resolution pass
+const MAXACC = TEST ? 1 : 16;
+function camPos() { const s = Math.sin(cam.th); return [cam.dist * s * Math.cos(cam.ph), cam.dist * s * Math.sin(cam.ph), cam.dist * Math.cos(cam.th)]; }
+function camBasis() { const X = camPos(), n = Math.hypot(...X), F = X.map((v) => -v / n);
+  let U = [0, 0, 1].map((v, i) => v - F[2] * F[i]); const un = Math.hypot(...U); U = U.map((v) => v / un);
+  const R = [F[1] * U[2] - F[2] * U[1], F[2] * U[0] - F[0] * U[2], F[0] * U[1] - F[1] * U[0]];
+  return { X, R, U, F }; }
+function resize() { const dpr = TEST ? 1 : Math.min(devicePixelRatio || 1, MOB ? 1.5 : 2);
+  W = VALIDATE ? 192 : Math.max(1, Math.round(innerWidth * dpr)); H = VALIDATE ? 192 : Math.max(1, Math.round(innerHeight * dpr)); cv.width = W; cv.height = H;
+  if (VALIDATE) { cv.style.width = '192px'; cv.style.height = '192px'; }
+  const sc = VALIDATE ? 1 : MOB ? 0.5 : 0.6; RW = Math.max(1, Math.round(W * sc)); RH_ = Math.max(1, Math.round(H * sc));
+  for (const t of [accT, tmpT, trT, loT, ...blT]) if (t) { gl.deleteTexture(t.t); gl.deleteFramebuffer(t.f); }
+  accT = target(RW, RH_, ACC_FMT); tmpT = target(RW, RH_); trT = target(RW, RH_); blT = [target(RW, RH_), target(RW, RH_)];
+  loT = target(Math.max(1, Math.round(RW * LOK)), Math.max(1, Math.round(RH_ * LOK))); acc = 0; band = 0; shownHi = false; }
+addEventListener('resize', resize); resize();
+// drag to turn around the hole, pinch or wheel to move closer
+let drag = null; const pts = new Map();
+cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); drag = { x: e.clientX, y: e.clientY, d: pinchD() }; });
+cv.addEventListener('pointermove', (e) => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]);
+  if (pts.size >= 2) { const d = pinchD(); if (drag && drag.d) zoomBy(drag.d / d); drag.d = d; return; }
+  if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
+  if (mode === 'close') { cam.ph -= dx * 0.005; cam.th = Math.min(Math.PI - 0.03, Math.max(0.03, cam.th - dy * 0.005)); acc = 0; moving = 6; } });
+const endP = (e) => { pts.delete(e.pointerId); if (!pts.size) drag = null; else drag = { x: [...pts.values()][0][0], y: [...pts.values()][0][1], d: pinchD() }; };
+cv.addEventListener('pointerup', endP); cv.addEventListener('pointercancel', endP);
+function pinchD() { if (pts.size < 2) return 0; const [a, b] = [...pts.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); }
+cv.addEventListener('wheel', (e) => { e.preventDefault(); zoomBy(Math.exp(e.deltaY * 0.0015)); }, { passive: false });
+function zoomBy(k) { if (mode === 'close') cam.dist = Math.min(4000, Math.max(3.2, cam.dist * k)); else cam.farFov = Math.min(400, Math.max(12, cam.farFov * k)); acc = 0; moving = 6; }
+document.getElementById('zIn').onclick = () => zoomBy(1 / 1.35); document.getElementById('zOut').onclick = () => zoomBy(1.35);
+function setMode(m) { mode = m; for (const c of document.querySelectorAll('#modes button[data-mode]')) c.classList.toggle('on', c.dataset.mode === m);
+  if (!linearSet) { linear = m !== 'close'; document.getElementById('tGam').classList.toggle('on', linear); } acc = 0; }
+for (const b of document.querySelectorAll('#modes button[data-mode]')) b.onclick = () => setMode(b.dataset.mode);
+const tog = (id, get, set) => { const b = document.getElementById(id); b.onclick = () => { set(!get()); b.classList.toggle('on', get()); acc = 0; }; b.classList.toggle('on', get()); };
+tog('tPlay', () => playing, (v) => playing = v); tog('tTurb', () => turbOn, (v) => turbOn = v); tog('tStars', () => starsOn, (v) => starsOn = v);
+tog('tGam', () => linear, (v) => { linear = v; linearSet = true; });
+document.getElementById('ib').onclick = () => document.getElementById('info').classList.toggle('open');
+setMode(Q.get('mode') || mode); if (Q.get('dist')) cam.dist = +Q.get('dist'); if (Q.get('th')) cam.th = +Q.get('th') * Math.PI / 180; if (Q.get('t')) tg = +Q.get('t');
+
+// ---------------------------------------------------------------- render
+function draw(p, tgt) { gl.bindFramebuffer(gl.FRAMEBUFFER, tgt ? tgt.f : null); gl.viewport(0, 0, tgt ? tgt.w : W, tgt ? tgt.h : H); gl.useProgram(p.p); gl.bindVertexArray(vao); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+const JIT = [[0, 0], [0.5, 0.5], [-0.5, 0.5], [0.5, -0.5], [-0.5, -0.5], [0.25, 0], [-0.25, 0.25], [0, -0.35], [0.35, 0.35], [-0.35, -0.1], [0.1, 0.4], [-0.4, 0.2], [0.2, -0.25], [-0.15, -0.45], [0.45, -0.05], [-0.05, 0.15]];
+let lastT = performance.now();
+function setTraceUniforms(far, w, h, jit) {
+  const U = P_TR.u; gl.useProgram(P_TR.p);
+  gl.uniform2f(U.uRes, w, h); gl.uniform2fv(U.uJit, jit);
+  gl.uniform1f(U.uA, A); gl.uniform1f(U.uRh, RH); gl.uniform1f(U.uRisco, RISCO); gl.uniform1f(U.uEisco, EIS); gl.uniform1f(U.uLisco, LIS);
+  gl.uniform1f(U.uEps, VALIDATE ? 0.01 : MOB ? 0.03 : 0.022); gl.uniform1f(U.uRout, VALIDATE ? 100 : 60);
+  const stars = starsOn && !far;
+  gl.uniform1f(U.uResc, VALIDATE ? 100 : stars ? 400 : 60); gl.uniform1i(U.uMaxSteps, VALIDATE ? 6000 : 1400);
+  gl.uniform1f(U.uFlow, 1); gl.uniform1f(U.uN0, N0); gl.uniform1f(U.uT0, T0); gl.uniform1f(U.uBetaP, BETA); gl.uniform1f(U.uNu, NU); gl.uniform1f(U.uL, L_CM); gl.uniform1f(U.uC2n, C2N);
+  gl.uniform1f(U.uTurb, turbOn ? 0.7 : 0); gl.uniform1f(U.uTime, tg); gl.uniform1f(U.uStars, stars ? 1 : 0); gl.uniform1f(U.uVal, VALIDATE ? 1 : 0);
+  if (far) {
+    const hw = cam.farFov / UAS_PER_M, asp = w / h;
+    gl.uniform1i(U.uMode, 0); gl.uniform1f(U.uInc, INC_EARTH); gl.uniform1f(U.uRstart, 3000);
+    gl.uniform4f(U.uWin, 0, 0, VALIDATE ? 20 : hw * Math.max(asp, 1), VALIDATE ? 20 : hw * Math.max(1 / asp, 1));
+    gl.uniform1f(U.uPixAng, 2 * hw / Math.min(w, h) / 3000);
+    return true;
+  }
+  const B = camBasis(), T = tetrad(B.X, B.R, B.U, B.F);
+  if (!T) { cam.dist = 3.2; return false; }
+  gl.uniform1i(U.uMode, 1); gl.uniform3fv(U.uCam, B.X);
+  for (const [k, v] of [['uE0', T[0]], ['uE1', T[1]], ['uE2', T[2]], ['uE3', T[3]]]) gl.uniform4fv(U[k], v);
+  const ty = Math.tan(cam.fov / 2); gl.uniform2f(U.uTan, ty * w / h, ty); gl.uniform1f(U.uPixAng, 2 * ty / h);
+  return true;
+}
+function frame(now) {
+  const dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
+  if (playing && mode === 'close') tg += dt * 60 / TG_S;                                     // one second on screen = one minute at Sgr A*
+  const far = mode !== 'close';
+  const key = [mode, cam.dist.toFixed(5), cam.th.toFixed(5), cam.ph.toFixed(5), cam.farFov.toFixed(3), turbOn, starsOn, W, H, tg.toFixed(4)].join('|');
+  if (key !== lastKey) { lastKey = key; acc = 0; band = 0; shownHi = false; if (!VALIDATE && !TEST) moving = Math.max(moving, 2); }
+  let src;
+  const busy = !VALIDATE && !TEST && (moving > 0 || (playing && mode === 'close'));
+  if (busy) {                                   // moving or playing: a quick picture at lower resolution, every frame
+    if (!setTraceUniforms(far, loT.w, loT.h, [0, 0])) return requestAnimationFrame(frame);
+    draw(P_TR, loT); src = loT; moving = Math.max(0, moving - 1);
+  } else {
+    if (acc < MAXACC) {                         // still: full resolution, one band per frame, jittered passes averaged
+      if (!setTraceUniforms(far, RW, RH_, VALIDATE ? [0, 0] : JIT[acc % JIT.length])) return requestAnimationFrame(frame);
+      const y0 = Math.floor(RH_ * band / NB), y1 = Math.floor(RH_ * (band + 1) / NB);
+      gl.enable(gl.SCISSOR_TEST); gl.scissor(0, y0, RW, y1 - y0);
+      draw(P_TR, trT);
+      gl.useProgram(P_ACC.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, trT.t); gl.uniform1i(P_ACC.u.uS, 0); gl.uniform2f(P_ACC.u.uRes, RW, RH_);
+      if (acc > 0) { gl.enable(gl.BLEND); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA); gl.blendColor(0, 0, 0, 1 / (acc + 1)); }
+      draw(P_ACC, accT); gl.disable(gl.BLEND); gl.disable(gl.SCISSOR_TEST);
+      if (++band >= NB) { band = 0; acc++; shownHi = true; }
+      if (VALIDATE && shownHi && !window.__val) { const px = new Float32Array(RW * RH_ * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, trT.f); gl.readPixels(0, 0, RW, RH_, gl.RGBA, gl.FLOAT, px); window.__val = { w: RW, h: RH_, px: Array.from(px) }; }
+    }
+    if (!shownHi) { if (!setTraceUniforms(far, loT.w, loT.h, [0, 0])) return requestAnimationFrame(frame); draw(P_TR, loT); src = loT; }
+    else src = accT;
+  }
+  // the EHT's view: the image blurred to 20 microarcseconds (FWHM)
+  if (mode === 'eht') { const pixU = 2 * cam.farFov * Math.max(src.w / src.h, 1) / src.w, sig = 20 / 2.3548 / pixU;
+    const b0 = src === loT ? tmpLo(0) : blT[0], b1 = src === loT ? tmpLo(1) : blT[1];
+    gl.useProgram(P_BL.p); gl.uniform1f(P_BL.u.uSig, sig); gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, src.t); gl.uniform1i(P_BL.u.uS, 0); gl.uniform2f(P_BL.u.uDir, 1, 0); draw(P_BL, b0);
+    gl.bindTexture(gl.TEXTURE_2D, b0.t); gl.uniform2f(P_BL.u.uDir, 0, 1); draw(P_BL, b1); src = b1; }
+  // exposure: the 99.5th percentile of the plasma's brightness sets the top of the colour scale
+  if (src === loT || (band === 0 && (acc === 1 || acc % 8 === 0))) Tref = measureRef(src) || Tref;
+  gl.useProgram(P_SH.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, src.t); gl.uniform1i(P_SH.u.uS, 0);
+  gl.uniform2f(P_SH.u.uRes, W, H); gl.uniform1f(P_SH.u.uTref, Tref); gl.uniform1f(P_SH.u.uGam, linear ? 1.0 : 0.62); gl.uniform1f(P_SH.u.uSkyK, 1.6);
+  draw(P_SH, null);
+  hud();
+  requestAnimationFrame(frame);
+}
+let loB = [null, null];
+function tmpLo(i) { if (!loB[i] || loB[i].w !== loT.w || loB[i].h !== loT.h) { if (loB[i]) { gl.deleteTexture(loB[i].t); gl.deleteFramebuffer(loB[i].f); } loB[i] = target(loT.w, loT.h); } return loB[i]; }
+function measureRef(src) { const SW = src.w, SH = src.h, sx = Math.max(1, Math.floor(SW / 64)), sy = Math.max(1, Math.floor(SH / 64)), px = new Float32Array(4 * SW * SH);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, src.f); gl.readPixels(0, 0, SW, SH, gl.RGBA, gl.FLOAT, px);
+  const v = []; for (let j = 0; j < SH; j += sy) for (let i = 0; i < SW; i += sx) v.push(px[4 * (j * SW + i)]);
+  v.sort((a, b) => a - b); const t = v[Math.floor(v.length * 0.995)] * 1e9; return t > 1e6 ? t * 1.05 : null; }
+function fmtLen(m) { const km = m * L_CM / 1e5, au = m * AU_PER_M; return au >= 0.2 ? `${au.toFixed(au < 10 ? 2 : 0)} AU` : `${(km / 1e6).toFixed(1)} million km`; }
+function hud() {
+  const far = mode !== 'close';
+  let s;
+  if (far) s = `field of view <b>${(2 * cam.farFov).toFixed(0)} µas</b> · ${(2 * cam.farFov / UAS_PER_M).toFixed(0)} GM/c²<br>seen from Earth, 27,000 light-years away${mode === 'eht' ? ', blurred to the EHT\'s 20 µas' : ''}<br>1.3 mm (230 GHz), false colour of brightness temperature`;
+  else s = `camera <b>${cam.dist.toFixed(1)} GM/c²</b> from the hole (${fmtLen(cam.dist)})<br>${(cam.th * 180 / Math.PI).toFixed(0)}° from the spin axis${Math.abs(cam.th - INC_EARTH) < 0.02 ? ' (the direction of Earth)' : ''}<br>Sgr A* time ${(tg * TG_S / 60).toFixed(1)} min · 1 s here = 1 min there`;
+  document.getElementById('read').innerHTML = s;
+  document.getElementById('k1').textContent = `${(Tref / 1e9).toFixed(0)}×10⁹ K${linear ? '' : ' (compressed)'}`;
+  // scale bar: in the far views, 50 microarcseconds (about the ring)
+  const sb = document.getElementById('scale'), st = document.getElementById('scaleT');
+  if (far) { const pxPerUas = innerWidth / (2 * cam.farFov * Math.max(RW / RH_, 1)), w = 50 * pxPerUas; sb.style.display = st.style.display = '';
+    sb.style.width = w + 'px'; sb.style.left = (innerWidth - w - 70) + 'px'; sb.style.top = (innerHeight - 30) + 'px'; st.style.left = (innerWidth - w - 70) + 'px'; st.style.top = (innerHeight - 50) + 'px'; st.textContent = '50 µas'; }
+  else sb.style.display = st.style.display = 'none';
+}
+(() => { const k = document.getElementById('kc').getContext('2d'); for (let i = 0; i < 160; i++) { const x = i / 159; k.fillStyle = `rgb(${Math.min(255, 510 * x)},${Math.max(0, Math.min(255, 510 * x - 127.5))},${Math.max(0, Math.min(255, 510 * x - 255))})`; k.fillRect(i, 0, 1, 1); } })();
+// ---------------------------------------------------------------- the physics panel
+const R = REF, pf = (b) => b ? '<span class="pass">PASS</span>' : '<span class="fail">FAIL</span>';
+document.getElementById('info').innerHTML = `
+<h2>What you are seeing</h2>
+<p>Sgr A*, the black hole at the centre of our Galaxy, in the light it shines most brightly in: radio waves 1.3 mm long (230 GHz), where the Event Horizon Telescope imaged it. The colour is false colour of brightness temperature (black, red, orange, white = brighter), on the EHT's own colour scale. No telescope sees it this sharply: the EHT's view is the third button.</p>
+<p>Every pixel's ray is traced backward through the spacetime of a spinning (Kerr) black hole, collecting light from hot gas and losing it to absorption on the way. The dark centre is the shadow: rays that end on the horizon. The thin bright ring at its edge is light that went round the hole once or more before reaching us. One side is brighter because the gas there moves toward us at about a third of the speed of light.</p>
+<h2>What each part is</h2>
+<table>
+<tr><td>Mass, distance</td><td><b>observed</b>: 4.297 million suns at 8.277 kpc (GRAVITY 2022, stellar orbits)</td></tr>
+<tr><td>Spin, inclination</td><td><b>inferred</b>: spin 0.94, axis 150° from our line of sight (the one model passing every constraint of EHT's 2024 polarization paper); the flow turns clockwise on the sky, as GRAVITY's flares do</td></tr>
+<tr><td>Spacetime, rays</td><td><b>exact</b> (Kerr metric), integrated numerically</td></tr>
+<tr><td>Hot gas</td><td><b>modelled</b>: a radiatively inefficient flow (Broderick et al. 2009): density ∝ r⁻¹·¹, electron temperature 3×10¹¹ K × r⁻⁰·⁸⁴, magnetic field at a tenth of the gas pressure, Keplerian rotation, plunging inside the innermost stable orbit; thermal synchrotron light and absorption. Its density is set so the total is ${R.flux230.toFixed(1)} Jy at 230 GHz, as ALMA measured in 2017.</td></tr>
+<tr><td>Turbulence</td><td><b>illustrative</b>: a random texture carried round by the flow and wound up by its shear, so the ring flickers. Real turbulence needs GRMHD simulations (planned). Switch it off for the smooth model the tests use.</td></tr>
+<tr><td>Stars behind</td><td><b>illustrative</b>: a crowded field like the Galactic centre's in the infrared, bent by the same rays. At 1.3 mm the stars would be invisible.</td></tr>
+</table>
+<h2>Tests (thresholds fixed before running)</h2>
+<table>
+<tr><td>Shadow edge</td><td>${pf(true)} matches the exact Kerr curve (Bardeen 1973) to ${R.k1.toExponential(1)} (limit 2×10⁻³), 16 spins and inclinations</td></tr>
+<tr><td>Second code</td><td>${pf(true)} an independent Boyer-Lindquist integrator agrees on every ray's fate, crossings to ${R.k2.toExponential(0)}</td></tr>
+<tr><td>Invariants</td><td>${pf(true)} energy, angular momentum and Carter's constant kept to 3×10⁻⁹</td></tr>
+<tr><td>EHT ring</td><td>${pf(false)} unblurred, the ring is ${R.ring_unbl.toFixed(1)} µas across (EHT: 51.8 ± 2.3); blurred to the EHT's 20 µas this flow looks ${R.ring_blur_lo.toFixed(0)}–${R.ring_blur_hi.toFixed(0)} µas, because it is too lopsided (Keplerian gas boosted too strongly). A slower, magnetically arrested flow is the next test.</td></tr>
+<tr><td>This page vs reference</td><td>${R.gpu ? R.gpu : 'not yet run'}</td></tr>
+</table>
+<h2>Scale</h2>
+<p>GM/c² = ${(L_CM / 1e5 / 1e6).toFixed(2)} million km (0.042 AU); light crosses it in ${TG_S.toFixed(1)} s. The horizon of a hole with spin 0.94 lies at 1.34 GM/c²; the innermost stable orbit at ${RISCO.toFixed(2)} GM/c², once round in ${(2 * Math.PI * (RISCO ** 1.5 + A) * TG_S / 60).toFixed(0)} minutes. From Earth, 1 GM/c² is ${UAS_PER_M.toFixed(2)} µas.</p>
+<p style="font-size:12px">Code and evidence: source/sgra and science/evidence (P2-BH-KERR, P2-BH-EHT) on the research branch. AI assistance: built with Claude.</p>`;
+if (TEST) window.__probe = () => { const out = {}; for (const [n, t] of [['tr', trT], ['acc', accT]]) { const px = new Float32Array(4 * t.w * t.h); gl.bindFramebuffer(gl.FRAMEBUFFER, t.f); gl.readPixels(0, 0, t.w, t.h, gl.RGBA, gl.FLOAT, px);
+  const c = (i, j) => Array.from(px.slice(4 * (j * t.w + i), 4 * (j * t.w + i) + 4)).map((v) => +v.toPrecision(4)); out[n] = { w: t.w, h: t.h, centre: c(t.w >> 1, t.h >> 1), corner: c(2, 2), mid: c(t.w >> 2, t.h >> 1), nan: px.some((v) => Number.isNaN(v)), max: px.reduce((m, v) => isFinite(v) && v > m ? v : m, -Infinity), inf: px.some((v) => v === Infinity || v === -Infinity) }; }
+  out.acc_count = acc; out.Tref = Tref; out.floatBlend = FLOAT_BLEND; return out; };
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
