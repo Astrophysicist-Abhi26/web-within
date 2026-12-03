@@ -16,8 +16,8 @@
   "note": "portable check (checks/moon_drift.py) against 288 Horizons vectors (24 + 264 independent epochs, TDB, J2000 ecliptic, geometric, planet-centred); the engine clock (UTC from Date.now) to TDB conversion and light-time are still to be specified"
  },
  "W6-02": {
-  "state": "IN PROGRESS (D4): 30 fitted moons pass; Io fails on Astronomy Engine; Galilean fits requested (amendment 2)",
-  "note": "Full validation of 3 Dec (P2-MOON-FIT, 200 random epochs per tier-1 moon plus the 264 existing epochs): all 30 fitted moons meet the method rule and are within tolerance on every epoch, worst Miranda 7.7%, Nereid 6.8%, Phoebe 6.5%, Hydra 6.4%; Phobos 0.4%. Phobos, Iapetus and Hydra pass after amendment 1's denser downloads (a planet-centred vector carries the planet's wobble about its barycentre; S/2004 S 31's residuals follow Saturn's, correlation 0.97). With the engine's own Astronomy Engine path, Io misses by up to 1.19 times its tolerance (285 km against 240 km): FAIL. Europa 0.59, Ganymede 0.49, Callisto 0.64, the Moon 0.065 (on 150 of its 200 epochs; two requests failed with HTTP 503). A first run computed these five with the mean-element function by mistake (harness error, kept in the register; moon_engine.py fixed). Amendment 2 (pushed before any data): the four Galilean moons get Horizons fits like the others, validated on the same epochs; the Moon stays on Astronomy Engine. Waiting for 10 downloads. The Build 17 engine misses the fitted moons' epochs by 1.2 (Charon) to 1,878 (Mimas) times the tolerance. Storage 59.5 MB float32 for 30 moons: a compact form is W6-05."
+  "state": "EVIDENCE RECORDED (D4, amendment 2): P2-MOON-FIT PASS - awaiting Abhishek's review",
+  "note": "Final validation of 3 Dec (P2-MOON-FIT, run 20261203T140946Z): all 34 fitted moons meet the method rule (held-out error below 10% of the tolerance) and are within tolerance on every one of 6,796 random epochs (200 per moon; 198 for Janus and Epimetheus, whose fits end in 2050) and the 264 existing epochs; worst Miranda 7.7% of its tolerance. The four Galilean moons, fitted from Horizons under amendment 2: Io 5.0%, Europa 6.2%, Ganymede 4.4%, Callisto 3.8% (Io on Astronomy Engine had failed at 118%, kept in the register). The Moon stays on Astronomy Engine (amendment 2, A7): 6.5% on all 200 epochs. The 30 earlier fits are byte-identical to the previous run. The run of 20261203T140856Z gave the same numbers but its summary miscounted the fits ('30/30', a fixed count left from before amendment 2); the summary now counts from the fit report. Storage 61.9 MB float32 for 34 moons: the compact form for the page is W6-05."
  },
  "BIO-01": {
   "state": "DONE (reviewed by Abhishek, D5, 3 Dec 2026)",
@@ -110,5 +110,13 @@
  "W3-03": {
   "state": "PARTLY DONE",
   "note": "P2-LG-POT T3: DOP853 (rtol 1e-10) reproduces the page's leapfrog for 81 of 82 objects within max(1 kpc, 1%); Tucana III, passing 1.7 kpc from the centre, differs by 2.8 kpc. galpy/gala comparison still open (not installable here)."
+ },
+ "NOV-03": {
+  "state": "OPEN: email to UCM pending (Abhishek)",
+  "note": "The TESS-W monthly files from August 2020 onward come from a UCM server whose address (IDA_URL) its author, Rafael González (rafael08@ucm.es), gives on request (tess-ida-tools on PyPI). Until then all 48 test-year months and 20 fitting-year months are missing (P2-PILOTB-DATA)."
+ },
+ "DATA-04": {
+  "state": "IN PROGRESS: P2-PILOTB-DATA BLOCKED (VIIRS, TESS-W after July 2020)",
+  "note": "3 Dec: 42/42 TESS-W files from Zenodo identical to the published md5 after decompression; 70 files hashed (SHA256SUMS.txt); Globe at Night 2006-2025 present; 211 stations from the readings' own coordinates (200 photometers, 10 moved more than 1 km), 18 names without coordinates (0.56% of 78.3 million readings). Before the VIIRS download: add the tiles within a few hundred km of each station and keep only the layers and area the model needs (the Mac has 16 GB free)."
  }
 }

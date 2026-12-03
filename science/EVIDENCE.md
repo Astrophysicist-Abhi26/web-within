@@ -134,6 +134,20 @@ acceptance criterion declared yet; BLOCKED = could not run (missing input). `bas
   Limitation: Compared in TDB; the page clock is UTC, so the UTC-to-TDB step is tested only when the fits run in the engine.  
   Limitation: Horizons is both the fit source and the reference: this measures how faithfully the fits reproduce JPL's ephemeris, not JPL's own accuracy.  
   Limitation: Storage is far above what a web page can load at once; the compact form for the engine must be validated on the same epochs.  
+- **PASS** · 2026-12-03 14:08 UTC · research · tasks W6-02 · `evidence/P2-MOON-FIT/20261203T140856_research.json`  
+  30/30 fitted moons met the method rule; 264 existing epochs compared for 12 fitted moons, worst Miranda at 7.71% of its tolerance; none failed  
+  Tolerance: per moon: largest error over its validation epochs below 5.7e-4 a (prereg/W6-02_moons.json)  
+  Commit: `23b6b1600741709bc4879642d90a67e75cbc64b8` · command: `python3 moon_fits.py`  
+  Limitation: Compared in TDB; the page clock is UTC, so the UTC-to-TDB step is tested only when the fits run in the engine.  
+  Limitation: Horizons is both the fit source and the reference: this measures how faithfully the fits reproduce JPL's ephemeris, not JPL's own accuracy.  
+  Limitation: Storage is far above what a web page can load at once; the compact form for the engine must be validated on the same epochs.  
+- **PASS** · 2026-12-03 14:09 UTC · research · tasks W6-02 · `evidence/P2-MOON-FIT/20261203T140946_research.json`  
+  34/34 fitted moons met the method rule; 34 fitted moons compared on 6796 random epochs and 12 on 264 existing epochs, worst Miranda at 7.71% of its tolerance; on Astronomy Engine: Moon at 6.54% of its tolerance; none failed  
+  Tolerance: per moon: largest error over its validation epochs below 5.7e-4 a (prereg/W6-02_moons.json)  
+  Commit: `23b6b1600741709bc4879642d90a67e75cbc64b8 (with uncommitted changes)` · command: `python3 moon_fits.py`  
+  Limitation: Compared in TDB; the page clock is UTC, so the UTC-to-TDB step is tested only when the fits run in the engine.  
+  Limitation: Horizons is both the fit source and the reference: this measures how faithfully the fits reproduce JPL's ephemeris, not JPL's own accuracy.  
+  Limitation: Storage is far above what a web page can load at once; the compact form for the engine must be validated on the same epochs.  
 
 ## P2-MOON-FITTER
 - **PASS** · 2026-12-03 01:43 UTC · research · tasks W6-02 · `evidence/P2-MOON-FITTER/20261203T014334_research.json`  
@@ -264,6 +278,17 @@ acceptance criterion declared yet; BLOCKED = could not run (missing input). `bas
   Commit: `8135c3cf99b48008fa12b583ad41b061ccfbbdd1 (with uncommitted changes)` · command: `python3 neuron_provenance.py`  
   Limitation: Whether each text passage is appropriate is a human judgement; they are listed, not scored.  
   Limitation: Cells are reused, rescaled and mirrored; they are not one person's cortex and no connectivity is modelled.  
+
+## P2-PILOTB-DATA
+- **BLOCKED** · 2026-12-03 14:19 UTC · research · tasks DATA-04, NOV-02, NOV-03 · `evidence/P2-PILOTB-DATA/20261203T141954_research.json`  
+  42/42 TESS-W files identical to Zenodo after decompression; 70 files hashed; 42 of 111 months present; 211 stations (10 moved more than 1 km), 18 names without coordinates; missing: the VIIRS Black Marble tiles are not downloaded yet; 48 of the 48 test-year months of TESS-W are missing (UCM files on request, NOV-03)  
+  Tolerance: every TESS-W file identical to Zenodo's published md5; every pre-registered data set present  
+  Commit: `23b6b1600741709bc4879642d90a67e75cbc64b8 (with uncommitted changes)` · command: `python3 pilot_b_data.py`  
+  Note: Produced on the Mac by scripts/pilot_b_manifest.sh and scripts/pilot_b_stations.py (source/datasets/ in the repository).  
+  Limitation: The md5 is taken on the decompressed stream, because the files are kept gzipped; SHA256SUMS.txt freezes them as stored.  
+  Limitation: Coordinates come only from the readings' own latitude and longitude columns, which 34 of the 42 Zenodo files carry.  
+  Limitation: A photometer moved without its coordinates being updated in the archive cannot be detected here.  
+  Limitation: The station list gives the Black Marble tile holding each station; the emission model needs light within a few hundred km, so neighbouring tiles must be added before the VIIRS download.  
 
 ## P2-PILOTB-FREEZE
 - **PASS** · 2026-12-02 22:13 UTC · research · tasks NOV-02, W4-02, W6-02 · `evidence/P2-PILOTB-FREEZE/20261202T221341_research.json`  

@@ -173,8 +173,16 @@ def main():
     verdict = 'FAIL' if failed else ('BLOCKED' if (missing_fit or missing_t2) else 'PASS')
     t1 = [out[n]['T1_existing_264'] for n in out if isinstance(out[n].get('T1_existing_264'), dict)]
     worst = max(((out[n]['name'], out[n][s]['max_over_tol']) for n in out for s in val_sets if isinstance(out[n].get(s), dict)), key=lambda q: q[1], default=None)
-    summary = (f"{len(have_fit) - len(AE_MOONS)}/30 fitted moons met the method rule; {sum(v['n_inside_fit_span'] for v in t1)} existing epochs compared for "
-               f"{len(t1)} fitted moons" + (f", worst {worst[0]} at {100 * worst[1]:.2f}% of its tolerance" if worst else '') +
+    # counts come from the fit report and the comparisons themselves (the run of 2026-12-03T14:08:56Z printed a fixed
+    # "/30" left from before amendment 2; its numbers were right, its summary miscounted the fits)
+    n_rule = sum(1 for v in t0.values() if v['met_method_rule'])
+    t2 = [out[n]['T2_random_200'] for n in out if isinstance(out[n].get('T2_random_200'), dict)]
+    ae_used = [f"{out[n]['name']} at {100 * max(v['max_over_tol'] for v in out[n]['astronomy_engine'].values()):.2f}% of its tolerance"
+               for n in sorted(ae_method) if n in out and out[n].get('astronomy_engine')]
+    summary = (f"{n_rule}/{len(t0)} fitted moons met the method rule; {len(t2)} fitted moons compared on {sum(v['n_inside_fit_span'] for v in t2)} random epochs "
+               f"and {len(t1)} on {sum(v['n_inside_fit_span'] for v in t1)} existing epochs" +
+               (f", worst {worst[0]} at {100 * worst[1]:.2f}% of its tolerance" if worst else '') +
+               (f"; on Astronomy Engine: {', '.join(ae_used)}" if ae_used else '') +
                (f"; failed: {', '.join(failed)}" if failed else '; none failed') +
                (f". Still missing: fits for {len(missing_fit)} moons, random epochs for {len(missing_t2)}" if verdict == 'BLOCKED' else ''))
     record('P2-MOON-FIT', ['W6-02'], verdict, summary,

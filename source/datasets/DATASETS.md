@@ -13,7 +13,7 @@ with their intermediate files, in `workspace/`.
 | Dataset | Source | Licence | Here | Status |
 |---|---|---|---|---|
 | PM N-body run, 384³ particles in a 500 h⁻¹ Mpc box, Planck 2018 ΛCDM, 2LPT start, FastPM steps | run for the page (`workspace/zoom/build`) | ours | `web-within/data/w1_*.webp` | computed |
-| Manticore-Local constrained simulations (optional, ~27 GB for 80 velocity cubes) | [digitaltwin.fysik.su.se](https://digitaltwin.fysik.su.se/data-access.html) | see site | `Manticore_Maser_Field_Run/` has the loader | not downloaded |
+| Manticore-Local constrained simulations (optional, ~27 GB for 80 velocity cubes) | [digitaltwin.fysik.su.se](https://digitaltwin.fysik.su.se/data-access.html) | see site | `Manticore_Maser_Field_Run/` (a separate maser H0 package; the server answered HTTP 503 on 28 Nov) has the loader | not downloaded; needed only for W2-04 |
 
 ## World 2 · Laniakea
 | Dataset | Source | Licence | Here | Status |
@@ -102,8 +102,8 @@ the VIIRS Black Marble tiles that hold a station.
 | Dataset | Source | Licence | Here | Status |
 |---|---|---|---|---|
 | Globe at Night naked-eye reports, 2006-2025 (yearly CSV) | [globeatnight.org](https://globeatnight.org/maps.php) (NOIRLab) | open, with attribution | `data/pilot_B/globe_at_night/` | here (3 Dec 2026) |
-| TESS-W photometer network, monthly files (zenith brightness, sky and ambient temperature), October 2016 to July 2020 | STARS4ALL community on [Zenodo](https://zenodo.org) | CC BY 4.0 | `data/pilot_B/tess_w/` (kept gzipped) | to download: 49 files, 5.3 GB raw |
-| TESS-W monthly files per photometer (IDA format), August 2020 onwards, including the test years 2022-2025 | STARS4ALL / [GUAIX](https://guaix.fis.ucm.es/tess/) NextCloud server at UCM, read with [TESS-IDA-TOOLS](https://github.com/STARS4ALL/TESS-IDA-TOOLS) | ODbL 1.0 | `data/pilot_B/tess_ida/` | the server address is given by the STARS4ALL team on request (NOV-03) |
+| TESS-W photometer network, monthly files (zenith brightness, sky and ambient temperature), October 2016 to July 2020 | STARS4ALL community on [Zenodo](https://zenodo.org) | CC BY 4.0 | `data/pilot_B/tess_w/` (kept gzipped) | here: 42 monthly CSV files, identical to Zenodo's md5 (P2-PILOTB-DATA); August 2017, August 2018, May and June 2020 are not on Zenodo; the 7 other Zenodo records are STARS4ALL software, not needed |
+| TESS-W monthly files per photometer (IDA format), August 2020 onwards, including the test years 2022-2025 | STARS4ALL / [GUAIX](https://guaix.fis.ucm.es/tess/) NextCloud server at UCM, read with [TESS-IDA-TOOLS](https://github.com/STARS4ALL/TESS-IDA-TOOLS) | ODbL 1.0 | `data/pilot_B/tess_ida/` | the server address (IDA_URL) is given on request by the tools' author, Rafael González, rafael08@ucm.es ([PyPI page](https://pypi.org/project/tess-ida-tools/)); Abhishek writes (NOV-03) |
 | VIIRS Black Marble VNP46A4 (yearly) and VNP46A3 (monthly), tiles holding a station | [NASA LAADS DAAC](https://ladsweb.modaps.eosdis.nasa.gov) | NASA open data (Earthdata token) | `data/pilot_B/viirs/` | needs a token. VNP46 comes from Suomi NPP, whose data delivery NASA ends on 2 November 2026; the archive to that date stays available, which covers the pilot's 2006-2025 window |
 | GaN-MN (SQM-LE) monthly files | [globeatnight.org/gan-mn](https://globeatnight.org/gan-mn) | open, with attribution | - | to add (secondary check) |
 | Aerosol optical depth (MERRA-2 or CAMS) | NASA GES DISC or Copernicus | open (account) | - | to add in week 2 |
@@ -125,7 +125,7 @@ Amendment 2 adds Io, Europa, Ganymede and Callisto (8 requests), after Astronomy
 
 The solar dipole has been removed from these maps, so the dipole check uses Planck's published values (3362.08 ± 0.99 μK
 towards l = 264.021°, b = 48.253°). `data/CMB/cmb-*.zip` holds only folder names from Abhishek's cosmology work and is not
-needed here. Gaia DR4 (ESA planned its release for 2 December 2026) will be the next source for World 5's star catalogue; per rule 7 of the
+needed here. Gaia DR4 (released by ESA on 2 December 2026, from 66 months of observations) will be the next source for World 5's star catalogue; per rule 7 of the
 charter it waits until the foundations pass.
 
 ## Papers

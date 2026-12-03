@@ -1,0 +1,130 @@
+{
+ "check": "P2-PILOTB-DATA",
+ "tasks": [
+  "DATA-04",
+  "NOV-02",
+  "NOV-03"
+ ],
+ "verdict": "BLOCKED",
+ "summary": "42/42 TESS-W files identical to Zenodo after decompression; 70 files hashed; 42 of 111 months present; 211 stations (10 moved more than 1 km), 18 names without coordinates; missing: the VIIRS Black Marble tiles are not downloaded yet; 48 of the 48 test-year months of TESS-W are missing (UCM files on request, NOV-03)",
+ "date_utc": "2026-12-03 14:19",
+ "commit": "23b6b1600741709bc4879642d90a67e75cbc64b8 (with uncommitted changes)",
+ "command": "python3 pilot_b_data.py",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1157-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/mnt/user-data/uploads/Cosmic_Web/data/pilot_B/tess_w/md5_uncompressed.tsv": "2210b44f1523ea7d571fde80cd3459de520d58277ef468fa200f1988ebd077e0",
+  "/mnt/user-data/uploads/Cosmic_Web/data/pilot_B/SHA256SUMS.txt": "d9d6324a2bcd5481389d039940089d84ba76587de935c60ad5cde1099694448f",
+  "/mnt/user-data/uploads/Cosmic_Web/data/pilot_B/tess_w/index.tsv": "464c95d253e6f5a3240c462198393254f8063544f670304d27e5e9b59d142b2d",
+  "/mnt/user-data/uploads/Cosmic_Web/data/pilot_B/stations.csv": "df96659a7639e2c73a02b7c7324357e3ff74e5948d8d799aeabdb4473b4758d2",
+  "/mnt/user-data/uploads/Cosmic_Web/data/pilot_B/stations_without_coordinates.csv": "9f8d8da89bd05c4e2e69297c3335c087c5399655775c1bc5292567189740bba4",
+  "/home/claude/web-within/science/pilot_B/PREREGISTRATION.md": "bc189d9cbd02c650d5bc912e309f3a2d774781257ba49516a1bc9beb6f7d7485"
+ },
+ "tolerance": "every TESS-W file identical to Zenodo's published md5; every pre-registered data set present",
+ "results": {
+  "T1_tess_w_integrity": {
+   "zenodo_records": 49,
+   "csv_files": 42,
+   "md5_match": 42,
+   "md5_mismatch": [],
+   "records_that_are_not_csv": [
+    "STARS4ALL/STARS4ALL-social-dashboard-1.0.zip",
+    "STARS4ALL/dashboards-1.0.zip",
+    "STARS4ALL/gwap-enabler-1.0.zip",
+    "STARS4ALL/gwap-enabler-tutorial-1.0.zip",
+    "STARS4ALL/photometer-api-2.0.zip",
+    "STARS4ALL/photometer-portal-1.0.zip",
+    "STARS4ALL/tess-adapter-1.0.zip"
+   ]
+  },
+  "T2_checksums": {
+   "files_hashed": 70,
+   "tess_w": 50,
+   "globe_at_night": 20
+  },
+  "T3_months": {
+   "expected_oct2016_to_dec2025": 111,
+   "present": 42,
+   "missing_in_fitting_years": [
+    "2017-08",
+    "2018-08",
+    "2020-05",
+    "2020-06",
+    "2020-08",
+    "2020-09",
+    "2020-10",
+    "2020-11",
+    "2020-12",
+    "2021-01",
+    "2021-02",
+    "2021-03",
+    "2021-04",
+    "2021-05",
+    "2021-06",
+    "2021-07",
+    "2021-08",
+    "2021-09",
+    "2021-10",
+    "2021-11",
+    "2021-12"
+   ],
+   "missing_in_test_years": 48
+  },
+  "T4_stations": {
+   "stations": 211,
+   "archive_names_with_coordinates": 200,
+   "moved_more_than_1km": [
+    "stars11",
+    "stars18",
+    "stars215",
+    "stars47",
+    "stars60",
+    "stars73",
+    "stars84",
+    "stars86",
+    "stars90",
+    "stars92"
+   ],
+   "names_without_coordinates": 18,
+   "readings_without_coordinates": 436510
+  },
+  "T5_viirs": {
+   "files": 0,
+   "tiles": []
+  },
+  "globe_at_night_years": [
+   2006,
+   2007,
+   2008,
+   2009,
+   2010,
+   2011,
+   2012,
+   2013,
+   2014,
+   2015,
+   2016,
+   2017,
+   2018,
+   2019,
+   2020,
+   2021,
+   2022,
+   2023,
+   2024,
+   2025
+  ]
+ },
+ "limitations": [
+  "The md5 is taken on the decompressed stream, because the files are kept gzipped; SHA256SUMS.txt freezes them as stored.",
+  "Coordinates come only from the readings' own latitude and longitude columns, which 34 of the 42 Zenodo files carry.",
+  "A photometer moved without its coordinates being updated in the archive cannot be detected here.",
+  "The station list gives the Black Marble tile holding each station; the emission model needs light within a few hundred km, so neighbouring tiles must be added before the VIIRS download."
+ ],
+ "notes": [
+  "Produced on the Mac by scripts/pilot_b_manifest.sh and scripts/pilot_b_stations.py (source/datasets/ in the repository)."
+ ],
+ "label": "research"
+}

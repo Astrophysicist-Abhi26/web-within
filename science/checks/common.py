@@ -21,6 +21,7 @@ PLACES = {   # logical name -> candidate locations (first that exists wins)
     'horizons_val_w602': [ROOT / 'data/06_solar_system/horizons_validation_w602'],
     'horizons_fit': [ROOT / 'data/06_solar_system/horizons_fit'],
     'moon_fits':  [ROOT / 'data/06_solar_system/moon_fits', '/home/claude/moonfit_out'],
+    'pilot_b':    [ROOT / 'data/pilot_B'],
     'fitsmini':   [REPO / 'source/web-within/build', '/home/claude/zoom/build'],
 }
 

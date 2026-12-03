@@ -260,6 +260,40 @@ rehosting, and which a private Claude page could not fetch anyway (it may load o
 specific to IISc. What it points to is useful: open building heights (Google Open Buildings 2.5D Temporal, CC BY 4.0
 or ODbL, covering South Asia; W8-03) and satellites crossing the IISc sky computed offline (W8-04), both behind rule 7.
 
+## Sixth round: the moons pass, pilot B's data checked, and a roadmap (3 December 2026, evening)
+
+**All 34 fitted moons pass (W6-02, P2-MOON-FIT PASS).** The four Galilean moons, fitted from Horizons under amendment 2,
+are within 5.0% (Io), 6.2% (Europa), 4.4% (Ganymede) and 3.8% (Callisto) of their tolerances on their 200 random epochs;
+on Astronomy Engine, Io had failed at 118%. The Moon, which stays on Astronomy Engine (amendment 2), is within 6.5% on
+all 200 of its epochs. Across the 34 fits, 6,796 random epochs and the 264 existing ones, the worst is Miranda at 7.7%.
+The 30 earlier fits came out byte-identical. The first run of the final check (14:08:56 UTC) printed "30/30 fitted
+moons" because its summary used a count fixed before amendment 2; its numbers were right, and the corrected run
+(14:09:46 UTC) is the one to read. Both stay in the register. Still to do for the moons: the compact form for the page
+(W6-05), the UTC-to-TDB step in the engine (W6-01), and Abhishek's review.
+
+**Pilot B's data so far are intact, and the stations are placed (P2-PILOTB-DATA, BLOCKED).** All 42 TESS-W monthly
+files on Zenodo (October 2016 to July 2020) are identical, after decompression, to the md5 Zenodo publishes; the other
+seven Zenodo records are STARS4ALL software and are not needed. Seventy files are frozen by SHA-256. Thirty-four of the
+42 files carry each reading's latitude and longitude, and they give 211 stations: 200 photometers, ten of which moved
+more than 1 km and count as new stations from the move, as pre-registered. Eighteen names never carry coordinates (0.56%
+of 78.3 million readings). Only 42 of the 111 months from October 2016 to December 2025 are present: August 2017, August
+2018, May and June 2020 are not on Zenodo, and everything after July 2020 must come from UCM (NOV-03). Before the VIIRS
+download, two changes: the tiles within a few hundred km of every station, not only the tile holding it, and only the
+layers and area the model needs, because 46 tiles over ten years may not fit in the 16 GB free on the Mac.
+
+**Manticore and Gaia DR4.** The folder `Manticore_Maser_Field_Run` is a separate package (27-28 November) that fits five
+maser galaxies for H0; its README records HTTP 503 from the Manticore server, so it holds no velocity cubes and its
+numbers are synthetic tests. The Web Within needs those cubes only for W2-04. Stiskalek et al. (2026, arXiv:2601.08524)
+already traced the Local Group's streamline through Manticore-Local: the convergence point moves from Virgo to
+Hydra-Centaurus to Shapley as the smoothing grows, and the Great Attractor is not dynamically dominant. That narrows what
+a Cosmicflows-4 against Manticore comparison could add. Gaia DR4 was released on 2 December 2026; it waits behind World
+5's tests (rule 7).
+
+**A roadmap with honest prospects.** A private document, "The Web Within - roadmap and honest prospects", sets out the
+foundations, the research lines, the features, the publication strategy, who does what, the order of work and the data,
+with an elegance, novelty and venue verdict for every item. Only pilot B has a plausible path to a high-impact journal,
+and only if both of its hypotheses pass.
+
 ## Changed on the research branch
 
 1. `source/milky-way/physics.py`, `src/08_ui.js`: component curves keep their sign.
@@ -283,3 +317,6 @@ or ODbL, covering South Asia; W8-03) and satellites crossing the IISc sky comput
 18. `science/plans/NEW_FEATURES.md`, `SUN_PLAN.md`, `backlog.json` (W6-05, SUN-09, FEAT-02, FEAT-03); `source/datasets/DATASETS.md` (Planck, pilot B, moons).
 19. `science/prereg/W6-02_amendment_2.json`; `science/checks/moon_fits.py` (requires every requested epoch; fits replace Astronomy Engine once they exist) and `moon_engine.py` (the Moon and Galilean moons through Astronomy Engine, as the engine does).
 20. `source/datasets/datasets.tsv` (8 Galilean fit requests), `get_pilot_b.sh` (token prompt), `pilot_b_fetch.py` (gzipped TESS-W files, smaller space reserve); `backlog.json` (NOV-03, W2-05, W8-03, W8-04).
+21. `science/checks/moon_fits.py`: the summary counts the fits from the fit report (the run of 14:08:56 UTC printed "30/30").
+22. `source/datasets/pilot_b_manifest.sh`, `pilot_b_stations.py` (new): checksums, the Zenodo md5 check and the station list; `science/checks/pilot_b_data.py` (P2-PILOTB-DATA, new), `common.py`, `run_all.py`.
+23. `source/datasets/DATASETS.md`: Gaia DR4 released; the Manticore folder explained; the TESS-W months Zenodo lacks.
