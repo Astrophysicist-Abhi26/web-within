@@ -1,0 +1,138 @@
+{
+ "check": "P2-BH-DISC",
+ "tasks": [
+  "W4-07"
+ ],
+ "verdict": "FAIL",
+ "summary": "D1 Page-Thorne energy identity FAIL; D2 redshift closed form (CPU) PASS; D3 illuminant A chromaticity PASS (0.44756, 0.40753)",
+ "date_utc": "2026-12-04 19:00",
+ "commit": "0e2f21b0b2964cc8db6abef1f5152deb0b914bc1 (with uncommitted changes)",
+ "command": "python3 bh_disc.py",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/home/claude/web-within/science/prereg/W4-07_thin_disc.json": "f2cf74ce96eaa07bfd4c5b4815a39d0e29abeafc2d53213c8e6e3859f67152b1",
+  "/home/claude/web-within/source/sgra/disc.py": "431bf1862c600b6106d7fc7e406138633a2f8d3d829b0c4f11df5da862bacaaf",
+  "/home/claude/web-within/source/sgra/kerr.py": "4fe9eb27a1f253bae3c7d3a4666d134c76b480e947bb5162e15ded0543832e18",
+  "/home/claude/web-within/source/sgra/cie1931_2deg.json": "08a32718ac22a48c7138a013eaecafa2c4ede49fd29eef1b264c034197e51f34",
+  "/home/claude/web-within/science/evidence/P2-BH-DISC_reference_images.npz": "535297ba01a5cfffcae52c74ceb40fb876ae4b3a0ea8d401bcdb17ba0b1bf3a9"
+ },
+ "tolerance": {
+  "D1_efficiency": "integral from r_isco to 1e6 of 4 pi r F(r) E(r) dr (G = c = M = Mdot = 1) equals 1 - E_isco (Page & Thorne's energy conservation) to relative 1e-6, for a = 0, 0.5, 0.94, 0.998; F(r_isco) = 0; F -> 3 M Mdot / (8 pi r^3) for r -> infinity to relative 1e-3 at r = 1e5",
+  "D2_face_on_redshift": "for every disc pixel the redshift has a closed form in the hit radius and the ray's conserved angular momentum fixed by its starting point on the screen: g = 1 / (u^t (1 - Omega lambda)), lambda = L_z/E = -alpha sin i (Bardeen 1973's screen coordinate alpha), u^t and Omega of the circular orbit in closed form (BPT 1972). Compared with g from the traced momentum and the code's own four-velocity, at inclinations 0.5 deg and 80 deg: CPU reference within 2e-3, GPU page within 5e-3 (99th percentile of |g/g_exact - 1|). Amended at 01:55 IST before any run: the first wording (g = 1/u^t on the axis) ignored the small angular momentum of rays reaching a camera 0.5 deg off the axis, about 1% near the ISCO; the closed form above is exact at any inclination",
+  "D3_colour": "the Planckian radiator at 2856 K (CIE illuminant A) gives chromaticity (0.44758, 0.40745) (CIE; Wikipedia 'Standard illuminant'): ours within 5e-4 in x and y. Amended at 01:45 IST, before any run: two further reference values (6504 K, T -> infinity) were removed because they came from memory and could not be confirmed from a source; the T -> infinity chromaticity is reported as INFO",
+  "D4_gpu_vs_cpu": "far observer at inclination 80 deg, field +-20 M, 192 x 192 pixels: disc-hit masks agree on >= 99% of pixels; for pixels both mark as hits, |r_hit_gpu / r_hit_cpu - 1| median < 1e-3 and 99th percentile < 1e-2, |T_obs_gpu / T_obs_cpu - 1| 99th percentile < 1e-2",
+  "S1_point_flux": "a single star of unit flux behind an empty lens (a = 0, M -> 0 limit: the camera far out at 4000 M, star 30 deg off the hole): the summed pixel flux is 1 within 2%; and at 5 deg from the shadow edge, the summed flux of the primary image equals the magnification computed from the ray map (finite-difference Jacobian of escape directions, independent of the kernel) within 5%",
+  "S2_point_shape": "no star image is longer than 3 pixels in any direction (second moments of each isolated image), at any distance from the shadow, at the default view; the 4 Dec field fails this by construction (arcs)",
+  "G1_unchanged": "P2-BH-GPU with the RIAF, stars off: same tolerances as W4-06 (ring within 1%, flux within 5%, correlation >= 0.98)"
+ },
+ "results": {
+  "D1": {
+   "0.0": {
+    "integral": 0.05719096238989114,
+    "one_minus_E_isco": 0.057190958417936755,
+    "rel_dev": 6.945074004782725e-08,
+    "F_at_isco": 0.0,
+    "F_over_newtonian_at_1e5": 0.9874861762408788,
+    "pass": false
+   },
+   "0.5": {
+    "integral": 0.08211799685491421,
+    "one_minus_E_isco": 0.0821179933392241,
+    "rel_dev": 4.281266474670531e-08,
+    "F_at_isco": 0.0,
+    "F_over_newtonian_at_1e5": 0.9889289785982486,
+    "pass": false
+   },
+   "0.94": {
+    "integral": 0.18112699355389988,
+    "one_minus_E_isco": 0.18112699068460247,
+    "rel_dev": 1.584135755905436e-08,
+    "F_at_isco": 0.0,
+    "F_over_newtonian_at_1e5": 0.9909730424232692,
+    "pass": false
+   },
+   "0.998": {
+    "integral": 0.3209941682827739,
+    "one_minus_E_isco": 0.3209941656162,
+    "rel_dev": 8.307234899973537e-09,
+    "F_at_isco": 0.0,
+    "F_over_newtonian_at_1e5": 0.9916141146646812,
+    "pass": false
+   }
+  },
+  "D2_cpu": {
+   "inc_0.5": {
+    "disc_pixels": 9052,
+    "p99_rel_dev": 8.184009026024305e-13,
+    "max_rel_dev": 3.1314950632577165e-12,
+    "median_rel_dev": 6.661338147750939e-16,
+    "pass": 1.0,
+    "g_range": [
+     0.32194828058386205,
+     0.9447308559975275
+    ],
+    "T_obs_range_K": [
+     1300.1594804180056,
+     5815.078483561782
+    ]
+   },
+   "inc_80": {
+    "disc_pixels": 9049,
+    "p99_rel_dev": 3.753716448784434e-11,
+    "max_rel_dev": 4.885229998308205e-10,
+    "median_rel_dev": 8.881784197001252e-15,
+    "pass": 1.0,
+    "g_range": [
+     0.16851458877185982,
+     1.436449802303006
+    ],
+    "T_obs_range_K": [
+     881.1762275720697,
+     14198.16574595891
+    ]
+   }
+  },
+  "D3": {
+   "xy_2856K_10nm": [
+    0.4475636392306908,
+    0.4075254192491961
+   ],
+   "xy_2856K_5nm_INFO": [
+    0.44753671246349863,
+    0.4074345809182768
+   ],
+   "reference": [
+    0.44758,
+    0.40745
+   ],
+   "dx": -1.636076930916497e-05,
+   "dy": 7.541924919612919e-05,
+   "pass": 1.0,
+   "xy_T_1e9K_INFO": [
+    0.2399402245055762,
+    0.23422375480255844
+   ]
+  },
+  "disc_INFO": {
+   "Mdot_Edd_Msun_per_yr": 0.09538493816060832,
+   "default_Mdot_Msun_per_yr": 7.058485423885016e-09,
+   "T_max_K_default": 9972.080412407595,
+   "r_of_T_max": 2.945282920994087,
+   "L_inf_erg_s_default": 7.240210214189753e+37,
+   "r_isco": 2.023593104700402,
+   "T_max_K_at_0.001_Edd": 107517.17428932863,
+   "T_max_K_at_0.1_Edd": 339999.158339574,
+   "T_max_K_at_0.3_Edd": 447464.056716433
+  }
+ },
+ "limitations": [
+  "D2 and D4 on the GPU run separately (bh_disc_gpu.py)",
+  "local blackbody without colour correction or limb darkening",
+  "the disc is a counterfactual: Sgr A* has no thin disc today"
+ ],
+ "notes": [],
+ "label": "research"
+}

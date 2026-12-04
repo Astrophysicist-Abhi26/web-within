@@ -1,0 +1,4 @@
+cie1931_2deg.json: CIE 1931 2-degree standard observer colour-matching functions, 360-830 nm in 1 nm steps, as rows
+[wavelength_nm, xbar, ybar, zbar]. Extracted from colour-science (https://github.com/colour-science/colour,
+colour/colorimetry/datasets/cmfs.py, "CIE 1931 2 Degree Standard Observer", which cites CVRL, http://cvrl.ioo.ucl.ac.uk/)
+at the commit listed in science/evidence/P2-BH-DISC. Used by disc.py and the Sgr A* page (thin-disc colours, W4-07).

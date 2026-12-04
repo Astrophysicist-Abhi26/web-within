@@ -22,7 +22,7 @@
  },
  "tests": {
   "D1_efficiency": "integral from r_isco to 1e6 of 4 pi r F(r) E(r) dr (G = c = M = Mdot = 1) equals 1 - E_isco (Page & Thorne's energy conservation) to relative 1e-6, for a = 0, 0.5, 0.94, 0.998; F(r_isco) = 0; F -> 3 M Mdot / (8 pi r^3) for r -> infinity to relative 1e-3 at r = 1e5",
-  "D2_face_on_redshift": "a far observer on the spin axis (inclination 0.5 deg, the axis itself is a coordinate singularity of the camera) receives only photons of nearly zero angular momentum, so g = 1/u^t(r_hit) for every disc pixel: CPU reference within 2e-3, GPU page within 5e-3 (99th percentile of |g/g_exact - 1|)",
+  "D2_face_on_redshift": "for every disc pixel the redshift has a closed form in the hit radius and the ray's conserved angular momentum fixed by its starting point on the screen: g = 1 / (u^t (1 - Omega lambda)), lambda = L_z/E = -alpha sin i (Bardeen 1973's screen coordinate alpha), u^t and Omega of the circular orbit in closed form (BPT 1972). Compared with g from the traced momentum and the code's own four-velocity, at inclinations 0.5 deg and 80 deg: CPU reference within 2e-3, GPU page within 5e-3 (99th percentile of |g/g_exact - 1|). Amended at 01:55 IST before any run: the first wording (g = 1/u^t on the axis) ignored the small angular momentum of rays reaching a camera 0.5 deg off the axis, about 1% near the ISCO; the closed form above is exact at any inclination",
   "D3_colour": "the Planckian radiator at 2856 K (CIE illuminant A) gives chromaticity (0.44758, 0.40745) (CIE; Wikipedia 'Standard illuminant'): ours within 5e-4 in x and y. Amended at 01:45 IST, before any run: two further reference values (6504 K, T -> infinity) were removed because they came from memory and could not be confirmed from a source; the T -> infinity chromaticity is reported as INFO",
   "D4_gpu_vs_cpu": "far observer at inclination 80 deg, field +-20 M, 192 x 192 pixels: disc-hit masks agree on >= 99% of pixels; for pixels both mark as hits, |r_hit_gpu / r_hit_cpu - 1| median < 1e-3 and 99th percentile < 1e-2, |T_obs_gpu / T_obs_cpu - 1| 99th percentile < 1e-2",
   "S1_point_flux": "a single star of unit flux behind an empty lens (a = 0, M -> 0 limit: the camera far out at 4000 M, star 30 deg off the hole): the summed pixel flux is 1 within 2%; and at 5 deg from the shadow edge, the summed flux of the primary image equals the magnification computed from the ray map (finite-difference Jacobian of escape directions, independent of the kernel) within 5%",
@@ -30,5 +30,12 @@
   "G1_unchanged": "P2-BH-GPU with the RIAF, stars off: same tolerances as W4-06 (ring within 1%, flux within 5%, correlation >= 0.98)"
  },
  "decision_rule": "If D1-D4 and S1-S2 pass, the page gets the counterfactual mode (button 'Thin disc (what if?)') and the new star field; the default view stays the RIAF at 230 GHz. If D4 fails, the mode is not shown. If S1 or S2 fails, the old star field stays.",
- "not_tested": "that Sgr A* ever had such a disc; the colour correction of real discs; limb darkening; returning radiation; the disc's vertical structure; the true positions of the cluster's faint stars (statistical)"
+ "not_tested": "that Sgr A* ever had such a disc; the colour correction of real discs; limb darkening; returning radiation; the disc's vertical structure; the true positions of the cluster's faint stars (statistical)",
+ "amendments_after_runs": [
+  {
+   "date": "2026-12-05 02:20 IST",
+   "after_run": "science/evidence/P2-BH-DISC/ first run (FAIL)",
+   "what": "D1's third clause (F -> 3 M Mdot/(8 pi r^3) within 1e-3 at r = 1e5) was a wrong expectation, not a defect of the formula: Page & Thorne's flux approaches the Newtonian value as (r_in/r)^(1/2) (the zero-torque inner edge, as in Shakura & Sunyaev 1973's factor 1 - (r_in/r)^(1/2)) plus the spin's logarithmic term, not as 1/r; at r = 1e5 the difference is 0.8-1.3% for these spins. Replaced by: |F/F_N - 1| below 1e-3 at r = 1e9 and decreasing from r = 1e5 to 1e7 to 1e9. The energy identity, the clause that tests the transcription, passed to 1e-8 in the failed run; that run stays in the register."
+  }
+ ]
 }
