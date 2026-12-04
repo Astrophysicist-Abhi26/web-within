@@ -3,6 +3,7 @@
 
   python3 pilot_b_fetch.py tessw DATA_DIR   TESS-W monthly network files, STARS4ALL community on Zenodo (CC BY 4.0)
   python3 pilot_b_fetch.py ida DATA_DIR     list the UCM NextCloud share of TESS-W monthly IDA files (address in ~/.ida_url, private)
+  python3 pilot_b_fetch.py ida-get DATA_DIR download the IDA files of the pre-registered stations, Aug 2020 to Dec 2025, gzipped
   python3 pilot_b_fetch.py viirs DATA_DIR   VIIRS Black Marble yearly tiles (VNP46A4, 2016-2025) within 300 km of a
                                             station, trimmed as science/pilot_B/VIIRS_PLAN.md says: each tile is
                                             downloaded, trimmed, read back and compared, then the full tile is deleted.
@@ -552,8 +553,63 @@ def ida(data, fetch_files=False):
     return 0
 
 
+
+def ida_get(data):
+    """download the IDA monthly files that pilot B needs: the pre-registered stations (data/pilot_B/stations.csv), August
+    2020 to December 2025 (earlier months are on Zenodo), plus geolist.csv. One file at a time (the share is the UCM team's
+    own server), each checked against the listed size, its SHA-256 taken, then gzipped; tess_ida/index.tsv records them.
+    Safe to run again: files already in the index are skipped."""
+    base = ida_url(data)
+    dest = os.path.join(data, 'tess_ida')
+    lst = os.path.join(dest, 'listing.tsv')
+    if not os.path.exists(lst):
+        print('no tess_ida/listing.tsv: run get_ida_list.sh first'); return 1
+    names = {r['name'].strip() for r in csv.DictReader(open(os.path.join(data, 'stations.csv')))}
+    want = []
+    for line in open(lst).read().splitlines()[1:]:
+        path, b, mod = line.split('\t')
+        m = re.match(r'([^/]+)/\1_(\d{4})-(\d{2})\.dat$', path)
+        if path == 'geolist.csv' or (m and m.group(1) in names and (int(m.group(2)), int(m.group(3))) >= (2020, 8) and int(m.group(2)) <= 2025):
+            want.append((path, int(b), mod))
+    idx = os.path.join(dest, 'index.tsv')
+    done = set(l.split('\t')[0] for l in open(idx).read().splitlines()[1:]) if os.path.exists(idx) else set()
+    if not os.path.exists(idx):
+        with open(idx, 'w') as f:
+            f.write('path\tbytes\tsha256\tgz_bytes\tmodified_on_share\tdone_utc\n')
+    todo = [w for w in want if w[0] not in done]
+    raw = sum(w[1] for w in todo)
+    on_share = {re.match(r'([^/]+)/', w[0]).group(1) for w in want if '/' in w[0]}
+    print(f'IDA: {len(names)} pre-registered stations, {len(on_share)} on the share; {len(want)} files wanted, {len(done)} done, '
+          f'{len(todo)} to fetch ({raw / 1e9:.2f} GB raw, kept gzipped)', flush=True)
+    reserve = float(os.environ.get('PILOTB_RESERVE_GB', '8')) * 1e9
+    if todo and not enough_space(dest, 0.3 * raw + max(w[1] for w in todo), reserve):
+        return 1
+    fails = 0
+    for k, (path, size, mod) in enumerate(todo, 1):
+        local = os.path.join(dest, *path.split('/'))
+        try:
+            download(base + urllib.parse.quote(path), local, size)
+            sha = sha256_file(local)
+            if path.endswith('.dat'):
+                gzip_in_place(local); gzb = os.path.getsize(local + '.gz')
+            else:
+                gzb = os.path.getsize(local)
+            with open(idx, 'a') as f:
+                f.write('\t'.join([path, str(size), sha, str(gzb), mod, time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())]) + '\n')
+            fails = 0
+            if k % 50 == 0 or k == len(todo):
+                print(f'[{k}/{len(todo)}] {path}', flush=True)
+        except Exception as e:
+            fails += 1
+            print(f'  failed {path}: {e}', flush=True)
+            if fails >= 12:
+                print('stopping: 12 files failed in a row; run the same command again later'); return 1
+        time.sleep(0.2)                                                  # gentle on the UCM server
+    print('IDA done: index in tess_ida/index.tsv' if fails == 0 else 'IDA: some files failed; run the same command again')
+    return 0
+
 if __name__ == '__main__':
-    if len(sys.argv) < 3 or sys.argv[1] not in ('tessw', 'viirs', 'ida'):
+    if len(sys.argv) < 3 or sys.argv[1] not in ('tessw', 'viirs', 'ida', 'ida-get'):
         print(__doc__); sys.exit(2)
     data = os.path.abspath(sys.argv[2]); os.makedirs(data, exist_ok=True)
-    sys.exit(tessw(data) if sys.argv[1] == 'tessw' else ida(data) if sys.argv[1] == 'ida' else viirs(data, '--monthly' in sys.argv[3:]))
+    sys.exit(tessw(data) if sys.argv[1] == 'tessw' else ida(data) if sys.argv[1] == 'ida' else ida_get(data) if sys.argv[1] == 'ida-get' else viirs(data, '--monthly' in sys.argv[3:]))
