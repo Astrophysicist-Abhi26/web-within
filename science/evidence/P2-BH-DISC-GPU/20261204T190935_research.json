@@ -1,0 +1,59 @@
+{
+ "check": "P2-BH-DISC-GPU",
+ "tasks": [
+  "W4-07"
+ ],
+ "verdict": "PASS",
+ "summary": "D2 on the GPU (i = 0.5, 80 deg) and D4 GPU vs CPU at i = 80 deg: PASS (mask agreement 1.0000, r p99 8.4e-05, T p99 5.2e-05)",
+ "date_utc": "2026-12-04 19:09",
+ "commit": "127fa47cecba82f75522b715a03672d788f66b99 (with uncommitted changes)",
+ "command": "python3 bh_disc_gpu.py",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/home/claude/web-within/science/prereg/W4-07_thin_disc.json": "32e80b6819fa63bf3ba990ba3a02f8ce4159165553e32f49013b74e580c32359",
+  "/home/claude/sgra_val/index.html": "14aa98e5ae7fb2bd8351e8246d51badbc3e2aa0092df2147b31a95a8c868e32e",
+  "/home/claude/web-within/source/sgra/web/page.html": "8f8f901d772300ed8b93b3a82f32489dadf840d18aa1aea3974d3ceded96d137",
+  "/home/claude/web-within/source/sgra/web/kerr_glsl.js": "cfad1c02f63585d86bbc41256c478007be71a9d9629d1e7f1376a2e4262c3918",
+  "/home/claude/web-within/source/sgra/disc.py": "431bf1862c600b6106d7fc7e406138633a2f8d3d829b0c4f11df5da862bacaaf"
+ },
+ "tolerance": {
+  "D2_face_on_redshift": "for every disc pixel the redshift has a closed form in the hit radius and the ray's conserved angular momentum fixed by its starting point on the screen: g = 1 / (u^t (1 - Omega lambda)), lambda = L_z/E = -alpha sin i (Bardeen 1973's screen coordinate alpha), u^t and Omega of the circular orbit in closed form (BPT 1972). Compared with g from the traced momentum and the code's own four-velocity, at inclinations 0.5 deg and 80 deg: CPU reference within 2e-3, GPU page within 5e-3 (99th percentile of |g/g_exact - 1|). Amended at 01:55 IST before any run: the first wording (g = 1/u^t on the axis) ignored the small angular momentum of rays reaching a camera 0.5 deg off the axis, about 1% near the ISCO; the closed form above is exact at any inclination",
+  "D4_gpu_vs_cpu": "far observer at inclination 80 deg, field +-20 M, 192 x 192 pixels: disc-hit masks agree on >= 99% of pixels; for pixels both mark as hits, |r_hit_gpu / r_hit_cpu - 1| median < 1e-3 and 99th percentile < 1e-2, |T_obs_gpu / T_obs_cpu - 1| 99th percentile < 1e-2"
+ },
+ "results": {
+  "D2_gpu_inc_0.5": {
+   "disc_pixels": 36212,
+   "p99_rel_dev": 3.39969172105103e-07,
+   "median_rel_dev": 3.881192245369647e-08,
+   "max_rel_dev": 1.4082659153258348e-06,
+   "pass": true
+  },
+  "D2_gpu_inc_80": {
+   "disc_pixels": 36203,
+   "p99_rel_dev": 4.579535118736103e-06,
+   "median_rel_dev": 7.776183630348044e-08,
+   "max_rel_dev": 7.42691613574431e-05,
+   "pass": true
+  },
+  "D4": {
+   "mask_agreement": 1.0,
+   "pixels_both": 36203,
+   "only_gpu": 0,
+   "only_cpu": 0,
+   "r_median_rel": 8.795811552886335e-06,
+   "r_p99_rel": 8.431436619295703e-05,
+   "T_p99_rel": 5.2354076735939204e-05,
+   "T_median_rel": 5.630416577639963e-06,
+   "pass": 1.0
+  }
+ },
+ "limitations": [
+  "SwiftShader (IEEE single precision on the CPU); a phone GPU may differ in rounding",
+  "the far observer starts at 3000 M in both codes (not at infinity)"
+ ],
+ "notes": [],
+ "label": "research"
+}

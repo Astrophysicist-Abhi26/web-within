@@ -36,6 +36,8 @@ if __name__ == '__main__':
     out.mkdir(parents=True, exist_ok=True)
     page = (HERE / 'page.html').read_text()
     glsl = (HERE / 'kerr_glsl.js').read_text()
+    cie = [r for r in json.load(open(HERE.parent / 'cie1931_2deg.json')) if 380 <= r[0] <= 780 and r[0] % 10 == 0]   # W4-07 colours
     page = page.replace('/*__KERR_GLSL__*/', glsl).replace('/*__REFERENCE__*/', 'const SGRA_REF = ' + json.dumps(reference()) + ';')
+    page = page.replace('/*__CMF10__*/', 'const CMF10 = ' + json.dumps([r[1:] for r in cie]) + ';')
     (out / 'index.html').write_text(page)
     print(out / 'index.html', len(page) // 1024, 'kB', json.dumps(reference()))

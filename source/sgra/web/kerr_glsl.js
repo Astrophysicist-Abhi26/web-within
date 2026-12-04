@@ -17,6 +17,8 @@ uniform float uEps, uRout, uResc;
 uniform int uMaxSteps;
 uniform float uFlow, uN0, uT0, uBetaP, uNu, uL, uC2n, uTurb, uTime;
 uniform float uSub, uSubA, uSubB;   // uSub = 1: sub-Keplerian flow of Pu, Akiyama & Asada (2016) with alpha = uSubA, beta = uSubB (W4-06)
+uniform float uDisc, uDiscROut;      // uDisc = 1: an opaque thin disc in the equatorial plane from the ISCO to uDiscROut (W4-07); 0 elsewhere
+float gDiscR = 0.0, gDiscEf = 0.0;   // set by kTrace when a ray ends on the disc (fate 2): hit radius, nu_fluid / nu_camera
 const float GLMU[8] = float[8](0.019855072, 0.101666761, 0.237233795, 0.408282679, 0.591717321, 0.762766205, 0.898333239, 0.980144928);
 const float GLSN[8] = float[8](0.999802869, 0.994818511, 0.971452586, 0.912855549, 0.806145528, 0.646674351, 0.439314685, 0.198282424);
 const float GLW[8] = float[8](0.050614268, 0.111190517, 0.156853323, 0.181341892, 0.181341892, 0.156853323, 0.111190517, 0.050614268);
@@ -146,7 +148,7 @@ void kPlasma(float r, float cth, float Ef, float tx, out float aL, out float ST)
   ST = Te / Ef * x / em1;
 }
 // trace one ray from (X, p, pt); returns brightness temperature (K) at uNu and the escape state
-// fate: 1 captured, 0 escaped, -1 unfinished; dir: direction of an escaped ray (chart Cartesian)
+// fate: 1 captured, 0 escaped, 2 ended on the thin disc (uDisc = 1), -1 unfinished; p: direction of an escaped ray (chart Cartesian)
 float kTrace(inout vec3 X, inout vec3 p, float pt, out float fate, out float tauOut) {
   float s = -uA, Tb = 0.0, tau = 0.0; fate = -1.0;
   for (int i = 0; i < 6000; i++) {
@@ -167,6 +169,18 @@ float kTrace(inout vec3 X, inout vec3 p, float pt, out float fate, out float tau
           float dtau = aL * Ef * h;
           Tb += exp(-tau) * ST * (1.0 - exp(-dtau)); tau += dtau;
         }
+      }
+    }
+    // the thin disc (W4-07): the first crossing of z = 0 between the ISCO and uDiscROut stops the ray (an opaque disc; inside
+    // the ISCO the plane is empty and the ray goes on). Crossing point by linear interpolation within the step; the gas
+    // there moves on the circular orbit (kFluidE with uSub = 0 at theta = pi/2: Omega = 1/(r^1.5 + a)).
+    if (uDisc > 0.5 && X.z * Xn.z < 0.0) {
+      float fc = X.z / (X.z - Xn.z);
+      vec3 Xc = X + fc * (Xn - X), pc = p + fc * (pn - p); Xc.z = 0.0;
+      float sqc; float rc = ksR(Xc, s, sqc);
+      if (rc >= uRisco && rc <= uDiscROut) {
+        bool okc; float cthc; float Efc = kFluidE(Xc, pc, pt, rc, okc, cthc);
+        if (okc && Efc > 0.0) { gDiscR = rc; gDiscEf = Efc; fate = 2.0; X = Xc; p = pc; break; }
       }
     }
     vec3 Xo = X; X = Xn; p = pn;
