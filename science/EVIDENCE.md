@@ -5,6 +5,30 @@ Every recorded run of a scientific check, oldest first within each check. Genera
 acceptance criterion declared yet; BLOCKED = could not run (missing input). `baseline` runs use Build 17 inputs,
 `research` runs the current research branch.
 
+## P2-BH-DISC
+- **FAIL** · 2026-12-04 19:00 UTC · research · tasks W4-07 · `evidence/P2-BH-DISC/20261204T190009_research.json`  
+  D1 Page-Thorne energy identity FAIL; D2 redshift closed form (CPU) PASS; D3 illuminant A chromaticity PASS (0.44756, 0.40753)  
+  Tolerance: {'D1_efficiency': "integral from r_isco to 1e6 of 4 pi r F(r) E(r) dr (G = c = M = Mdot = 1) equals 1 - E_isco (Page & Thorne's energy conservation) to relative 1e-6, for a = 0, 0.5, 0.94, 0.998; F(r_isco) = 0; F -> 3 M Mdot / (8 pi r^3) for r -> infinity to relative 1e-3 at r = 1e5", 'D2_face_on_redshift': "for every disc pixel the redshift has a closed form in the hit radius and the ray's conserved angular momentum fixed by its starting point on the screen: g = 1 / (u^t (1 - Omega lambda)), lambda = L_z/E = -alpha sin i (Bardeen 1973's screen coordinate alpha), u^t and Omega of the circular orbit in closed form (BPT 1972). Compared with g from the traced momentum and the code's own four-velocity, at inclinations 0.5 deg and 80 deg: CPU reference within 2e-3, GPU page within 5e-3 (99th percentile of |g/g_exact - 1|). Amended at 01:55 IST before any run: the first wording (g = 1/u^t on the axis) ignored the small angular momentum of rays reaching a camera 0.5 deg off the axis, about 1% near the ISCO; the closed form above is exact at any inclination", 'D3_colour': "the Planckian radiator at 2856 K (CIE illuminant A) gives chromaticity (0.44758, 0.40745) (CIE; Wikipedia 'Standard illuminant'): ours within 5e-4 in x and y. Amended at 01:45 IST, before any run: two further reference values (6504 K, T -> infinity) were removed because they came from memory and could not be confirmed from a source; the T -> infinity chromaticity is reported as INFO", 'D4_gpu_vs_cpu': 'far observer at inclination 80 deg, field +-20 M, 192 x 192 pixels: disc-hit masks agree on >= 99% of pixels; for pixels both mark as hits, |r_hit_gpu / r_hit_cpu - 1| median < 1e-3 and 99th percentile < 1e-2, |T_obs_gpu / T_obs_cpu - 1| 99th percentile < 1e-2', 'S1_point_flux': 'a single star of unit flux behind an empty lens (a = 0, M -> 0 limit: the camera far out at 4000 M, star 30 deg off the hole): the summed pixel flux is 1 within 2%; and at 5 deg from the shadow edge, the summed flux of the primary image equals the magnification computed from the ray map (finite-difference Jacobian of escape directions, independent of the kernel) within 5%', 'S2_point_shape': 'no star image is longer than 3 pixels in any direction (second moments of each isolated image), at any distance from the shadow, at the default view; the 4 Dec field fails this by construction (arcs)', 'G1_unchanged': 'P2-BH-GPU with the RIAF, stars off: same tolerances as W4-06 (ring within 1%, flux within 5%, correlation >= 0.98)'}  
+  Commit: `0e2f21b0b2964cc8db6abef1f5152deb0b914bc1 (with uncommitted changes)` · command: `python3 bh_disc.py`  
+  Limitation: D2 and D4 on the GPU run separately (bh_disc_gpu.py)  
+  Limitation: local blackbody without colour correction or limb darkening  
+  Limitation: the disc is a counterfactual: Sgr A* has no thin disc today  
+- **PASS** · 2026-12-04 19:01 UTC · research · tasks W4-07 · `evidence/P2-BH-DISC/20261204T190100_research.json`  
+  D1 Page-Thorne energy identity PASS; D2 redshift closed form (CPU) PASS; D3 illuminant A chromaticity PASS (0.44756, 0.40753)  
+  Tolerance: {'D1_efficiency': "integral from r_isco to 1e6 of 4 pi r F(r) E(r) dr (G = c = M = Mdot = 1) equals 1 - E_isco (Page & Thorne's energy conservation) to relative 1e-6, for a = 0, 0.5, 0.94, 0.998; F(r_isco) = 0; F -> 3 M Mdot / (8 pi r^3) for r -> infinity to relative 1e-3 at r = 1e5", 'D2_face_on_redshift': "for every disc pixel the redshift has a closed form in the hit radius and the ray's conserved angular momentum fixed by its starting point on the screen: g = 1 / (u^t (1 - Omega lambda)), lambda = L_z/E = -alpha sin i (Bardeen 1973's screen coordinate alpha), u^t and Omega of the circular orbit in closed form (BPT 1972). Compared with g from the traced momentum and the code's own four-velocity, at inclinations 0.5 deg and 80 deg: CPU reference within 2e-3, GPU page within 5e-3 (99th percentile of |g/g_exact - 1|). Amended at 01:55 IST before any run: the first wording (g = 1/u^t on the axis) ignored the small angular momentum of rays reaching a camera 0.5 deg off the axis, about 1% near the ISCO; the closed form above is exact at any inclination", 'D3_colour': "the Planckian radiator at 2856 K (CIE illuminant A) gives chromaticity (0.44758, 0.40745) (CIE; Wikipedia 'Standard illuminant'): ours within 5e-4 in x and y. Amended at 01:45 IST, before any run: two further reference values (6504 K, T -> infinity) were removed because they came from memory and could not be confirmed from a source; the T -> infinity chromaticity is reported as INFO", 'D4_gpu_vs_cpu': 'far observer at inclination 80 deg, field +-20 M, 192 x 192 pixels: disc-hit masks agree on >= 99% of pixels; for pixels both mark as hits, |r_hit_gpu / r_hit_cpu - 1| median < 1e-3 and 99th percentile < 1e-2, |T_obs_gpu / T_obs_cpu - 1| 99th percentile < 1e-2', 'S1_point_flux': 'a single star of unit flux behind an empty lens (a = 0, M -> 0 limit: the camera far out at 4000 M, star 30 deg off the hole): the summed pixel flux is 1 within 2%; and at 5 deg from the shadow edge, the summed flux of the primary image equals the magnification computed from the ray map (finite-difference Jacobian of escape directions, independent of the kernel) within 5%', 'S2_point_shape': 'no star image is longer than 3 pixels in any direction (second moments of each isolated image), at any distance from the shadow, at the default view; the 4 Dec field fails this by construction (arcs)', 'G1_unchanged': 'P2-BH-GPU with the RIAF, stars off: same tolerances as W4-06 (ring within 1%, flux within 5%, correlation >= 0.98)'}  
+  Commit: `0e2f21b0b2964cc8db6abef1f5152deb0b914bc1 (with uncommitted changes)` · command: `python3 bh_disc.py`  
+  Limitation: D2 and D4 on the GPU run separately (bh_disc_gpu.py)  
+  Limitation: local blackbody without colour correction or limb darkening  
+  Limitation: the disc is a counterfactual: Sgr A* has no thin disc today  
+
+## P2-BH-DISC-GPU
+- **PASS** · 2026-12-04 19:09 UTC · research · tasks W4-07 · `evidence/P2-BH-DISC-GPU/20261204T190935_research.json`  
+  D2 on the GPU (i = 0.5, 80 deg) and D4 GPU vs CPU at i = 80 deg: PASS (mask agreement 1.0000, r p99 8.4e-05, T p99 5.2e-05)  
+  Tolerance: {'D2_face_on_redshift': "for every disc pixel the redshift has a closed form in the hit radius and the ray's conserved angular momentum fixed by its starting point on the screen: g = 1 / (u^t (1 - Omega lambda)), lambda = L_z/E = -alpha sin i (Bardeen 1973's screen coordinate alpha), u^t and Omega of the circular orbit in closed form (BPT 1972). Compared with g from the traced momentum and the code's own four-velocity, at inclinations 0.5 deg and 80 deg: CPU reference within 2e-3, GPU page within 5e-3 (99th percentile of |g/g_exact - 1|). Amended at 01:55 IST before any run: the first wording (g = 1/u^t on the axis) ignored the small angular momentum of rays reaching a camera 0.5 deg off the axis, about 1% near the ISCO; the closed form above is exact at any inclination", 'D4_gpu_vs_cpu': 'far observer at inclination 80 deg, field +-20 M, 192 x 192 pixels: disc-hit masks agree on >= 99% of pixels; for pixels both mark as hits, |r_hit_gpu / r_hit_cpu - 1| median < 1e-3 and 99th percentile < 1e-2, |T_obs_gpu / T_obs_cpu - 1| 99th percentile < 1e-2'}  
+  Commit: `127fa47cecba82f75522b715a03672d788f66b99 (with uncommitted changes)` · command: `python3 bh_disc_gpu.py`  
+  Limitation: SwiftShader (IEEE single precision on the CPU); a phone GPU may differ in rounding  
+  Limitation: the far observer starts at 3000 M in both codes (not at infinity)  
+
 ## P2-BH-EHT
 - **FAIL** · 2026-12-03 17:00 UTC · research · tasks W4-05 · `evidence/P2-BH-EHT/20261203T170045_research.json`  
   n0 = 1.161e+07 cm^-3 gives 2.396 Jy at 230 GHz; ring diameter at 20 uas blur 0.00 uas vs EHT 51.8 +- 2.3 (FAIL); 86/345 GHz 1.99/1.87 Jy (INFO); flux change with step x0.5/x2: -2.8e-06/+1.1e-05 (INFO)  
@@ -57,6 +81,13 @@ acceptance criterion declared yet; BLOCKED = could not run (missing input). `bas
   Limitation: SwiftShader emulates the GPU on the CPU with IEEE single precision; real GPUs may differ in transcendental functions (exp, pow, log) at the 1e-6 level.  
   Limitation: One view (the far observer). Cameras near the hole use the same integrator and emission code; their frame (the static observer) is tested only by construction.  
   Limitation: The page starts rays at 3000 M, the reference at 10,000 M (an offset of about M b / R = 0.002 M).  
+- **PASS** · 2026-12-04 19:23 UTC · research · tasks W4-06 · `evidence/P2-BH-GPU/20261204T192328_research.json`  
+  [W4-06 sub-Keplerian (Pu et al. 2016, alpha = beta = 0.5)] shadow radius +0.00%, ring 51.93 vs 51.93 uas (+0.00%), flux +0.03%, correlation 1.0000: PASS (tolerances 1%, 1%, 5%, 0.98)  
+  Tolerance: P2-BH-GPU, re-run on the sub-Keplerian reference images with the BH-K tolerances: shadow boundary radius within 1%, unblurred ring diameter within 1%, total flux within 5%, normalized cross-correlation >= 0.98.  
+  Commit: `b327118358572452c83b3e13e22e0832018a688d (with uncommitted changes)` · command: `python3 bh_gpu.py`  
+  Limitation: SwiftShader emulates the GPU on the CPU with IEEE single precision; real GPUs may differ in transcendental functions (exp, pow, log) at the 1e-6 level.  
+  Limitation: One view (the far observer). Cameras near the hole use the same integrator and emission code; their frame (the static observer) is tested only by construction.  
+  Limitation: The page starts rays at 3000 M, the reference at 10,000 M (an offset of about M b / R = 0.002 M).  
 
 ## P2-BH-KERR
 - **PASS** · 2026-12-03 16:55 UTC · research · tasks W4-05 · `evidence/P2-BH-KERR/20261203T165558_research.json`  
@@ -88,6 +119,46 @@ acceptance criterion declared yet; BLOCKED = could not run (missing input). `bas
   Limitation: The loop is re-implemented in numpy float32; GPU rounding (fused multiply-add, pow) can differ in the last bits.  
   Limitation: Only the geometry of the rays is tested; the accretion-flow emission is a model sized to the EHT measurement, not tested here.  
   Limitation: The camera is placed far away (10^4 M); a camera inside 80 M starts its rays where it is.  
+
+## P2-BH-STARS
+- **FAIL** · 2026-12-04 19:11 UTC · research · tasks W4-08 · `evidence/P2-BH-STARS/20261204T191106_research.json`  
+  S1a far star 0.9864 (1 +- 0.02); S1b near the shadow 0.08808 vs magnification 0.08217 (+7.2%, limit 5%); S2 longest isolated image 6.17 px of 812 (limit 3)  
+  Tolerance: {'S1_point_flux': 'a single star of unit flux behind an empty lens (a = 0, M -> 0 limit: the camera far out at 4000 M, star 30 deg off the hole): the summed pixel flux is 1 within 2%; and at 5 deg from the shadow edge, the summed flux of the primary image equals the magnification computed from the ray map (finite-difference Jacobian of escape directions, independent of the kernel) within 5%', 'S2_point_shape': 'no star image is longer than 3 pixels in any direction (second moments of each isolated image), at any distance from the shadow, at the default view; the 4 Dec field fails this by construction (arcs)'}  
+  Commit: `b327118358572452c83b3e13e22e0832018a688d (with uncommitted changes)` · command: `python3 bh_stars.py`  
+  Limitation: one ray per pixel centre; the page averages 16 jittered passes  
+  Limitation: SwiftShader single precision  
+- **FAIL** · 2026-12-04 19:13 UTC · research · tasks W4-08 · `evidence/P2-BH-STARS/20261204T191325_research.json`  
+  S1a far star 1.0007 (1 +- 0.02); S1b near the shadow 0.08533 vs magnification 0.08217 (+3.8%, limit 5%); S2 longest isolated image nan px of 504 (limit 3)  
+  Tolerance: {'S1_point_flux': 'a single star of unit flux behind an empty lens (a = 0, M -> 0 limit: the camera far out at 4000 M, star 30 deg off the hole): the summed pixel flux is 1 within 2%; and at 5 deg from the shadow edge, the summed flux of the primary image equals the magnification computed from the ray map (finite-difference Jacobian of escape directions, independent of the kernel) within 5%', 'S2_point_shape': 'no star image is longer than 3 pixels in any direction (second moments of each isolated image), at any distance from the shadow, at the default view; the 4 Dec field fails this by construction (arcs)'}  
+  Commit: `b327118358572452c83b3e13e22e0832018a688d (with uncommitted changes)` · command: `python3 bh_stars.py`  
+  Limitation: one ray per pixel centre; the page averages 16 jittered passes  
+  Limitation: SwiftShader single precision  
+- **FAIL** · 2026-12-04 19:16 UTC · research · tasks W4-08 · `evidence/P2-BH-STARS/20261204T191600_research.json`  
+  S1a far star 0.9980 (1 +- 0.02); S1b near the shadow 0.08249 vs magnification 0.08217 (+0.4%, limit 5%); S2 longest isolated image 4.87 px of 501 (limit 3)  
+  Tolerance: {'S1_point_flux': 'a single star of unit flux behind an empty lens (a = 0, M -> 0 limit: the camera far out at 4000 M, star 30 deg off the hole): the summed pixel flux is 1 within 2%; and at 5 deg from the shadow edge, the summed flux of the primary image equals the magnification computed from the ray map (finite-difference Jacobian of escape directions, independent of the kernel) within 5%', 'S2_point_shape': 'no star image is longer than 3 pixels in any direction (second moments of each isolated image), at any distance from the shadow, at the default view; the 4 Dec field fails this by construction (arcs)'}  
+  Commit: `b327118358572452c83b3e13e22e0832018a688d (with uncommitted changes)` · command: `python3 bh_stars.py`  
+  Limitation: one ray per pixel centre; the page averages 16 jittered passes  
+  Limitation: SwiftShader single precision  
+- **FAIL** · 2026-12-04 19:19 UTC · research · tasks W4-08 · `evidence/P2-BH-STARS/20261204T191957_research.json`  
+  S1a far star 0.9980 (1 +- 0.02); S1b near the shadow 0.08249 vs magnification 0.08217 (+0.4%, limit 5%); S2 longest image of a single star 3.13 px of 57 (limit 3)  
+  Tolerance: {'S1_point_flux': 'a single star of unit flux behind an empty lens (a = 0, M -> 0 limit: the camera far out at 4000 M, star 30 deg off the hole): the summed pixel flux is 1 within 2%; and at 5 deg from the shadow edge, the summed flux of the primary image equals the magnification computed from the ray map (finite-difference Jacobian of escape directions, independent of the kernel) within 5%', 'S2_point_shape': 'no star image is longer than 3 pixels in any direction (second moments of each isolated image), at any distance from the shadow, at the default view; the 4 Dec field fails this by construction (arcs)'}  
+  Commit: `b327118358572452c83b3e13e22e0832018a688d (with uncommitted changes)` · command: `python3 bh_stars.py`  
+  Limitation: one ray per pixel centre; the page averages 16 jittered passes  
+  Limitation: SwiftShader single precision  
+- **FAIL** · 2026-12-04 19:29 UTC · research · tasks W4-08 · `evidence/P2-BH-STARS/20261204T192909_research.json`  
+  S1a far star 0.9980 (1 +- 0.02); S1b near the shadow 0.08249 vs magnification 0.08217 (+0.4%, limit 5%); S2 longest image of a single star 3.13 px of 57 (limit 3)  
+  Tolerance: {'S1_point_flux': 'a single star of unit flux behind an empty lens (a = 0, M -> 0 limit: the camera far out at 4000 M, star 30 deg off the hole): the summed pixel flux is 1 within 2%; and at 5 deg from the shadow edge, the summed flux of the primary image equals the magnification computed from the ray map (finite-difference Jacobian of escape directions, independent of the kernel) within 5%', 'S2_point_shape': 'no star image is longer than 3 pixels in any direction (second moments of each isolated image), at any distance from the shadow, at the default view; the 4 Dec field fails this by construction (arcs)'}  
+  Commit: `b327118358572452c83b3e13e22e0832018a688d (with uncommitted changes)` · command: `python3 bh_stars.py`  
+  Limitation: one ray per pixel centre; the page averages 16 jittered passes  
+  Limitation: SwiftShader single precision  
+
+## P2-BH-STARS-LEGACY
+- **INFO** · 2026-12-04 19:32 UTC · research · tasks W4-08 · `evidence/P2-BH-STARS-LEGACY/20261204T193200_research.json`  
+  S1a far star 0.9980 (1 +- 0.02); S1b near the shadow 0.398 vs magnification 0.08217 (+384.4%, limit 5%); S2 longest image of a single star 6.80 px of 75 (limit 3)  
+  Tolerance: {'S1_point_flux': 'a single star of unit flux behind an empty lens (a = 0, M -> 0 limit: the camera far out at 4000 M, star 30 deg off the hole): the summed pixel flux is 1 within 2%; and at 5 deg from the shadow edge, the summed flux of the primary image equals the magnification computed from the ray map (finite-difference Jacobian of escape directions, independent of the kernel) within 5%', 'S2_point_shape': 'no star image is longer than 3 pixels in any direction (second moments of each isolated image), at any distance from the shadow, at the default view; the 4 Dec field fails this by construction (arcs)'}  
+  Commit: `b327118358572452c83b3e13e22e0832018a688d (with uncommitted changes)` · command: `python3 bh_stars.py`  
+  Limitation: one ray per pixel centre; the page averages 16 jittered passes  
+  Limitation: SwiftShader single precision  
 
 ## P2-BH-SUBK
 - **PASS** · 2026-12-03 21:41 UTC · research · tasks W4-06 · `evidence/P2-BH-SUBK/20261203T214107_research.json`  

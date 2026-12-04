@@ -127,6 +127,36 @@
   "status": "done on research (4 Dec 2026): P2-BH-SUBK PASS (m-ring 51.1 uas vs 51.8 +- 2.3), P2-BH-GPU PASS; awaiting Abhishek's review"
  },
  {
+  "id": "W4-07",
+  "p": "P1",
+  "area": "World 4 Sgr A*",
+  "action": "The thin disc of NASA's and Interstellar's pictures as a labelled counterfactual: Novikov-Thorne disc with the Page-Thorne flux, local blackbody, CIE 1931 true colour, Kerr rays; inflow slider from today's (7.1e-9 Msun/yr) to a quasar's.",
+  "accept": "P2-BH-DISC (energy identity, closed-form redshift, illuminant A) and P2-BH-DISC-GPU (GPU vs CPU) pass; science/prereg/W4-07_thin_disc.json.",
+  "status": "done on research (5 Dec 2026): P2-BH-DISC PASS (after one FAIL on a wrong Newtonian-limit expectation, amended), P2-BH-DISC-GPU PASS (r to 8e-5, T to 5e-5); awaiting Abhishek's review"
+ },
+ {
+  "id": "W4-08",
+  "p": "P1",
+  "area": "World 4 Sgr A*",
+  "action": "Stars behind the hole as points, magnified as the lens magnifies them (footprint of each pixel on the sky from central differences of the escaped directions), with the S-stars on their measured orbits.",
+  "accept": "P2-BH-STARS S1 (total flux) and S2 (no isolated image longer than 3 px), science/prereg/W4-07_thin_disc.json.",
+  "status": "S1 PASS; S2 FAIL by 0.13 px (one image 1 deg from the shadow's edge; the 4 Dec method fails it at 6.8 px and S1 at +384%). By the pre-registered rule the old star field stays the default; point stars behind ?pts=1. Abhishek to decide"
+ },
+ {
+  "id": "W4-09",
+  "p": "P1",
+  "area": "World 4 Sgr A*",
+  "action": "BH-01 data path: read the Illinois v3 GRMHD library's file list, a one-command download of a MAD a=+0.94 subset on the Mac, a pure-Python HDF5 reader (pyfive, from GitHub) in the cloud, then ipole-equivalent 230 GHz images with our Kerr tracer and a baked 3-D emissivity for the page (BH-02).",
+  "accept": "Reproduce the library's published image of the same snapshot (ring diameter within 1%, flux within 5%) before anything is shown."
+ },
+ {
+  "id": "W4-10",
+  "p": "P2",
+  "area": "World 4 Sgr A*",
+  "action": "What would an eye see near Sgr A* today: thermal plus kappa-distribution electrons (Pandya et al. 2016 fits) normalised to the 230 GHz flux and the median 2.2 micron flux (GRAVITY 2020), rendered in true colour with the S-stars and the nuclear cluster at their true brightness.",
+  "accept": "Pre-registered: the model's spectrum within the measured SED (EHT 2022 Paper II) at 86-345 GHz and 2.2 micron; the cluster's surface brightness against the measured K-band profile (Schoedel et al. 2018)."
+ },
+ {
   "id": "W5-01",
   "p": "P0",
   "area": "World 5 nearby stars",

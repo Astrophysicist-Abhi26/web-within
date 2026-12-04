@@ -385,6 +385,45 @@ illustrative turbulence is off (the smooth flow is what the tests check). What t
 moves like this. Pu et al.'s halfway flow is one plausible sub-Keplerian flow, not a fit to the EHT's visibilities;
 comparing with the EHT's public 2017 data (CyVerse) and with GRMHD flows are the next tests.
 
+## Eleventh round: the black hole as a thin disc would show it, and stars that stay points (5 December 2026, night)
+
+Abhishek, 4 Dec 23:57 IST: still not satisfied; his references (NASA's *Beyond the Brink*, Schnittman and Powell 2024;
+*Interstellar*'s DNGR, James et al. 2015; Bruneton's shader, 2020) all draw a geometrically thin, optically thick disc.
+Sgr A* has none today: its inflow, (5.2-9.5) x 10^-9 Msun a year (EHT 2022, Paper V), stays hot and too thin to cool,
+which is why our default view is the RIAF at 230 GHz. So the disc was built as a counterfactual and labelled so
+(pre-registered in `science/prereg/W4-07_thin_disc.json` before any code).
+
+- **The disc (W4-07).** Novikov-Thorne disc with Page & Thorne's flux (transcription checked against three later
+  papers), a black body at each radius, circular Kerr orbits, nothing inside the ISCO; rays and redshift from the same
+  Kerr tracer. A shifted black body is a black body at g T, so true colour (CIE 1931) follows from T_obs = g T alone.
+  At today's inflow the hottest ring is 9,970 K at r = 2.9 GM/c^2: white near the hole, orange and red further out. At a
+  tenth of the Eddington rate it is 340,000 K, a blue-white glare: the orange of the famous pictures is a choice, and
+  here it appears only because the inflow is low.
+- **P2-BH-DISC.** First run FAIL, kept: the flux's approach to Newton's 3 M Mdot/(8 pi r^3) is O(r^-1/2), not O(1/r), so
+  the "1e-3 at r = 1e5" clause was a wrong expectation (0.8-1.3% there); amended to r = 1e9 and re-run: PASS. The
+  energy identity integral of 4 pi r F E dr = 1 - E_isco holds to 1e-8 for spins 0-0.998; every pixel's redshift
+  matches the closed form 1/(u^t (1 - Omega lambda)) to 1e-11; illuminant A comes out at (0.44756, 0.40753) against
+  (0.44758, 0.40745).
+- **P2-BH-DISC-GPU PASS.** The page (single precision) against the double-precision reference at 80 deg: identical
+  disc masks, hit radius within 8e-5 and temperature within 5e-5 (99th percentile).
+- **Stars as points (W4-08).** Up to 4 December each star was a small round patch of the sky, which the lens sheared
+  into an arc everywhere; a star is a point, and its image is a point whose flux is magnified. Now each star's flux is
+  spread over its pixel's footprint on the sky (Bruneton's idea), the footprint from central differences of the
+  escaped directions in a second pass. **P2-BH-STARS: S1 PASS** (a far star sums to 0.998; 5 deg outside the shadow the
+  image carries +0.4% of the magnification measured from the ray map), **S2 FAIL by 0.13 px**: of 57 single-star
+  images 56 are 2.0-2.6 px long, one 1 deg from the shadow's edge is 3.13 px (limit 3). The first three runs failed too
+  and are kept; the changes between them (kernel 0.5 -> 0.6 px, central instead of one-sided differences, the
+  single-star measurement of S2) are written in the prereg's amendments. For comparison the 4 Dec method scores +384%
+  and 6.8 px. By the pre-registered decision rule the old star field stays the default; the point stars are behind
+  `?pts=1`. **Abhishek decides.**
+- **P2-BH-GPU** (the RIAF at 230 GHz) re-run: PASS, unchanged.
+- **Display choices, stated on the page:** in the disc view brightness is compressed (square root) by default and the
+  stars are brightened by the factor shown (about 500-1300x: with one exposure the disc's glare hides them); the
+  streaks are an illustrative texture of unit mean (flux unchanged on average); star brightness everywhere is a square-
+  root stretch of the fluxes their K magnitudes give at this distance.
+- **Not shown and not claimed:** that Sgr A* ever had such a disc; limb darkening, colour correction, returning
+  radiation; the true positions of the cluster's faint stars.
+
 ## Changed on the research branch
 
 1. `source/milky-way/physics.py`, `src/08_ui.js`: component curves keep their sign.
