@@ -1,0 +1,56 @@
+{
+ "check": "P2-BH-STARS",
+ "tasks": [
+  "W4-08"
+ ],
+ "verdict": "FAIL",
+ "summary": "S1a far star 1.0007 (1 +- 0.02); S1b near the shadow 0.08533 vs magnification 0.08217 (+3.8%, limit 5%); S2 longest isolated image nan px of 504 (limit 3)",
+ "date_utc": "2026-12-04 19:13",
+ "commit": "b327118358572452c83b3e13e22e0832018a688d (with uncommitted changes)",
+ "command": "python3 bh_stars.py",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/home/claude/web-within/science/prereg/W4-07_thin_disc.json": "25413871e5724ec70c893a0f74f85a36aa10009bf0839d3dfdd930f30499ff8b",
+  "/home/claude/web-within/source/sgra/web/page.html": "6d069612270c7cb162c97aad8d22da1cedcc8f5cd98c381a9b8c9a087f56b511",
+  "/home/claude/web-within/source/sgra/web/kerr_glsl.js": "cfad1c02f63585d86bbc41256c478007be71a9d9629d1e7f1376a2e4262c3918"
+ },
+ "tolerance": {
+  "S1_point_flux": "a single star of unit flux behind an empty lens (a = 0, M -> 0 limit: the camera far out at 4000 M, star 30 deg off the hole): the summed pixel flux is 1 within 2%; and at 5 deg from the shadow edge, the summed flux of the primary image equals the magnification computed from the ray map (finite-difference Jacobian of escape directions, independent of the kernel) within 5%",
+  "S2_point_shape": "no star image is longer than 3 pixels in any direction (second moments of each isolated image), at any distance from the shadow, at the default view; the 4 Dec field fails this by construction (arcs)"
+ },
+ "results": {
+  "S1a_far_star_total_flux": {
+   "sum": 1.0006656052062857,
+   "expected": 1.0,
+   "pass": true
+  },
+  "S1b_near_shadow": {
+   "pixel": [
+    188,
+    128
+   ],
+   "shadow_edge_pixel": 168,
+   "magnification_from_ray_map": 0.08216545259664637,
+   "primary_image_flux": 0.08532789317348898,
+   "rel_dev": 0.038488689307988766,
+   "flux_elsewhere_INFO": 0.0,
+   "pass": true
+  },
+  "S2_image_lengths": {
+   "isolated_images": 504,
+   "max_length_px": NaN,
+   "p99_length_px": NaN,
+   "median_length_px": NaN,
+   "pass": false
+  }
+ },
+ "limitations": [
+  "one ray per pixel centre; the page averages 16 jittered passes",
+  "SwiftShader single precision"
+ ],
+ "notes": [],
+ "label": "research"
+}

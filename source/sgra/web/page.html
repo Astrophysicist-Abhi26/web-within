@@ -85,8 +85,10 @@
 /*__CMF10__*/
 (() => {
 'use strict';
-const Q = new URLSearchParams(location.search), VALIDATE = Q.has('validate'), STARTEST = Q.has('startest'), DIRMAP = Q.has('dirmap'), TEST = Q.has('test') || VALIDATE || STARTEST || DIRMAP;
-const FIXED = VALIDATE ? 192 : (STARTEST || DIRMAP) ? +(Q.get('px') || 256) : 0;          // test images: fixed size, one sample per pixel centre
+const Q = new URLSearchParams(location.search), VALIDATE = Q.has('validate'), STARTEST = Q.has('startest') || Q.has('stardir'), DIRMAP = Q.has('dirmap'), STARSONLY = Q.has('starsonly');
+const TEST = Q.has('test') || VALIDATE || STARTEST || DIRMAP || STARSONLY;
+const POINTS = Q.get('pts') === '1';                       // W4-08's point stars: opt-in until Abhishek decides (S2 missed by 0.13 px)
+const FIXED = VALIDATE ? 192 : (STARTEST || DIRMAP || STARSONLY) ? +(Q.get('px') || 256) : 0;          // test images: fixed size, one sample per pixel centre
 const cv = document.getElementById('gl');
 const gl = cv.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false, preserveDrawingBuffer: TEST, powerPreference: 'high-performance' });
 const fail = (m) => { const e = document.getElementById('err'); e.style.display = 'flex'; e.textContent = m; throw new Error(m); };
@@ -167,7 +169,8 @@ const VS = `#version 300 es
 void main() { vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)); gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }`;
 const FS_TRACE = `#version 300 es
 precision highp float;
-out vec4 o;
+layout(location = 0) out vec4 o;         // the plasma (or the disc) without stars
+layout(location = 1) out vec4 o2;        // fate and the escaped direction, for the stars pass (W4-08)
 uniform vec2 uRes, uJit;
 uniform int uMode;                       // 0: far observer (screen in M), 1: camera near the hole
 uniform float uInc, uRstart;
@@ -182,7 +185,6 @@ uniform vec4 uSt[48];                    // the S-stars seen from the camera: un
 uniform int uNSt;
 uniform vec3 uColE, uColL;               // linear sRGB of a 25,000 K and a 3,900 K blackbody, luminance 1
 ${KERR_GLSL}
-float hash2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 // ---- the thin disc (W4-07): Page & Thorne (1974) flux, local blackbody, CIE colour
 float ptPhi(float r) {
   float x = sqrt(r), x0 = uPT1.x, a = uPT1.y;
@@ -201,6 +203,49 @@ vec3 bbXYZ(float T) {                    // integral of B_lambda(T) xbar ybar zb
   return acc * 1e-8;
 }
 const mat3 XYZ2RGB = mat3(3.2404542, -0.9692660, 0.0556434, -1.5371385, 1.8760108, -0.2040259, -0.4985314, 0.0415560, 1.0572252);
+void main() {
+  vec2 ndc = (gl_FragCoord.xy + uJit) / uRes * 2.0 - 1.0;
+  vec3 X, p; float pt;
+  if (uMode == 0) {
+    float al = uWin.x + ndc.x * uWin.z, be = uWin.y + ndc.y * uWin.w;
+    float si = sin(uInc), ci = cos(uInc);
+    vec3 n = vec3(si, 0.0, ci);
+    X = uRstart * n + al * vec3(0.0, 1.0, 0.0) + be * vec3(-ci, 0.0, si);
+    pt = -1.0; p = kNull(X, -n, pt, -uA);
+  } else {
+    vec3 d = normalize(vec3(ndc.x * uTan.x, ndc.y * uTan.y, 1.0));
+    vec4 P = uE0 + d.x * uE1 + d.y * uE2 + d.z * uE3;
+    X = uCam; pt = P.x; p = P.yzw;
+  }
+  float fate, tau; float Tb = kTrace(X, p, pt, fate, tau);
+  vec3 dEsc = fate == 0.0 ? normalize(p) : vec3(0.0);
+  if (any(isnan(dEsc)) || any(isinf(dEsc))) { dEsc = vec3(0.0); fate = -1.0; }
+  o2 = vec4(fate, dEsc);
+  vec3 st = vec3(0.0);
+  if (uDiscMode > 0.5) {
+    float Tobs = 0.0; vec3 rgb = vec3(0.0); float Y = 0.0;
+    if (fate == 2.0) {
+      float T = pow(uFscale * ptPhi(gDiscR), 0.25);
+      if (uTexAmp > 0.0) T *= pow(turb(vec3(X.xy, 0.0), gDiscR, 0.0), 0.25);   // illustrative texture on the flux, unit mean
+      Tobs = T / gDiscEf;
+      vec3 xyz = Tobs > 300.0 ? bbXYZ(Tobs) : vec3(0.0);
+      rgb = XYZ2RGB * xyz; Y = xyz.y;
+    }
+    o = uVal > 0.5 ? vec4(gDiscR, gDiscEf, fate, Tobs) : vec4(rgb + st, Y);
+  } else {
+    o = vec4(Tb * 1e-9, uVal > 0.5 ? vec3(fate, tau, 0.0) : st);      // the validation run reads fate and optical depth
+  }
+  if (uDirMap > 0.5) o = vec4(fate, dEsc);                           // test: the escaped direction of every pixel
+}`;
+const FS_STARS = `#version 300 es
+precision highp float;
+out vec4 o;
+uniform sampler2D uS0, uS1;
+uniform float uStars, uPixAng, uDiscMode, uStarGain, uGlow, uStarTest, uVal, uPoints;
+uniform vec4 uSt[48];                    // the S-stars seen from the camera: unit direction, flux (W m^-2, photopic; > 0 early type, < 0 late)
+uniform int uNSt;
+uniform vec3 uColE, uColL;               // linear sRGB of a 25,000 K and a 3,900 K blackbody, luminance 1
+float hash2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 // ---- stars as points (W4-08): each star's flux spread over the pixel's footprint on the sky (Bruneton 2020's idea), so
 // its image is about a pixel wide whatever the lens does to the beam, and its total is magnified as the lens magnifies
 float kern(vec3 s, vec3 d, vec3 t1, vec3 t2, mat2 Si, float nrm) {
@@ -213,8 +258,9 @@ vec3 starField(vec3 d, vec3 ddx, vec3 ddy, bool okJ) {
   vec3 t1 = normalize(abs(d.z) < 0.9 ? cross(d, vec3(0.0, 0.0, 1.0)) : cross(d, vec3(1.0, 0.0, 0.0))), t2 = cross(d, t1);
   mat2 J = okJ ? mat2(dot(ddx, t1), dot(ddx, t2), dot(ddy, t1), dot(ddy, t2)) : mat2(uPixAng, 0.0, 0.0, uPixAng);
   float f2 = 1e-4 * uPixAng * uPixAng;
-  mat2 S = 0.25 * J * transpose(J) + mat2(f2, 0.0, 0.0, f2);          // kernel covariance: (0.5 pixel)^2 mapped to the sky
+  mat2 S = 0.36 * J * transpose(J) + mat2(f2, 0.0, 0.0, f2);          // kernel covariance: (0.6 pixel)^2 mapped to the sky
   float det = S[0][0] * S[1][1] - S[0][1] * S[1][0];
+  if (!(det > 0.0) || isinf(det)) return vec3(0.0);
   mat2 Si = mat2(S[1][1], -S[0][1], -S[1][0], S[0][0]) / det;
   float nrm = 1.0 / (6.2831853 * sqrt(det)), foot = 2.0 * sqrt(sqrt(det));   // per steradian; footprint width (rad)
   vec3 acc = vec3(0.0);
@@ -254,41 +300,26 @@ vec3 starField(vec3 d, vec3 ddx, vec3 ddy, bool okJ) {
   }
   return acc + uGlow * uColL;                                          // the unresolved starlight of the cluster
 }
+// the footprint of each pixel on the sky from central differences of the escaped directions of its neighbours (one-sided
+// where a neighbour fell into the hole or left the image); the first version took one-sided differences across the 2 x 2
+// pixel quad and biased the magnification near the shadow (P2-BH-STARS, first runs)
 void main() {
-  vec2 ndc = (gl_FragCoord.xy + uJit) / uRes * 2.0 - 1.0;
-  vec3 X, p; float pt;
-  if (uMode == 0) {
-    float al = uWin.x + ndc.x * uWin.z, be = uWin.y + ndc.y * uWin.w;
-    float si = sin(uInc), ci = cos(uInc);
-    vec3 n = vec3(si, 0.0, ci);
-    X = uRstart * n + al * vec3(0.0, 1.0, 0.0) + be * vec3(-ci, 0.0, si);
-    pt = -1.0; p = kNull(X, -n, pt, -uA);
-  } else {
-    vec3 d = normalize(vec3(ndc.x * uTan.x, ndc.y * uTan.y, 1.0));
-    vec4 P = uE0 + d.x * uE1 + d.y * uE2 + d.z * uE3;
-    X = uCam; pt = P.x; p = P.yzw;
+  ivec2 q = ivec2(gl_FragCoord.xy), sz = textureSize(uS1, 0);
+  vec4 base = texelFetch(uS0, q, 0), c = texelFetch(uS1, q, 0);
+  vec3 st = vec3(0.0);
+  if (uStars > 0.5 && uVal < 0.5 && c.x == 0.0) {
+    vec4 xp = texelFetch(uS1, min(q + ivec2(1, 0), sz - 1), 0), xm = texelFetch(uS1, max(q - ivec2(1, 0), ivec2(0)), 0);
+    vec4 yp = texelFetch(uS1, min(q + ivec2(0, 1), sz - 1), 0), ym = texelFetch(uS1, max(q - ivec2(0, 1), ivec2(0)), 0);
+    bool vxp = xp.x == 0.0 && q.x + 1 < sz.x, vxm = xm.x == 0.0 && q.x > 0, vyp = yp.x == 0.0 && q.y + 1 < sz.y, vym = ym.x == 0.0 && q.y > 0;
+    vec3 ddx = vxp && vxm ? 0.5 * (xp.yzw - xm.yzw) : vxp ? xp.yzw - c.yzw : c.yzw - xm.yzw;
+    vec3 ddy = vyp && vym ? 0.5 * (yp.yzw - ym.yzw) : vyp ? yp.yzw - c.yzw : c.yzw - ym.yzw;
+    // uPoints = 0: the 4 December method (each star a small round patch of the sky, which the lens shears into an arc); it
+    // stays the default because the point method missed one pre-registered limit (P2-BH-STARS, S2), until Abhishek decides
+    bool okJ = uPoints > 0.5 && (vxp || vxm) && (vyp || vym) && length(ddx) < 0.5 && length(ddy) < 0.5;
+    st = starField(c.yzw, ddx, ddy, okJ) * uStarGain;
+    if (any(isnan(st)) || any(isinf(st))) st = vec3(0.0);
   }
-  float fate, tau; float Tb = kTrace(X, p, pt, fate, tau);
-  // the footprint: derivatives of the escaped direction across the pixel quad, taken here in uniform control flow
-  vec3 dEsc = fate == 0.0 ? normalize(p) : vec3(0.0);
-  vec3 ddx = dFdx(dEsc), ddy = dFdy(dEsc);
-  float fq = abs(dFdx(fate)) + abs(dFdy(fate));
-  bool okJ = fq == 0.0 && length(ddx) < 0.5 && length(ddy) < 0.5;
-  vec3 st = (fate == 0.0 && uStars > 0.5) ? starField(dEsc, ddx, ddy, okJ) * uStarGain : vec3(0.0);
-  if (uDiscMode > 0.5) {
-    float Tobs = 0.0; vec3 rgb = vec3(0.0); float Y = 0.0;
-    if (fate == 2.0) {
-      float T = pow(uFscale * ptPhi(gDiscR), 0.25);
-      if (uTexAmp > 0.0) T *= pow(turb(vec3(X.xy, 0.0), gDiscR, 0.0), 0.25);   // illustrative texture on the flux, unit mean
-      Tobs = T / gDiscEf;
-      vec3 xyz = Tobs > 300.0 ? bbXYZ(Tobs) : vec3(0.0);
-      rgb = XYZ2RGB * xyz; Y = xyz.y;
-    }
-    o = uVal > 0.5 ? vec4(gDiscR, gDiscEf, fate, Tobs) : vec4(rgb + st, Y);
-  } else {
-    o = vec4(Tb * 1e-9, uVal > 0.5 ? vec3(fate, tau, 0.0) : st);      // the validation run reads fate and optical depth
-  }
-  if (uDirMap > 0.5) o = vec4(fate, dEsc);                           // test: the escaped direction of every pixel
+  o = uDiscMode > 0.5 ? vec4(base.rgb + st, base.a) : vec4(base.r, base.gba + st);
 }`;
 const FS_ACC = `#version 300 es
 precision highp float; out vec4 o; uniform sampler2D uS; uniform vec2 uRes;
@@ -337,12 +368,18 @@ function sh(t, s) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.comp
 function prog(fs) { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
   if (!gl.getProgramParameter(p, gl.LINK_STATUS)) fail('Link error: ' + gl.getProgramInfoLog(p));
   const u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name.replace(/\[0\]$/, '')] = gl.getUniformLocation(p, a.name); } return { p, u }; }
-const P_TR = prog(FS_TRACE), P_ACC = prog(FS_ACC), P_BL = prog(FS_BLUR), P_SH = prog(FS_SHOW);
+const P_TR = prog(FS_TRACE), P_ST = prog(FS_STARS), P_ACC = prog(FS_ACC), P_BL = prog(FS_BLUR), P_SH = prog(FS_SHOW);
 const vao = gl.createVertexArray();
 function target(w, h, fmt = gl.RGBA32F) { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
   gl.texImage2D(gl.TEXTURE_2D, 0, fmt, w, h, 0, gl.RGBA, gl.FLOAT, null);
   for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
   const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return { t, f, w, h }; }
+// the trace pass writes two images: the light (attachment 0) and each ray's fate and escaped direction (attachment 1)
+function target2(w, h) { const a = target(w, h), t1 = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t1);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, w, h, 0, gl.RGBA, gl.FLOAT, null);
+  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, a.f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, t1, 0);
+  gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]); a.t1 = t1; return a; }
 const FLOAT_BLEND = !!gl.getExtension('EXT_float_blend');
 const ACC_FMT = FLOAT_BLEND ? gl.RGBA32F : gl.RGBA16F;
 
@@ -374,7 +411,8 @@ const cam = { dist: 30, th: INC_EARTH, ph: 0, fov: 64 * Math.PI / 180, farFov: 7
 let mode = VALIDATE ? 'far' : 'close', playing = false, turbOn = false, starsOn = !VALIDATE, faint = false;
 let mdotLog = Math.log10(MDOT_TODAY), expo = 1, starBoost = 1, discSeen = false;
 const discOn = () => mode === 'disc' || (VALIDATE && Q.get('disc') === '1');
-let tg = 0, acc = 0, band = 0, shownHi = false, lastKey = '', W = 1, H = 1, RW = 1, RH_ = 1, accT = null, tmpT = null, trT = null, loT = null, blT = [null, null], moving = 0, Tref = 7e10;
+let tg = 0, acc = 0, band = 0, shownHi = false, lastKey = '', W = 1, H = 1, RW = 1, RH_ = 1, accT = null, tmpT = null, trT = null, loT = null, trS = null, loS = null, blT = [null, null], moving = 0, Tref = 7e10;
+let SU = { stars: 0, pix: 1e-3, st: new Float32Array(192), n: 0, gain: 1, glow: 0, test: 0 };   // the stars pass's uniforms, set with the camera
 const LOK = 0.45, NB = VALIDATE ? 1 : MOB ? 8 : 4;          // low-resolution preview scale; bands per full-resolution pass
 const MAXACC = TEST ? 1 : 16;
 function camPos() { const s = Math.sin(cam.th); return [cam.dist * s * Math.cos(cam.ph), cam.dist * s * Math.sin(cam.ph), cam.dist * Math.cos(cam.th)]; }
@@ -386,9 +424,9 @@ function resize() { const dpr = TEST ? 1 : Math.min(devicePixelRatio || 1, MOB ?
   W = FIXED || Math.max(1, Math.round(innerWidth * dpr)); H = FIXED || Math.max(1, Math.round(innerHeight * dpr)); cv.width = W; cv.height = H;
   if (FIXED) { cv.style.width = FIXED + 'px'; cv.style.height = FIXED + 'px'; }
   const sc = FIXED ? 1 : MOB ? 0.7 : 0.75; RW = Math.max(1, Math.round(W * sc)); RH_ = Math.max(1, Math.round(H * sc));
-  for (const t of [accT, tmpT, trT, loT, ...blT]) if (t) { gl.deleteTexture(t.t); gl.deleteFramebuffer(t.f); }
-  accT = target(RW, RH_, ACC_FMT); tmpT = target(RW, RH_); trT = target(RW, RH_); blT = [target(RW, RH_), target(RW, RH_)];
-  loT = target(Math.max(1, Math.round(RW * LOK)), Math.max(1, Math.round(RH_ * LOK))); acc = 0; band = 0; shownHi = false; }
+  for (const t of [accT, tmpT, trT, loT, trS, loS, ...blT]) if (t) { gl.deleteTexture(t.t); if (t.t1) gl.deleteTexture(t.t1); gl.deleteFramebuffer(t.f); }
+  accT = target(RW, RH_, ACC_FMT); tmpT = target(RW, RH_); trT = target2(RW, RH_); trS = target(RW, RH_); blT = [target(RW, RH_), target(RW, RH_)];
+  const lw = Math.max(1, Math.round(RW * LOK)), lh = Math.max(1, Math.round(RH_ * LOK)); loT = target2(lw, lh); loS = target(lw, lh); acc = 0; band = 0; shownHi = false; }
 addEventListener('resize', resize); resize();
 // drag to turn around the hole, pinch or wheel to move closer
 let drag = null; const pts = new Map();
@@ -418,6 +456,14 @@ tog('tGam', () => faint, (v) => faint = v);
 document.getElementById('ib').onclick = () => document.getElementById('info').classList.toggle('open');
 
 // ---------------------------------------------------------------- render
+function starsPass(src, dst) {
+  const U = P_ST.u; gl.useProgram(P_ST.p);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, src.t); gl.uniform1i(U.uS0, 0);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, src.t1); gl.uniform1i(U.uS1, 1); gl.activeTexture(gl.TEXTURE0);
+  gl.uniform1f(U.uStars, SU.stars); gl.uniform1f(U.uPixAng, SU.pix); gl.uniform1f(U.uDiscMode, discOn() ? 1 : 0); gl.uniform1f(U.uStarGain, SU.gain);
+  gl.uniform1f(U.uGlow, SU.glow); gl.uniform1f(U.uStarTest, SU.test); gl.uniform1f(U.uVal, VALIDATE ? 1 : 0); gl.uniform1f(U.uPoints, POINTS ? 1 : 0);
+  gl.uniform4fv(U.uSt, SU.st); gl.uniform1i(U.uNSt, SU.n); gl.uniform3fv(U.uColE, COL_E); gl.uniform3fv(U.uColL, COL_L);
+  draw(P_ST, dst); }
 function draw(p, tgt) { gl.bindFramebuffer(gl.FRAMEBUFFER, tgt ? tgt.f : null); gl.viewport(0, 0, tgt ? tgt.w : W, tgt ? tgt.h : H); gl.useProgram(p.p); gl.bindVertexArray(vao); gl.drawArrays(gl.TRIANGLES, 0, 3); }
 const JIT = [[0, 0], [0.5, 0.5], [-0.5, 0.5], [0.5, -0.5], [-0.5, -0.5], [0.25, 0], [-0.25, 0.25], [0, -0.35], [0.35, 0.35], [-0.35, -0.1], [0.1, 0.4], [-0.4, 0.2], [0.2, -0.25], [-0.15, -0.45], [0.45, -0.05], [-0.05, 0.15]];
 let lastT = performance.now();
@@ -425,9 +471,9 @@ function setTraceUniforms(far, w, h, jit) {
   const U = P_TR.u; gl.useProgram(P_TR.p);
   gl.uniform2f(U.uRes, w, h); gl.uniform2fv(U.uJit, jit);
   gl.uniform1f(U.uA, A); gl.uniform1f(U.uRh, RH); gl.uniform1f(U.uRisco, RISCO); gl.uniform1f(U.uEisco, EIS); gl.uniform1f(U.uLisco, LIS);
-  const dOn = discOn(), quiet = STARTEST || DIRMAP;                 // quiet: the star tests trace empty spacetime
+  const dOn = discOn(), quiet = STARTEST || DIRMAP || STARSONLY;                 // quiet: the star tests trace empty spacetime
   gl.uniform1f(U.uEps, VALIDATE || quiet ? 0.01 : MOB ? 0.03 : 0.022); gl.uniform1f(U.uRout, VALIDATE ? 100 : 60);
-  const stars = (starsOn || STARTEST) && !far;
+  const stars = (starsOn || STARTEST) && !far; SU.stars = stars ? 1 : 0;
   gl.uniform1f(U.uResc, dOn ? (VALIDATE ? 2000 : 1500) : VALIDATE ? 100 : stars || quiet ? 400 : 60); gl.uniform1i(U.uMaxSteps, VALIDATE || quiet ? 6000 : 1400);
   gl.uniform1f(U.uFlow, dOn || quiet ? 0 : 1); gl.uniform1f(U.uN0, N0); gl.uniform1f(U.uT0, T0); gl.uniform1f(U.uBetaP, BETA); gl.uniform1f(U.uNu, NU); gl.uniform1f(U.uL, L_CM); gl.uniform1f(U.uC2n, C2N);
   gl.uniform1f(U.uSub, SUBK && !dOn ? 1 : 0); gl.uniform1f(U.uSubA, 0.5); gl.uniform1f(U.uSubB, 0.5);
@@ -448,22 +494,23 @@ function setTraceUniforms(far, w, h, jit) {
   if (!T) { cam.dist = 3.2; return false; }
   gl.uniform1i(U.uMode, 1); gl.uniform3fv(U.uCam, B.X);
   for (const [k, v] of [['uE0', T[0]], ['uE1', T[1]], ['uE2', T[2]], ['uE3', T[3]]]) gl.uniform4fv(U[k], v);
-  const t = Math.tan(cam.fov / 2) / Math.min(w, h); gl.uniform2f(U.uTan, t * w, t * h); gl.uniform1f(U.uPixAng, 2 * t);
+  const t = Math.tan(cam.fov / 2) / Math.min(w, h); gl.uniform2f(U.uTan, t * w, t * h); gl.uniform1f(U.uPixAng, 2 * t); SU.pix = 2 * t;
   // the stars: directions from the camera and fluxes (photopic W m^-2); the peak pixel of an unlensed star of flux F is
   // F / (2 pi (0.5 pixel)^2) per steradian
   const pk = 1 / (2 * Math.PI * 0.25 * (2 * t) ** 2);
   let st = [], fmax = 1;
-  if (STARTEST) { const ang = +Q.get('startest') * D2R; st = [...B.F.map((c, k) => Math.cos(ang) * c + Math.sin(ang) * B.R[k]), 1]; fmax = 1; }
+  if (STARTEST) { if (Q.get('stardir')) { const v = Q.get('stardir').split(',').map(Number), n = Math.hypot(...v); st = [v[0] / n, v[1] / n, v[2] / n, 1]; }
+    else { const ang = +Q.get('startest') * D2R; st = [...B.F.map((c, k) => Math.cos(ang) * c + Math.sin(ang) * B.R[k]), 1]; } fmax = 1; }
   else { const fl = starFluxes(B.X); fmax = Math.max(...fl);
     for (let k = 0; k < SSTARS.length; k++) { const v = SPOS[k].map((c, j) => c - B.X[j]), n = Math.hypot(...v); st.push(v[0] / n, v[1] / n, v[2] / n, (SSTARS[k][8] === 'e' ? 1 : -1) * fl[k]); } }
   while (st.length < 192) st.push(0, 0, 1, 0);
-  gl.uniform4fv(U.uSt, st); gl.uniform1i(U.uNSt, STARTEST ? 1 : SSTARS.length); gl.uniform1f(U.uStarTest, STARTEST ? 1 : 0);
+  SU.st = new Float32Array(st); SU.n = STARTEST ? 1 : SSTARS.length; SU.test = STARTEST ? 1 : 0;
   // gains: in the 230 GHz views the stars are a composite, the brightest S-star near 3 display units; with the disc,
   // one exposure for both, the stars brightened only as far as needed to show them (factor starBoost, shown on screen)
-  if (STARTEST) gl.uniform1f(U.uStarGain, 1);
-  else if (dOn) { starBoost = Math.max(1, 3 / (expo * fmax * pk)); gl.uniform1f(U.uStarGain, starBoost); }
-  else gl.uniform1f(U.uStarGain, 3 / (fmax * pk));
-  gl.uniform1f(U.uGlow, STARTEST ? 0 : 2.54e-6 / 683 * Math.pow(10, -0.4 * 16) / (4.8481368e-6) ** 2);   // ~16 mag per square arcsecond
+  if (STARTEST || STARSONLY) SU.gain = 1;
+  else if (dOn) { starBoost = Math.max(1, 3 / (expo * fmax * pk)); SU.gain = starBoost; }
+  else SU.gain = 3 / (fmax * pk);
+  SU.glow = STARTEST || STARSONLY ? 0 : 2.54e-6 / 683 * Math.pow(10, -0.4 * 16) / (4.8481368e-6) ** 2;   // ~16 mag per square arcsecond
   return true;
 }
 function frame(now) {
@@ -476,30 +523,34 @@ function frame(now) {
   const busy = !TEST && (moving > 0 || (playing && !far));
   if (busy) {                                   // moving or playing: a quick picture at lower resolution, every frame
     if (!setTraceUniforms(far, loT.w, loT.h, [0, 0])) return requestAnimationFrame(frame);
-    draw(P_TR, loT); src = loT; moving = Math.max(0, moving - 1);
+    draw(P_TR, loT); starsPass(loT, loS); src = loS; moving = Math.max(0, moving - 1);
   } else {
     if (acc < MAXACC) {                         // still: full resolution, one band per frame, jittered passes averaged
       if (!setTraceUniforms(far, RW, RH_, FIXED ? [0, 0] : JIT[acc % JIT.length])) return requestAnimationFrame(frame);
       const y0 = Math.floor(RH_ * band / NB), y1 = Math.floor(RH_ * (band + 1) / NB);
       gl.enable(gl.SCISSOR_TEST); gl.scissor(0, y0, RW, y1 - y0);
-      draw(P_TR, trT);
-      gl.useProgram(P_ACC.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, trT.t); gl.uniform1i(P_ACC.u.uS, 0); gl.uniform2f(P_ACC.u.uRes, RW, RH_);
-      if (acc > 0) { gl.enable(gl.BLEND); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA); gl.blendColor(0, 0, 0, 1 / (acc + 1)); }
-      draw(P_ACC, accT); gl.disable(gl.BLEND); gl.disable(gl.SCISSOR_TEST);
-      if (++band >= NB) { band = 0; acc++; shownHi = true; }
-      if (FIXED && shownHi && !window.__val) { const px = new Float32Array(RW * RH_ * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, trT.f); gl.readPixels(0, 0, RW, RH_, gl.RGBA, gl.FLOAT, px); window.__val = { w: RW, h: RH_, px: Array.from(px) }; }
+      draw(P_TR, trT); gl.disable(gl.SCISSOR_TEST);
+      if (++band >= NB) {                       // a whole jittered pass is traced: stars from its direction map, then average it in
+        starsPass(trT, trS);
+        gl.useProgram(P_ACC.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, trS.t); gl.uniform1i(P_ACC.u.uS, 0); gl.uniform2f(P_ACC.u.uRes, RW, RH_);
+        if (acc > 0) { gl.enable(gl.BLEND); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA); gl.blendColor(0, 0, 0, 1 / (acc + 1)); }
+        draw(P_ACC, accT); gl.disable(gl.BLEND);
+        band = 0; acc++; shownHi = true; }
+      if (FIXED && shownHi && !window.__val) { const px = new Float32Array(RW * RH_ * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, DIRMAP ? trT.f : trS.f);
+        if (DIRMAP) gl.readBuffer(gl.COLOR_ATTACHMENT1); gl.readPixels(0, 0, RW, RH_, gl.RGBA, gl.FLOAT, px); if (DIRMAP) gl.readBuffer(gl.COLOR_ATTACHMENT0);
+        window.__val = { w: RW, h: RH_, px: Array.from(px) }; }
     }
-    if (!shownHi) { if (!setTraceUniforms(far, loT.w, loT.h, [0, 0])) return requestAnimationFrame(frame); draw(P_TR, loT); src = loT; }
+    if (!shownHi) { if (!setTraceUniforms(far, loT.w, loT.h, [0, 0])) return requestAnimationFrame(frame); draw(P_TR, loT); starsPass(loT, loS); src = loS; }
     else src = accT;
   }
   // the EHT's view: the image blurred to 20 microarcseconds (FWHM)
   if (mode === 'eht') { const pixU = 2 * cam.farFov * Math.max(src.w / src.h, 1) / src.w, sig = 20 / 2.3548 / pixU;
-    const b0 = src === loT ? tmpLo(0) : blT[0], b1 = src === loT ? tmpLo(1) : blT[1];
+    const b0 = src === loS ? tmpLo(0) : blT[0], b1 = src === loS ? tmpLo(1) : blT[1];
     gl.useProgram(P_BL.p); gl.uniform1f(P_BL.u.uSig, sig); gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, src.t); gl.uniform1i(P_BL.u.uS, 0); gl.uniform2f(P_BL.u.uDir, 1, 0); draw(P_BL, b0);
     gl.bindTexture(gl.TEXTURE_2D, b0.t); gl.uniform2f(P_BL.u.uDir, 0, 1); draw(P_BL, b1); src = b1; }
   // exposure: the 99.5th percentile of the plasma's brightness sets the top of the colour scale
-  if (src === loT || (band === 0 && (acc === 1 || acc % 8 === 0))) { if (discOn()) { const y = measureRef(src, 3); if (y) expo = 3 / y; } else Tref = measureRef(src, 0) || Tref; }
+  if (src === loS || (band === 0 && (acc === 1 || acc % 8 === 0))) { if (discOn()) { const y = measureRef(src, 3); if (y) expo = 3 / y; } else Tref = measureRef(src, 0) || Tref; }
   gl.useProgram(P_SH.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, src.t); gl.uniform1i(P_SH.u.uS, 0);
   gl.uniform2f(P_SH.u.uRes, W, H); gl.uniform1f(P_SH.u.uTref, Tref); gl.uniform1f(P_SH.u.uGam, faint ? 0.5 : 1.0); gl.uniform1f(P_SH.u.uSkyK, 1.6);
   gl.uniform1f(P_SH.u.uDiscMode, discOn() ? 1 : 0); gl.uniform1f(P_SH.u.uExpo, expo);
