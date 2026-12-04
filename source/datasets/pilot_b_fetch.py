@@ -330,19 +330,47 @@ def viirs(data, monthly=False):
     print(f'{len(pts)} stations: {len(masks)} tiles within {vt.R2_KM:.0f} km ({sum(1 for m1, m2 in masks.values() if m1.any())} within '
           f'{vt.R1_KM:.0f} km); kept per year: {z1 / 1e6:.1f} million full-resolution pixels and {z2 / 1e6:.2f} million blocks', flush=True)
 
+    # NASA's archive sometimes answers 404 or 500 for a listing it served minutes before: retry, then fall back on the
+    # listing saved by an earlier run (viirs/archive_listing.json), so one flaky answer cannot stop the run
+    prev = {}
+    lp = os.path.join(work, 'archive_listing.json')
+    if os.path.exists(lp):
+        try:
+            for x in json.load(open(lp)).get('in_archive', []):
+                y_, t_, n_ = x.split()[:3]
+                sz = int(x.split()[3]) if len(x.split()) > 3 else 0
+                prev.setdefault(int(y_), []).append((n_, sz))
+        except Exception:
+            prev = {}
+
+    def listing(path):
+        for i in range(4):
+            try:
+                return laads_list(path, tok)
+            except Exception as e:
+                last = e
+                time.sleep(10 * (i + 1))
+        raise last
+
     want = {}
     for y in YEARS:
+        rows = []
         try:
-            days = [n for n, _ in laads_list(f'{PRODUCT}/{y}', tok)]
+            for d in [n for n, _ in listing(f'{PRODUCT}/{y}')]:
+                rows += [(n, s_, d) for n, s_ in listing(f'{PRODUCT}/{y}/{d}')]
         except Exception as e:
-            print(f'  {PRODUCT} {y}: no listing ({e})', flush=True); continue
-        for d in days:
-            for name, size in laads_list(f'{PRODUCT}/{y}/{d}', tok):
-                m = re.match(r'^%s\.A(\d{4})\d{3}\.(h\d\dv\d\d)\.\d{3}\.(\d{13})\.h5$' % PRODUCT, name)
-                if m and m.group(2) in masks:
-                    k = (int(m.group(1)), m.group(2))
-                    if k not in want or m.group(3) > want[k][3]:             # the latest production of a tile-year
-                        want[k] = (name, size, f'{LAADS}/{PRODUCT}/{y}/{d}/{name}', m.group(3))
+            if y in prev:
+                print(f'  {PRODUCT} {y}: the archive did not list it now ({str(e)[:80]}); using the listing of an earlier run', flush=True)
+                rows = [(n, s_, '001') for n, s_ in prev[y]]
+            else:
+                print(f'  {PRODUCT} {y}: no listing now ({str(e)[:80]}); it will be tried on the next run', flush=True)
+                continue
+        for name, size, d in rows:
+            m = re.match(r'^%s\.A(\d{4})\d{3}\.(h\d\dv\d\d)\.\d{3}\.(\d{13})\.h5$' % PRODUCT, name)
+            if m and m.group(2) in masks:
+                k = (int(m.group(1)), m.group(2))
+                if k not in want or m.group(3) > want[k][3]:             # the latest production of a tile-year
+                    want[k] = (name, size, f'{LAADS}/{PRODUCT}/{y}/{d}/{name}', m.group(3))
     absent = [f'{y} {t}' for y in YEARS for t in masks if (y, t) not in want]
     index = read_index(work)
     todo, kept = [], 0
@@ -367,7 +395,7 @@ def viirs(data, monthly=False):
           f'{len(todo)} to fetch: {sum(s for y, t, n, s, u, d in todo) / 1e9:.1f} GB to transfer, at most {need / 1e9:.1f} GB kept', flush=True)
     with open(os.path.join(work, 'archive_listing.json'), 'w') as f:      # for the data check: what the archive holds
         json.dump({'listed_utc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'years': [YEARS[0], YEARS[-1]],
-                   'in_archive': sorted(f'{y} {t} {v[0]}' for (y, t), v in want.items()), 'absent': absent}, f, indent=1)
+                   'in_archive': sorted(f'{y} {t} {v[0]} {v[1]}' for (y, t), v in want.items()), 'absent': absent}, f, indent=1)
     if not todo:
         print('VIIRS done'); return 0
     if not enough_space(work, need + workers * max(s for y, t, n, s, u, d in todo), reserve):
