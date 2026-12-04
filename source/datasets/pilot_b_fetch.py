@@ -236,7 +236,11 @@ def fetch(url, dest, size, headers, tries=4):
                 if e.code in (401, 403):
                     raise AuthError(f'HTTP {e.code}: the Earthdata token is missing, expired or wrong')
                 if e.code == 404 or i == tries - 1:
-                    raise IOError(f'HTTP {e.code} for {url}')
+                    try:
+                        body = e.read(300).decode('utf-8', 'replace').replace('\n', ' ').strip()
+                    except Exception:
+                        body = ''
+                    raise IOError(f'HTTP {e.code} from {e.geturl() or url}' + (f': {body}' if body else ''))
                 wait = int(e.headers.get('Retry-After') or 0) if e.headers else 0
                 print(f'  retry {i + 1} for {os.path.basename(dest)} after HTTP {e.code}', flush=True)
                 time.sleep(max(wait, 15 * (i + 1)))
@@ -342,7 +346,8 @@ def viirs(data, monthly=False):
     absent = [f'{y} {t}' for y in YEARS for t in masks if (y, t) not in want]
     index = read_index(work)
     todo, kept = [], 0
-    for (y, t), (name, size, url, _) in sorted(want.items(), key=lambda kv: (kv[0][1], kv[0][0])):
+    # year by year, so the first files come from many different tiles (one bad tile cannot stop the run)
+    for (y, t), (name, size, url, _) in sorted(want.items(), key=lambda kv: (kv[0][0], kv[0][1])):
         m1, m2 = masks[t]
         r = index.get((PRODUCT, y, t))
         dst = os.path.join(work, PRODUCT, str(y), name[:-3] + '.trim.h5')
@@ -424,9 +429,9 @@ def viirs(data, monthly=False):
                 os.remove(src)
             with lock:
                 stats['failed'] += 1; stats['in_a_row'] += 1
-                print(f'  {y} {t} failed ({e!r}); it will be tried again on the next run', flush=True)
-                if stats['in_a_row'] >= 5:
-                    print('stopping: five tiles failed in a row', flush=True); stop.set()
+                print(f'  {y} {t} failed ({e}); it will be tried again on the next run', flush=True)
+                if stats['in_a_row'] >= 12:
+                    print('stopping: twelve tiles failed in a row; please send this log to Claude', flush=True); stop.set()
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as ex:
         list(ex.map(one, todo))
