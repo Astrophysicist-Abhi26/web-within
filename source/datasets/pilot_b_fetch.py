@@ -2,6 +2,7 @@
 """Pilot B downloads that need an index first (decision D6, 3 Dec 2026; see science/pilot_B/PREREGISTRATION.md).
 
   python3 pilot_b_fetch.py tessw DATA_DIR   TESS-W monthly network files, STARS4ALL community on Zenodo (CC BY 4.0)
+  python3 pilot_b_fetch.py ida DATA_DIR     list the UCM NextCloud share of TESS-W monthly IDA files (address in ~/.ida_url, private)
   python3 pilot_b_fetch.py viirs DATA_DIR   VIIRS Black Marble yearly tiles (VNP46A4, 2016-2025) within 300 km of a
                                             station, trimmed as science/pilot_B/VIIRS_PLAN.md says: each tile is
                                             downloaded, trimmed, read back and compared, then the full tile is deleted.
@@ -480,8 +481,79 @@ def viirs(data, monthly=False):
     return 0
 
 
+# ---------------------------------------------------------------- TESS-W monthly IDA files, UCM NextCloud (NOV-03)
+def ida_url(data):
+    """the share address (IDA_URL) is private (its owner does not publish it, to avoid saturation attacks): it is read from
+    $IDA_URL, ~/.ida_url or <Cosmic_Web>/.private/ida_url, is never printed in full and never written to data files"""
+    u = os.environ.get('IDA_URL', '').strip()
+    for f in (os.path.expanduser('~/.ida_url'), os.path.join(os.path.dirname(os.path.abspath(data.rstrip('/'))), '.private', 'ida_url'),
+              os.path.join(data, '..', '..', '.private', 'ida_url')):
+        if not u and os.path.exists(f):
+            u = open(f).read().strip()
+    if not u:
+        raise SystemExit('IDA_URL not found: put the address from the UCM email in ~/.ida_url (or set $IDA_URL)')
+    return u if u.endswith('/') else u + '/'
+
+
+def propfind(url, tries=4):
+    """one WebDAV directory listing (Depth 1): [(name, is_dir, size, modified)]; the first entry (the folder itself) is dropped"""
+    import xml.etree.ElementTree as ET
+    ns = {'d': 'DAV:'}
+    last = None
+    for i in range(tries):
+        try:
+            rq = urllib.request.Request(url, method='PROPFIND', headers={'Depth': '1', 'User-Agent': UA})
+            with OPENER.open(rq, timeout=120) as r:
+                root = ET.fromstring(r.read())
+            out = []
+            for resp in root.findall('d:response', ns):
+                href = urllib.parse.unquote(resp.findtext('d:href', '', ns))
+                isdir = resp.find('.//d:resourcetype/d:collection', ns) is not None
+                size = resp.findtext('.//d:getcontentlength', '0', ns)
+                mod = resp.findtext('.//d:getlastmodified', '', ns)
+                out.append((href.rstrip('/').split('/')[-1], isdir, int(size or 0), mod, href))
+            return out[1:]
+        except urllib.error.HTTPError as e:
+            last = e
+            if e.code in (401, 403, 404):
+                break
+        except Exception as e:
+            last = e
+        time.sleep(3 * (i + 1))
+    raise IOError(f'listing failed: {last}')
+
+
+def ida(data, fetch_files=False):
+    """list the share (folders and file names only), save the listing to ida/listing.tsv, summarise its layout"""
+    base = ida_url(data)
+    dest = os.path.join(data, 'tess_ida'); os.makedirs(dest, exist_ok=True)
+    rows, stack = [], [('', base)]
+    while stack:
+        rel, url = stack.pop()
+        for name, isdir, size, mod, href in propfind(url):
+            r = (rel + '/' + name).lstrip('/')
+            if isdir:
+                stack.append((r, url + urllib.parse.quote(name) + '/'))
+            else:
+                rows.append((r, size, mod))
+        if len(rows) % 500 < 5:
+            print(f'  listed {len(rows)} files so far', flush=True)
+    rows.sort()
+    with open(os.path.join(dest, 'listing.tsv'), 'w') as f:
+        f.write('path\tbytes\tmodified\n')
+        for r in rows:
+            f.write('\t'.join(map(str, r)) + '\n')
+    tot = sum(r[1] for r in rows)
+    print(f'IDA share: {len(rows)} files, {tot / 1e9:.2f} GB; listing saved in tess_ida/listing.tsv')
+    for r in rows[:12]:
+        print('  ', r[0], r[1])
+    if rows:
+        print('  ...'); [print('  ', r[0], r[1]) for r in rows[-3:]]
+    return 0
+
+
 if __name__ == '__main__':
-    if len(sys.argv) < 3 or sys.argv[1] not in ('tessw', 'viirs'):
+    if len(sys.argv) < 3 or sys.argv[1] not in ('tessw', 'viirs', 'ida'):
         print(__doc__); sys.exit(2)
     data = os.path.abspath(sys.argv[2]); os.makedirs(data, exist_ok=True)
-    sys.exit(tessw(data) if sys.argv[1] == 'tessw' else viirs(data, '--monthly' in sys.argv[3:]))
+    sys.exit(tessw(data) if sys.argv[1] == 'tessw' else ida(data) if sys.argv[1] == 'ida' else viirs(data, '--monthly' in sys.argv[3:]))
