@@ -21,12 +21,22 @@ import urllib.error, urllib.parse, urllib.request, http.cookiejar
 UA = 'CosmicWeb-pilotB/1.0 (research use; IISc Bangalore)'
 
 
+class AuthError(IOError):
+    pass
+
+
 class SameHostAuth(urllib.request.HTTPRedirectHandler):
     """follow redirects, but keep the Authorization header only for the same host or another NASA host (LAADS may hand
     downloads to its Earthdata Cloud server); any other host, such as a signed cloud-storage address, gets no token"""
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        new = urllib.request.HTTPRedirectHandler.redirect_request(self, req, fp, code, msg, headers, newurl)
         host = urllib.parse.urlsplit(newurl).hostname or ''
+        if host == 'urs.earthdata.nasa.gov' and '/oauth/' in newurl:
+            # LAADS sends a request to the Earthdata login page when it does not accept the token
+            raise AuthError('LAADS did not accept the Earthdata token and sent the request to the login page. Open '
+                            'https://ladsweb.modaps.eosdis.nasa.gov in a browser, press Login, sign in with Earthdata and '
+                            'approve LAADS once (or approve "LAADS DAAC" under Applications > Authorized Apps at '
+                            'https://urs.earthdata.nasa.gov/profile); if that does not help, make a new token')
+        new = urllib.request.HTTPRedirectHandler.redirect_request(self, req, fp, code, msg, headers, newurl)
         if new is not None and host != urllib.parse.urlsplit(req.full_url).hostname and not host.endswith('.nasa.gov'):
             for k in [k for k in new.headers if k.lower() == 'authorization']:
                 del new.headers[k]
@@ -194,10 +204,6 @@ def tessw(data):
 
 
 # ---------------------------------------------------------------- VIIRS Black Marble, trimmed (science/pilot_B/VIIRS_PLAN.md)
-class AuthError(IOError):
-    pass
-
-
 def token():
     t = os.environ.get('EARTHDATA_TOKEN', '').strip()
     p = os.path.expanduser('~/.earthdata_token')
@@ -443,7 +449,8 @@ def viirs(data, monthly=False):
                         print(f'stopping: at the measured size the rest would need {proj / 1e9:.1f} GB plus the reserve', flush=True)
                         stop.set()
         except AuthError as e:
-            print(f'stopping: {e}. Run scripts/get_pilot_b.sh --new-token, then run it again: finished tiles are kept.', flush=True)
+            if not stop.is_set():
+                print(f'stopping: {e}. Then run the same command again: finished tiles are kept.', flush=True)
             stop.set()
         except vt.TrimError as e:
             bad = os.path.join(work, '_failed'); os.makedirs(bad, exist_ok=True)
