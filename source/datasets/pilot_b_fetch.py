@@ -287,6 +287,13 @@ def viirs(data, monthly=False):
     if monthly:
         print('Monthly composites (VNP46A3) are not downloaded: as whole tiles they would be roughly half a terabyte for the\n'
               'stations\' tiles over ten years. Only the yearly composites are fetched (science/pilot_B/VIIRS_PLAN.md).')
+    import fcntl                                                     # one run at a time, as for the IDA files (10 Dec)
+    os.makedirs(os.path.join(data, 'viirs'), exist_ok=True)
+    lock = open(os.path.join(data, 'viirs', '.viirs.lock'), 'w')
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        print('another VIIRS download is already running; let it finish (or stop it) before starting a second one'); return 1
     tok = token()
     if not tok:
         print('VIIRS skipped: no NASA Earthdata token. Run scripts/get_pilot_b.sh, which asks for it once, or save the token\n'
@@ -561,6 +568,13 @@ def ida_get(data):
     Safe to run again: files already in the index are skipped."""
     base = ida_url(data)
     dest = os.path.join(data, 'tess_ida')
+    import fcntl                                                     # two copies at once race on the same files (10 Dec)
+    os.makedirs(dest, exist_ok=True)
+    lock = open(os.path.join(dest, '.ida_get.lock'), 'w')
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        print('another get_ida.sh is already running; let it finish (or stop it) before starting a second one'); return 1
     lst = os.path.join(dest, 'listing.tsv')
     if not os.path.exists(lst):
         print('no tess_ida/listing.tsv: run get_ida_list.sh first'); return 1

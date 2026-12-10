@@ -454,6 +454,14 @@ acceptance criterion declared yet; BLOCKED = could not run (missing input). `bas
   Commit: `c7def90c6f096528a7d1419abfc451cc27a5b069 (with uncommitted changes)` · command: `python3 science/checks/prereg_freeze.py`  
   Limitation: A hash proves the text did not change after this commit; it cannot prove what was looked at before it.  
 
+## P2-PILOTB-IDA
+- **PASS** · 2026-12-10 14:40 UTC · research · tasks NOV-03, PILOT-B · `evidence/P2-PILOTB-IDA/20261210T144032_research.json`  
+  4389 files indexed once each (7.00 GB raw, 1.40 GB kept); the Mac's re-read: 4389 of 4389 decompress and match size and SHA-256; 148 of 211 stations have files after July 2020  
+  Tolerance: every wanted file present once, sizes equal to the listing, every decompressed file equal to its recorded SHA-256  
+  Commit: `40412cb7a9ab9bf459091377d404e932389a137f (with uncommitted changes)` · command: `python3 pilot_b_ida.py`  
+  Limitation: the re-read compares with hashes taken at download; the share publishes no checksums of its own  
+  Limitation: stations that stopped before August 2020 rely on the Zenodo files (P2-PILOTB-DATA)  
+
 ## P2-R0
 - **FAIL** · 2026-12-02 21:51 UTC · research · tasks NUM-01, W4-02, W3-01 · `evidence/P2-R0/20261202T215145_research.json`  
   R0 = 8.277 kpc in 11 consumers; all agree; source scan of 56 files: 4 documented exceptions, 4 undocumented  

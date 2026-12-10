@@ -1,0 +1,60 @@
+{
+ "check": "P2-PILOTB-IDA",
+ "tasks": [
+  "NOV-03",
+  "PILOT-B"
+ ],
+ "verdict": "PASS",
+ "summary": "4389 files indexed once each (7.00 GB raw, 1.40 GB kept); the Mac's re-read: 4389 of 4389 decompress and match size and SHA-256; 148 of 211 stations have files after July 2020",
+ "date_utc": "2026-12-10 14:40",
+ "commit": "40412cb7a9ab9bf459091377d404e932389a137f (with uncommitted changes)",
+ "command": "python3 pilot_b_ida.py",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1478-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/mnt/user-data/uploads/pilot_B/tess_ida/index.tsv": "43e5157da294a535ca8c76e62d37ae8230d28542df06e06dea0eddac46ed0b8b",
+  "/mnt/user-data/uploads/pilot_B/tess_ida/listing.tsv": "ed465308a1c91c842bc838dc8953443245300e3f7aeebebfcd07ac0d27d74bf1",
+  "/mnt/user-data/uploads/pilot_B/stations.csv": "df96659a7639e2c73a02b7c7324357e3ff74e5948d8d799aeabdb4473b4758d2",
+  "/mnt/user-data/uploads/pilot_B/tess_ida/verify_20261210.json": "8e0a99c322f5dcfff93785530c9abb04b55b00449e09dad9c55770b7b3c26191"
+ },
+ "tolerance": "every wanted file present once, sizes equal to the listing, every decompressed file equal to its recorded SHA-256",
+ "results": {
+  "files_indexed": 4389,
+  "duplicates_in_index": 0,
+  "size_mismatches_vs_listing": 0,
+  "wanted_not_indexed": [],
+  "mac_reread": {
+   "rows": 4389,
+   "ok": 4389,
+   "missing": [],
+   "bad_gz": [],
+   "sha_mismatch": [],
+   "size_mismatch": [],
+   "raw_bytes": 7002656676,
+   "gz_bytes": 1404925721,
+   "files_on_disk": 4395,
+   "strays": []
+  },
+  "files_per_year": {
+   "2020": 550,
+   "2021": 1175,
+   "2022": 828,
+   "2023": 727,
+   "2024": 593,
+   "2025": 515
+  },
+  "stations_with_ida_files": 148,
+  "stations_on_share_ending_before_aug_2020_INFO": 45,
+  "latest_month_of_those_INFO": "2020-7",
+  "stations_not_on_share_INFO": 18,
+  "note_INFO": "Two copies of get_ida.sh ran together from about 09:10 UTC on 10 Dec; the index then held 6,473 rows for 4,389 files (identical sizes and hashes for every repeated path) and was de-duplicated, the original kept as index_before_dedup_20261210.tsv."
+ },
+ "limitations": [
+  "the re-read compares with hashes taken at download; the share publishes no checksums of its own",
+  "stations that stopped before August 2020 rely on the Zenodo files (P2-PILOTB-DATA)"
+ ],
+ "notes": [],
+ "label": "research"
+}
