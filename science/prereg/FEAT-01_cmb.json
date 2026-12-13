@@ -1,0 +1,41 @@
+{
+ "task": "FEAT-01 (the cosmic microwave background layer), brought forward past charter rule 7 by decision D9 (13 Dec 2026)",
+ "checks": "P2-CMB-DIPOLE (frames and our motion), P2-CMB-MAP (the map as shipped)",
+ "written": "2026-12-13 15:45 IST, before any code for the layer was written and before any number below was computed in this task",
+ "disclosure": "Not fully blind. During World 2's build (November 2026) the script source/web-within/build/cf4_vel_check.py printed the Cosmicflows-4 velocity at the observer and the direction of the Local Group's CMB motion in supergalactic coordinates, to check the velocity grid's index order. Those numbers were not recorded in the evidence register and are not remembered here; they are not used to set any tolerance below. D2 is therefore reported as a consistency test, not a blind prediction.",
+ "label": {
+  "map": "observed (Planck PR3 SMICA, our own sky; not World 1's simulated universe)",
+  "dipole_view": "observed (the measured dipole added analytically to the dipole-free map)",
+  "last_scattering_sphere": "modelled (its radius from Planck 2018 parameters)"
+ },
+ "reference_values": {
+  "T0_K": 2.72548,
+  "T0_source": "Fixsen 2009, ApJ 707, 916",
+  "dipole_amplitude_uK": [
+   3362.08,
+   0.99
+  ],
+  "dipole_l_b_deg": [
+   264.021,
+   48.253
+  ],
+  "dipole_direction_err_deg": [
+   0.011,
+   0.005
+  ],
+  "dipole_source": "Planck Collaboration 2018 I (A&A 641, A1), HFI solar dipole",
+  "v_sun_cmb_kms": "c * A / T0 = 369.82 km/s (computed from the two lines above; first-order Doppler)",
+  "D_M_last_scattering": "r_star / theta_star = 144.43 Mpc / 0.0104109 = 13.87 Gpc (Planck 2018 VI, TT,TE,EE+lowE+lensing, table 2)",
+  "supergalactic_definition": "de Vaucouleurs et al. 1976 / Lahav et al. 2000: SG north pole at Galactic (l, b) = (47.37, 6.32) deg; SGL = 0 at (137.37, 0) deg",
+  "page_galactic_axes": "The Web Within's 'gal' space and the Milky Way engine: kpc, x toward l = 270 deg, y from the Sun toward the Galactic centre (l = 0), z toward b = +90 deg, origin at the centre, the Sun at (0, -R0, z_sun)"
+ },
+ "tests": {
+  "D1_frames": "Planck's dipole direction (l, b) = (264.021, 48.253) is carried into World 2's frame and back by the page's own data: (a) into the 'lan' space with the inverse of the link matrix the page uses between World 2 and World 3 (index.html, M.links: the link whose mult is 1000 and whose door is at the Local Group) and compared with the same direction computed from the supergalactic definition above; (b) the page's 'gal' axes against the definition above. PASS if every direction agrees within 0.1 deg (numerical precision of the stored 9-digit matrices is ~1e-7 rad). FAIL means a world's frame is not what its text says: the layer is not shipped until it is fixed.",
+  "D2_motion": "Predicted velocity of the Sun relative to the CMB, v_pred = v_LG,CMB + v_MW,LG + v_sun,MW, all in Galactic Cartesian km/s: (1) v_LG,CMB: the Cosmicflows-4 64^3 velocity grid that World 2's flow lines use (data/02_laniakea/cosmicflows4/CF4_new_64-z008_velocity.fits, x 52 km/s per unit as the build reads it, index order [SGX, SGY, SGZ] as P2-CF4-FLOW found), trilinearly interpolated at the observer (the grid centre), rotated from supergalactic to Galactic with the definition above; (2) v_MW,LG: the Milky Way's velocity relative to the Local Group's barycentre from World 3's own model (masses and Andromeda's galactocentric velocity in data/w3.json / data/w3_orbits.json): v_MW,LG = -M31/(MW+M31) * v_M31,GC; (3) v_sun,MW = (U, V_tot, W) with U = 11.1, W = 7.25 km/s (Schoenrich et al. 2010) and V_tot = 4.74047 * |mu_l(Sgr A*)| * R0 = the frame constants (source/constants/galactic.json). Uncertainty per Galactic component i: sigma_i^2 = sigma_CF4,i^2 + 100^2 + 20^2 + 1.5^2 km^2/s^2, where sigma_CF4,i is the CF4++ posterior standard deviation at the observer (new_CF4pp_mean_std_grids.npz, the same interpolation; if the file holds no per-component std, its radial-velocity std is used for all three, stated in the record), 100 km/s the Local Group's motion relative to the grid's smoothed flow (the 64^3 grid's cells are 15.6 Mpc/h across): the radial velocity dispersion of nearby galaxies about a pure Hubble flow grows with radius, 88 +- 20 km/s x (R / 7 Mpc) (Tikhonov & Klypin 2009, as summarised in Gonzalez et al. 2014, appendix A) and ~25 km/s within 3 Mpc (Karachentsev et al. 2009); 100 km/s is that relation at R ~ 8 Mpc, half a cell, 20 km/s the Milky Way-barycentre term (mass ratio and Andromeda's transverse velocity), 1.5 km/s the solar terms. PASS if chi2 = sum_i ((v_pred,i - v_planck,i) / sigma_i)^2 <= 7.81 (95% for 3 degrees of freedom). Reported in every case: |v_pred|, the angle to Planck's direction, and the CF4++ mean field's value at the observer as INFO. D2 does not gate the map layer (the map is observed and independent of CF4); a FAIL opens an investigation of World 2's flow frame or of the reconstruction near us.",
+  "M1_fidelity": "The map shipped to the page (Planck PR3 SMICA intensity, downgraded by averaging to the page's resolution, Galactic orientation, encoded for WebGL) compared, pixel by pixel after decoding, with the same downgrade of the source FITS map: PASS if the RMS of the difference is <= 1% of the RMS of the source map, over the part of the sky inside the SMICA confidence mask (where the PR3 file provides one), otherwise over |b| >= 20 deg.",
+  "M2_orientation": "On the page, with the 'raw sky' setting (dipole added), the hottest point of the rendered sphere lies within 1 deg of (l, b) = (264.021, 48.253), and the Galactic centre direction of the page's frame maps to (l, b) = (0, 0) within 0.1 deg.",
+  "M3_spectrum": "The angular power spectrum of the shipped map, deconvolved by its pixel window, against that of the source map smoothed to the same resolution: PASS if within 2% for every multipole bin of width 10 from l = 2 to l = 2 * Nside_page / 3, outside the same mask. Needs a spherical-harmonic transform (healpy or an equivalent); BLOCKED if none is available, and the layer then stays on the research branch."
+ },
+ "decision_rule": "The layer reaches main only if D1, M1, M2 and M3 pass. D2 is reported with its verdict and does not gate the layer. The layer's text says the map is our sky as Planck measured it, that World 1 is a simulated universe with its own CMB, and that the last-scattering sphere is drawn at its computed distance.",
+ "not_tested": "Foregrounds left in SMICA near the Galactic plane; polarization; the CMB's own lensing; whether World 1's simulated initial conditions match our sky (they do not, by construction)."
+}
