@@ -549,7 +549,7 @@
   "area": "All worlds",
   "action": "CMB sphere (Planck maps, HEALPix) with an on/off button: raw, dipole removed, Galaxy masked.",
   "accept": "Orientation tested on the dipole direction; observed label; data credit (plans/NEW_FEATURES.md).",
-  "status": "P2-CMB-DIPOLE D1 frames PASS (D2 motion FAIL, does not gate); P2-CMB-MAP PASS on 13 Dec 2026 (record 20261213T105505: M1 fidelity 0.027%, M2 orientation 0.001 deg, M3 spectrum within 0.08% in all 34 bins, after amendments 1-2). The decision rule allows main; the page is a research artifact until Abhishek reviews it (proposed: cmb/ on the site, like sgr-a/). Its place in The Web Within's own zoom waits for REP-01."
+  "status": "Redone after D16 (13 Dec 2026): full-resolution tiles of both Planck maps, Planck's colours, a 5-deg polarization layer and a physics panel (spectra and six band-pass views). P2-CMB-REDO final run on the page to be shown: 11 of 12 tests PASS (R1, R2, R3b, R4, M2 again, R5a, R5b, R6, R7, R8, R9); R5c FAILS twice: TB in Planck's SMICA maps at 2.1% of TE, not the mask's leakage (simulations: -0.04%); read as a 0.6-deg polarization-angle rotation (EB, post hoc: 0.27 deg). Shown to Abhishek with this stated; Build 19 (cmb/) waits for his word. Earlier: P2-CMB-DIPOLE D1 PASS, D2 FAIL; P2-CMB-MAP PASS (20261213T105505)."
  },
  {
   "id": "FEAT-02",

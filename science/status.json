@@ -80,8 +80,8 @@
   "note": "plans/SGRA_PLAN.md"
  },
  "FEAT-01": {
-  "state": "DONE on research (D9): tests pass; awaiting Abhishek's review before main",
-  "note": "The CMB module page (source/cmb/web): Planck PR3 SMICA, our own sky (observed), averaged to Nside 512, shipped as 16-bit PNGs the page decodes itself; the dipole added from Planck 2018 I; the last-scattering sphere at 13.87 Gpc (modelled) with World 1 to scale. P2-CMB-DIPOLE: D1 PASS, D2 FAIL (CF4 at the observer misses ~300 km/s toward the SG south pole; hypothesis: the Local Void). P2-CMB-MAP PASS: M1 0.027%, M2 0.001 deg / 0.001%, M3 0.08% (limit 2%), with the project's own numpy spherical-harmonic transform validated first (T1-T4). Research artifact: https://claude.ai/artifact/R9q8K1jZ1vTKUb9QxjpzBA"
+  "state": "Redone on research (D16): 11 of 12 tests pass, R5c fails (TB in Planck's maps); awaiting Abhishek's review before main",
+  "note": "The CMB page (source/cmb/web), redone: Planck PR3 SMICA inpainted (default) and measured maps, whole and never mixed, in tiles to Nside 1024 and 2048 (1.7'), Planck's colour table; polarization: inpainted Q, U smoothed to 5 deg as LIC streaks over T at 5 deg; physics panel: Planck 2018 TT, TE, EE as released, the page's own TT spectrum (approximate), six band-pass views. Tests (P2-CMB-REDO, FEAT-01 amendments 3-8): R1 0.050 uK, R2 0.061 uK, R4 exact, M2 0.001/0.005 deg, R5a 2e-13, R5b 6e-6, R6 0.03%, R7 0.020 deg, R8 >= 99.9998%, R9 14,405 values exact; R5c FAIL twice: TE r 0.9996 but TB 2.1% of TE in the data against -0.04% from the mask in simulations. Earlier: P2-CMB-DIPOLE D1 PASS, D2 FAIL; P2-CMB-MAP PASS."
  },
  "FEAT-02": {
   "state": "PROPOSED (rule 7: after the foundations)",
