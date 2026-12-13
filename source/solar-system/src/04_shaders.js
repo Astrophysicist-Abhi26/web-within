@@ -33,6 +33,7 @@ uniform vec4 uOcc[6]; uniform int uNocc;
 uniform int uAtm; uniform vec4 uA0; uniform vec3 uBR; uniform vec3 uBM; uniform vec3 uAM; uniform vec4 uA1; uniform vec3 uOZ; uniform float uAtmS;
 uniform sampler2D uTrL, uMsL; uniform int uHasLUT;           // precomputed transmittance and multiple scattering (05d_atmo.js)
 uniform int uRing; uniform vec3 uRingN; uniform vec2 uRingR; uniform sampler2D uRingTau;
+uniform vec2 uRingW;     // the rings' mean single-scattering albedo and phase-function exponent (Saturn: from data; see FS_RING)
 uniform float uTime; uniform float uSunDt; uniform float uSunFade;
 uniform float uSunL;
 uniform vec3 uPS; uniform float uPSE; uniform vec3 uPSC;   // light from the parent planet (planetshine): position, irradiance, colour
@@ -103,7 +104,9 @@ float ringShine(vec3 P, vec3 N, vec3 L) {
       vec3 qo = Q - uC; float bq = dot(qo, L); vec3 pq = qo - L * bq;
       if (bq < 0.0 && dot(pq, pq) < R2) continue;          // this part of the rings is in the planet's shadow
       float cQ = max(abs(dot(nl, dn)), 0.02);
-      float IF = 0.55 / 4.0 * mu0 / (mu0 + cQ) * (1.0 - exp(-tau * (1.0 / mu0 + 1.0 / cQ)));
+      float aQ = acos(clamp(dot(L, -dn), -1.0, 1.0));         // the phase angle at the ring patch, Sun to planet
+      float Pq = exp(((((6.092522e-05 * uRingW.y - 1.577164e-03) * uRingW.y + 1.773525e-02) * uRingW.y - 1.245367e-01) * uRingW.y - 3.531027e-01) * uRingW.y + 9.411616e-03) * pow(max(PI - aQ, 1e-4), uRingW.y);
+      float IF = uRingW.x * Pq / 4.0 * mu0 / (mu0 + cQ) * (1.0 - exp(-tau * (1.0 / mu0 + 1.0 / cQ)));
       acc += IF * cP * cQ * dA / dl2;
     }
   }

@@ -52,6 +52,12 @@
    "tests": {
     "S1h_limb_height": "Diagnostic after S1's FAIL (median 1.60 px, p95 3.77 px): in reflected light Saturn's visible limb is the top of its hazes, above the 1-bar ellipsoid S1 used, so a limb fit with that ellipsoid is biased outward along the visible arc. For the same 55 frames, fit (h, dl, ds): the ellipsoid inflated by h (0-400 km) and translated. Report the median h and the offsets (INFO). Decision fixed now: if the offsets with h fitted have median <= 1.0 px and 95th percentile <= 2.0 px (S1's tolerances), the mosaic is kept with the SPICE pointing as it is and S1's FAIL is read as the limb's height, post hoc; otherwise every frame is re-navigated (limb fits with h; map-space registration for frames without a limb) before the mosaic is used."
    }
+  },
+  {
+   "written": "2026-12-14 01:02 IST",
+   "before": "the rebuilt mosaic (polar4) exists or has been looked at",
+   "change": "The mosaic is rebuilt (polar4.py) with Minnaert exponents from each frame's own spread of illumination along 1-deg latitude circles, 72-86 N (minnaert_bands.py: RED 0.893, GRN 0.899, BL1 0.843; IQR about +-0.07; 62-63 band fits each), in place of the pairwise fit between frames (RED 0.634, GRN 0.593, BL1 0.442), whose lever arm in log(mu0 mu) was only -0.37..0.14 against ~0.46 within one frame. A k error of ~0.1-0.3 leaves a brightness pattern of wavenumber 1 and 2 around the pole (the local time changes with longitude), which is what S2 met. The window is widened to +-3.2 h (tau 0.75 h) to reach 66 N. S2, S3 and S4 are then re-run unchanged on polar4 and recorded as new runs; the runs on polar2 stay.",
+   "disclosure": "Written after S2 (FAIL) and S3 (PASS) on polar2, and after seeing the band-fit exponents; no polar4 number seen."
   }
  ],
  "errata": [

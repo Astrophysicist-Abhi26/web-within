@@ -86,7 +86,10 @@ function ringTextures(name, prof) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   const c = new Uint8Array(n * 4); for (let i = 0; i < n; i++) for (let k = 0; k < 4; k++) c[4 * i + k] = Math.round(255 * clamp(prof.col[4 * i + k], 0, 1));
   const col = tex2(n, 1, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, c, gl.LINEAR_MIPMAP_LINEAR); gl.generateMipmap(gl.TEXTURE_2D);
-  RINGS[name] = { tau, col, colData: c, Rin: prof.Rin, Rout: prof.Rout, opac: 1, src: prof.src || '', model: prof.model || '', note: prof.note || '' };
+  // the rings' optical-depth-weighted mean albedo (luminance) and exponent, for the light they cast on the planet
+  let sw = 0, sn = 0, st = 0; for (let i = 0; i < n; i++) { const t = Math.min(prof.tau[i], 3); sw += t * (0.2126 * prof.col[4 * i] + 0.7152 * prof.col[4 * i + 1] + 0.0722 * prof.col[4 * i + 2]); sn += t * 8 * prof.col[4 * i + 3]; st += t; }
+  RINGS[name] = { tau, col, colData: c, Rin: prof.Rin, Rout: prof.Rout, opac: 1, src: prof.src || '', model: prof.model || '', note: prof.note || '',
+    wMean: prof.model === 'data' && st > 0 ? sw / st : 0.55, nMean: prof.model === 'data' && st > 0 ? sn / st : 0.0 };
   // the ~1 km profile and its averages (2, 4, 8 km) in one float texture, read with texelFetch (see FS_RING)
   if (prof.hi) loadBin(prof.hi).then(buf => {
     const q = new Uint16Array(buf), n = q.length, t = new Float32Array(n); for (let i = 0; i < n; i++) { const v = q[i] / 65535; t[i] = 8 * v * v; }
@@ -250,7 +253,8 @@ function drawBody(b, B, VP, pxAng) {
   // ring shadow
   const ring = b.rings && RINGS[b.rings];
   gl.uniform1i(u.uRing, ring ? 1 : 0);
-  if (ring) { gl.uniform3f(u.uRingN, b.M[2], b.M[5], b.M[8]); gl.uniform2f(u.uRingR, ring.Rin, ring.Rout); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, ring.tau); gl.uniform1i(u.uRingTau, 5); }
+  if (ring) { gl.uniform3f(u.uRingN, b.M[2], b.M[5], b.M[8]); gl.uniform2f(u.uRingR, ring.Rin, ring.Rout); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, ring.tau); gl.uniform1i(u.uRingTau, 5);
+    gl.uniform2f(u.uRingW, ring.wMean || 0.55, ring.nMean || 0.0); }
   // the Sun: the photosphere from the temperature of its layers (uPlanck); SDO's maps of the day (Carrington coordinates)
   // for sunspots and faculae, or one of SDO's extreme-ultraviolet channels shown as SDO sees it
   if (b.id === 10) {
