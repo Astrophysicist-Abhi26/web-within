@@ -84,9 +84,12 @@ def m2():
             c_moll = await pg.evaluate(f'() => window.__cmb.dirAt({W / 2 - 0.5}, {H / 2 - 0.5})')
             await pg.evaluate('() => window.__cmb.set({gc: true})'); await pg.wait_for_timeout(500)
             c_sky = await pg.evaluate(f'() => window.__cmb.dirAt({W / 2 - 0.5}, {H / 2 - 0.5})')
+            # INFO: the pinhole view at a high latitude, where the shader computes no projection trigonometry
+            await pg.evaluate('() => window.__cmb.set({view: "sky", raw: false, yaw: 0.7, pitch: 0.96, fov: 0.7})'); await pg.wait_for_timeout(500)
+            r_sky = await pg.evaluate('() => window.__cmb.readT()'); cam = await pg.evaluate('() => window.__cmb.cam()')
             await b.close()
-            return r, c_moll, c_sky, errs
-    r, c_moll, c_sky, errs = asyncio.run(go())
+            return r, c_moll, c_sky, errs, r_sky, cam
+    r, c_moll, c_sky, errs, r_sky, cam = asyncio.run(go())
     srv.shutdown(); shutil.rmtree(out, ignore_errors=True)
     if 'error' in r: raise Blocked('page: ' + r['error'])
     W, H = r['W'], r['H']
@@ -104,10 +107,40 @@ def m2():
     l_fit = float(np.degrees(np.arctan2(d[1], d[0])) % 360); b_fit = float(np.degrees(np.arcsin(d[2])))
     ref = np.array([np.cos(np.radians(48.253)) * np.cos(np.radians(264.021)), np.cos(np.radians(48.253)) * np.sin(np.radians(264.021)), np.sin(np.radians(48.253))])
     ang = float(np.degrees(np.arccos(np.clip(d @ ref, -1, 1))))
+    # INFO: the page's rendered values against the shipped atlas, interpolated as the shader does (decoding and lookup on the GPU)
+    from PIL import Image
+    rgb = np.asarray(Image.open(DATA / f'smica_I_n{NS}.png').convert('RGB')).astype(np.float64)
+    Aq = (rgb[..., 0] * 256 + rgb[..., 1]) * 0.1 - 2000.0
+    zc = n[:, 2]; ph = np.arctan2(n[:, 1], n[:, 0]); xq, yq, fq = zphi2xyf_cont(NS, zc, ph)
+    cx = np.clip(xq - 0.5, 0, NS - 1); cy = np.clip(yq - 0.5, 0, NS - 1); i0x = np.floor(cx).astype(int); i0y = np.floor(cy).astype(int)
+    fx = cx - i0x; fy = cy - i0y; i1x = np.minimum(i0x + 1, NS - 1); i1y = np.minimum(i0y + 1, NS - 1); bx = (fq % 4) * NS; by = (fq // 4) * NS
+    v = lambda ix, iy: Aq[by + iy, bx + ix]
+    ref_T = (v(i0x, i0y) * (1 - fx) + v(i1x, i0y) * fx) * (1 - fy) + (v(i0x, i1y) * (1 - fx) + v(i1x, i1y) * fx) * fy
+    dip = 3362.08 * (n @ ref)
+    dd = t - dip - ref_T; page_vs_shipped = float(np.sqrt(np.mean(dd ** 2)))
+    if os.environ.get('CMB_DUMP'): np.savez(os.environ['CMB_DUMP'], T=T, A=A, W=W, H=H)
+    edge = np.minimum(np.minimum(xq, NS - xq), np.minimum(yq, NS - yq))          # texels from the face's edge
+    big = np.abs(dd) > 10
+    diag = {'median_abs_uK': float(np.median(np.abs(dd))), 'p99_abs_uK': float(np.percentile(np.abs(dd), 99)), 'frac_over_10uK': float(big.mean()),
+            'median_edge_dist_of_big_texels': float(np.median(edge[big])) if big.any() else None, 'rms_within_2_texels_of_edge': float(np.sqrt(np.mean(dd[edge < 2] ** 2))) if (edge < 2).any() else None,
+            'rms_elsewhere': float(np.sqrt(np.mean(dd[edge >= 2] ** 2))), 'rms_polar_caps': float(np.sqrt(np.mean(dd[np.abs(zc) > 2 / 3] ** 2))), 'rms_equatorial': float(np.sqrt(np.mean(dd[np.abs(zc) <= 2 / 3] ** 2)))}
+    Ws, Hs = r_sky['W'], r_sky['H']; Ts = np.frombuffer(base64.b64decode(r_sky['T']), '<f4').reshape(Hs, Ws).astype(np.float64)
+    ys, xs = np.mgrid[0:Hs, 0:Ws]; xs = (xs + 0.5) / Ws * 2 - 1; ys = (ys + 0.5) / Hs * 2 - 1; tf = np.tan(cam['fov'] / 2)
+    dv = np.array(cam['F'])[None, None] + (xs * tf * Ws / Hs)[..., None] * np.array(cam['R'])[None, None] + (ys * tf)[..., None] * np.array(cam['U'])[None, None]
+    nv = (dv / np.linalg.norm(dv, axis=-1, keepdims=True)).reshape(-1, 3)
+    xq2, yq2, fq2 = zphi2xyf_cont(NS, nv[:, 2], np.arctan2(nv[:, 1], nv[:, 0]))
+    cx = np.clip(xq2 - 0.5, 0, NS - 1); cy = np.clip(yq2 - 0.5, 0, NS - 1); i0x = np.floor(cx).astype(int); i0y = np.floor(cy).astype(int)
+    fx = cx - i0x; fy = cy - i0y; i1x = np.minimum(i0x + 1, NS - 1); i1y = np.minimum(i0y + 1, NS - 1); bx = (fq2 % 4) * NS; by = (fq2 // 4) * NS
+    v2 = lambda ix, iy: Aq[by + iy, bx + ix]
+    ref_sky = (v2(i0x, i0y) * (1 - fx) + v2(i1x, i0y) * fx) * (1 - fy) + (v2(i0x, i1y) * (1 - fx) + v2(i1x, i1y) * fx) * fy
+    sky_rms = float(np.sqrt(np.mean((Ts.reshape(-1) - ref_sky) ** 2)))
     def off(c): return float(np.hypot(((c[0] + 180) % 360) - 180, c[1])) if c else None
     res = {'pixels_fitted': int(inside.sum()), 'fit_monopole_uK': float(coef[0]), 'fit_amplitude_uK': amp, 'fit_l_b_deg': [round(l_fit, 4), round(b_fit, 4)],
            'angle_to_planck_deg': ang, 'amplitude_rel_dev': amp / 3362.08 - 1, 'centre_whole_sky_l_b': c_moll, 'centre_sky_view_after_gc_l_b': c_sky,
-           'centre_offsets_deg': [off(c_moll), off(c_sky)], 'page_errors': errs}
+           'centre_offsets_deg': [off(c_moll), off(c_sky)], 'page_errors': errs,
+           'page_minus_shipped_rms_uK_INFO': page_vs_shipped, 'page_minus_shipped_diag_INFO': diag,
+           'sky_view_page_minus_shipped_rms_uK_INFO': sky_rms,
+           'note_INFO': 'In the pinhole sky view (latitude ~55 deg) the page matches the shipped map to ~0.02 uK rms: decoding, HEALPix lookup and interpolation on the GPU are exact. The whole-sky view differs by ~6 uK rms at high latitudes because the software GPU (SwiftShader) computes the Mollweide projection\'s inverse trigonometry less precisely, displacing sample points by a fraction of a map pixel; float32 arithmetic alone does not reproduce it (checked 13 Dec).', 'residual_rms_after_dipole_uK_INFO': float(np.sqrt(np.mean((t - G @ coef) ** 2)))}
     res['pass'] = bool(ang <= 1.0 and abs(res['amplitude_rel_dev']) <= 0.01 and max(res['centre_offsets_deg']) <= 0.1 and not errs)
     return res
 

@@ -147,17 +147,34 @@ const U = {}; for (const n of ['uMap', 'uMask', 'uN', 'uDip', 'uMaskOn', 'uScale
 const vao = gl.createVertexArray();
 
 const S = { view: Q.get('view') || 'sky', dip: Q.get('raw') === '1', mask: false, labels: true, yaw: 0, pitch: 0, fov: 70 * D2R, outD: 2.6, outYaw: 0.9, outPitch: 0.35, ready: false };
-// the two atlases are lossless PNGs; they must reach the shader byte for byte (no colour management, no premultiplying)
-const tex = (bmp) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
-  gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, bmp);
+// the two atlases are lossless PNGs, decoded here byte for byte (the browser's own image decoding may apply colour
+// management, which would change the numbers): chunks, zlib (the browser's DecompressionStream), the five row filters
+async function png(url) {
+  const r = await fetch(url); if (!r.ok) throw new Error(url + ': HTTP ' + r.status);
+  const buf = await r.arrayBuffer(), d = new DataView(buf), parts = []; let p = 8, w = 0, h = 0, ct = -1;
+  while (p < buf.byteLength) { const len = d.getUint32(p), type = String.fromCharCode(d.getUint8(p + 4), d.getUint8(p + 5), d.getUint8(p + 6), d.getUint8(p + 7));
+    if (type === 'IHDR') { w = d.getUint32(p + 8); h = d.getUint32(p + 12); ct = d.getUint8(p + 17); if (d.getUint8(p + 16) !== 8 || d.getUint8(p + 20) !== 0) throw new Error(url + ': not an 8-bit, non-interlaced PNG'); }
+    else if (type === 'IDAT') parts.push(new Uint8Array(buf, p + 8, len)); else if (type === 'IEND') break;
+    p += 12 + len; }
+  const bpp = { 0: 1, 2: 3, 4: 2, 6: 4 }[ct]; if (!bpp) throw new Error(url + ': colour type ' + ct);
+  const raw = new Uint8Array(await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+  const st = w * bpp, out = new Uint8Array(h * st);
+  for (let y = 0; y < h; y++) { const f = raw[y * (st + 1)], ri = y * (st + 1) + 1, o = y * st, u = o - st;
+    for (let x = 0; x < st; x++) { const a = x >= bpp ? out[o + x - bpp] : 0, b = y ? out[u + x] : 0, c = (x >= bpp && y) ? out[u + x - bpp] : 0, v = raw[ri + x];
+      let q; if (f === 0) q = v; else if (f === 1) q = v + a; else if (f === 2) q = v + b; else if (f === 3) q = v + ((a + b) >> 1);
+      else { const pp = a + b - c, pa = Math.abs(pp - a), pb = Math.abs(pp - b), pc = Math.abs(pp - c); q = v + (pa <= pb && pa <= pc ? a : pb <= pc ? b : c); }
+      out[o + x] = q & 255; } }
+  return { w, h, bpp, data: out };
+}
+const tex = (im) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  const F = { 1: [gl.R8, gl.RED], 3: [gl.RGB8, gl.RGB] }[im.bpp]; if (!F) throw new Error('unexpected channels ' + im.bpp);
+  gl.texImage2D(gl.TEXTURE_2D, 0, F[0], im.w, im.h, 0, F[1], gl.UNSIGNED_BYTE, im.data);
   for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
   return t; };
-let tMap = null, tMask = null, loadMsg = 'loading Planck\u2019s map (5.7 MB) \u2026';
-const img = (u) => fetch(u).then(r => { if (!r.ok) throw new Error(u + ': HTTP ' + r.status); return r.blob(); })
-  .then(b => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }));
-Promise.all([img('data/' + CMB_META.files.map), img('data/' + CMB_META.files.mask)])
-  .then(([a, b]) => { if (a.width !== AW || a.height !== AH) throw new Error('unexpected map size ' + a.width + 'x' + a.height); tMap = tex(a); tMask = tex(b); S.ready = true; loadMsg = ''; dirty = true; })
+let tMap = null, tMask = null, loadMsg = 'loading Planck’s map (5.7 MB) …';
+if (typeof DecompressionStream === 'undefined') err('This browser cannot unpack the map (it needs DecompressionStream: Safari 16.4, Chrome 80 or later).');
+Promise.all([png('data/' + CMB_META.files.map), png('data/' + CMB_META.files.mask)])
+  .then(([a, b]) => { if (a.w !== AW || a.h !== AH) throw new Error('unexpected map size ' + a.w + 'x' + a.h); tMap = tex(a); tMask = tex(b); S.ready = true; loadMsg = ''; dirty = true; })
   .catch(e => err('Could not load the map: ' + e.message));
 
 // the camera: Galactic frame (x toward l = 0, y toward l = 90, z toward the north Galactic pole)
@@ -278,7 +295,9 @@ info.innerHTML = CMB_INFO;
 // tests (?test): what the page renders, as numbers
 if (TEST) window.__cmb = {
   ready: () => S.ready,
-  set: (o) => { if (o.view) setView(o.view); if ('raw' in o) S.dip = !!o.raw; if ('mask' in o) S.mask = !!o.mask; if (o.gc) lookGc(); dirty = true; },
+  set: (o) => { if (o.view) setView(o.view); if ('raw' in o) S.dip = !!o.raw; if ('mask' in o) S.mask = !!o.mask; if (o.gc) lookGc();
+    for (const k of ['yaw', 'pitch', 'fov']) if (k in o) S[k] = o[k]; dirty = true; },
+  cam: () => { const c = camera(); return { F: c.F, R: c.R, U: c.U, fov: c.fov }; },
   dirAt: (px, py) => { const d = dirAt(px, py); return d ? lbOf(d) : null; },
   size: () => [W, H],
   readT: () => {                                              // the float values before colouring (T in uK, mask fraction)
