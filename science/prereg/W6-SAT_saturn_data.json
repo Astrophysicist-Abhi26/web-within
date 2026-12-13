@@ -127,6 +127,11 @@
    "written": "2026-12-14 01:12 IST",
    "item": "label.ring_optical_depth",
    "text": "The occultation's date is 20 July 2008 (2008 day 202, a leap year), not 21 July."
+  },
+  {
+   "written": "2026-12-14 02:06 IST",
+   "before": "any R3b test has been run",
+   "text": "R3b with several frames per filter in a held-out set (amendments 5-6): the statistic is the median of |pred/obs - 1| over all of that filter's 500-km bins in the set, each frame's bins counted once (pooled), in the A ring and in the B ring; a frame contributes only if it passes amendment 6's usable-pixel rule."
   }
  ]
 }
