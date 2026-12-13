@@ -413,14 +413,16 @@
   "p": "P2",
   "area": "Novelty",
   "action": "Feasibility pilot for ONE candidate; pre-register baselines, hypothesis, metrics and stop rule.",
-  "accept": "Decision memo with measurable gap, independent datasets, positive/negative results; no scope expansion if no gap."
+  "accept": "Decision memo with measurable gap, independent datasets, positive/negative results; no scope expansion if no gap.",
+  "status": "Pilot B (stargazer's sky) week 1 under way: data PASS, T1 sealed, E-A analytic single-scattering test PASS (13 Dec 2026). Next: the F station-night table with its selection flags; the B0 and B2 inputs. No fit before amendment 1 (D11) is decided."
  },
  {
   "id": "NOV-03",
   "p": "P1",
   "area": "Pilot B data",
   "action": "Obtain the TESS-W monthly IDA files for August 2020 onwards (the pre-registered test years 2022-2025): ask the STARS4ALL / UCM team for the NextCloud address used by TESS-IDA-TOOLS, then add an 'ida' step to pilot_b_fetch.py for the selected photometers only.",
-  "accept": "Files for every pre-registered station and month, with checksums recorded before any analysis; licence (ODbL 1.0) noted."
+  "accept": "Files for every pre-registered station and month, with checksums recorded before any analysis; licence (ODbL 1.0) noted.",
+  "status": "DONE: 4,389 IDA files fetched 10 Dec and verified (P2-PILOTB-IDA PASS); they supply all 48 test-year months (P2-PILOTB-DATA, 13 Dec)."
  },
  {
   "id": "P2-CF4-MESH",
@@ -583,6 +585,7 @@
   "p": "P1",
   "area": "Pilot B",
   "action": "Download and checksum Globe at Night, TESS-W and VIIRS for pilot B; split by the pre-registered rule; seal T1.",
-  "accept": "Hashes in P2-PILOTB-DATA; T1 sealed before any fit."
+  "accept": "Hashes in P2-PILOTB-DATA; T1 sealed before any fit.",
+  "status": "DONE on 13 Dec 2026: every data set present and checksummed (P2-PILOTB-DATA PASS: VIIRS 850 of 850 tile-years, the test years through the IDA files, Zenodo intact); split by the rule and T1 sealed before any fit (P2-PILOTB-SEAL PASS: 765 IDA files of 26 held-out names in pilot_B/sealed/)."
  }
 ]

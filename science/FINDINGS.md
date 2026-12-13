@@ -500,6 +500,39 @@ waits for Abhishek's review. Its place inside The Web Within's own zoom waits fo
 text and has an erratum appended with the repository's own times (created 15:14:30, amendment 1 committed 15:32:14
 IST). The order it claims holds: every test was fixed before the run it governs.
 
+## Fourteenth round: pilot B's data complete, T1 sealed, the scattering kernel exact (13 December 2026, evening)
+
+**VIIRS.** Abhishek's download ran from 14:44 to about 17:38 IST: 485 tile-years fetched and trimmed (46.8 GB in, 1.07 GB
+kept), none failed; with the 365 trimmed earlier, all 850 tile-years the archive holds for the stations' 88 tiles are in
+(30 tile-years do not exist in the archive; 85 tiles have data). Every trimmed file is in `SHA256SUMS.txt`.
+
+**P2-PILOTB-DATA: PASS** (`20261213T132221`). 42 of 42 Zenodo files identical to their published md5; 107 of the 111
+months October 2016 to December 2025 present. The four gaps are in fitting years (2017-08, 2018-08, 2020-05, 2020-06,
+months Zenodo lacks). All 48 test-year months are present through the GUAIX IDA files (at least 39 files in each month).
+The check now counts the IDA files' months as well as Zenodo's; before, it looked only at Zenodo's monthly files, which end
+before the test years.
+
+**P2-PILOTB-SEAL: PASS** (procedure step 2). `source/datasets/pilot_b_seal.py`, run on the Mac, read only the IDA files'
+headers and found 10 moves of more than 1 km after July 2020. Under the pre-registered rule each move starts a new name,
+and so does a move back to an earlier site (stars382, stars383). The split by SHA-256 of the name: F 1,241 files
+(102 names), T1 765 (26), T2 484 (43), T3 1,898 (69). The 765 T1 files (225 MB) were moved, by rename, into
+`pilot_B/sealed/tess_ida/`, each listed with its SHA-256 in `sealed/SEALED.tsv` (sha256 `dec46f86…`), at 13:25:58 UTC.
+The check recomputed every name's group and every file's set from the outputs: the sealed files are exactly T1, and none
+is left outside. 235 IDA months have no usable position in their header and keep the station's current name (a move
+first seen in such a month would be missed).
+
+**P2-PILOTB-EA: PASS** (procedure step 3; pre-registered in `prereg/PB-EA_single_scattering.json` before the kernel
+existed). The H1 model's single-scattering kernel (`source/pilot_b/skyglow.py`: line-of-sight integral in ln s,
+exponential profiles, isotropic, Rayleigh and Henyey-Greenstein phase functions) reproduces four exact solutions
+(isotropic and Rayleigh scattering, a Lambertian lamp, uniform extinction up to 0.5 per km; distances 0.5-300 km) to
+1×10⁻¹⁴ against a limit of 10⁻³. Doubling the height grid changes nothing at the 10⁻¹⁵ level. Earth's curvature, aerosols,
+a lamp's own pixel and multiple scattering are not tested by this; they need tests of their own, against published models.
+
+**Next, still before any fit:** the F station-night table (Sun below −18°, Moon below −5°, sky 20 °C colder than the
+enclosure, faulty readings out, at least 10 readings), and the inputs of baselines B0 (mean radiance within 1, 5, 25 and
+100 km) and B2 (Duriscoe et al. 2018's weighted sum to 300 km). No fit, not even a baseline's zero-point, until Abhishek
+decides amendment 1 (D11).
+
 ## Changed on the research branch
 
 1. `source/milky-way/physics.py`, `src/08_ui.js`: component curves keep their sign.
@@ -540,3 +573,7 @@ IST). The order it claims holds: every test was fixed before the run it governs.
     `science/prereg/FEAT-01_cmb.json` (amendments 1-2, erratum 1). On the Mac: `data/CMB/downgrade_smica.py`,
     `data/CMB/extract_smica_2048.py` (new).
 32. `science/BUILD18.md`, `science/checks/cmb_dipole.py`: clock times corrected.
+33. `science/checks/pilot_b_data.py` (counts the IDA months); `source/datasets/pilot_b_seal.py` and
+    `science/checks/pilot_b_seal.py` (P2-PILOTB-SEAL, new); `science/prereg/PB-EA_single_scattering.json`,
+    `source/pilot_b/skyglow.py` and `science/checks/pilot_b_ea.py` (P2-PILOTB-EA, new). On the Mac:
+    `scripts/pilot_b_seal.py`, `data/pilot_B/split_ida.tsv`, `data/pilot_B/sealed/` (new).
