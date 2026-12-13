@@ -533,7 +533,7 @@ enclosure, faulty readings out, at least 10 readings), and the inputs of baselin
 100 km) and B2 (Duriscoe et al. 2018's weighted sum to 300 km). No fit, not even a baseline's zero-point, until Abhishek
 decides amendment 1 (D11).
 
-## Fifteenth round: the CMB page redone (13 December 2026, 19:43-22:10 IST)
+## Fifteenth round: the CMB page redone (13 December 2026, 19:43-21:35 IST, read from the clock)
 
 Abhishek asked (D16) for a sharper sky, Planck's own look, a polarization layer and a physics panel, and to see the page
 before it goes live. Every test was fixed beforehand in `prereg/FEAT-01_cmb.json`, amendments 3-8.
