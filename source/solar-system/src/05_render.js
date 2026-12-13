@@ -90,6 +90,16 @@ function ringTextures(name, prof) {
   let sw = 0, sn = 0, st = 0; for (let i = 0; i < n; i++) { const t = Math.min(prof.tau[i], 3); sw += t * (0.2126 * prof.col[4 * i] + 0.7152 * prof.col[4 * i + 1] + 0.0722 * prof.col[4 * i + 2]); sn += t * 8 * prof.col[4 * i + 3]; st += t; }
   RINGS[name] = { tau, col, colData: c, Rin: prof.Rin, Rout: prof.Rout, opac: 1, src: prof.src || '', model: prof.model || '', note: prof.note || '',
     wMean: prof.model === 'data' && st > 0 ? 2 * sw / st : 0.55, nMean: prof.model === 'data' && st > 0 ? sn / st : 0.0 };   // (Saturn's colours are stored halved)
+  if (prof.ringW) { RINGS[name].wMean = prof.ringW[0]; RINGS[name].nMean = prof.ringW[1]; }      // (Saturn R3b: fitted to the table's mean)
+  // Saturn (W6-SAT R3b): A = wP/4 per 500-km bin and whole degree of phase, linear sRGB, stored as ln A in 16 bits
+  if (prof.phase) loadBin(prof.phase.file).then(buf => {
+    const q = new Uint16Array(buf), { nr, ndeg, lo, span } = prof.phase, t = new Float32Array(nr * ndeg * 4);
+    for (let i = 0; i < nr * ndeg; i++) { for (let k = 0; k < 3; k++) t[4 * i + k] = Math.exp(lo + span * q[3 * i + k] / 65535); t[4 * i + 3] = 1; }
+    gl.activeTexture(gl.TEXTURE16); const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, ndeg, nr, 0, gl.RGBA, gl.FLOAT, t);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    RINGS[name].ph = tx; RINGS[name].phR = [prof.phase.r0, prof.phase.dr, nr];
+  }).catch(e => console.warn('ring phase table', e));
   // the ~1 km profile and its averages (2, 4, 8 km) in one float texture, read with texelFetch (see FS_RING)
   if (prof.hi) loadBin(prof.hi).then(buf => {
     const q = new Uint16Array(buf), n = q.length, t = new Float32Array(n); for (let i = 0; i < n; i++) { const v = q[i] / 65535; t[i] = 8 * v * v; }
@@ -297,5 +307,7 @@ function drawRing(b, VP) {
   gl.uniformMatrix3fv(u.uM, false, colMajor(b.M)); gl.uniform3fv(u.uRad, b.radii);
   gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, ring.hi || black); gl.uniform1i(u.uTauHi, 2); gl.uniform1i(u.uHasHi, ring.hi && !Q.get('nohi') ? 1 : 0);
   gl.uniform1i(u.uRingModel, ring.model === 'data' ? 1 : 0);
+  gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, ring.ph || black); gl.uniform1i(u.uRPh, 3); gl.uniform1i(u.uHasPh, ring.ph ? 1 : 0);
+  if (ring.ph) gl.uniform3f(u.uPhR, ring.phR[0], ring.phR[1], ring.phR[2]);
   gl.bindVertexArray(ringVAO); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 }

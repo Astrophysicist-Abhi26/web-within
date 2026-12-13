@@ -21,12 +21,13 @@ from data), **open** (not yet data; listed for Abhishek, with the data that coul
 | Saturn's ring particles ("Inside Saturn's A ring" view) | generated from measured size distribution | removed, with the view |
 | Saturn's A/B-ring wake brightness asymmetry | an amplitude chosen by hand | removed (real, measured; to come back from published wake parameters, e.g. Jerousek et al. 2016) |
 | Saturn's ring "clumpy layer" lit-face formula | ad hoc | replaced by the classical single-scattering layer |
+| The corona's plume rays in coronal holes | a hash-noise pattern | removed (commit e1f1376, 14 Dec); coronal holes keep the model's uniform 1/4 brightness |
 
 ## Replaced from data on 14 December 2026
 
 | Element | Before | Now |
 |---|---|---|
-| Saturn's globe north of 69 N (the hexagon) | zonal-mean fill | Cassini ISS WAC RED/GRN/BL1, 25-26 Apr 2017, CISSCAL I/F, map-projected with SPICE (prereg W6-SAT) |
+| Saturn's globe north of 72 N, handed over from 66 N (the hexagon) | zonal-mean fill | Cassini ISS WAC RED/GRN/BL1, 26 Apr 2017 01:31-05:41 UTC (25 triplets), CISSCAL I/F, map-projected with SPICE, frames re-navigated (mosaic polar5; prereg W6-SAT, amendments 2-4) |
 | Saturn's band 4-12 N (behind the rings from Earth in 2026) | zonal-mean fill | Hubble OPAL 29 Aug 2025 |
 | Saturn's colours | OPAL colour preview recoloured toward a target, contrast x0.35 | natural colour from OPAL's calibrated per-filter maps (five filters 395-763 nm, CIE 1931, D65) |
 | Saturn's moons in transit | painted out along latitude | taken from OPAL's second rotation of the same day |

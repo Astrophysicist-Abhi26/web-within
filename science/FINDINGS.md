@@ -589,6 +589,73 @@ the finest scales; D_2 = 198 uK2 is the low quadrupole. Six band-pass views are 
 because Planck's maps carry TB, not because of the page. The page is shown to him with this failure stated; Build 19
 (cmb/) waits for his word.
 
+## Sixteenth round: Saturn from data only (13-14 December 2026, 23:31-02:00 IST, read from the clock)
+
+Abhishek (D18, 23:31 IST): build everything from an actual, available dataset, or leave the object out and say what is
+missing; no toy models. Charter rule 13 records it. World 6 first, Saturn first, because he asked where the hexagon and
+the real ring structure were. Tests fixed beforehand in `prereg/W6-SAT_saturn_data.json` (00:28 IST), amendments 1-5,
+errata 1-4.
+
+**Removed from the Solar System page (no data behind them).** Spokes, self-gravity wakes and the clumpy ring layer, the
+ring-particle close-up; generated cloud streaks and wind advection on the giant planets, generated craters and
+regolith on rocky bodies, Venus's generated cloud-deck texture, Earth's sub-resolution cumulus puffs (all through
+`kind = 0` and `uCloudTex = 0`); the Sun's generated sunspot fine structure, granulation and supergranular network;
+the corona's generated plume rays (14 Dec). `W6_DATA_AUDIT.md` lists what remains open in World 6.
+
+**Saturn's rings: structure.** Optical depth every kilometre, 73,300-141,000 km, from the UVIS occultation of beta
+Centauri on 20 July 2008 (PDS COUVIS_8001; 99.9% of bins from the 2008-202 ingress, 67 bins from 2008-290); 248 bins
+(0.97% of the B ring) at the detection limit, drawn at it (R4, INFO).
+- R1 FAIL: the Keeler gap's outer edge 8.5 km from the reference, which I had mistyped (erratum 1: 136,522 km in PDS's
+  ring-moon table); against the right value the edge is 0.5 km off (post hoc, INFO). The FAIL stays.
+- R2 FAIL: against Cassini's radio occultation (RSS X band, 2005) the C ring's ratio is 0.501: radio extinction counts
+  diffraction too (efficiency ~2), which the tolerance ignored (erratum 2).
+- R2b PASS (amendment 1, before running): against an independent stellar occultation (VIMS, R Carinae 2013), A ring
+  r = 0.917, ratio 1.052; C ring r = 0.989, ratio 0.764.
+
+**Saturn's rings: brightness and colour.** Particle albedo, colour and a power-law phase exponent per radius, solved
+from calibrated Cassini ISS images at ~19 deg (6 Aug, 11 Sep 2016) and ~100-118 deg (25-26 Apr 2017).
+- R3 FAIL: on held-out frames at 62 deg (28 Mar 2016) the model is 25-30% too bright in the A, B and C rings and 41-46%
+  in the Cassini Division, in all three filters (median |pred/obs - 1|: A 0.24-0.29, B 0.29-0.33). By the decision rule the
+  photometry is not shipped. The review page uses it with the failure in its note.
+- Amendment 5 (01:30 IST, before any of its images was downloaded): R3b, an empirical phase curve per 500-km bin from
+  seven phase sets (0.7-118 deg) with three held-out tests (68 deg; observer elevation 52 deg; the low Sun and
+  near-opposition view of 2026, 2007-06-12). Running.
+
+**The hexagon.** A polar mosaic of Cassini ISS wide-angle RED, GRN and BL1 frames of 26 April 2017 (01:31-05:41 UTC; 25
+triplets), SPICE geometry, Minnaert-normalised, natural colour through the CIE observer.
+- S1 FAIL: limb fits put SPICE's pointing 1.60 px off (median; 95th percentile 3.77 px). S1h (amendment 2): a haze-top
+  limb height does not explain it (offsets with the height free: median 4.07 px). So every frame was re-navigated
+  (amendment 4): registered to the SPICE-pointed mosaic, mean offset removed (residual scatter 0.48 px median).
+- N1 PASS: measured again against the mosaic built with the new offsets (polar5), 0.16 px median, 0.41 px at the 95th
+  percentile. Self-consistency only.
+- S3 PASS on all three mosaics (polar2, polar4, polar5): the six-fold pattern is relatively strongest at 79.0 N
+  planetographic (Fletcher et al. 2018: 78 N).
+- S2: FAIL on polar2 (m = 2 strongest), PASS on polar4 (m = 6 1479 against m = 2 1471: by 0.6%), FAIL on polar5 (m = 2
+  1660, m = 6 1426). Post hoc (INFO): along 77-79 N the mosaic's brightness varies by 5.2% at m = 1 and 2.0% at m = 2,
+  the hexagon by 1.9% at m = 6; of m = 3-12 the hexagon is strongest, 4.4 x the next. The m = 1 and 2 are left over from
+  the lighting correction over a third of a rotation; S2 as registered does not exclude them (erratum 3). By the decision
+  rule polar5 does not ship until S2 passes or a new, pre-registered test replaces it.
+- S4 INFO: the brightest vertices at 319.6, 259.6, 199.6, 139.6, 79.6, 19.6 W (System III) on 26 Apr 2017, the same to
+  0.6 deg in polar2, polar4 and polar5.
+- N2 INFO: the polar vortex's darkest point 0.397 deg (planetographic) from the pole, ~463 km, toward 69.4 W. The first
+  N2 record called the map's planetocentric latitude planetographic (0.487 deg, 568 km); corrected in the next record.
+- Minnaert k (amendment 3): from each frame's own spread along latitude circles, RED 0.893, GRN 0.899, BL1 0.843; the
+  first, pairwise fit (0.634, 0.593, 0.442) left seams and was replaced before the S2-S4 runs on polar4.
+
+**The globe.** Hubble OPAL, 14 Sep 2026 (four filters, F467M left out), with OPAL 2025 and 2024 for the band the rings
+hid; Cassini 2017 north of 72 N, handed over from 66 N; the cap's coverage edge feathered (sigma 0.5 deg).
+- S5 INFO: the two epochs differ by Delta E 5.4 (62 N) to 15.4 (71 N), median 9.8. Visible as a colour seam.
+- Not fixed: OPAL's 2026 view of 62-72 N is near the limb, smeared radially; it shows in the hand-over zone. The
+  mosaic's outer frames (62-72 N) differ in brightness from frame to frame.
+
+**A bug in the evidence register, found and fixed.** `common.record` named records by the second, so a check writing
+several records in one second kept only the last: R1, R2, R2b and three S-test records were overwritten. Fixed (suffix
+__2, __3) and re-run with identical results. Earlier checks are unaffected: `cmb_redo.py` writes once per process (ten
+records, distinct seconds), `moon_drift.py` to two folders.
+
+**Not drawn, for want of data in hand.** The D, E and G rings. The F ring and the faint dusty rings are drawn with
+main-ring photometry, so their forward scattering is missing.
+
 ## Changed on the research branch
 
 1. `source/milky-way/physics.py`, `src/08_ui.js`: component curves keep their sign.
@@ -639,3 +706,9 @@ because Planck's maps carry TB, not because of the page. The page is shown to hi
     `web/data/planck/` (Planck's spectrum files and SHA256SUMS), `web/data/pol5.png` and the polarization masks (new);
     `science/checks/cmb_redo.py` (parts 3, 4, 5, 5b and the final run); `science/prereg/FEAT-01_cmb.json`
     (amendments 6-8).
+35. `science/CHARTER.md` (rule 13), `DECISIONS.md` (D18), `W6_DATA_AUDIT.md`; `science/prereg/W6-SAT_saturn_data.json`
+    (amendments 1-5, errata 1-4); `science/checks/sat_rings.py`, `sat_hex.py` (P2-SAT-RINGS, P2-SAT-HEX, new),
+    `common.py` (records in the same second kept); `source/solar-system/prep/saturn_vt.py`, `rings_obs.py` (new),
+    `giants_vt.py` (Saturn removed); `src/04_shaders.js`, `05_render.js`, `06_frame.js`, `07_ui.js`, `08_embed.js`
+    (D18: generated layers removed; the rings' photometry from data), `05f_ringp.js` (deleted);
+    `tools/review_build.py` (new); `ss/data/rings_saturn*.json/txt`, `vt/699_albedo/`, `textures.json`.

@@ -554,6 +554,7 @@ uniform vec3 uC; uniform vec3 uN; uniform vec2 uR; uniform sampler2D uTau; unifo
 uniform vec3 uSun; uniform float uE; uniform mat3 uM; uniform vec3 uRad; uniform float uOpac; uniform float uPre;
 uniform sampler2D uTauHi; uniform int uHasHi;   // ~1 km profile and its averages: rows 0-15 65536 samples, 16-23 32768, 24-27 16384, 28-29 8192
 uniform int uFull; uniform int uRingModel;      // 1: Saturn's photometry from data (see below)
+uniform sampler2D uRPh; uniform int uHasPh; uniform vec3 uPhR;   // Saturn: A = wP/4 per 500-km bin and whole degree of phase (W6-SAT R3b)
 // the normalisation of P = c_n (pi - phase)^n over the sphere, (1/4pi) int P dOmega = 1: log c_n as a polynomial in n,
 // fitted to the exact integral for 0.5 <= n <= 7 (relative error < 8e-4; c_3.301 = 0.1302, Dones et al. 1993: 0.130)
 float phaseNorm(float n) { return exp(((((6.092522e-05 * n - 1.577164e-03) * n + 1.773525e-02) * n - 1.245367e-01) * n - 3.531027e-01) * n + 9.411616e-03); }
@@ -598,6 +599,14 @@ void main() {
     // phase angles with the measured UVIS optical depth (prep/rings_obs.py)
     float n = rc.a * 8.0;
     P = phaseNorm(n) * pow(max(PI - al, 1e-4), n); alb = rc.rgb * 2.0;
+    if (uHasPh == 1) {
+      // W6-SAT amendment 5 (R3b): no phase law - A = wP/4 itself, in natural colour, measured per 500-km bin at phase angles
+      // from 0.7 to 118 deg (calibrated Cassini ISS images, seven sets 2013-2017), ln A linear in phase between them and
+      // constant beyond; read here per whole degree (texel) and interpolated
+      int ri = clamp(int(floor((r - uPhR.x) / uPhR.y)), 0, int(uPhR.z) - 1);
+      float a = clamp(degrees(al), 0.0, 180.0); int i0 = int(floor(a)), i1 = min(i0 + 1, 180);
+      alb = mix(texelFetch(uRPh, ivec2(i0, ri), 0).rgb, texelFetch(uRPh, ivec2(i1, ri), 0).rgb, a - float(i0)); P = 4.0;
+    }
   } else {
     // the faint rings of Jupiter, Uranus and Neptune: literature optical depths; big blocks scatter backwards, dust (rc.a)
     // forwards (see the ring cards: these photometric constants are not from data)

@@ -50,8 +50,22 @@ note = ('Rings: optical depth as Cassini\'s UVIS measured it in one stellar occu
         'Cassini ISS images at phase angles near 20 and 110 degrees; tested on a held-out image at 62 degrees, they draw the rings '
         'about 25-45% too bright there (test failed: the phase law between the two angles is not yet right). Not drawn, for want '
         'of a profile from data: the D, E and G rings, spokes, and the A ring\'s brightness asymmetry from self-gravity wakes.')
+extra = {}
+import os
+if os.environ.get('R3B') == '1':
+    # W6-SAT amendment 5 (R3b), used only once its held-out tests have passed: A = wP/4 per 500-km bin and whole degree of
+    # phase in linear sRGB (r3b_page.py), stored as ln A in 16 bits; the note says what was measured and tested
+    Pg = np.load(IN + 'r3b_page.npz'); tab = Pg['tab'].astype(float); lo_, span = -12.0, 14.0
+    qp = np.round(np.clip((np.log(np.clip(tab, np.exp(lo_), np.exp(lo_ + span))) - lo_) / span, 0, 1) * 65535).astype('<u2')
+    open(OUT + 'rings_saturn_phase.b64.txt', 'w').write(base64.b64encode(qp.tobytes()).decode())
+    extra = dict(phase=dict(file='data/rings_saturn_phase.b64.txt', r0=float(Pg['r0']), dr=float(Pg['dr']), nr=int(tab.shape[0]),
+                            ndeg=int(tab.shape[1]), lo=lo_, span=span), ringW=[round(float(x), 4) for x in Pg['ringW']])
+    src = ('Cassini UVIS occultation of beta Centauri, 20 July 2008 (PDS COUVIS_8001), 1-km bins; brightness and colour per '
+           '500-km bin and phase angle from calibrated Cassini ISS images at phase 0.7-118 deg (2013-06-03, 2013-06-27, '
+           '2016-03-23 to 25, 2016-03-28, 2016-04-25/26, 2016-08-06, 2016-09-11, 2017-04-25/26)')
+    note = os.environ.get('R3B_NOTE', note)
 json.dump(dict(Rin=Rin, Rout=Rout, model='data', src=src, note=note, tau=[round(float(x), 5) for x in lo],
-               col=[round(float(x), 4) for x in col.ravel()], hi='data/rings_saturn_hi.b64.txt', hiN=N),
+               col=[round(float(x), 4) for x in col.ravel()], hi='data/rings_saturn_hi.b64.txt', hiN=N, **extra),
           open(OUT + 'rings_saturn.json', 'w'), separators=(',', ':'))
 rep = dict(Rin=Rin, Rout=Rout, n_hi=N, n_lo=N4, tau_max_hi=float(hi.max()), tau_mean=float(lo.mean()),
            sha256_tau=hashlib.sha256(open(IN + 'tau_1km.npz', 'rb').read()).hexdigest(),

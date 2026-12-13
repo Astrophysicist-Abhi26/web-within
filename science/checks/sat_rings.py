@@ -120,7 +120,41 @@ def r3(path):
                   tolerance='median |pred/obs - 1| <= 0.15 in the A ring and the B ring, each filter',
                   notes=['computed on the GPU workstation (SPICE, NAIF Cassini kernels, ring navigation) by check_r3.py; per-bin values in the input file'])
 
+def r3b(path):
+    """R3b (amendments 5-6, erratum 5): held-out photometry of the empirical phase curves, computed on the GPU workstation by
+    check_r3b.py (SPICE geometry, ring navigation); per filter, |pred/obs - 1| of all frames' 500-km bins pooled"""
+    d = json.load(open(path))
+    TESTS = [('R3b_i', 'T1_2016-03-27', 0.10, 'phase 68-69 deg, between the fit sets'), ('R3b_ii', 'T2_2016-10-11', 0.15, 'observer elevation 52 deg'),
+             ('R3b_iii', 'T3_2007-06-12', 0.15, 'the low Sun and near-opposition view (south face)')]
+    REG = dict(A_ring=(122500, 136700), B_ring=(99000, 117000), C_ring=(74490, 91980), Cassini_div=(117580, 122050))
+    info_all = {}
+    for name, key, tol, what in TESTS:
+        S = d.get(key, {}); res = {}; ok = True; parts = []; nfr = 0
+        for f in ('RED', 'GRN', 'BL1'):
+            fr = [x for x in S.get(f, []) if x['info'].get('n_geo', x['info']['n']) >= 1000]
+            nfr += len(fr)
+            rows = np.array([b for x in fr for b in x['bins']]) if fr else np.zeros((0, 4))
+            st = {}
+            for rg, (lo, hi) in REG.items():
+                q = (rows[:, 0] >= lo) & (rows[:, 0] < hi) if rows.size else np.zeros(0, bool)
+                st[rg] = dict(median_abs=float(np.median(np.abs(rows[q, 3]))) if q.any() else None,
+                              median_signed=float(np.median(rows[q, 3])) if q.any() else None, bins=int(q.sum()))
+            res[f] = dict(frames=len(fr), phase=[min(x['info']['phase'][0] for x in fr), max(x['info']['phase'][1] for x in fr)] if fr else None, **st)
+            good = st['A_ring']['median_abs'] is not None and st['B_ring']['median_abs'] is not None
+            ok &= good and st['A_ring']['median_abs'] <= tol and st['B_ring']['median_abs'] <= tol
+            parts.append('%s A %s B %s' % (f, 'n/a' if st['A_ring']['median_abs'] is None else '%.3f (%+.3f)' % (st['A_ring']['median_abs'], st['A_ring']['median_signed']),
+                                           'n/a' if st['B_ring']['median_abs'] is None else '%.3f (%+.3f)' % (st['B_ring']['median_abs'], st['B_ring']['median_signed'])))
+        verdict = 'BLOCKED' if nfr == 0 else 'PASS' if ok else 'FAIL'
+        info_all[name] = {f: {k: res[f][k] for k in ('C_ring', 'Cassini_div')} for f in res}
+        common.record('P2-SAT-RINGS', TASKS, verdict,
+                      '%s held-out photometry, %s (%s; %d frames): median |pred/obs - 1| over pooled 500-km bins (signed median in brackets): ' % (name, key, what, nfr) + '; '.join(parts),
+                      dict(test=name, set=key, **res), inputs=[path], tolerance='median |pred/obs - 1| <= %.2f in the A ring and the B ring, each filter' % tol,
+                      notes=['computed on the GPU workstation by check_r3b.py; per-frame bins in the input file', 'amendments 5-6, erratum 5'])
+    common.record('P2-SAT-RINGS', TASKS, 'INFO', 'R3b INFO: the C ring and the Cassini Division in the held-out sets (median |pred/obs - 1|)',
+                  dict(test='R3b_info', **info_all), inputs=[path])
+
 if len(sys.argv) > 2 and sys.argv[1] == 'r3': r3(sys.argv[2])
+elif len(sys.argv) > 2 and sys.argv[1] == 'r3b': r3b(sys.argv[2])
 elif len(sys.argv) > 1 and sys.argv[1] == 'r2b': common.run('P2-SAT-RINGS', TASKS, main_r2b)
 elif len(sys.argv) > 1 and sys.argv[1] == 'keeler': common.run('P2-SAT-RINGS', TASKS, keeler_posthoc)
 else: common.run('P2-SAT-RINGS', TASKS, main)
