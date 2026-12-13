@@ -67,6 +67,33 @@
     "N1_convergence": "Self-consistency, not an independent validation: nav_map.py run again with polar5 as the reference gives offsets (after removing their mean) with median <= 0.5 px and 95th percentile <= 1.0 px.",
     "N2_vortex": "INFO: the distance of the polar vortex's centre (the darkest point within 1 deg of the pole in GRN, 3x3 smoothed) from 90 N, in polar5."
    }
+  },
+  {
+   "written": "2026-12-14 01:30 IST",
+   "before": "any image named below has been downloaded or looked at (only OPUS's metadata for them has been read: time, filter, ring radius range, phase, observer and solar ring elevation, resolution)",
+   "why": "R3 FAILED (14 Dec 2026): the two-phase power law over-predicts the held-out 62-degree frames by ~25-30% (A, B, C rings) and ~41-46% (Cassini Division) in all three filters; the phase curve between ~19 and ~110 degrees is not a power law in (pi - phase). The page's 2026 view from Earth is also near opposition (phase ~5 deg), far below the fit's lowest phase (~19 deg), where the rings have an opposition surge that no fit so far contains. Per the decision rule the R3 photometry is not shipped.",
+   "change": "R3b replaces the power law with an empirical phase curve from more phase angles. For each 500-km radial bin (74,000-137,000 km) and each filter (RED, GRN, BL1), lit-face pixels give A = I/F / (mu0/(mu+mu0) <1 - exp(-tau (1/mu + 1/mu0))>), with tau the same UVIS 1-km profile averaged over each pixel's radial footprint (ring_colour.G); A is the effective wP/4 of the classical single-scattering layer (multiple scattering folded in). A is binned by each pixel's own phase angle (edges 0, 2, 4, 7, 12, 25, 45, 58, 70, 85, 125 deg); per radial bin and phase bin the median A over >= 50 pixels is kept. The page interpolates ln A linearly in phase angle between the bins' median phases and holds it constant beyond the first and last (no extrapolated slope). Colour: natural colour from A at 463, 568, 647 nm as before (natcol). Navigation: ring_nav as before (kept only where it raises the correlation).",
+   "fit_sets": {
+    "2013-06-27": "phase 0.7-4.8 deg, observer elevation +15.5, Sun +19.0 (RED, GRN, BL1)",
+    "2013-06-03": "phase 5.8-7.8, observer +12.2, Sun +18.7",
+    "2016-08-06 and 2016-09-11": "phase ~16-25 (already used)",
+    "2016-04-25 and 2016-04-26": "phase 49-55, observer +27, Sun +26",
+    "2016-03-28": "phase 62-66 (R3's held-out frames, now in the fit)",
+    "2016-03-23, 2016-03-24, 2016-03-25": "phase 77-81, observer +17, Sun +26",
+    "2017-04-25 and 2017-04-26": "phase ~100-118 (already used; the doubtful 2017 ring_nav offsets kept as they are)"
+   },
+   "held_out": {
+    "R3b_i_phase": "2016-03-27 (phase 68-69 deg, observer +18, Sun +26): between the fit's 62-66 and 77-81 deg sets; 2016-03-26 (70-73 deg) is used neither in the fit nor in a test.",
+    "R3b_ii_elevation": "2016-10-11 (phase ~80 deg, observer +52, three times the fit sets' elevation): tests the geometry factor.",
+    "R3b_iii_like_2026": "2007-06-12 (phase 4.5-9.6 deg, observer -14.5, Sun -12.1, the south face): the low Sun and near-opposition view of the page's 2026 sky, on the other face, nine years earlier."
+   },
+   "tests": {
+    "R3b_i": "Median |pred/obs - 1| over 500-km bins <= 0.10 in the A ring (122,500-136,700 km) and in the B ring (99,000-117,000 km), in each of RED, GRN, BL1 (same binning and pixel selection as R3).",
+    "R3b_ii": "Same statistic <= 0.15 in the A and B rings, each filter.",
+    "R3b_iii": "Same statistic <= 0.15 in the A and B rings, each filter.",
+    "R3b_info": "INFO: the same statistic in the C ring and the Cassini Division; which phase bins each radial bin has."
+   },
+   "decision": "All three PASS: the empirical phase curves replace the power law on the research page (main still only after Abhishek's review). Any FAIL: the ring photometry is not shipped, and the decision rule's fallback stands (optical depth with a published constant albedo, labelled so). A FAIL stays in the register; no tolerance is changed after a result."
   }
  ],
  "errata": [
