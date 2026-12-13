@@ -592,11 +592,12 @@ void main() {
   float al = acos(clamp(dot(L, V), -1.0, 1.0));             // the phase angle (Sun - ring - eye)
   float P; vec3 alb;
   if (uRingModel == 1) {
-    // Saturn, from data: rc.rgb = the particles' single-scattering albedo in natural colour and rc.a = n / 8, the exponent of
-    // a power-law phase function P = c_n (pi - phase)^n (Dones et al. 1993), both solved per radius from calibrated Cassini
-    // ISS images at two phase angles with the measured UVIS optical depth (prep/rings_obs.py)
+    // Saturn, from data: rc.rgb x 2 = the particles' effective single-scattering albedo in natural colour (multiple scattering
+    // between particles folded in, so it can exceed 1 in the B ring) and rc.a = n / 8, the exponent of a power-law phase
+    // function P = c_n (pi - phase)^n (Dones et al. 1993), both solved per radius from calibrated Cassini ISS images at two
+    // phase angles with the measured UVIS optical depth (prep/rings_obs.py)
     float n = rc.a * 8.0;
-    P = phaseNorm(n) * pow(max(PI - al, 1e-4), n); alb = rc.rgb;
+    P = phaseNorm(n) * pow(max(PI - al, 1e-4), n); alb = rc.rgb * 2.0;
   } else {
     // the faint rings of Jupiter, Uranus and Neptune: literature optical depths; big blocks scatter backwards, dust (rc.a)
     // forwards (see the ring cards: these photometric constants are not from data)

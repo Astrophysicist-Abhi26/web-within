@@ -213,7 +213,7 @@ const VIEWS = [
   // the day of Cassini's first dive inside the rings: its wide-angle camera's view of the north pole (the map's polar cap)
   ['Saturn\'s hexagon, 26 April 2017 (Cassini)', () => { goTime('2017-04-26T04:30:00Z'); updatePositions(state.t);
     const S = BYID.get(699), n = [S.M[2], S.M[5], S.M[8]], s = vnorm(vscl(S.pos, -1)), sp = vnorm(vsub(s, vscl(n, vdot(s, n))));
-    flyTo(S, 2.2e5, null, vnorm(vadd(vscl(n, Math.cos(0.4)), vscl(sp, Math.sin(0.4))))); }],
+    flyTo(S, 1.5e5, null, vnorm(vadd(vscl(n, Math.cos(0.3)), vscl(sp, Math.sin(0.3))))); }],
   ['Jupiter and the Galilean moons', () => flyTo(BYID.get(599), 2.6e6)],
   ['Mars', () => flyTo(BYID.get(499))],
   ['The inner Solar System', () => { flyTo(BYID.get(10), 6.5e8); }],

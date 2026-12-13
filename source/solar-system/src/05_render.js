@@ -89,7 +89,7 @@ function ringTextures(name, prof) {
   // the rings' optical-depth-weighted mean albedo (luminance) and exponent, for the light they cast on the planet
   let sw = 0, sn = 0, st = 0; for (let i = 0; i < n; i++) { const t = Math.min(prof.tau[i], 3); sw += t * (0.2126 * prof.col[4 * i] + 0.7152 * prof.col[4 * i + 1] + 0.0722 * prof.col[4 * i + 2]); sn += t * 8 * prof.col[4 * i + 3]; st += t; }
   RINGS[name] = { tau, col, colData: c, Rin: prof.Rin, Rout: prof.Rout, opac: 1, src: prof.src || '', model: prof.model || '', note: prof.note || '',
-    wMean: prof.model === 'data' && st > 0 ? sw / st : 0.55, nMean: prof.model === 'data' && st > 0 ? sn / st : 0.0 };
+    wMean: prof.model === 'data' && st > 0 ? 2 * sw / st : 0.55, nMean: prof.model === 'data' && st > 0 ? sn / st : 0.0 };   // (Saturn's colours are stored halved)
   // the ~1 km profile and its averages (2, 4, 8 km) in one float texture, read with texelFetch (see FS_RING)
   if (prof.hi) loadBin(prof.hi).then(buf => {
     const q = new Uint16Array(buf), n = q.length, t = new Float32Array(n); for (let i = 0; i < n; i++) { const v = q[i] / 65535; t[i] = 8 * v * v; }

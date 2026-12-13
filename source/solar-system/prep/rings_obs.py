@@ -39,16 +39,17 @@ open(OUT + 'rings_saturn_hi.b64.txt', 'w').write(base64.b64encode(q.tobytes()).d
 A = np.load(IN + 'ring_albedo.npz'); ra, w, n = A['r'], A['w'], A['n']
 rc = Rin + (np.arange(N4) + 0.5) * (Rout - Rin) / N4
 col = np.zeros((N4, 4))
-for k in range(3): col[:, k] = np.interp(rc, ra, w[:, k])
+for k in range(3): col[:, k] = np.interp(rc, ra, w[:, k]) / 2.0          # stored halved: the effective albedo reaches ~1.5 (FS_RING x 2)
 col[:, 3] = np.interp(rc, ra, n) / 8.0
 col = np.clip(col, 0, 1)
-src = ('Cassini UVIS occultation of beta Centauri, 21 July 2008 (PDS COUVIS_8001), 1-km bins; particle albedo, colour and phase '
+src = ('Cassini UVIS occultation of beta Centauri, 20 July 2008 (PDS COUVIS_8001), 1-km bins; particle albedo, colour and phase '
        'function per radius from calibrated Cassini ISS images (6 Aug and 11 Sep 2016, 25-26 Apr 2017)')
-note = ('Rings: optical depth as Cassini\'s UVIS measured it in one stellar occultation (beta Centauri, 21 July 2008), every '
+note = ('Rings: optical depth as Cassini\'s UVIS measured it in one stellar occultation (beta Centauri, 20 July 2008), every '
         'kilometre from 73,300 to 141,000 km - one radial cut drawn all the way round, so eccentric ringlets and the F ring '
         'are circles here. Particle albedo, colour and how they scatter with phase angle, per radius, solved from calibrated '
-        'Cassini ISS images at phase angles near 20 and 110 degrees. Not drawn, for want of a profile from data: the D, E and '
-        'G rings, spokes, and the A ring\'s brightness asymmetry from self-gravity wakes.')
+        'Cassini ISS images at phase angles near 20 and 110 degrees; tested on a held-out image at 62 degrees, they draw the rings '
+        'about 25-45% too bright there (test failed: the phase law between the two angles is not yet right). Not drawn, for want '
+        'of a profile from data: the D, E and G rings, spokes, and the A ring\'s brightness asymmetry from self-gravity wakes.')
 json.dump(dict(Rin=Rin, Rout=Rout, model='data', src=src, note=note, tau=[round(float(x), 5) for x in lo],
                col=[round(float(x), 4) for x in col.ravel()], hi='data/rings_saturn_hi.b64.txt', hiN=N),
           open(OUT + 'rings_saturn.json', 'w'), separators=(',', ':'))
