@@ -47,3 +47,19 @@ are done or Abhishek decides otherwise:
   and can start now.
 - New features: a cosmic microwave background switch, a binary black-hole merger with its gravitational waves and their
   effect on Earth, and interactive gravitational lensing (`plans/NEW_FEATURES.md`). These wait under rule 7.
+
+## D7-D13 · 13 December 2026, 14:48 IST · Abhishek Choudhary
+
+The decisions listed for Abhishek on 12 December (Claude Doc "The Web Within: the whole project so far", section
+"What remains"). His answers, in chat, quoted as written; the order of Claude's next tasks in the same list was answered
+"OKAY" item by item.
+
+| # | Task | Question as put | Answer | How it is carried out |
+|---|---|---|---|---|
+| D7 | W4-08 | Point stars by default? S2 failed by 0.13 px, so the pre-registered rule keeps the old star field unless Abhishek chooses otherwise. | "Can you explain to me what exactly it means? I suggest you make both and show it to me." **Not yet decided.** | Both rendered in three views from the built page (`science/evidence/` not changed; pictures sent in chat, 13 Dec 15:10 IST). Options put: (a) keep the old field, (b) fix and re-run S2 with the same 3 px limit, (c) point stars now as his decision. Until he answers, the old field stays the default (`?pts=1` opt-in). |
+| D8 | W4-05 to W4-08 | Send the Sgr A* work (Kerr metric, EHT-tested flow, thin-disc view) to `main` as Build 18, after reviewing the research build page. | "Yes do it" | Build 18 = the research branch's site changes (D1-D4, W4-04 to W4-06 in World 4's engine) plus the Sgr A* page as a stand-alone page (`sgr-a/`), with the thin-disc mode labelled "what if?" and the star field as D7 decides. Checks re-run on the built files before the push; release notes in `science/BUILD18.md`. |
+| D9 | FEAT-01 | Bring the CMB layer forward, ahead of rule 7? | "YES do it" | Rule 7 is set aside for FEAT-01 only. P2-CMB-DIPOLE and the layer's tests are pre-registered (`prereg/FEAT-01_cmb.json`) before any code or run. |
+| D10 | SUN-09 | The Sun's date: 24 Nov 2026 (the scene), the 12 Aug 2026 eclipse or the 8 Apr 2024 eclipse? | "What is your recommendation??? whatever gives us the best result visualization, aesthetics and all, do it. I leave it to you." | Claude's choice, on that delegation: **12 Aug 2026** to build and validate the corona (two independent published predictions, PSI's MAS and KU Leuven's COCONUT; eclipse photographs; Aditya-L1 SUIT and VELC coverage; the scene's year), then **24 Nov 2026** for the scene with the same method, labelled modelled. The Sun's card gets an "Eclipse of 12 Aug 2026" view, model beside photograph. 8 Apr 2024 not used: SUIT's calibrated data start in June 2024 and the date is 2.5 years from the scene. |
+| D11 | NOV-02 | Pilot B amendment 1: H1 on yearly VIIRS composites only. | "MEANS? I do not understand this. Explain this to me in detail." **Not yet decided.** | Explained in chat (13 Dec). No pilot B fit starts before his answer. |
+| D12 | publication | Aim at IEEE VIS 2027 or not? | "Probably yes." | Read as a provisional yes: Claude drafts the user-study plan and the IISc human-ethics application; the final go or no-go is Abhishek's once he has seen them. |
+| D13 | SUN-11 | Register on PRADAN for Aditya-L1 SUIT data. | "I already have an account on it. Just let me know what all data and from which payload you want me to download. I will do it manually." | List sent in chat (13 Dec): SUIT full-disk images in all 11 filters and VELC continuum images (and Fe XIV 5303 Å spectra if available), nearest 18:27 UT on 12 Aug 2026 and 14:30 UT on 24 Nov 2026, plus the user manuals, into `data/06_solar_system/aditya_l1/`. |
