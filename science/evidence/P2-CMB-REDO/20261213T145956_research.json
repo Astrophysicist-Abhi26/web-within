@@ -1,0 +1,161 @@
+{
+ "check": "P2-CMB-REDO",
+ "tasks": [
+  "FEAT-01"
+ ],
+ "verdict": "PASS",
+ "summary": "part 2. R1 PASS: all tiles of both versions (amendment 4) within 0.050 uK of their own maps. R2 PASS: the page's read-back at 2,000 pixel centres, measured at Nside 2048 max 0.061 uK, inpainted at 1024 max 0.054 uK (limit 0.1). R3b PASS. R4 PASS: Planck's colour table, ends exact. M2 again: measured 0.001 deg, -0.001%; inpainted 0.005 deg, +0.000% (PASS). R5-R9 not yet run",
+ "date_utc": "2026-12-13 14:59",
+ "commit": "79028604b06119b302307df14635d97b8558248f (with uncommitted changes)",
+ "command": "python3 cmb_redo.py",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/mnt/user-data/uploads/Cosmic_Web/data/CMB/derived/smica_I_nside2048_nest.npy": "5385d7ab13224ce5c51b756379b340f5aaff7c4a797065e75f079c0f6fb64919",
+  "/mnt/user-data/uploads/Cosmic_Web/data/CMB/derived/smica_I_STOKES_INP_nside2048_nest.npy": "8e1b941465efdaef4143018bab86847efbced934b576a4ba0576eafeac99d4bc",
+  "/mnt/user-data/uploads/Cosmic_Web/data/CMB/derived/smica_TMASK_nside2048_nest.npy": "20fb5eaa35241426129189abb79edc8e711448e8338ab02f611b5e1714df7386",
+  "/home/claude/cmb_tiles/t/index.json": "3cf22aea1ccb65026f96992dcb3acb8012b9c220d51af41af60d8fd06de02fb7",
+  "/home/claude/web-within/source/cmb/build_tiles.py": "723a4a51587d31e87e4d69a69fdfe6a9baa26a184245650774a6a9555d24e348",
+  "/home/claude/web-within/source/cmb/web/page.html": "4fbcae2cf3bf9766a2521a64c60032d13ca90e584740fef746ce488b0ddeae60",
+  "/home/claude/web-within/source/cmb/web/build.py": "16d061242819b08b81fb30c75e872489e981c28c0a6716b14ce824110b191d5c",
+  "/home/claude/web-within/source/cmb/web/data/Planck_Parchment_RGB.txt": "91dd3cf7208ffb1fb4f9774111c0a9951b2910f68c8792128fdc4ae623c58b94"
+ },
+ "tolerance": {
+  "R1_tiles": "Every shipped tile, decoded by an independent reader (PIL), equals the source map averaged to its level (block means of Nside 2048 children, recomputed in the check) to within 0.05 uK, except pixels clipped by the encoding range, of which there must be none where TMASK = 1. PASS if every tile of every level and version holds.",
+  "R2_page_lookup": "In headless Chromium, at 2,000 random pixel centres per version, with Nside 2048 tiles forced and loaded, the temperature the page reads back equals the source pixel's to within 0.05 uK.",
+  "R4_colours": "The page's colour table equals Planck_Parchment_RGB.txt entry by entry, and -300 and +300 uK map to its first and last entries.",
+  "M2_again": "M2 (amendment 1) re-run on the redone page.",
+  "R3b": "replaced by R3b: R1 and R2 hold for each version's own tiles against its own source map; the page's text for the inpainted view states both of its differences from the measured map (filled region, smoother below about 10 arcminutes), checked in the built page's text.",
+  "R2_amendment_5": "R2's 0.05 uK is the encoding's half-step alone. The shader computes the face coordinates in single precision, so at a pixel centre it can sit about 1e-4 pixel off and mix in that fraction of a neighbour, up to about 0.01 uK where neighbours differ by 100 uK. The tolerance becomes 0.1 uK (two half-steps), fixed on that reasoning before any run. With amendment 4 the inpainted version is read at its finest level, Nside 1024, against its own map averaged to Nside 1024."
+ },
+ "results": {
+  "part": 2,
+  "R1_tiles": {
+   "m/512": {
+    "tiles": 48,
+    "missing": 0,
+    "max_abs_diff_uK": 0.04999998547418727,
+    "clipped_pixels_where_TMASK_1": 0
+   },
+   "m/1024": {
+    "tiles": 192,
+    "missing": 0,
+    "max_abs_diff_uK": 0.04999999462143023,
+    "clipped_pixels_where_TMASK_1": 0
+   },
+   "m/2048": {
+    "tiles": 768,
+    "missing": 0,
+    "max_abs_diff_uK": 0.04999999871961336,
+    "clipped_pixels_where_TMASK_1": 0
+   },
+   "i/512": {
+    "tiles": 48,
+    "missing": 0,
+    "max_abs_diff_uK": 0.049999999889223545,
+    "clipped_pixels_where_TMASK_1": 0
+   },
+   "i/1024": {
+    "tiles": 192,
+    "missing": 0,
+    "max_abs_diff_uK": 0.049999996670521796,
+    "clipped_pixels_where_TMASK_1": 0
+   }
+  },
+  "R1_pass": true,
+  "R2_m": {
+   "level": 2048,
+   "pixels": 2000,
+   "read_at_this_level": 2000,
+   "max_abs_diff_uK": 0.06108991848304868,
+   "rms_diff_uK": 0.028211324978224088,
+   "over_0.1uK": 0,
+   "pass": true
+  },
+  "M2_again_m": {
+   "pixels_fitted": 814272,
+   "fit_amplitude_uK": 3362.0530265854386,
+   "fit_l_b_deg": [
+    264.0217,
+    48.2516
+   ],
+   "angle_to_planck_deg": 0.0014437405763353661,
+   "amplitude_rel_dev": -8.02283543555049e-06,
+   "centre_offsets_deg": [
+    0.0,
+    0.0
+   ],
+   "pass": true
+  },
+  "R2_i": {
+   "level": 1024,
+   "pixels": 2000,
+   "read_at_this_level": 2000,
+   "max_abs_diff_uK": 0.05379271798301488,
+   "rms_diff_uK": 0.029074725685061198,
+   "over_0.1uK": 0,
+   "pass": true
+  },
+  "M2_again_i": {
+   "pixels_fitted": 814272,
+   "fit_amplitude_uK": 3362.0858526601905,
+   "fit_l_b_deg": [
+    264.0277,
+    48.2501
+   ],
+   "angle_to_planck_deg": 0.005352165419162594,
+   "amplitude_rel_dev": 1.7407855228412927e-06,
+   "centre_offsets_deg": [
+    0.0,
+    0.0
+   ],
+   "pass": true
+  },
+  "R4": {
+   "table_equal": true,
+   "ends": {
+    "-300": [
+     0,
+     0,
+     255
+    ],
+    "+300": [
+     100,
+     0,
+     0
+    ],
+    "first": [
+     0,
+     0,
+     255
+    ],
+    "last": [
+     100,
+     0,
+     0
+    ]
+   },
+   "ends_exact": true,
+   "interior_max_abs_diff_INFO": 0.49533573136073983,
+   "pass": true
+  },
+  "page_errors": [],
+  "R3b": {
+   "inpainted_note_says_filled_and_smoother": true,
+   "pass": true
+  },
+  "R5_spin2": "not run in this part",
+  "R6_smoothing": "not run in this part",
+  "R7_drawing": "not run in this part",
+  "R8_bands": "not run in this part",
+  "R9_panel_data": "not run in this part"
+ },
+ "limitations": [
+  "Headless Chromium with SwiftShader (single precision, like phones and laptops).",
+  "R5-R9 (polarization, panel) are not part of this run."
+ ],
+ "notes": [],
+ "label": "research"
+}
