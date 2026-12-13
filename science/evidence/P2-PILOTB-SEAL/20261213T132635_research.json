@@ -1,0 +1,134 @@
+{
+ "check": "P2-PILOTB-SEAL",
+ "tasks": [
+  "NOV-02",
+  "DATA-04"
+ ],
+ "verdict": "PASS",
+ "summary": "T1 sealed: 765 IDA files of 26 held-out station names, 2022-2025 (225 MB as stored), exactly the T1 files by the rules (recomputed: 765), none left outside; sets F 1241, T2 484, T3 1898 files; 10 moves of more than 1 km found in the IDA headers",
+ "date_utc": "2026-12-13 13:26",
+ "commit": "ca0bed4b0e3fe79c118b8ae74303b3cb8c06a93c",
+ "command": "python3 pilot_b_seal.py",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/mnt/user-data/uploads/pilot_B/split_ida.tsv": "e5a91f337189da022b6f8938bf5c8dda6c9249efec130d0db1807012bd6f72a4",
+  "/mnt/user-data/uploads/pilot_B/sealed/SEALED.tsv": "dec46f862fee658a8b69b4d44f4452514b7216b9223d39bc1a32f74f991065e1",
+  "/mnt/user-data/uploads/pilot_B/sealed/seal_report.json": "480b30777f6d29101e6a6b3f8b260194d9a005359f68e9e77faa3fdd1b7db522",
+  "/mnt/user-data/uploads/pilot_B/tess_ida/index.tsv": "43e5157da294a535ca8c76e62d37ae8230d28542df06e06dea0eddac46ed0b8b",
+  "/mnt/user-data/uploads/pilot_B/stations.csv": "df96659a7639e2c73a02b7c7324357e3ff74e5948d8d799aeabdb4473b4758d2",
+  "/home/claude/web-within/source/datasets/pilot_b_seal.py": "09688b21bb5e15e43f62d84330aa617bc92c58f0b41222e59ca4d7f92b063632",
+  "/home/claude/web-within/science/pilot_B/PREREGISTRATION.md": "bc189d9cbd02c650d5bc912e309f3a2d774781257ba49516a1bc9beb6f7d7485"
+ },
+ "tolerance": "T1 = every IDA file whose station name (archive name, or archive name + move date for a move of more than 1 km) has SHA-256 mod 3 = 0, in 2022-2025; sealed exactly, each with its SHA-256; nothing else moved (pre-registration, sections 4 and 7)",
+ "results": {
+  "files_in_index": 4388,
+  "files_in_split": 4388,
+  "files_per_set": {
+   "F": 1241,
+   "T3": 1898,
+   "T2": 484,
+   "T1": 765
+  },
+  "names_per_set": {
+   "F": 102,
+   "T1": 26,
+   "T2": 43,
+   "T3": 69
+  },
+  "group_recomputed_mismatches": [],
+  "set_recomputed_mismatches": [],
+  "sealed": 765,
+  "t1_by_rule": 765,
+  "sealed_not_t1": [],
+  "t1_not_sealed": [],
+  "sealed_raw_sha256_vs_index_mismatch": [],
+  "t1_left_outside_on_the_mac": [],
+  "sealed_stored_bytes": 225170494,
+  "index_paths_missing_from_split": [],
+  "ida_names_not_from_zenodo_or_a_move_INFO": [],
+  "moves_in_ida_years_INFO": [
+   {
+    "archive_name": "stars17",
+    "from": "stars17",
+    "to": "stars17@2021-11-01",
+    "km": 206.3
+   },
+   {
+    "archive_name": "stars218",
+    "from": "stars218",
+    "to": "stars218@2022-09-01",
+    "km": 120.41
+   },
+   {
+    "archive_name": "stars233",
+    "from": "stars233",
+    "to": "stars233@2020-08-01",
+    "km": 58.23
+   },
+   {
+    "archive_name": "stars361",
+    "from": "stars361",
+    "to": "stars361@2020-08-01",
+    "km": 1179.94
+   },
+   {
+    "archive_name": "stars382",
+    "from": "stars382",
+    "to": "stars382@2021-06-01",
+    "km": 1239.8
+   },
+   {
+    "archive_name": "stars382",
+    "from": "stars382@2021-06-01",
+    "to": "stars382@2021-08-01",
+    "km": 1239.8
+   },
+   {
+    "archive_name": "stars383",
+    "from": "stars383",
+    "to": "stars383@2020-12-01",
+    "km": 143.15
+   },
+   {
+    "archive_name": "stars383",
+    "from": "stars383@2020-12-01",
+    "to": "stars383@2023-07-01",
+    "km": 143.15
+   },
+   {
+    "archive_name": "stars47",
+    "from": "stars47",
+    "to": "stars47@2020-08-01",
+    "km": 22.29
+   },
+   {
+    "archive_name": "stars84",
+    "from": "stars84@2019-02-28",
+    "to": "stars84@2022-11-01",
+    "km": 47.21
+   }
+  ],
+  "months_without_header_position_INFO": 235,
+  "zenodo_names_by_group_INFO": {
+   "0": 69,
+   "1": 73,
+   "2": 69
+  },
+  "sealed_utc": "2026-12-13T13:25:58Z",
+  "sealed_tsv_sha256": "dec46f862fee658a8b69b4d44f4452514b7216b9223d39bc1a32f74f991065e1"
+ },
+ "limitations": [
+  "A move inside a month is dated to the start of that month: a header gives one position per file.",
+  "235 IDA months carry no usable position in their header; they keep the current name, so a move first seen in such a month is missed.",
+  "The Zenodo files (to July 2020) are not split here: they hold fitting years only; code reading them must keep F (fitting names) and leave T2.",
+  "P2-PILOTB-IDA's re-read will now find the sealed files under sealed/tess_ida/, not under tess_ida/."
+ ],
+ "notes": [
+  "Moving back to an earlier site is a move too: the rule gives each move a new name (stars382, stars383).",
+  "Only file headers were read, up to \"# END OF HEADER\"."
+ ],
+ "label": "research"
+}

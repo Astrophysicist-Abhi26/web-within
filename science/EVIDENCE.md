@@ -512,6 +512,15 @@ acceptance criterion declared yet; BLOCKED = could not run (missing input). `bas
   Limitation: A photometer moved without its coordinates being updated in the archive cannot be detected here.  
   Limitation: VIIRS tiles are kept trimmed (science/pilot_B/VIIRS_PLAN.md): full resolution within 100 km of a station, 2-arc-minute block sums to 300 km; the full source tiles are deleted after a bit-for-bit read-back, their SHA-256 kept in viirs/index.csv.  
 
+## P2-PILOTB-EA
+- **PASS** · 2026-12-13 13:28 UTC · research · tasks NOV-02 · `evidence/P2-PILOTB-EA/20261213T132824_research.json`  
+  single-scattering kernel against four exact solutions (isotropic, Rayleigh, Lambertian lamp; extinction 0-0.5 per km), D = 0.5-300 km: largest relative deviation 1.1e-14 (limit 0.001); doubling the height grid changes K by at most 6.7e-16  
+  Tolerance: every case and distance: |K_model / K_analytic - 1| <= 1e-3 (0.001 mag is ten times below the precision that matters to H1). Also reported, not gated: the change when the model's height grid is doubled.  
+  Commit: `c6b8d80171873cba47fa2d39ab2d7a5e66b55688 (with uncommitted changes)` · command: `python3 pilot_b_ea.py`  
+  Note: The height grid is the kernel's production default (60 panels x 8 nodes in ln s from 0.1 m to 100 km).  
+  Limitation: Earth's curvature, stratified profiles, aerosol phase functions, the near field inside a lamp's own pixel and multiple scattering: they have no exact solution in this form and get their own tests later (against published models, not against this code).  
+  Limitation: A1, A2 and A4 switch the transmission off (scattering without extinction) to reach their exact forms.  
+
 ## P2-PILOTB-FREEZE
 - **PASS** · 2026-12-02 22:13 UTC · research · tasks NOV-02, W4-02, W6-02 · `evidence/P2-PILOTB-FREEZE/20261202T221341_research.json`  
   3 pre-registrations hashed; none changed since first frozen  
@@ -541,6 +550,18 @@ acceptance criterion declared yet; BLOCKED = could not run (missing input). `bas
   Commit: `40412cb7a9ab9bf459091377d404e932389a137f (with uncommitted changes)` · command: `python3 pilot_b_ida.py`  
   Limitation: the re-read compares with hashes taken at download; the share publishes no checksums of its own  
   Limitation: stations that stopped before August 2020 rely on the Zenodo files (P2-PILOTB-DATA)  
+
+## P2-PILOTB-SEAL
+- **PASS** · 2026-12-13 13:26 UTC · research · tasks NOV-02, DATA-04 · `evidence/P2-PILOTB-SEAL/20261213T132635_research.json`  
+  T1 sealed: 765 IDA files of 26 held-out station names, 2022-2025 (225 MB as stored), exactly the T1 files by the rules (recomputed: 765), none left outside; sets F 1241, T2 484, T3 1898 files; 10 moves of more than 1 km found in the IDA headers  
+  Tolerance: T1 = every IDA file whose station name (archive name, or archive name + move date for a move of more than 1 km) has SHA-256 mod 3 = 0, in 2022-2025; sealed exactly, each with its SHA-256; nothing else moved (pre-registration, sections 4 and 7)  
+  Commit: `ca0bed4b0e3fe79c118b8ae74303b3cb8c06a93c` · command: `python3 pilot_b_seal.py`  
+  Note: Moving back to an earlier site is a move too: the rule gives each move a new name (stars382, stars383).  
+  Note: Only file headers were read, up to "# END OF HEADER".  
+  Limitation: A move inside a month is dated to the start of that month: a header gives one position per file.  
+  Limitation: 235 IDA months carry no usable position in their header; they keep the current name, so a move first seen in such a month is missed.  
+  Limitation: The Zenodo files (to July 2020) are not split here: they hold fitting years only; code reading them must keep F (fitting names) and leave T2.  
+  Limitation: P2-PILOTB-IDA's re-read will now find the sealed files under sealed/tess_ida/, not under tess_ida/.  
 
 ## P2-R0
 - **FAIL** · 2026-12-02 21:51 UTC · research · tasks NUM-01, W4-02, W3-01 · `evidence/P2-R0/20261202T215145_research.json`  
