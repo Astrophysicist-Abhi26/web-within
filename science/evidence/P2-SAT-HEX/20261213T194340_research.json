@@ -1,0 +1,36 @@
+{
+ "check": "P2-SAT-HEX",
+ "tasks": [
+  "W6-SAT"
+ ],
+ "verdict": "INFO",
+ "summary": "S1h (amendment 2) limb fits with the limb height free: h median 200 km (IQR 50-250); offsets median 4.07 px, 95th percentile 6.60 px -> the decision rule requires every frame to be re-navigated before the mosaic is used",
+ "date_utc": "2026-12-13 19:43",
+ "commit": "4764fd7a4f84fb7b86950dbe7b243828d7c902a1 (with uncommitted changes)",
+ "command": "python3 -",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/hex/out/limb_h.json": "773bea4d1a7b8829eaa028bcde60f4dcfc1263471c8d2a09ef24e8824d273517"
+ },
+ "tolerance": null,
+ "results": {
+  "test": "S1h",
+  "frames": 55,
+  "h_median_km": 200.0,
+  "h_iqr_km": [
+   50.0,
+   250.0
+  ],
+  "offset_median_px": 4.0697051490249265,
+  "offset_p95_px": 6.597101609593426,
+  "pointing_kept": false
+ },
+ "limitations": [],
+ "notes": [
+  "computed on the GPU workstation by limb_h.py (SPICE); a short limb arc leaves height and translation nearly degenerate, so the joint fit is weak"
+ ],
+ "label": "research"
+}

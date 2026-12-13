@@ -58,6 +58,15 @@
    "before": "the rebuilt mosaic (polar4) exists or has been looked at",
    "change": "The mosaic is rebuilt (polar4.py) with Minnaert exponents from each frame's own spread of illumination along 1-deg latitude circles, 72-86 N (minnaert_bands.py: RED 0.893, GRN 0.899, BL1 0.843; IQR about +-0.07; 62-63 band fits each), in place of the pairwise fit between frames (RED 0.634, GRN 0.593, BL1 0.442), whose lever arm in log(mu0 mu) was only -0.37..0.14 against ~0.46 within one frame. A k error of ~0.1-0.3 leaves a brightness pattern of wavenumber 1 and 2 around the pole (the local time changes with longitude), which is what S2 met. The window is widened to +-3.2 h (tau 0.75 h) to reach 66 N. S2, S3 and S4 are then re-run unchanged on polar4 and recorded as new runs; the runs on polar2 stay.",
    "disclosure": "Written after S2 (FAIL) and S3 (PASS) on polar2, and after seeing the band-fit exponents; no polar4 number seen."
+  },
+  {
+   "written": "2026-12-14 01:14 IST",
+   "before": "any frame has been re-navigated",
+   "change": "Amendment 2's rule applies (S1h: offsets with the limb height free, median 4.07 px): every frame is re-navigated. Limb fits are not used (height and translation are degenerate on a short arc). Instead nav_map.py registers each frame to the mosaic built with SPICE pointing (polar4), high-passed, over 70-88 N, searching +-6 px; the mean offset over all frames is removed, so SPICE's absolute pointing is kept on average and only the frame-to-frame scatter is corrected. The mosaic is rebuilt with these offsets (polar5); S2-S4 are re-run on it as new runs.",
+   "tests": {
+    "N1_convergence": "Self-consistency, not an independent validation: nav_map.py run again with polar5 as the reference gives offsets (after removing their mean) with median <= 0.5 px and 95th percentile <= 1.0 px.",
+    "N2_vortex": "INFO: the distance of the polar vortex's centre (the darkest point within 1 deg of the pole in GRN, 3x3 smoothed) from 90 N, in polar5."
+   }
   }
  ],
  "errata": [
@@ -78,6 +87,11 @@
    "after": "S2 had been computed (FAIL: m = 2 strongest of m = 2..12; recorded twice, identically, because the script crashed in S3 after recording S2 and was re-run)",
    "item": "tests.S2_hexagon_wavenumber",
    "text": "S2 compared m = 6 with m = 2..12. In reflected light, a mosaic made at one time sees each longitude at a different local solar time, so any error in the illumination correction (the Minnaert exponent) leaves a brightness pattern in longitude of wavenumber 1 and 2; Fletcher et al.'s test, on thermal emission, has no such term. The test should have compared m = 6 with m >= 3 only. The FAIL stays. As a post-hoc reading (INFO, not a pass): m = 1 and m = 2 hold 91 per cent of the power, and of m = 3..12 the strongest is m = 6."
+  },
+  {
+   "written": "2026-12-14 01:12 IST",
+   "item": "label.ring_optical_depth",
+   "text": "The occultation's date is 20 July 2008 (2008 day 202, a leap year), not 21 July."
   }
  ]
 }

@@ -1,0 +1,84 @@
+{
+ "check": "P2-SAT-RINGS",
+ "tasks": [
+  "W6-SAT"
+ ],
+ "verdict": "FAIL",
+ "summary": "R3 held-out photometry (28 Mar 2016, phase ~62 deg), median |predicted/observed - 1| in 500-km bins: RED A 0.244 B 0.293 (C 0.230, CD 0.461); GRN A 0.249 B 0.300 (C 0.258, CD 0.411); BL1 A 0.286 B 0.327 (C 0.266, CD 0.426)",
+ "date_utc": "2026-12-13 19:41",
+ "commit": "4764fd7a4f84fb7b86950dbe7b243828d7c902a1 (with uncommitted changes)",
+ "command": "python3 sat_rings.py r3 /mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/rings/out/check_r3.json",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/rings/out/check_r3.json": "1f9fbfe718607d16e0390e640220539609c908db017a993d45ec3501fe7489af"
+ },
+ "tolerance": "median |pred/obs - 1| <= 0.15 in the A ring and the B ring, each filter",
+ "results": {
+  "BL1": {
+   "file": "W1837882948_1_CALIB.IMG",
+   "nav": {
+    "dl": 0.5,
+    "ds": 5.25,
+    "corr": 0.899370757063302,
+    "corr0": 0.7471082478096812
+   },
+   "phase_deg": [
+    60.700305470236806,
+    64.4674613829561
+   ],
+   "mu": 0.3510955229912686,
+   "mu0": 0.4387204194222468,
+   "A_ring": 0.2861181088923912,
+   "B_ring": 0.3265096111944815,
+   "C_ring": 0.2658504931175347,
+   "Cassini_div": 0.4259475579926473
+  },
+  "GRN": {
+   "file": "W1837882981_1_CALIB.IMG",
+   "nav": {
+    "dl": -0.5,
+    "ds": 8.25,
+    "corr": 0.8941848360935384,
+    "corr0": 0.6515123541437481
+   },
+   "phase_deg": [
+    60.69596921334711,
+    64.46156758188802
+   ],
+   "mu": 0.35101989091705776,
+   "mu0": 0.4387202756993922,
+   "A_ring": 0.24948597629090286,
+   "B_ring": 0.30019097448436993,
+   "C_ring": 0.2581964985221221,
+   "Cassini_div": 0.41098884065878893
+  },
+  "RED": {
+   "file": "W1837883014_1_CALIB.IMG",
+   "nav": {
+    "dl": -2.5,
+    "ds": 6.25,
+    "corr": 0.8891734753408284,
+    "corr0": 0.7227932159532775
+   },
+   "phase_deg": [
+    60.687741116442275,
+    64.45494759615615
+   ],
+   "mu": 0.3510291963426376,
+   "mu0": 0.43872018857366957,
+   "A_ring": 0.24429278723766035,
+   "B_ring": 0.2929466279565821,
+   "C_ring": 0.2302955454440605,
+   "Cassini_div": 0.46097557777968423
+  },
+  "test": "R3"
+ },
+ "limitations": [],
+ "notes": [
+  "computed on the GPU workstation (SPICE, NAIF Cassini kernels, ring navigation) by check_r3.py; per-bin values in the input file"
+ ],
+ "label": "research"
+}
