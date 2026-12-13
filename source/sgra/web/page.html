@@ -274,25 +274,43 @@ uniform vec3 uColE, uColL;               // linear sRGB of a 25,000 K and a 3,90
 float hash2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 // ---- stars as points (W4-08): each star's flux spread over the pixel's footprint on the sky (Bruneton 2020's idea), so
 // its image is about a pixel wide whatever the lens does to the beam, and its total is magnified as the lens magnifies
-float kern(vec3 s, vec3 d, vec3 t1, vec3 t2, mat2 Si, float nrm) {
+// Second order (D14, 13 Dec 2026): near the shadow the lens map bends within a pixel, and the first-order footprint put
+// flux two pixels off (P2-BH-STARS S2, 3.13 px). The offset from the pixel to the star's image, delta (pixels), now solves
+// q = J delta + 1/2 (delta^T H_k delta)_k, with H from second differences of the escaped directions, and the weight
+// uses the Jacobian at the image, J + H delta. Without second differences (a neighbour fell into the hole) it is first order.
+float kern(vec3 s, vec3 d, vec3 t1, vec3 t2, mat2 J, mat2 Ji, mat2 H1, mat2 H2, bool okH, float f2) {
   if (dot(s, d) < 0.9) return 0.0;
   vec3 dv = s - d; vec2 q = vec2(dot(dv, t1), dot(dv, t2));
-  float e = 0.5 * dot(q, Si * q);
-  return e > 30.0 ? 0.0 : nrm * exp(-e);
+  vec2 dl = Ji * q;
+  if (dot(dl, dl) > 64.0) return 0.0;
+  mat2 Js = J;
+  if (okH) {
+    vec2 prev = dl;
+    for (int it = 0; it < 4; it++) { prev = dl; dl = Ji * (q - 0.5 * vec2(dot(dl, H1 * dl), dot(dl, H2 * dl))); }
+    if (!(dot(dl - prev, dl - prev) < 0.01) || dot(dl, dl) > 36.0) return 0.0;      // no convergent image within 6 px
+    Js = J + mat2((H1 * dl).x, (H2 * dl).x, (H1 * dl).y, (H2 * dl).y);              // the Jacobian at the image
+  }
+  mat2 S = 0.36 * Js * transpose(Js) + mat2(f2, 0.0, 0.0, f2);
+  float det = S[0][0] * S[1][1] - S[0][1] * S[1][0];
+  if (!(det > 0.0) || isinf(det)) return 0.0;
+  float e = dot(dl, dl) / 0.72;                                        // (0.6 pixel)^2 Gaussian in the image plane
+  return e > 30.0 ? 0.0 : exp(-e) / (6.2831853 * sqrt(det));
 }
-vec3 starField(vec3 d, vec3 ddx, vec3 ddy, bool okJ) {
+vec3 starField(vec3 d, vec3 ddx, vec3 ddy, vec3 hxx, vec3 hyy, vec3 hxy, bool okJ, bool okH) {
   vec3 t1 = normalize(abs(d.z) < 0.9 ? cross(d, vec3(0.0, 0.0, 1.0)) : cross(d, vec3(1.0, 0.0, 0.0))), t2 = cross(d, t1);
   mat2 J = okJ ? mat2(dot(ddx, t1), dot(ddx, t2), dot(ddy, t1), dot(ddy, t2)) : mat2(uPixAng, 0.0, 0.0, uPixAng);
   float f2 = 1e-4 * uPixAng * uPixAng;
-  mat2 S = 0.36 * J * transpose(J) + mat2(f2, 0.0, 0.0, f2);          // kernel covariance: (0.6 pixel)^2 mapped to the sky
-  float det = S[0][0] * S[1][1] - S[0][1] * S[1][0];
-  if (!(det > 0.0) || isinf(det)) return vec3(0.0);
-  mat2 Si = mat2(S[1][1], -S[0][1], -S[1][0], S[0][0]) / det;
-  float nrm = 1.0 / (6.2831853 * sqrt(det)), foot = 2.0 * sqrt(sqrt(det));   // per steradian; footprint width (rad)
+  float dj = J[0][0] * J[1][1] - J[1][0] * J[0][1];
+  if (!(abs(dj) > 0.0) || isinf(dj)) return vec3(0.0);
+  mat2 Ji = mat2(J[1][1], -J[0][1], -J[1][0], J[0][0]) / dj;
+  bool useH = okJ && okH;
+  mat2 H1 = mat2(dot(hxx, t1), dot(hxy, t1), dot(hxy, t1), dot(hyy, t1)), H2 = mat2(dot(hxx, t2), dot(hxy, t2), dot(hxy, t2), dot(hyy, t2));
+  mat2 S0 = 0.36 * J * transpose(J) + mat2(f2, 0.0, 0.0, f2);
+  float foot = 2.0 * sqrt(sqrt(max(S0[0][0] * S0[1][1] - S0[0][1] * S0[1][0], 0.0)));   // the pixel's footprint width on the sky (rad)
   vec3 acc = vec3(0.0);
   for (int i = 0; i < 48; i++) {
     if (i >= uNSt) break;
-    float w = kern(uSt[i].xyz, d, t1, t2, Si, nrm);
+    float w = kern(uSt[i].xyz, d, t1, t2, J, Ji, H1, H2, useH, f2);
     if (w > 0.0) acc += (uSt[i].w > 0.0 ? uColE : uColL) * compF(abs(uSt[i].w)) * w;
   }
   if (uStarTest > 0.5) return acc;
@@ -315,7 +333,7 @@ vec3 starField(vec3 d, vec3 ddx, vec3 ddy, bool okJ) {
         if (h > prob) continue;
         vec2 sp = (c + vec2(hash2(c + 17.0 + face), hash2(c + 41.0 + face)) * 0.8 + 0.1) / cells * 2.0 - 1.0;
         vec3 sd = face < 0.5 ? vec3(1.0, sp) : face < 1.5 ? vec3(-1.0, sp) : face < 2.5 ? vec3(sp.x, 1.0, sp.y) : face < 3.5 ? vec3(sp.x, -1.0, sp.y) : face < 4.5 ? vec3(sp, 1.0) : vec3(sp, -1.0);
-        float w = kern(normalize(sd), d, t1, t2, Si, nrm);
+        float w = kern(normalize(sd), d, t1, t2, J, Ji, H1, H2, useH, f2);
         if (w <= 0.0) continue;
         float t = hash2(c + 99.0 + face);
         disc += (t < 0.08 ? uColE : uColL) * compF(lum * pow(hash2(c + 7.0 + face), 6.0)) * w;
@@ -343,7 +361,13 @@ void main() {
     // uPoints = 0: the 4 December method (each star a small round patch of the sky, which the lens shears into an arc); it
     // stays the default because the point method missed one pre-registered limit (P2-BH-STARS, S2), until Abhishek decides
     bool okJ = uPoints > 0.5 && (vxp || vxm) && (vyp || vym) && length(ddx) < 0.5 && length(ddy) < 0.5;
-    st = starField(c.yzw, ddx, ddy, okJ) * uStarGain;
+    // second differences, for the second-order image offset (kern); all eight neighbours must have escaped
+    vec4 pp = texelFetch(uS1, min(q + ivec2(1, 1), sz - 1), 0), pm = texelFetch(uS1, ivec2(min(q.x + 1, sz.x - 1), max(q.y - 1, 0)), 0);
+    vec4 mp = texelFetch(uS1, ivec2(max(q.x - 1, 0), min(q.y + 1, sz.y - 1)), 0), mm = texelFetch(uS1, max(q - ivec2(1, 1), ivec2(0)), 0);
+    bool okH = vxp && vxm && vyp && vym && pp.x == 0.0 && pm.x == 0.0 && mp.x == 0.0 && mm.x == 0.0;
+    vec3 hxx = okH ? xp.yzw + xm.yzw - 2.0 * c.yzw : vec3(0.0), hyy = okH ? yp.yzw + ym.yzw - 2.0 * c.yzw : vec3(0.0);
+    vec3 hxy = okH ? 0.25 * (pp.yzw - pm.yzw - mp.yzw + mm.yzw) : vec3(0.0);
+    st = starField(c.yzw, ddx, ddy, hxx, hyy, hxy, okJ, okH) * uStarGain;
     if (any(isnan(st)) || any(isinf(st))) st = vec3(0.0);
   }
   o = uDiscMode > 0.5 ? vec4(base.rgb + st, base.a) : vec4(base.r, base.gba + st);
