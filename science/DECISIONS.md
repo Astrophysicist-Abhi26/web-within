@@ -75,3 +75,23 @@ His answers in chat at 19:06 IST, and to three follow-up questions put to him in
 | D16 | FEAT-01 | "Shall I put the CMB page on the live site as its own page, cmb/ (Build 19)?" | "YES. And also, CMB is not that good enough. It is still in preliminary phase I guess. REDO". Asked what to improve: "Sharper sky, Planck's own look, Polarization layer, Physics panel" (all four). Go-live: "After the redo, show me first". What looked weak: "I don't know but I guess PLANK has improved a lot. Earlier we only had some patches then, later we had grainy things then latest we have contniuaa kind of" | The CMB page is redone with all four, each layer labelled and tested against tests fixed beforehand (FEAT-01, amendment 3). It goes to the site as `cmb/` (Build 19) only after he has seen the new page and said so. Read of the last answer: the page should look like Planck's continuous sky (COBE's patches, WMAP's grain, Planck's continuum), not like an older map. |
 | D17 | SUN-11 (D13) | PRADAN downloads of Aditya-L1 SUIT and VELC data. | "I guess the ISRO website is down and I cannot access the data." Screenshots at 19:01-19:03 IST: `issdc.gov.in/aditya1.html` Cloudflare error 522 (13:31:01 UTC); the ISSDC home page's notice: "Some dissemination services of ISSDC are currently paused for operational reasons. Until the services are restored, please contact issdc[at]istrac.gov.in for any urgent requirements." | Confirmed from the GPU workstation at 13:53 UTC: the home page carries the notice; `aditya1.html` returns 522; `pradan1.issdc.gov.in/al1/` does not answer in 40 s. Not urgent for SUN-09 (the eclipse comparison can start from the published models and other data). Claude re-checks the site and tells Abhishek when PRADAN is back; no e-mail to ISSDC unless he asks. |
 
+
+## D18 · 13 December 2026, 23:31 IST · Abhishek Choudhary
+
+In chat, with three screenshots of Saturn's north polar hexagon (the Cassini 2013 image on Wikipedia, a Google image
+search) and the paper Fletcher et al. 2018, *Nat. Commun.* 9, 3564 (doi:10.1038/s41467-018-06017-3), after seeing
+World 6's Saturn (no hexagon: the globe north of 75° is a zonal-mean fill; the rings a synthetic profile with generated
+noise, computed density waves and hand-picked colours). Quoted as written:
+
+> "Where is this thing? How have you created the Saturn planet visualization? Where is this ring structure? I already
+> told you to go realistic the ultra hyper realistic visualization not some toy model or 3-D rendering simlpy for toy or
+> playing purpose. Everything must be built on.actual dataset which is available or else leave that object and do not
+> build it. If you cannot find the data, that'd fine. Let me know and I will try my best to somehow figure it out by
+> asking professors who may have some clue or ask ChatGPT but do not give me toy models. OK? Which has no data support.
+> Better we don't build any such thing. Kindly do this now"
+
+| # | Scope | Decision | How it is carried out |
+|---|---|---|---|
+| D18 | all worlds; first World 6 | Every object and layer is built from an actual, available dataset, or left out. No toy models, no generated or procedural detail in place of data. When data cannot be found, Claude says so and Abhishek looks for it. | Charter rule 13 added. World 6 first: Saturn's rings rebuilt from Cassini occultation profiles (PDS Ring-Moon Systems Node); Saturn's north pole and hexagon from Cassini imaging, dated; the zonal fills and generated cloud detail removed; every other generated layer of World 6 listed and removed or replaced with data. Shown to Abhishek on a research page before anything reaches `main`. The other worlds' illustrative layers are listed for him and handled after World 6. |
+
+Recorded at 23:57 IST (clock).

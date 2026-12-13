@@ -34,6 +34,12 @@ Science are aspirations; the venue follows the evidence, never the reverse.
 11. Equations used by the engines are written in the code next to their source (paper, equation number) and are
     tested against analytic or published values.
 12. AI assistance is disclosed. Abhishek must be able to explain and defend every equation, algorithm and claim.
+13. **Data only** (decision D18, 13 December 2026). Every object and every layer is built from an actual, available
+    dataset. Where no dataset exists, the object or layer is left out and Abhishek is told what is missing, so he can
+    look for the data himself (professors, archives); a toy model, generated texture or procedural fill is never put in
+    its place. A model is allowed only where it is published, its parameters come from data, and both are cited (e.g. a
+    fitted mass model); a pattern made to look like data is not a model. Existing illustrative layers are removed or
+    replaced with data, world by world, starting with World 6 (the Solar System).
 
 ## Labels
 
@@ -45,7 +51,7 @@ Every scientific quantity and every rendered layer carries one of:
 | **inferred** | derived from observations by a model or reconstruction (e.g. CF4 velocities, distances) |
 | **simulated** | produced by a simulation run for or by the project (e.g. the World 1 N-body run) |
 | **modelled** | an analytic or parametric model (e.g. the Milky Way mass model, the schematic eye) |
-| **illustrative** | added for appearance or narrative, no scientific claim (e.g. generated building interiors) |
+| **illustrative** | added for appearance or narrative, no scientific claim (e.g. generated building interiors). Not built any more (rule 13); existing ones are being removed or replaced with data |
 
 In the evidence register: **observed** = inspected in source or data; **derived** = arithmetic from documented
 values; **proposed** = not yet verified. Priorities: **P0** integrity or blocker, **P1** scientific quality,
