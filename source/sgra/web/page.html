@@ -87,7 +87,7 @@
 'use strict';
 const Q = new URLSearchParams(location.search), VALIDATE = Q.has('validate'), STARTEST = Q.has('startest') || Q.has('stardir'), DIRMAP = Q.has('dirmap'), STARSONLY = Q.has('starsonly');
 const TEST = Q.has('test') || VALIDATE || STARTEST || DIRMAP || STARSONLY;
-const POINTS = Q.get('pts') === '1';                       // W4-08's point stars: opt-in until Abhishek decides (S2 missed by 0.13 px)
+const POINTS = Q.get('pts') !== '0';                       // W4-08's point stars, the default since D14 (S2 passed, 13 Dec 2026); ?pts=0 = the 4 December field
 const FIXED = VALIDATE ? 192 : (STARTEST || DIRMAP || STARSONLY) ? +(Q.get('px') || 256) : 0;          // test images: fixed size, one sample per pixel centre
 const cv = document.getElementById('gl');
 const gl = cv.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false, preserveDrawingBuffer: TEST, powerPreference: 'high-performance' });
@@ -358,8 +358,8 @@ void main() {
     bool vxp = xp.x == 0.0 && q.x + 1 < sz.x, vxm = xm.x == 0.0 && q.x > 0, vyp = yp.x == 0.0 && q.y + 1 < sz.y, vym = ym.x == 0.0 && q.y > 0;
     vec3 ddx = vxp && vxm ? 0.5 * (xp.yzw - xm.yzw) : vxp ? xp.yzw - c.yzw : c.yzw - xm.yzw;
     vec3 ddy = vyp && vym ? 0.5 * (yp.yzw - ym.yzw) : vyp ? yp.yzw - c.yzw : c.yzw - ym.yzw;
-    // uPoints = 0: the 4 December method (each star a small round patch of the sky, which the lens shears into an arc); it
-    // stays the default because the point method missed one pre-registered limit (P2-BH-STARS, S2), until Abhishek decides
+    // uPoints = 0 (?pts=0): the 4 December method (each star a small round patch of the sky, which the lens shears into an
+    // arc). Point stars are the default since D14: with the second-order offset they pass P2-BH-STARS (S2 2.58 px of 3)
     bool okJ = uPoints > 0.5 && (vxp || vxm) && (vyp || vym) && length(ddx) < 0.5 && length(ddy) < 0.5;
     // second differences, for the second-order image offset (kern); all eight neighbours must have escaped
     vec4 pp = texelFetch(uS1, min(q + ivec2(1, 1), sz - 1), 0), pm = texelFetch(uS1, ivec2(min(q.x + 1, sz.x - 1), max(q.y - 1, 0)), 0);

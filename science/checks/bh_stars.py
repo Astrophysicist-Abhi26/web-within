@@ -14,7 +14,7 @@ import bh_disc_gpu as BG
 PRE = REPO / 'science' / 'prereg' / 'W4-07_thin_disc.json'
 import os
 LEGACY = os.environ.get('LEGACY') == '1'                              # INFO run: the 4 December method (stars as round sky patches)
-VIEW = 'dist=30&th=150&fov=64' + ('' if LEGACY else '&pts=1')
+VIEW = 'dist=30&th=150&fov=64' + ('&pts=0' if LEGACY else '&pts=1')
 
 
 def omega(n, fov_deg):

@@ -151,6 +151,12 @@ acceptance criterion declared yet; BLOCKED = could not run (missing input). `bas
   Commit: `b327118358572452c83b3e13e22e0832018a688d (with uncommitted changes)` · command: `python3 bh_stars.py`  
   Limitation: one ray per pixel centre; the page averages 16 jittered passes  
   Limitation: SwiftShader single precision  
+- **PASS** · 2026-12-13 14:03 UTC · research · tasks W4-08 · `evidence/P2-BH-STARS/20261213T140304_research.json`  
+  S1a far star 0.9975 (1 +- 0.02); S1b near the shadow 0.08247 vs magnification 0.08217 (+0.4%, limit 5%); S2 longest image of a single star 2.58 px of 56 (limit 3)  
+  Tolerance: {'S1_point_flux': 'a single star of unit flux behind an empty lens (a = 0, M -> 0 limit: the camera far out at 4000 M, star 30 deg off the hole): the summed pixel flux is 1 within 2%; and at 5 deg from the shadow edge, the summed flux of the primary image equals the magnification computed from the ray map (finite-difference Jacobian of escape directions, independent of the kernel) within 5%', 'S2_point_shape': 'no star image is longer than 3 pixels in any direction (second moments of each isolated image), at any distance from the shadow, at the default view; the 4 Dec field fails this by construction (arcs)'}  
+  Commit: `2e1f338c32ec6eb00e8a1a2ab3fe47ecf4e05f73 (with uncommitted changes)` · command: `python3 bh_stars.py`  
+  Limitation: one ray per pixel centre; the page averages 16 jittered passes  
+  Limitation: SwiftShader single precision  
 
 ## P2-BH-STARS-LEGACY
 - **INFO** · 2026-12-04 19:32 UTC · research · tasks W4-08 · `evidence/P2-BH-STARS-LEGACY/20261204T193200_research.json`  
