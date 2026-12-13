@@ -1,7 +1,7 @@
-"""P2-CMB-REDO (task FEAT-01, D16): the CMB page's redo, tested as FEAT-01 amendment 3 (and later amendments) fixed
-before the code. This first part: R1 (the temperature tiles against the source maps, decoded with PIL) and R3 (the
-inpainted version confined to Planck's inpainting mask), with the inpainted map's transfer relative to the measured one
-as INFO. The page-side tests (R2, R4, R7, M2) and the polarization and panel tests (R5, R6, R8, R9) follow in later runs.
+"""P2-CMB-REDO (task FEAT-01, D16): the CMB page's redo, tested as FEAT-01 amendments 3-5 fixed before the code.
+Part 1 (first run, FAIL): R1 and R3 offline. Part 2 (PART=2): R1 on the rebuilt tiles (each version whole, amendment 4),
+R2 (the page's read-back at pixel centres, headless Chromium), R3b, R4 (Planck's colour table) and M2 again on both
+versions. The polarization and panel tests (R5-R9) follow in later parts.
 
 Inputs: CW_CMB_DERIVED (the Nside 2048 SMICA arrays, extracted on the Mac) and CW_CMB_TILES (build_tiles.py's output)."""
 import json, os, pathlib, sys
@@ -10,7 +10,7 @@ from PIL import Image
 from common import REPO, record, run
 
 sys.path.insert(0, str(REPO / 'source' / 'cmb'))
-from healpix_nest import xyf2pix
+from healpix_nest import xyf2pix, pix2zphi
 import sht
 
 SRC = pathlib.Path(os.environ.get('CW_CMB_DERIVED', REPO.parent / 'data' / 'CMB' / 'derived'))
@@ -49,6 +49,115 @@ def r1_r3(m, i, keep, tm, idx):
     return res
 
 
+def r1_v2(m, i, tm, idx):
+    """amendment 4: every tile of each version, as listed in the index, against its own map averaged to its level"""
+    out = {}; ok = True
+    for v, src in (('m', m), ('i', i)):
+        for N in idx['versions'][v]:
+            k = (2048 // N) ** 2; nt = N // idx['tile']; ref = src.reshape(-1, k).mean(1); tmN = tm.reshape(-1, k).min(1)
+            mx = 0.0; n = 0; clipped_in_tmask = 0; missing = 0
+            for f in range(12):
+                for ty in range(nt):
+                    for tx in range(nt):
+                        p = TILES / v / str(N) / f'{f}_{tx}_{ty}.png'
+                        if not p.exists(): missing += 1; continue
+                        ix = np.clip(np.arange(256 * tx - 1, 256 * tx + 257), 0, N - 1); iy = np.clip(np.arange(256 * ty - 1, 256 * ty + 257), 0, N - 1)
+                        IX, IY = np.meshgrid(ix, iy); pix = xyf2pix(N, IX, IY, np.full(IX.shape, f))
+                        a = np.array(Image.open(p)).astype(np.float64) * 0.1 - 3276.8; r = ref[pix]
+                        clip = (r < -3276.8) | (r > 65535 * 0.1 - 3276.8); clipped_in_tmask += int((clip & (tmN[pix] == 1)).sum())
+                        mx = max(mx, float(np.abs(a - r)[~clip].max())); n += 1
+            out[f'{v}/{N}'] = {'tiles': n, 'missing': missing, 'max_abs_diff_uK': mx, 'clipped_pixels_where_TMASK_1': clipped_in_tmask}
+            ok &= missing == 0 and clipped_in_tmask == 0 and mx <= 0.05 + 1e-9
+    return out, ok
+
+
+def page_tests(m, i):
+    """R2, R4, M2 on the built page (source/cmb/web/build.py with the tiles), headless Chromium + SwiftShader"""
+    import asyncio, base64, functools, http.server, shutil, socket, subprocess, tempfile, threading
+    from playwright.async_api import async_playwright
+    out = pathlib.Path(tempfile.mkdtemp(prefix='cmb_redo_'))
+    subprocess.run([sys.executable, str(REPO / 'source' / 'cmb' / 'web' / 'build.py'), str(out), '--tiles', str(TILES.parent)], check=True, capture_output=True)
+    page_text = (out / 'index.html').read_text()
+    s = socket.socket(); s.bind(('127.0.0.1', 0)); port = s.getsockname()[1]; s.close()
+    h = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(out)); h.log_message = lambda *a, **k: None
+    srv = http.server.ThreadingHTTPServer(('127.0.0.1', port), h); threading.Thread(target=srv.serve_forever, daemon=True).start()
+    rng = np.random.default_rng(20261213)
+    lut_file = [[int(v) for v in l.split()] for l in (REPO / 'source' / 'cmb' / 'web' / 'data' / 'Planck_Parchment_RGB.txt').read_text().split('\n') if l.strip()]
+    async def go():
+        res = {}
+        async with async_playwright() as p:
+            b = await p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'])
+            pg = await b.new_page(viewport={'width': 1440, 'height': 720}); errs = []
+            pg.on('pageerror', lambda e: errs.append(str(e)[:300]))
+            await pg.goto(f'http://127.0.0.1:{port}/index.html?test', wait_until='load')
+            await pg.wait_for_function('() => window.__cmb && window.__cmb.ready()', timeout=300000)
+            # R2: pixel centres, each version at its finest level
+            for v, N, src in (('m', 2048, m), ('i', 1024, i)):
+                await pg.evaluate(f"() => window.__cmb.set({{version: '{v}', level: {N}}})"); await pg.wait_for_timeout(1500)
+                pix = rng.choice(12 * N * N, 2000, replace=False); z, ph = pix2zphi(N, pix); st = np.sqrt(1 - z * z)
+                dirs = np.stack([st * np.cos(ph), st * np.sin(ph), z], 1); ref = src.reshape(-1, (2048 // N) ** 2).mean(1)[pix]
+                got = np.zeros(len(pix)); lv = np.zeros(len(pix))
+                for a in range(0, len(pix), 50):
+                    dd = dirs[a:a + 50].tolist()
+                    await pg.evaluate('(d) => window.__cmb.ensure(d, %d)' % N, dd)
+                    r = await pg.evaluate('(d) => window.__cmb.readDirs(d)', dd)
+                    got[a:a + 50] = r['T']; lv[a:a + 50] = r['level']
+                dev = np.abs(got - ref); res[f'R2_{v}'] = {'level': N, 'pixels': int(len(pix)), 'read_at_this_level': int((lv == N).sum()), 'max_abs_diff_uK': float(dev.max()),
+                                                       'rms_diff_uK': float(np.sqrt(np.mean(dev ** 2))), 'over_0.1uK': int((dev > 0.1).sum())}
+            # R4: Planck's colour table and its ends
+            lut = await pg.evaluate('() => window.__cmb.lut()')
+            Ts = [-300.0, 300.0, -1000.0, 1000.0] + [float(x) for x in rng.uniform(-300, 300, 60)]
+            cols = await pg.evaluate('(t) => window.__cmb.colors(t)', Ts)
+            L = np.array(lut_file, float); exp = []
+            for t in Ts:
+                u = (min(max(t / 300, -1), 1) * 0.5 + 0.5) * 255; j = min(int(np.floor(u)), 254); f = u - j; exp.append(L[j] * (1 - f) + L[j + 1] * f)
+            exp = np.array(exp); got_c = np.array(cols, float)
+            res['R4'] = {'table_equal': lut == lut_file, 'ends': {'-300': cols[0], '+300': cols[1], 'first': lut_file[0], 'last': lut_file[-1]},
+                         'ends_exact': cols[0] == lut_file[0] and cols[1] == lut_file[-1] and cols[2] == lut_file[0] and cols[3] == lut_file[-1],
+                         'interior_max_abs_diff_INFO': float(np.abs(got_c[4:] - exp[4:]).max())}
+            # M2 again, on both versions: the dipole fitted to the rendered whole sky with "our motion" on
+            for v in ('m', 'i'):
+                await pg.evaluate(f"() => window.__cmb.set({{version: '{v}', level: 0, view: 'moll', raw: true, mz: 1, mc: [0, 0]}})")
+                for _ in range(60):
+                    stt = await pg.evaluate('() => window.__cmb.state()')
+                    if stt['queue'] == 0 and stt['inflight'] == 0: break
+                    await pg.wait_for_timeout(500)
+                await pg.wait_for_timeout(1000)
+                r = await pg.evaluate('() => window.__cmb.readT()'); W, H = r['W'], r['H']
+                c_moll = await pg.evaluate(f'() => window.__cmb.dirAt({W / 2 - 0.5}, {H / 2 - 0.5})')
+                await pg.evaluate('() => window.__cmb.set({gc: true})'); await pg.wait_for_timeout(500)
+                c_sky = await pg.evaluate(f'() => window.__cmb.dirAt({W / 2 - 0.5}, {H / 2 - 0.5})')
+                res[f'M2_raw_{v}'] = (r, c_moll, c_sky)
+                await pg.evaluate("() => window.__cmb.set({view: 'moll', raw: false})")
+            res['page_errors'] = errs
+            await b.close()
+        return res
+    res = asyncio.run(go()); srv.shutdown(); shutil.rmtree(out, ignore_errors=True)
+    out_r = {}
+    for v in ('m', 'i'):
+        r2 = res[f'R2_{v}']; r2['pass'] = r2['read_at_this_level'] == r2['pixels'] and r2['max_abs_diff_uK'] <= 0.1; out_r[f'R2_{v}'] = r2
+        r, c_moll, c_sky = res[f'M2_raw_{v}']; W, H = r['W'], r['H']
+        T = np.frombuffer(base64.b64decode(r['T']), '<f4').reshape(H, W); A = np.frombuffer(base64.b64decode(r['A']), np.uint8).reshape(H, W)
+        yy, xx = np.mgrid[0:H, 0:W]; x = (xx + 0.5) / W * 2 - 1; y = (yy + 0.5) / H * 2 - 1; a = W / H
+        X = x * 2 * np.sqrt(2) * (a / 2 if a >= 2 else 1); Y = y * np.sqrt(2) * (1 if a >= 2 else 2 / a)
+        inside = (X ** 2 / 8 + Y ** 2 / 2 <= 1) & (A > 0)
+        th = np.arcsin(np.clip(Y / np.sqrt(2), -1, 1)); lat = np.arcsin(np.clip((2 * th + np.sin(2 * th)) / np.pi, -1, 1)); lon = -np.pi * X / (2 * np.sqrt(2) * np.cos(th))
+        nv = np.stack([np.cos(lat) * np.cos(lon), np.cos(lat) * np.sin(lon), np.sin(lat)], -1)[inside]; t = T[inside].astype(np.float64)
+        G = np.column_stack([np.ones(len(t)), nv]); coef, *_ = np.linalg.lstsq(G, t, rcond=None); amp = float(np.linalg.norm(coef[1:])); dvec = coef[1:] / amp
+        ref = np.array([np.cos(np.radians(48.253)) * np.cos(np.radians(264.021)), np.cos(np.radians(48.253)) * np.sin(np.radians(264.021)), np.sin(np.radians(48.253))])
+        ang = float(np.degrees(np.arccos(np.clip(dvec @ ref, -1, 1))))
+        off = lambda c: float(np.hypot(((c[0] + 180) % 360) - 180, c[1])) if c else None
+        mm = {'pixels_fitted': int(inside.sum()), 'fit_amplitude_uK': amp, 'fit_l_b_deg': [round(float(np.degrees(np.arctan2(dvec[1], dvec[0])) % 360), 4), round(float(np.degrees(np.arcsin(dvec[2]))), 4)],
+              'angle_to_planck_deg': ang, 'amplitude_rel_dev': amp / 3362.08 - 1, 'centre_offsets_deg': [off(c_moll), off(c_sky)]}
+        mm['pass'] = bool(ang <= 1.0 and abs(mm['amplitude_rel_dev']) <= 0.01 and max(mm['centre_offsets_deg']) <= 0.1 and not res['page_errors'])
+        out_r[f'M2_again_{v}'] = mm
+    r4 = res['R4']; r4['pass'] = bool(r4['table_equal'] and r4['ends_exact']); out_r['R4'] = r4
+    out_r['page_errors'] = res['page_errors']
+    note_i = 'filled' in page_text and 'smoother' in page_text
+    out_r['R3b'] = {'inpainted_note_says_filled_and_smoother': note_i}
+    return out_r
+
+
 def inp_transfer_INFO(m, i, tm):
     """the inpainted map against the measured one, harmonic space, at Nside 1024, on TMASK: power ratio, cross ratio, r"""
     N = 1024; k = 4; mN = m.reshape(-1, k).mean(1); iN = i.reshape(-1, k).mean(1); t = tm.reshape(-1, k).min(1).astype(bool)
@@ -65,7 +174,7 @@ def inp_transfer_INFO(m, i, tm):
     return out
 
 
-def main():
+def main_part1():
     m = np.load(SRC / 'smica_I_nside2048_nest.npy').astype(np.float64) * 1e6
     i = np.load(SRC / 'smica_I_STOKES_INP_nside2048_nest.npy').astype(np.float64) * 1e6
     keep = np.load(SRC / 'smica_TMASKINP_nside2048_nest.npy'); tm = np.load(SRC / 'smica_TMASK_nside2048_nest.npy')
@@ -90,4 +199,30 @@ def main():
                         'The tiles checked are those build_tiles.py wrote on the assumption R3 tests (inpainted tiles only where the mask touches); if R3 fails, that assumption and the tiles built on it are wrong.'])
 
 
-run('P2-CMB-REDO', ['FEAT-01'], main)
+def main_part2():
+    m = np.load(SRC / 'smica_I_nside2048_nest.npy').astype(np.float64) * 1e6
+    i = np.load(SRC / 'smica_I_STOKES_INP_nside2048_nest.npy').astype(np.float64) * 1e6
+    tm = np.load(SRC / 'smica_TMASK_nside2048_nest.npy'); idx = json.loads((TILES / 'index.json').read_text())
+    r1, r1ok = r1_v2(m, i, tm, idx)
+    pt = page_tests(m, i)
+    res = {'part': 2, 'R1_tiles': r1, 'R1_pass': r1ok, **pt}
+    r3b = r1ok and pt['R2_m']['pass'] and pt['R2_i']['pass'] and pt['R3b']['inpainted_note_says_filled_and_smoother']
+    res['R3b']['pass'] = bool(r3b)
+    for t in ('R5_spin2', 'R6_smoothing', 'R7_drawing', 'R8_bands', 'R9_panel_data'): res[t] = 'not run in this part'
+    ok = r1ok and pt['R2_m']['pass'] and pt['R2_i']['pass'] and r3b and pt['R4']['pass'] and pt['M2_again_m']['pass'] and pt['M2_again_i']['pass']
+    summary = (f"part 2. R1 {'PASS' if r1ok else 'FAIL'}: all tiles of both versions (amendment 4) within {max(v['max_abs_diff_uK'] for v in r1.values()):.3f} uK of their own maps. "
+               f"R2 {'PASS' if pt['R2_m']['pass'] and pt['R2_i']['pass'] else 'FAIL'}: the page's read-back at 2,000 pixel centres, measured at Nside 2048 max {pt['R2_m']['max_abs_diff_uK']:.3f} uK, "
+               f"inpainted at 1024 max {pt['R2_i']['max_abs_diff_uK']:.3f} uK (limit 0.1). R3b {'PASS' if r3b else 'FAIL'}. R4 {'PASS' if pt['R4']['pass'] else 'FAIL'}: Planck's colour table, ends exact. "
+               f"M2 again: measured {pt['M2_again_m']['angle_to_planck_deg']:.3f} deg, {100 * pt['M2_again_m']['amplitude_rel_dev']:+.3f}%; inpainted {pt['M2_again_i']['angle_to_planck_deg']:.3f} deg, "
+               f"{100 * pt['M2_again_i']['amplitude_rel_dev']:+.3f}% ({'PASS' if pt['M2_again_m']['pass'] and pt['M2_again_i']['pass'] else 'FAIL'}). R5-R9 not yet run")
+    pre = json.load(open(PRE))
+    record('P2-CMB-REDO', ['FEAT-01'], 'PASS' if ok else 'FAIL', summary, res,
+           inputs=[SRC / 'smica_I_nside2048_nest.npy', SRC / 'smica_I_STOKES_INP_nside2048_nest.npy', SRC / 'smica_TMASK_nside2048_nest.npy', TILES / 'index.json',
+                   REPO / 'source' / 'cmb' / 'build_tiles.py', REPO / 'source' / 'cmb' / 'web' / 'page.html', REPO / 'source' / 'cmb' / 'web' / 'build.py',
+                   REPO / 'source' / 'cmb' / 'web' / 'data' / 'Planck_Parchment_RGB.txt'],
+           tolerance={**{k: pre['amendments'][2]['tests'][k] for k in ('R1_tiles', 'R2_page_lookup', 'R4_colours', 'M2_again')},
+                      'R3b': pre['amendments'][3]['tests_replaced']['R3_inpainting_confined'], 'R2_amendment_5': pre['amendments'][4]['what']},
+           limitations=['Headless Chromium with SwiftShader (single precision, like phones and laptops).', 'R5-R9 (polarization, panel) are not part of this run.'])
+
+
+run('P2-CMB-REDO', ['FEAT-01'], main_part2 if os.environ.get('PART') == '2' else main_part1)
