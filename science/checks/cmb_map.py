@@ -39,7 +39,9 @@ def selftests():
 def m1():
     src = np.load(SRC / f'smica_I_nside{NS}_nest.npy').astype(np.float64) * 1e6
     T = np.load(SRC / f'smica_TMASK_nside{NS}_nest.npy')
-    A = np.fromfile(DATA / f'smica_I_n{NS}.f16', dtype='<f2').reshape(3 * NS, 4 * NS).astype(np.float64)
+    from PIL import Image
+    rgb = np.asarray(Image.open(DATA / f'smica_I_n{NS}.png').convert('RGB')).astype(np.float64)
+    A = (rgb[..., 0] * 256 + rgb[..., 1]) * 0.1 - 2000.0                # the page's decoding (page.html: tex16)
     p = np.arange(12 * NS * NS); z, phi = pix2zphi(NS, p)
     x, y, f = zphi2xyf_cont(NS, z, phi)                       # what the shader computes for each pixel's centre
     ix = np.clip(np.floor(x).astype(int), 0, NS - 1); iy = np.clip(np.floor(y).astype(int), 0, NS - 1)
@@ -111,7 +113,7 @@ def m2():
 
 
 def main():
-    for p in (SRC / f'smica_I_nside{NS}_nest.npy', DATA / f'smica_I_n{NS}.f16'):
+    for p in (SRC / f'smica_I_nside{NS}_nest.npy', DATA / f'smica_I_n{NS}.png'):
         if not p.exists(): raise Blocked(f'missing {p}')
     g = selftests(); a = m1(); b = m2()
     meta = json.load(open(DATA / 'cmb_meta.json'))
@@ -124,7 +126,7 @@ def main():
     verdict = 'BLOCKED' if (a['pass'] and b['pass']) else 'FAIL'
     record('P2-CMB-MAP', ['FEAT-01'], verdict, summary, {'M1_fidelity': a, 'M2_orientation': b,
            'M3_spectrum': 'BLOCKED: no spherical-harmonic transform available (healpy is not installed; installs are off)', 'selftests_INFO': g},
-           inputs=[SRC / f'smica_I_nside{NS}_nest.npy', SRC / f'smica_TMASK_nside{NS}_nest.npy', DATA / f'smica_I_n{NS}.f16', DATA / f'smica_tmask_n{NS}.u8'],
+           inputs=[SRC / f'smica_I_nside{NS}_nest.npy', SRC / f'smica_TMASK_nside{NS}_nest.npy', DATA / f'smica_I_n{NS}.png', DATA / f'smica_tmask_n{NS}.png'],
            tolerance={k: json.load(open(REPO / 'science' / 'prereg' / 'FEAT-01_cmb.json'))['tests'][k] for k in ('M1_fidelity', 'M2_orientation', 'M3_spectrum')},
            limitations=['the downgrade to Nside 512 (downgrade_smica.py on the Mac) is the reference for M1; the 2048 map itself is checked only through it',
                         'the HEALPix geometry is this project\'s own numpy code, tested against the scheme\'s definitions (G1-G3), not against healpy'],

@@ -39,11 +39,12 @@ if __name__ == '__main__':
         i = args.index('--site'); tag = args[i + 1]; del args[i:i + 2]
     out = pathlib.Path(args[0] if args else HERE / 'out'); (out / 'data').mkdir(parents=True, exist_ok=True)
     meta = json.load(open(HERE / 'data' / 'cmb_meta.json'))
-    meta['files'] = {'map': f'smica_I_n{meta["nside"]}.f16', 'mask': f'smica_tmask_n{meta["nside"]}.u8'}
+    src_files = {'map': f'smica_I_n{meta["nside"]}.png', 'mask': f'smica_tmask_n{meta["nside"]}.png'}
+    meta['files'] = dict(src_files)
     page = (HERE / 'page.html').read_text()
     page = page.replace('/*__CMB_META__*/', 'const CMB_META = ' + json.dumps({k: meta[k] for k in ('nside', 'atlas', 'files', 'units')}) + ';')
     page = page.replace('/*__CMB_INFO__*/', info())
     if tag: page = page.replace('<span class="tag">Research build · not reviewed</span>', f'<span class="tag">{tag}</span>').replace('<title>The cosmic microwave background · research build</title>', '<title>The cosmic microwave background · The Web Within II</title>')
     (out / 'index.html').write_text(page)
-    for f in meta['files'].values(): shutil.copy(HERE / 'data' / f, out / 'data' / f)
+    for k, f in src_files.items(): shutil.copy(HERE / 'data' / f, out / 'data' / meta['files'][k])
     print(out / 'index.html', len(page) // 1024, 'kB')
