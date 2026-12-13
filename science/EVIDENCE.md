@@ -226,6 +226,15 @@ acceptance criterion declared yet; BLOCKED = could not run (missing input). `bas
   Limitation: the 100 km/s term for the Local Group's motion relative to the smoothed flow is an estimate from the local Hubble flow's dispersion, not measured for this grid  
   Limitation: World 3's masses (MW 7.4e11, M31 1.5e12) set the barycentre term; the published Milky Way-barycentre speed is 62.6 +- 2.6 km/s (Makarov et al. 2025), INFO  
 
+## P2-CMB-MAP
+- **BLOCKED** · 2026-12-13 10:01 UTC · research · tasks FEAT-01 · `evidence/P2-CMB-MAP/20261213T100119_research.json`  
+  M1 PASS: shipped map against the source, RMS difference 0.022 uK = 0.021% of the map's 105.0 uK (limit 1%); texel lookup 3145728 of 3145728; M2 not run (the page is not built yet), M3 BLOCKED (no spherical-harmonic transform here); self-tests: round trips {1: 0, 2: 0, 64: 0, 512: 0}, equal-area chi2/dof 1.0129, mask median |b| 4.6 deg  
+  Tolerance: {'M1_fidelity': "The map shipped to the page (Planck PR3 SMICA intensity, downgraded by averaging to the page's resolution, Galactic orientation, encoded for WebGL) compared, pixel by pixel after decoding, with the same downgrade of the source FITS map: PASS if the RMS of the difference is <= 1% of the RMS of the source map, over the part of the sky inside the SMICA confidence mask (where the PR3 file provides one), otherwise over |b| >= 20 deg.", 'M2_orientation': "On the page, with the 'raw sky' setting (dipole added), the hottest point of the rendered sphere lies within 1 deg of (l, b) = (264.021, 48.253), and the Galactic centre direction of the page's frame maps to (l, b) = (0, 0) within 0.1 deg.", 'M3_spectrum': 'The angular power spectrum of the shipped map, deconvolved by its pixel window, against that of the source map smoothed to the same resolution: PASS if within 2% for every multipole bin of width 10 from l = 2 to l = 2 * Nside_page / 3, outside the same mask. Needs a spherical-harmonic transform (healpy or an equivalent); BLOCKED if none is available, and the layer then stays on the research branch.'}  
+  Commit: `42dc3dffefced108dd58e998d5f48538ca5bb2ff (with uncommitted changes)` · command: `python3 cmb_map.py`  
+  Note: assets: {'smica_I_n512.f16': 'bc1960b480c8983e587e9a2134821206401a545f1c6726bb22ec73edfc396caf', 'smica_tmask_n512.u8': '076b012bbdbfabe7d5fb6da2aa572ee27c705b8be55b28551b87edeb935b193d'}  
+  Limitation: the downgrade to Nside 512 (downgrade_smica.py on the Mac) is the reference for M1; the 2048 map itself is checked only through it  
+  Limitation: the HEALPix geometry is this project's own numpy code, tested against the scheme's definitions (G1-G3), not against healpy  
+
 ## P2-LG-POT
 - **FAIL** · 2026-12-03 01:05 UTC · research · tasks W3-04, W3-03 · `evidence/P2-LG-POT/20261203T010513_research.json`  
   v_c of the orbit potential within 2.9% (4-30 kpc) and 3.0% (1-4 kpc) of the mass model, v_c(R0) 233.6 vs 239.31 (FAIL); enclosed mass pass; DOP853 vs leapfrog: 99% of objects within tolerance (pass)  

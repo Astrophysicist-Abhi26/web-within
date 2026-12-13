@@ -1,0 +1,62 @@
+{
+ "check": "P2-CMB-MAP",
+ "tasks": [
+  "FEAT-01"
+ ],
+ "verdict": "BLOCKED",
+ "summary": "M1 PASS: shipped map against the source, RMS difference 0.022 uK = 0.021% of the map's 105.0 uK (limit 1%); texel lookup 3145728 of 3145728; M2 not run (the page is not built yet), M3 BLOCKED (no spherical-harmonic transform here); self-tests: round trips {1: 0, 2: 0, 64: 0, 512: 0}, equal-area chi2/dof 1.0129, mask median |b| 4.6 deg",
+ "date_utc": "2026-12-13 10:01",
+ "commit": "42dc3dffefced108dd58e998d5f48538ca5bb2ff (with uncommitted changes)",
+ "command": "python3 cmb_map.py",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/mnt/user-data/uploads/Cosmic_Web/data/CMB/derived/smica_I_nside512_nest.npy": "3eeeedf179918ca84ce64125d53be33cf1ebd9ab95165f1f30fc529cfafafbc4",
+  "/mnt/user-data/uploads/Cosmic_Web/data/CMB/derived/smica_TMASK_nside512_nest.npy": "c5ddd3fa3073933a373a56d14c488e649f27ac433e66661789be500e6cec1d31",
+  "/home/claude/web-within/source/cmb/web/data/smica_I_n512.f16": "bc1960b480c8983e587e9a2134821206401a545f1c6726bb22ec73edfc396caf",
+  "/home/claude/web-within/source/cmb/web/data/smica_tmask_n512.u8": "076b012bbdbfabe7d5fb6da2aa572ee27c705b8be55b28551b87edeb935b193d"
+ },
+ "tolerance": {
+  "M1_fidelity": "The map shipped to the page (Planck PR3 SMICA intensity, downgraded by averaging to the page's resolution, Galactic orientation, encoded for WebGL) compared, pixel by pixel after decoding, with the same downgrade of the source FITS map: PASS if the RMS of the difference is <= 1% of the RMS of the source map, over the part of the sky inside the SMICA confidence mask (where the PR3 file provides one), otherwise over |b| >= 20 deg.",
+  "M2_orientation": "On the page, with the 'raw sky' setting (dipole added), the hottest point of the rendered sphere lies within 1 deg of (l, b) = (264.021, 48.253), and the Galactic centre direction of the page's frame maps to (l, b) = (0, 0) within 0.1 deg.",
+  "M3_spectrum": "The angular power spectrum of the shipped map, deconvolved by its pixel window, against that of the source map smoothed to the same resolution: PASS if within 2% for every multipole bin of width 10 from l = 2 to l = 2 * Nside_page / 3, outside the same mask. Needs a spherical-harmonic transform (healpy or an equivalent); BLOCKED if none is available, and the layer then stays on the research branch."
+ },
+ "results": {
+  "M1_fidelity": {
+   "rms_diff_uK": 0.02175002327270311,
+   "rms_source_uK": 105.04071163272192,
+   "ratio": 0.00020706279436446257,
+   "max_abs_diff_uK_all_sky": 0.91262486577034,
+   "texel_is_the_pixels_own": "3145728 of 3145728",
+   "pass": true
+  },
+  "M2_orientation": "not run: the layer page does not exist yet",
+  "M3_spectrum": "BLOCKED: no spherical-harmonic transform available (healpy is not installed; installs are off)",
+  "selftests_INFO": {
+   "G1_base_pixels_exact": true,
+   "G2_round_trip_mismatches": {
+    "1": 0,
+    "2": 0,
+    "64": 0,
+    "512": 0
+   },
+   "G3_equal_area_chi2_per_dof": 1.0129,
+   "G4_mask_along_plane": {
+    "masked_fraction": 0.15734545389811197,
+    "median_abs_b_of_masked_deg": 4.630479477787028,
+    "masked_fraction_within_5deg_of_plane": 0.9650566846804511,
+    "masked_fraction_beyond_30deg": 0.01160763268042913
+   }
+  }
+ },
+ "limitations": [
+  "the downgrade to Nside 512 (downgrade_smica.py on the Mac) is the reference for M1; the 2048 map itself is checked only through it",
+  "the HEALPix geometry is this project's own numpy code, tested against the scheme's definitions (G1-G3), not against healpy"
+ ],
+ "notes": [
+  "assets: {'smica_I_n512.f16': 'bc1960b480c8983e587e9a2134821206401a545f1c6726bb22ec73edfc396caf', 'smica_tmask_n512.u8': '076b012bbdbfabe7d5fb6da2aa572ee27c705b8be55b28551b87edeb935b193d'}"
+ ],
+ "label": "research"
+}

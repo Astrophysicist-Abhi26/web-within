@@ -1,0 +1,23 @@
+{
+ "nside": 512,
+ "atlas": [
+  2048,
+  1536
+ ],
+ "layout": "face f at column f % 4, row f // 4; texel (ix, iy) = nested pixel",
+ "units": "uK (CMB thermodynamic), Planck PR3 SMICA intensity, dipole removed by Planck",
+ "source": "COM_CMB_IQU-smica_2048_R3.00_full.fits (Planck Legacy Archive / IRSA), averaged to Nside 512 (downgrade_smica.py)",
+ "sha256": {
+  "smica_I_n512.f16": "bc1960b480c8983e587e9a2134821206401a545f1c6726bb22ec73edfc396caf",
+  "smica_tmask_n512.u8": "076b012bbdbfabe7d5fb6da2aa572ee27c705b8be55b28551b87edeb935b193d"
+ },
+ "inputs_sha256": {
+  "smica_I_nside512_nest.npy": "3eeeedf179918ca84ce64125d53be33cf1ebd9ab95165f1f30fc529cfafafbc4",
+  "smica_TMASK_nside512_nest.npy": "c5ddd3fa3073933a373a56d14c488e649f27ac433e66661789be500e6cec1d31"
+ },
+ "rms_uK_in_mask": 105.04071163272192,
+ "range_uK": [
+  -1304.1460188105702,
+  4088.9126248657703
+ ]
+}
