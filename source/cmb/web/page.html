@@ -130,7 +130,8 @@ float atl(int s, ivec2 lp) { return float(texelFetch(uAtlas, ivec2(s % uSPR, s /
 bool level(vec3 q, int N, int base, out float T) {
   float n = float(N); int nt = N / 256;
   vec2 c = clamp(q.xy * n - 0.5, vec2(0.0), vec2(n - 1.0));                     // pixel-centre coordinates in the face
-  ivec2 t = min(ivec2(floor(c / 256.0)), ivec2(nt - 1));
+  ivec2 t = min(ivec2(floor((c + 0.5) / 256.0)), ivec2(nt - 1));                 // the tile of the pixel the point is in: pixel centres
+                                                                                 // sit half a pixel from the choice, so rounding cannot flip it
   int s = slotOf(base + int(q.z + 0.5) * nt * nt + t.y * nt + t.x);
   if (s < 0) return false;
   vec2 i0 = floor(c), fr = c - i0, i1 = min(i0 + 1.0, vec2(n - 1.0));
@@ -259,7 +260,7 @@ function hpJ(d) {
   return [x, y, f];
 }
 function tileOf(q, N) { const n = N, c = [Math.min(Math.max(q[0] * n - 0.5, 0), n - 1), Math.min(Math.max(q[1] * n - 0.5, 0), n - 1)];
-  const nt = N / 256; return [q[2], Math.min(Math.floor(c[0] / 256), nt - 1), Math.min(Math.floor(c[1] / 256), nt - 1)]; }
+  const nt = N / 256; return [q[2], Math.min(Math.floor((c[0] + 0.5) / 256), nt - 1), Math.min(Math.floor((c[1] + 0.5) / 256), nt - 1)]; }
 // the finest level the view needs: map pixels no larger than about one screen pixel
 function wantLevel() {
   if (S.forceLevel) return Math.min(S.forceLevel, vmax(S.v));
@@ -441,6 +442,10 @@ if (TEST) window.__cmb = {
   cam: () => { const c = camera(); return { F: c.F, R: c.R, U: c.U, fov: c.fov }; },
   dirAt: (px, py) => { const d = dirAt(px, py); return d ? lbOf(d) : null; },
   size: () => [W, H],
+  slots: () => { const c = { empty: 0, base: 0, protected: 0, other: 0, dupKeys: 0 }, seen = new Set();
+    for (let s = 0; s < NSLOT; s++) { const k = slotKey[s]; if (k === null) c.empty++; else { if (seen.has(k)) c.dupKeys++; seen.add(k); if (k.includes('/512/')) c.base++; else if (protectSet.has(k)) c.protected++; else c.other++; } }
+    return c; },
+  missing: (dirs, N) => dirs.map(d => { const [f, tx, ty] = tileOf(hpJ(d), N); return key(S.v, N, f, tx, ty); }).filter(k => !keySlot.has(k)),
   // load every tile the given directions fall in at level N (for the version shown); resolves when all are in
   ensure: async (dirs, N) => { const ks = new Set(); for (const d of dirs) { const [f, tx, ty] = tileOf(hpJ(d), N); ks.add(key(S.v, N, f, tx, ty)); }
     protectSet = new Set(ks); for (const k of ks) await loadTile(k); return [...ks].filter(k => keySlot.has(k)).length; },
