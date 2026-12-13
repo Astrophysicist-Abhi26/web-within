@@ -14,10 +14,16 @@ from common import record, run, REPO, Blocked
 
 sys.path.insert(0, str(REPO / 'source' / 'cmb'))
 from healpix_nest import pix2zphi, zphi2pix, zphi2xyf_cont, pix2xyf
+import sht
 
 DATA = REPO / 'source' / 'cmb' / 'web' / 'data'
 SRC = pathlib.Path(os.environ.get('CW_CMB_DERIVED', REPO.parent / 'data' / 'CMB' / 'derived'))
 NS = 512
+# M3 (amendment 2): HEALPix's pixel-window tables (healpy-data repository) and healpy's sample LambdaCDM spectrum
+PIXWIN = pathlib.Path(os.environ.get('CW_PIXWIN', '/home/claude/healpy/healpy-data/pixel_window_functions'))
+TOTCLS = pathlib.Path(os.environ.get('CW_TOTCLS', '/home/claude/healpy/healpy/lib/healpy/data/totcls.dat'))
+LMAX3 = 341                                                     # 2 Nside_page / 3
+BINS = [(2 + 10 * k, 11 + 10 * k) for k in range(34)]           # [2, 11] ... [332, 341]
 
 
 def selftests():
@@ -145,24 +151,162 @@ def m2():
     return res
 
 
+def shipped_map():
+    """the Nside 512 map as the page decodes it, in NESTED order (M1 found every texel to be its pixel's own)"""
+    from PIL import Image
+    rgb = np.asarray(Image.open(DATA / f'smica_I_n{NS}.png').convert('RGB')).astype(np.float64)
+    A = (rgb[..., 0] * 256 + rgb[..., 1]) * 0.1 - 2000.0
+    ix, iy, f = pix2xyf(NS, np.arange(12 * NS * NS))
+    return A[(f // 4) * NS + iy, (f % 4) * NS + ix]
+
+
+def remove_mono_dipole(nside, m, region, chunk=1 << 22):
+    """subtract the monopole and dipole fitted by unweighted least squares over the region's pixels"""
+    npix = 12 * nside * nside; A = np.zeros((4, 4)); b = np.zeros(4)
+    def X(p):
+        z, ph = pix2zphi(nside, p); s = np.sqrt(np.maximum(0, 1 - z * z))
+        return np.column_stack([np.ones(p.size), s * np.cos(ph), s * np.sin(ph), z])
+    for a in range(0, npix, chunk):
+        p = np.arange(a, min(a + chunk, npix)); p = p[region[p]]
+        if p.size: Xp = X(p); A += Xp.T @ Xp; b += Xp.T @ m[p]
+    c = np.linalg.solve(A, b); out = np.empty(npix)
+    for a in range(0, npix, chunk):
+        p = np.arange(a, min(a + chunk, npix)); out[p] = m[p] - X(p) @ c
+    return out, c
+
+
+def binned_ratio(cl_ship, cl_src, w512, w2048):
+    l = np.arange(LMAX3 + 1); num = (2 * l + 1) * cl_ship / w512[:LMAX3 + 1] ** 2; den = (2 * l + 1) * cl_src / w2048[:LMAX3 + 1] ** 2
+    return np.array([num[a:b + 1].sum() / den[a:b + 1].sum() for a, b in BINS])
+
+
+def m3_statistic(R512, R2048, ship, src, region512, w512, w2048, remove=True):
+    """amendment 2: same region, monopole + dipole removed, quadrature pseudo-spectra, each map's pixel window out once"""
+    region2048 = np.repeat(region512, 16)
+    s1, c1 = remove_mono_dipole(512, ship, region512) if remove else (ship, None)
+    s2, c2 = remove_mono_dipole(2048, src, region2048) if remove else (src, None)
+    cl1 = sht.cl_from_alm(sht.map2alm(R512, np.where(region512, s1, 0.0), LMAX3))
+    cl2 = sht.cl_from_alm(sht.map2alm(R2048, np.where(region2048, s2, 0.0), LMAX3))
+    return binned_ratio(cl1, cl2, w512, w2048), cl1, cl2, (c1, c2)
+
+
+def pixwin_definition_INFO(nside, w_table, n_pix=2000, n_pts=48, seed=7):
+    """the pixel window from its definition: w_l^2 = mean over pixels of the mean of P_l(cos gamma) over pairs of points
+    uniform in the pixel (the HEALPix projection is equal-area, so uniform in face coordinates is uniform on the sphere)"""
+    rng = np.random.default_rng(seed); p = rng.integers(0, 12 * nside * nside, n_pix); ix, iy, f = pix2xyf(nside, p)
+    x = ix[:, None] + rng.random((n_pix, n_pts)); y = iy[:, None] + rng.random((n_pix, n_pts))
+    z, ph = sht.xyf2zphi_cont(nside, x, y, np.repeat(f[:, None], n_pts, 1)); s = np.sqrt(np.maximum(0, 1 - z * z))
+    v = np.stack([s * np.cos(ph), s * np.sin(ph), z], -1)
+    iu = np.triu_indices(n_pts, 1); c = np.einsum('pik,pjk->pij', v, v)[:, iu[0], iu[1]].ravel()
+    W = np.empty(LMAX3 + 1); P0, P1 = np.ones_like(c), c.copy(); W[0] = 1; W[1] = P1.mean()
+    for l in range(2, LMAX3 + 1):
+        P0, P1 = P1, ((2 * l - 1) * c * P1 - (l - 1) * P0) / l; W[l] = P1.mean()
+    w = np.sqrt(W); d = w / w_table[:LMAX3 + 1] - 1
+    return {'nside': nside, 'pixels': n_pix, 'points_per_pixel': n_pts, 'max_abs_rel_diff_l_le_341': float(np.abs(d).max()),
+            'at_l_341': {'definition': float(w[LMAX3]), 'table': float(w_table[LMAX3])}}
+
+
+def transform_tests():
+    """amendment 2's T1-T4 (gating M3), and T0 (INFO): synthesis and analysis against direct sums of scipy's Y_lm"""
+    from scipy.special import sph_harm_y
+    out = {}
+    # T0 (INFO): the ring transforms against direct sums over the NESTED pixel centres (exercises the ring order and phases)
+    N, L = 32, 90; R = sht.Rings(N); alm = sht.synalm(np.r_[0, np.ones(L)], L, np.random.default_rng(5))
+    z, ph = pix2zphi(N, np.arange(12 * N * N)); th = np.arccos(z); direct = np.zeros(z.size); ad = np.zeros_like(alm)
+    Y = {(l, m): sph_harm_y(l, m, th, ph) for l in range(L + 1) for m in range(l + 1)}
+    for (l, m), y in Y.items(): direct += (alm[l, m] * y).real * (1 if m == 0 else 2)
+    for (l, m), y in Y.items(): ad[l, m] = (direct * np.conj(y)).sum() * 4 * np.pi / z.size
+    out['T0_direct_sums_INFO'] = {'nside': N, 'lmax': L, 'alm2map_max_abs_diff': float(np.abs(sht.alm2map(R, alm, L) - direct).max()),
+                                  'map2alm_max_abs_diff': float(np.abs(sht.map2alm(R, direct, L) - ad).max()), 'map_rms': float(direct.std())}
+    # T1: normalised associated Legendre functions against scipy, l <= 400, 50 random colatitudes
+    th = np.random.default_rng(20261213).uniform(0, np.pi, 50); mx = 0.0
+    for m, Lam in sht.legendre_rows(400, np.cos(th)):
+        l = np.arange(m, 401); mx = max(mx, float(np.abs(Lam - np.real(sph_harm_y(l[:, None], m, th[None, :], 0.0))).max()))
+    out['T1_legendre'] = {'max_abs_diff': mx, 'limit': 1e-10, 'pass': mx <= 1e-10}
+    # T2: a pure dipole toward Planck's direction at the Nside 512 centres
+    R512 = sht.Rings(512); z, ph = pix2zphi(512, np.arange(12 * 512 * 512)); s_ = np.sqrt(1 - z * z)
+    lb = np.radians([264.021, 48.253]); d = np.array([np.cos(lb[1]) * np.cos(lb[0]), np.cos(lb[1]) * np.sin(lb[0]), np.sin(lb[1])])
+    a = sht.map2alm(R512, 3362.08 * (s_ * np.cos(ph) * d[0] + s_ * np.sin(ph) * d[1] + z * d[2]), 2)
+    dz = a[1, 0].real / np.sqrt(4 * np.pi / 3); dx = -a[1, 1].real / np.sqrt(2 * np.pi / 3); dy = a[1, 1].imag / np.sqrt(2 * np.pi / 3)
+    v = np.array([dx, dy, dz]); amp = float(np.linalg.norm(v)); ang = float(np.degrees(np.arccos(np.clip(v @ d / amp, -1, 1))))
+    out['T2_dipole'] = {'angle_deg': ang, 'amplitude_rel_dev': amp / 3362.08 - 1, 'limits': [0.01, 1e-4],
+                        'pass': ang <= 0.01 and abs(amp / 3362.08 - 1) <= 1e-4}
+    del z, ph, s_
+    # T3: a band-limited Gaussian map (C_l = 1/(l(l+1)), 2 <= l <= 682) at Nside 512 and 2048; full-sky C_l for l <= 341
+    L3 = 682; l = np.arange(L3 + 1); cl = np.where(l >= 2, 1.0 / np.maximum(l * (l + 1), 1), 0.0)
+    alm = sht.synalm(cl, L3, np.random.default_rng(20261213)); own = sht.cl_from_alm(alm[:LMAX3 + 1, :LMAX3 + 1])
+    R2048 = sht.Rings(2048); t3 = {}
+    for nside, R in ((512, R512), (2048, R2048)):
+        rec = sht.cl_from_alm(sht.map2alm(R, sht.alm2map(R, alm, L3), LMAX3))
+        rb = np.array([rec[a:b + 1] @ (2 * np.arange(a, b + 1) + 1) / (own[a:b + 1] @ (2 * np.arange(a, b + 1) + 1)) for a, b in BINS])
+        t3[nside] = float(np.abs(rb - 1).max())
+    out['T3_band_limited'] = {'max_abs_bin_dev': t3, 'limit': 0.002, 'pass': max(t3.values()) <= 0.002}
+    # T4: the whole statistic on a synthetic LambdaCDM sky with the real region
+    tot = np.loadtxt(TOTCLS); L4 = 2000; l = tot[:L4 + 1, 0].astype(int); assert (l == np.arange(L4 + 1)).all()
+    cl = np.where(l >= 2, 2 * np.pi * tot[:L4 + 1, 1] / np.maximum(l * (l + 1), 1), 0.0)
+    syn = sht.alm2map(R2048, sht.synalm(cl, L4, np.random.default_rng(20261214)), L4)
+    q = np.clip(np.round((syn.reshape(-1, 16).mean(1) + 2000.0) / 0.1), 0, 65535); ship_syn = q * 0.1 - 2000.0
+    region512 = np.load(SRC / 'smica_TMASK_nside2048_nest.npy').reshape(-1, 16).all(1)
+    w512 = sht.read_pixwin(PIXWIN / 'pixel_window_n0512.fits'); w2048 = sht.read_pixwin(PIXWIN / 'pixel_window_n2048.fits')
+    rb, *_ = m3_statistic(R512, R2048, ship_syn, syn, region512, w512, w2048)
+    out['T4_synthetic_sky'] = {'R_b_max_abs_dev': float(np.abs(rb - 1).max()), 'worst_bin': list(BINS[int(np.abs(rb - 1).argmax())]),
+                               'R_b': [round(float(x), 5) for x in rb], 'limit': 0.005, 'pass': float(np.abs(rb - 1).max()) <= 0.005}
+    del syn
+    return out, (R512, R2048, region512, w512, w2048)
+
+
+def m3():
+    t, (R512, R2048, region512, w512, w2048) = transform_tests()
+    gate = all(t[k]['pass'] for k in ('T1_legendre', 'T2_dipole', 'T3_band_limited', 'T4_synthetic_sky'))
+    res = {'transform_tests': t, 'region': {'pixels_512': int(region512.sum()), 'fraction': float(region512.mean())},
+           'pixel_window_definition_INFO': [pixwin_definition_INFO(512, w512), pixwin_definition_INFO(2048, w2048)]}
+    if not gate:
+        res['verdict'] = 'BLOCKED'; res['why'] = 'a transform test failed: the SMICA maps were not transformed (amendment 2)'
+        return res
+    ship = shipped_map(); src = np.load(SRC / 'smica_I_nside2048_nest.npy').astype(np.float64) * 1e6
+    rb, cl1, cl2, (c1, c2) = m3_statistic(R512, R2048, ship, src, region512, w512, w2048)
+    dev = np.abs(rb - 1)
+    res.update({'R_b': [round(float(x), 5) for x in rb], 'bins': BINS, 'max_abs_dev': float(dev.max()), 'worst_bin': list(BINS[int(dev.argmax())]),
+                'mono_dipole_removed_uK': {'shipped': [round(float(x), 3) for x in c1], 'source': [round(float(x), 3) for x in c2]},
+                'binned_Dl_source_uK2': [round(float(np.mean([l * (l + 1) * cl2[l] / w2048[l] ** 2 / (2 * np.pi) for l in range(a, b + 1)])), 2) for a, b in BINS]})
+    # INFO: without the monopole and dipole removal; on the full sky
+    rb_nr, *_ = m3_statistic(R512, R2048, ship, src, region512, w512, w2048, remove=False)
+    rb_fs, *_ = m3_statistic(R512, R2048, ship, src, np.ones_like(region512), w512, w2048)
+    res['INFO_no_mono_dipole_removal_max_abs_dev'] = float(np.abs(rb_nr - 1).max())
+    res['INFO_full_sky_max_abs_dev'] = float(np.abs(rb_fs - 1).max())
+    res['verdict'] = 'PASS' if dev.max() <= 0.02 else 'FAIL'
+    return res
+
+
 def main():
     for p in (SRC / f'smica_I_nside{NS}_nest.npy', DATA / f'smica_I_n{NS}.png'):
         if not p.exists(): raise Blocked(f'missing {p}')
-    g = selftests(); a = m1(); b = m2()
+    for p in (SRC / 'smica_I_nside2048_nest.npy', SRC / 'smica_TMASK_nside2048_nest.npy', PIXWIN / 'pixel_window_n0512.fits', TOTCLS):
+        if not p.exists(): raise Blocked(f'missing {p}')
+    g = selftests(); a = m1(); b = m2(); c = m3()
     meta = json.load(open(DATA / 'cmb_meta.json'))
+    t = c['transform_tests']
+    m3s = (f"M3 {c['verdict']}: " + (f"34 bins of the pseudo-spectrum ratio (shipped / w512^2 over source / w2048^2, l = 2-341, Planck's region at both resolutions), largest deviation {100 * c['max_abs_dev']:.2f}% in [{c['worst_bin'][0]}, {c['worst_bin'][1]}] (limit 2%)" if 'R_b' in c else c.get('why', ''))
+           + f"; transform tests T1 {t['T1_legendre']['max_abs_diff']:.1e}, T2 {t['T2_dipole']['angle_deg']:.1e} deg, T3 {max(t['T3_band_limited']['max_abs_bin_dev'].values()):.1e}, T4 synthetic sky {100 * t['T4_synthetic_sky']['R_b_max_abs_dev']:.2f}%")
     summary = (f"M1 {'PASS' if a['pass'] else 'FAIL'}: shipped map against the source, RMS difference {a['rms_diff_uK']:.3f} uK = "
                f"{100 * a['ratio']:.3f}% of the map's {a['rms_source_uK']:.1f} uK (limit 1%); texel lookup {a['texel_is_the_pixels_own']}; "
                f"M2 {'PASS' if b['pass'] else 'FAIL'}: dipole fitted to the rendered raw sky {b['fit_amplitude_uK']:.1f} uK toward ({b['fit_l_b_deg'][0]:.2f}, {b['fit_l_b_deg'][1]:.2f}), {b['angle_to_planck_deg']:.3f} deg from Planck's, amplitude {100 * b['amplitude_rel_dev']:+.3f}%, view centres {b['centre_offsets_deg']} deg; "
-               f"M3 BLOCKED (no spherical-harmonic transform here); self-tests: round trips "
+               f"{m3s}; self-tests: round trips "
                f"{g['G2_round_trip_mismatches']}, equal-area chi2/dof {g['G3_equal_area_chi2_per_dof']}, mask median |b| "
                f"{g['G4_mask_along_plane']['median_abs_b_of_masked_deg']:.1f} deg")
-    verdict = 'BLOCKED' if (a['pass'] and b['pass']) else 'FAIL'
-    record('P2-CMB-MAP', ['FEAT-01'], verdict, summary, {'M1_fidelity': a, 'M2_orientation': b,
-           'M3_spectrum': 'BLOCKED: no spherical-harmonic transform available (healpy is not installed; installs are off)', 'selftests_INFO': g},
-           inputs=[SRC / f'smica_I_nside{NS}_nest.npy', SRC / f'smica_TMASK_nside{NS}_nest.npy', DATA / f'smica_I_n{NS}.png', DATA / f'smica_tmask_n{NS}.png'],
-           tolerance={k: json.load(open(REPO / 'science' / 'prereg' / 'FEAT-01_cmb.json'))['tests'][k] for k in ('M1_fidelity', 'M2_orientation', 'M3_spectrum')},
-           limitations=['the downgrade to Nside 512 (downgrade_smica.py on the Mac) is the reference for M1; the 2048 map itself is checked only through it',
-                        'the HEALPix geometry is this project\'s own numpy code, tested against the scheme\'s definitions (G1-G3), not against healpy'],
+    if not (a['pass'] and b['pass']) or c['verdict'] == 'FAIL': verdict = 'FAIL'
+    elif c['verdict'] == 'BLOCKED': verdict = 'BLOCKED'
+    else: verdict = 'PASS'
+    pre = json.load(open(REPO / 'science' / 'prereg' / 'FEAT-01_cmb.json'))
+    record('P2-CMB-MAP', ['FEAT-01'], verdict, summary, {'M1_fidelity': a, 'M2_orientation': b, 'M3_spectrum': c, 'selftests_INFO': g},
+           inputs=[SRC / f'smica_I_nside{NS}_nest.npy', SRC / f'smica_TMASK_nside{NS}_nest.npy', DATA / f'smica_I_n{NS}.png', DATA / f'smica_tmask_n{NS}.png',
+                   SRC / 'smica_I_nside2048_nest.npy', SRC / 'smica_TMASK_nside2048_nest.npy', PIXWIN / 'pixel_window_n0512.fits', PIXWIN / 'pixel_window_n2048.fits', TOTCLS],
+           tolerance={**{k: pre['tests'][k] for k in ('M1_fidelity', 'M2_orientation', 'M3_spectrum')}, 'M2_amendment_1': pre['amendments'][0]['what'],
+                      'M3_amendment_2': {k: pre['amendments'][1][k] for k in ('maps', 'region', 'preprocessing', 'estimator', 'pixel_windows', 'statistic', 'transform_tests_first')}},
+           limitations=['the downgrade to Nside 512 (downgrade_smica.py on the Mac) is the reference for M1; M3 checks the shipped map against the Nside 2048 map read straight from the FITS (extract_smica_2048.py)',
+                        'the HEALPix geometry and the spherical-harmonic transform are this project\'s own numpy code (healpy is not available), tested against the scheme\'s definitions (G1-G3), scipy\'s Y_lm (T0, T1), a dipole (T2) and synthetic skies (T3, T4); not against healpy',
+                        'M3 compares pseudo-spectra on the same region (no mode-coupling correction): it tests that the two maps agree, not the sky\'s true spectrum',
+                        'pixel windows from HEALPix\'s tables (healpy-data); the 2048 source map\'s own window is taken as w_2048'],
            notes=[f"assets: {meta['sha256']}"])
 
 
