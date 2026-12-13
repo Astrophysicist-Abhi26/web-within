@@ -1,6 +1,6 @@
 """P2-CMB-MAP (task FEAT-01, decision D9): the CMB map as shipped to the page, against the Planck PR3 source.
 
-Pre-registered in science/prereg/FEAT-01_cmb.json (13 Dec 2026, 15:45 IST):
+Pre-registered in science/prereg/FEAT-01_cmb.json (committed in be0b29b, 13 Dec 2026 15:14 IST):
   M1 fidelity: the shipped map, decoded the way the page samples it, against the same downgrade of the source FITS map:
      RMS of the difference <= 1% of the source's RMS inside the SMICA confidence mask.
   M2 orientation (on the page: the dipole view's hottest point within 1 deg of Planck's direction; the Galactic centre

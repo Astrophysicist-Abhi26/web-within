@@ -1,6 +1,6 @@
 """P2-CMB-DIPOLE (task FEAT-01, decision D9 of 13 Dec 2026): The Web Within's frames and our motion against Planck's dipole.
 
-Tests and tolerances are those of science/prereg/FEAT-01_cmb.json (written 13 Dec 2026, 15:45 IST, before this file).
+Tests and tolerances are those of science/prereg/FEAT-01_cmb.json (committed in be0b29b, 13 Dec 2026 15:14 IST, before this file).
 
 D1 (frames): the page's link between World 2 ('lan': supergalactic, Mpc, the observer at the origin) and World 3/4
 ('gal': kpc, x toward l = 270 deg, y toward the Galactic centre, z toward b = +90 deg) is read from index.html and

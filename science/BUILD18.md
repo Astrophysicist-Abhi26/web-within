@@ -48,7 +48,7 @@ runs are kept there. Build 17 stays recoverable: `git checkout cad9dde`.
 
 ## Results of the pre-push tests
 
-Run on 13 December 2026, 15:10-15:30 IST, headless Chromium with SwiftShader (no real GPU), on the built files:
+Run on 13 December 2026 between 15:10 and 15:26 IST (the evidence files' and commit 3fc3010's own times), headless Chromium with SwiftShader (no real GPU), on the built files:
 
 | Test | Result |
 |---|---|
@@ -61,6 +61,8 @@ Run on 13 December 2026, 15:10-15:30 IST, headless Chromium with SwiftShader (no
 Not tested here: a real GPU, phones and iPads (the pages were tested at phone size on 4 December, W4-05-PHONE). After
 the push: the live site is loaded once more from GitHub Pages (below).
 
-**Live, 13 December 2026, 15:33 IST** (fetched from the IISc GPU workstation, outside the build machine): `sw.js`
+**Live, 13 December 2026, checked before 15:28 IST** (commit 42dc3df at 15:28:04 IST records it; fetched from the IISc GPU workstation, outside the build machine): `sw.js`
 reports version 18.0; `sgr-a/` is served with the title "Sgr A* · The Web Within II" and the tag "Build 18";
 `milky-way/` holds the link "Sgr A* on its own"; the main page is served (HTTP 200 for all four).
+
+*Times corrected on 2026-12-13 15:51 IST: the first version of this file gave 15:30 and 15:33 IST, typed from an estimate rather than read from a clock. The times above are the evidence files' and the commits' own.*

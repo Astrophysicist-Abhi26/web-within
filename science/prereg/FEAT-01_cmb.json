@@ -46,5 +46,14 @@
    "what": "The hottest point of 'dipole + CMB' is not the dipole's direction: with T = A cos(theta) and A = 3362 uK, a fluctuation of ~300 uK at an angle theta competes when A theta^2 / 2 ~ 300 uK, i.e. theta ~ 24 deg, so the first wording would fail a correct page. New wording: with the raw-sky setting, a monopole + dipole fitted by least squares to the values the page renders (its float output before colouring, over every rendered pixel of the whole-sky view) points within 1 deg of (l, b) = (264.021, 48.253) with an amplitude within 1% of 3362.08 uK; and the page's direction at the centre of its whole-sky view, and at the centre of the sky view after 'look at the Galactic centre', is (l, b) = (0, 0) within 0.1 deg. Tolerances unchanged in spirit (1 deg, 0.1 deg); the amplitude condition is new and stricter.",
    "why_now": "Found while designing the page, from the dipole and CMB amplitudes alone, before any rendering."
   }
+ ],
+ "errata": [
+  {
+   "n": 1,
+   "written": "2026-12-13 15:51 IST (read from the clock)",
+   "what": "The clock times typed in 'written' (2026-12-13 15:45 IST) and in amendment 1's 'written' (2026-12-13 16:05 IST) are wrong: Claude typed them from an estimate instead of reading a clock. They are left as they were, and the repository's own times are given here. This file was created at 15:14:30 IST and committed in be0b29b at 15:14:46 IST; amendment 1 was committed in af96903 at 15:32:14 IST.",
+   "order_holds": "The order the text claims holds by those times: the first run of any FEAT-01 check (P2-CMB-DIPOLE, evidence 20261213T095104) at 15:21:04 IST, after this file; M1's first run (P2-CMB-MAP 20261213T100119) at 15:31:19 IST, before amendment 1, as amendment 1 says; the page's first file (source/cmb/web/page.html) created at 15:34:18 IST and M2's first run (20261213T100814) at 15:38:14 IST, both after amendment 1; M3 had not run.",
+   "changes_to_tests": "none"
+  }
  ]
 }
