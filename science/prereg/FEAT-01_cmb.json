@@ -88,7 +88,7 @@
   },
   {
    "n": 4,
-   "written": "2026-12-13 19:50 IST (read from the clock), after R3 failed (P2-CMB-REDO, record 20261213T*_research, first part) and before the page of the redo exists",
+   "written": "2026-12-13 19:50 IST (read from the clock), after R3 failed (P2-CMB-REDO, record 20261213T142011_research, the first part of the redo's tests) and before the page of the redo exists",
    "what_failed": "R3 assumed that Planck's inpainted map (I_STOKES_INP) is the measured map (I_STOKES) with the 1.5% of the sky in its inpainting mask filled. It is not: outside that mask the two differ by up to 8,130 uK and by 14.4 uK rms inside TMASK. In harmonic space they agree below l = 300 and the inpainted map is progressively smoother above (power ratio 0.96 at l = 900-1200, 0.68 at 1500-1800; cross-correlation 0.92 at 1200-1500). The failed run stays in the register; the tiles built on R3's assumption (inpainted tiles only where the mask touches) are withdrawn.",
    "change": "Each of Planck's two maps is shipped whole and as released, never mixed: the measured map at Nside 512, 1024 and 2048; the inpainted map at Nside 512 and 1024 (Nside 2048 would add almost nothing above l = 1500, where its power is under 0.7 of the measured map's). The inpainted map is the default view, labelled as Planck's inpainted map: the Galaxy's band and the point sources filled (1.5% of the sky), and smoother than the measured map at scales below about 10 arcminutes; 'as measured' shows the measured map at full resolution.",
    "tests_replaced": {
