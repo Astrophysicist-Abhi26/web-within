@@ -1,0 +1,110 @@
+{
+ "check": "P2-SAT-RINGS",
+ "tasks": [
+  "W6-SAT"
+ ],
+ "verdict": "FAIL",
+ "summary": "R3b_ii held-out photometry, T2_2016-10-11 (observer elevation 52 deg; 3 frames): median |pred/obs - 1| over pooled 500-km bins (signed median in brackets): RED A 0.072 (-0.065) B 0.172 (-0.172); GRN A 0.066 (-0.057) B 0.170 (-0.170); BL1 A 0.069 (-0.067) B 0.172 (-0.172)",
+ "date_utc": "2026-12-13 22:10",
+ "commit": "c37e6b0aefef7e90d7943b7c639a18754168d46b (with uncommitted changes)",
+ "command": "python3 science/checks/sat_rings.py r3b /mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/rings/out/check_r3b.json",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/rings/out/check_r3b.json": "ae88f0812b3c4c27608d8aee6b38e0e91d4c9ce8ac76ad1b3162bcab05ba5d35"
+ },
+ "tolerance": "median |pred/obs - 1| <= 0.15 in the A ring and the B ring, each filter",
+ "results": {
+  "test": "R3b_ii",
+  "set": "T2_2016-10-11",
+  "RED": {
+   "frames": 1,
+   "phase": [
+    73.4313342763042,
+    78.19885918052333
+   ],
+   "A_ring": {
+    "median_abs": 0.072042565064662,
+    "median_signed": -0.06520031126403508,
+    "bins": 28
+   },
+   "B_ring": {
+    "median_abs": 0.17231170362520598,
+    "median_signed": -0.17231170362520598,
+    "bins": 36
+   },
+   "C_ring": {
+    "median_abs": 0.06687175715182336,
+    "median_signed": 0.004478305209053124,
+    "bins": 35
+   },
+   "Cassini_div": {
+    "median_abs": 0.04415904471713561,
+    "median_signed": -0.02462292780331221,
+    "bins": 9
+   }
+  },
+  "GRN": {
+   "frames": 1,
+   "phase": [
+    73.44642689713605,
+    78.21877915097429
+   ],
+   "A_ring": {
+    "median_abs": 0.06645283926366619,
+    "median_signed": -0.05736847932697725,
+    "bins": 28
+   },
+   "B_ring": {
+    "median_abs": 0.1698503741609257,
+    "median_signed": -0.1698503741609257,
+    "bins": 36
+   },
+   "C_ring": {
+    "median_abs": 0.0816212909963574,
+    "median_signed": 0.026501480370497044,
+    "bins": 35
+   },
+   "Cassini_div": {
+    "median_abs": 0.03557913554751002,
+    "median_signed": -0.021885446798969865,
+    "bins": 9
+   }
+  },
+  "BL1": {
+   "frames": 1,
+   "phase": [
+    73.6498533812406,
+    78.42669113342127
+   ],
+   "A_ring": {
+    "median_abs": 0.06884674998155582,
+    "median_signed": -0.06660526307377146,
+    "bins": 28
+   },
+   "B_ring": {
+    "median_abs": 0.17203485850602596,
+    "median_signed": -0.17203485850602596,
+    "bins": 36
+   },
+   "C_ring": {
+    "median_abs": 0.05674346016595622,
+    "median_signed": -0.007135238124122645,
+    "bins": 35
+   },
+   "Cassini_div": {
+    "median_abs": 0.09363745691621261,
+    "median_signed": 0.026130293856010844,
+    "bins": 9
+   }
+  }
+ },
+ "limitations": [],
+ "notes": [
+  "computed on the GPU workstation by check_r3b.py; per-frame bins in the input file",
+  "amendments 5-6, erratum 5"
+ ],
+ "label": "research"
+}

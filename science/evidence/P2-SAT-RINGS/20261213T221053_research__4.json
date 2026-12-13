@@ -1,0 +1,139 @@
+{
+ "check": "P2-SAT-RINGS",
+ "tasks": [
+  "W6-SAT"
+ ],
+ "verdict": "INFO",
+ "summary": "R3b INFO: the C ring and the Cassini Division in the held-out sets (median |pred/obs - 1|)",
+ "date_utc": "2026-12-13 22:10",
+ "commit": "c37e6b0aefef7e90d7943b7c639a18754168d46b (with uncommitted changes)",
+ "command": "python3 science/checks/sat_rings.py r3b /mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/rings/out/check_r3b.json",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/rings/out/check_r3b.json": "ae88f0812b3c4c27608d8aee6b38e0e91d4c9ce8ac76ad1b3162bcab05ba5d35"
+ },
+ "tolerance": null,
+ "results": {
+  "test": "R3b_info",
+  "R3b_i": {
+   "RED": {
+    "C_ring": {
+     "median_abs": 0.192533844072168,
+     "median_signed": 0.18730163485830242,
+     "bins": 70
+    },
+    "Cassini_div": {
+     "median_abs": 0.06959072949842748,
+     "median_signed": 0.06959072949842748,
+     "bins": 18
+    }
+   },
+   "GRN": {
+    "C_ring": {
+     "median_abs": 0.2209026084912043,
+     "median_signed": 0.21272063750885117,
+     "bins": 70
+    },
+    "Cassini_div": {
+     "median_abs": 0.0917903006442643,
+     "median_signed": 0.0917903006442643,
+     "bins": 18
+    }
+   },
+   "BL1": {
+    "C_ring": {
+     "median_abs": 0.17311226286703363,
+     "median_signed": 0.15770782861773613,
+     "bins": 70
+    },
+    "Cassini_div": {
+     "median_abs": 0.08032773017060058,
+     "median_signed": 0.08032773017060058,
+     "bins": 18
+    }
+   }
+  },
+  "R3b_ii": {
+   "RED": {
+    "C_ring": {
+     "median_abs": 0.06687175715182336,
+     "median_signed": 0.004478305209053124,
+     "bins": 35
+    },
+    "Cassini_div": {
+     "median_abs": 0.04415904471713561,
+     "median_signed": -0.02462292780331221,
+     "bins": 9
+    }
+   },
+   "GRN": {
+    "C_ring": {
+     "median_abs": 0.0816212909963574,
+     "median_signed": 0.026501480370497044,
+     "bins": 35
+    },
+    "Cassini_div": {
+     "median_abs": 0.03557913554751002,
+     "median_signed": -0.021885446798969865,
+     "bins": 9
+    }
+   },
+   "BL1": {
+    "C_ring": {
+     "median_abs": 0.05674346016595622,
+     "median_signed": -0.007135238124122645,
+     "bins": 35
+    },
+    "Cassini_div": {
+     "median_abs": 0.09363745691621261,
+     "median_signed": 0.026130293856010844,
+     "bins": 9
+    }
+   }
+  },
+  "R3b_iii": {
+   "RED": {
+    "C_ring": {
+     "median_abs": 0.04858604893971691,
+     "median_signed": 0.009341524018036895,
+     "bins": 88
+    },
+    "Cassini_div": {
+     "median_abs": 0.0591470428950478,
+     "median_signed": -0.018260886994644232,
+     "bins": 27
+    }
+   },
+   "GRN": {
+    "C_ring": {
+     "median_abs": 0.04730622852237831,
+     "median_signed": -0.0019801014318283627,
+     "bins": 92
+    },
+    "Cassini_div": {
+     "median_abs": 0.048110912636845526,
+     "median_signed": -0.030358357076838427,
+     "bins": 27
+    }
+   },
+   "BL1": {
+    "C_ring": {
+     "median_abs": 0.04681323359712253,
+     "median_signed": 0.014634715732376291,
+     "bins": 96
+    },
+    "Cassini_div": {
+     "median_abs": 0.0472820529909006,
+     "median_signed": -0.012021748568037394,
+     "bins": 27
+    }
+   }
+  }
+ },
+ "limitations": [],
+ "notes": [],
+ "label": "research"
+}
