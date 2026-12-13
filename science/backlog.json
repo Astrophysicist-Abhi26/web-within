@@ -547,7 +547,7 @@
   "area": "All worlds",
   "action": "CMB sphere (Planck maps, HEALPix) with an on/off button: raw, dipole removed, Galaxy masked.",
   "accept": "Orientation tested on the dipole direction; observed label; data credit (plans/NEW_FEATURES.md).",
-  "status": "brought forward by D9 (13 Dec 2026); tests pre-registered (prereg/FEAT-01_cmb.json); P2-CMB-DIPOLE run; the map layer (P2-CMB-MAP) next"
+  "status": "P2-CMB-DIPOLE D1 frames PASS (D2 motion FAIL, does not gate); P2-CMB-MAP PASS on 13 Dec 2026 (record 20261213T105505: M1 fidelity 0.027%, M2 orientation 0.001 deg, M3 spectrum within 0.08% in all 34 bins, after amendments 1-2). The decision rule allows main; the page is a research artifact until Abhishek reviews it (proposed: cmb/ on the site, like sgr-a/). Its place in The Web Within's own zoom waits for REP-01."
  },
  {
   "id": "FEAT-02",

@@ -457,6 +457,49 @@ P2-R0 re-run: PASS. W4-05-ENGINE re-run on the built page: INFO, six views, no p
   published. The CMB layer is not gated by D2 (the map is observed), but its text will say that the field's value at our
   position misses the motion away from the Local Void.
 
+## Thirteenth round: the CMB map on the page (13 December 2026, 15:31-16:25 IST)
+
+**The page** (`source/cmb/web`, research artifact "The cosmic microwave background · research build"): Planck's PR3
+SMICA map of our own sky (observed), averaged on the Mac from N<sub>side</sub> 2048 to 512 (`downgrade_smica.py`),
+shipped as lossless 16-bit PNGs that the page decodes itself (no browser colour management can touch the numbers),
+sampled in the shader with the project's own HEALPix code. Three views: the sky around you, the whole sky, and the
+last-scattering sphere seen from outside at its computed 13.87 Gpc (modelled), with World 1's 742 Mpc box to scale.
+Planck's dipole can be added back from its measured amplitude and direction.
+
+**P2-CMB-MAP: PASS** (record `20261213T105505`; all three map tests as pre-registered in `prereg/FEAT-01_cmb.json`):
+
+- **M1, fidelity: PASS.** The map the page draws differs from Planck's, averaged the same way, by 0.029 µK rms,
+  0.027% of the map's 105 µK (limit 1%). Every texel the shader reads is its own pixel's.
+- **M2, orientation: PASS** (as amendment 1 states it, written before the page existed: the hottest point is not the
+  dipole's direction, because CMB fluctuations move it by up to ~20°). A dipole fitted to the values the page renders
+  over the whole sky: 3,362.1 µK toward (264.02°, 48.25°), 0.001° and -0.001% from Planck's. The Galactic centre lands
+  at (0°, 0°) exactly.
+- **M3, power spectrum: PASS** (as amendment 2 makes it exact, written before any transform or spectrum existed).
+  healpy is not available (installs are off here; none of the GPU workstation's Python environments has it), so the
+  spherical-harmonic transform is new numpy code (`source/cmb/sht.py`). Before it touched the map it had to pass four
+  tests fixed in advance: Legendre functions against scipy to 2×10⁻¹² (T1); a pure dipole recovered to 1.5×10⁻⁵°
+  (T2); band-limited synthetic maps recovered to 8×10⁻⁶ at N<sub>side</sub> 512 and 5×10⁻⁷ at 2048 (T3); and the whole
+  statistic on a synthetic ΛCDM sky to 0.05% (T4). It also reproduces direct sums of scipy's Y<sub>lm</sub> over the
+  pixel centres to machine precision (T0, INFO). On the data: in all 34 bands from l = 2 to 341, on the 84% of the sky
+  inside Planck's mask, the shipped map's pseudo-spectrum divided by its pixel window matches that of the 2048 map read
+  straight from the FITS file, divided by its own, to within 0.08% (largest in l = 332-341; limit 2%). The deviation
+  rises slowly with l in the same way as on the synthetic sky, so it is probably the estimator's own, not the map's.
+- **INFO.** The pixel windows computed from their definition (pairs of points inside a pixel) agree with HEALPix's
+  tables to 1.0×10⁻⁴ (N<sub>side</sub> 512) and 5×10⁻⁶ (2048). The source's pseudo-spectrum peaks at 4,765 µK² near
+  l ≈ 215; divided by the sky fraction 0.84 that is about 5,670 µK², the height of Planck's first acoustic peak
+  (a sanity check, not a test).
+- **What M3 does not show.** It compares pseudo-spectra on the same region, with no mode-coupling correction. It shows
+  that the page's map carries the full-resolution map's power at every scale the page can show, not the sky's true
+  spectrum.
+
+**What it means.** By the pre-registered decision rule (D1, M1, M2 and M3 pass) the CMB layer may go to `main`; it
+waits for Abhishek's review. Its place inside The Web Within's own zoom waits for REP-01.
+
+**A correction to the records.** The clock times typed into `prereg/FEAT-01_cmb.json` (15:45 and 16:05 IST) and
+`BUILD18.md` (15:30, 15:33 IST) were estimates, not read from a clock, and are wrong. The pre-registration keeps its
+text and has an erratum appended with the repository's own times (created 15:14:30, amendment 1 committed 15:32:14
+IST). The order it claims holds: every test was fixed before the run it governs.
+
 ## Changed on the research branch
 
 1. `source/milky-way/physics.py`, `src/08_ui.js`: component curves keep their sign.
@@ -492,3 +535,8 @@ P2-R0 re-run: PASS. W4-05-ENGINE re-run on the built page: INFO, six views, no p
     `source/milky-way/src/sheet.html` and the built pages (patched): a pointer to the black hole's page; `sw.js`,
     `index.html`: the file table refreshed and version 18.0 (`source/web-within/build/refresh_tables.py`, new); `README.md`.
 30. `science/prereg/FEAT-01_cmb.json`, `science/checks/cmb_dipole.py` (P2-CMB-DIPOLE, new).
+31. `source/cmb/` (new): `healpix_nest.py`, `sht.py` (spherical-harmonic transform), `downgrade_smica.py`,
+    `build_assets.py`, `web/page.html`, `web/build.py`, `web/data/`; `science/checks/cmb_map.py` (P2-CMB-MAP, new);
+    `science/prereg/FEAT-01_cmb.json` (amendments 1-2, erratum 1). On the Mac: `data/CMB/downgrade_smica.py`,
+    `data/CMB/extract_smica_2048.py` (new).
+32. `science/BUILD18.md`, `science/checks/cmb_dipole.py`: clock times corrected.

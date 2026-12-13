@@ -80,8 +80,8 @@
   "note": "plans/SGRA_PLAN.md"
  },
  "FEAT-01": {
-  "state": "PROPOSED (rule 7: after the foundations)",
-  "note": "plans/NEW_FEATURES.md"
+  "state": "DONE on research (D9): tests pass; awaiting Abhishek's review before main",
+  "note": "The CMB module page (source/cmb/web): Planck PR3 SMICA, our own sky (observed), averaged to Nside 512, shipped as 16-bit PNGs the page decodes itself; the dipole added from Planck 2018 I; the last-scattering sphere at 13.87 Gpc (modelled) with World 1 to scale. P2-CMB-DIPOLE: D1 PASS, D2 FAIL (CF4 at the observer misses ~300 km/s toward the SG south pole; hypothesis: the Local Void). P2-CMB-MAP PASS: M1 0.027%, M2 0.001 deg / 0.001%, M3 0.08% (limit 2%), with the project's own numpy spherical-harmonic transform validated first (T1-T4). Research artifact: https://claude.ai/artifact/R9q8K1jZ1vTKUb9QxjpzBA"
  },
  "FEAT-02": {
   "state": "PROPOSED (rule 7: after the foundations)",

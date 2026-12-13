@@ -1,0 +1,452 @@
+{
+ "check": "P2-CMB-MAP",
+ "tasks": [
+  "FEAT-01"
+ ],
+ "verdict": "PASS",
+ "summary": "M1 PASS: shipped map against the source, RMS difference 0.029 uK = 0.027% of the map's 105.0 uK (limit 1%); texel lookup 3145728 of 3145728; M2 PASS: dipole fitted to the rendered raw sky 3362.1 uK toward (264.02, 48.25), 0.001 deg from Planck's, amplitude -0.001%, view centres [0.0, 0.0] deg; M3 PASS: 34 bins of the pseudo-spectrum ratio (shipped / w512^2 over source / w2048^2, l = 2-341, Planck's region at both resolutions), largest deviation 0.08% in [332, 341] (limit 2%); transform tests T1 2.1e-12, T2 1.5e-05 deg, T3 7.9e-06, T4 synthetic sky 0.05%; self-tests: round trips {1: 0, 2: 0, 64: 0, 512: 0}, equal-area chi2/dof 1.0129, mask median |b| 4.6 deg",
+ "date_utc": "2026-12-13 10:55",
+ "commit": "ada88ff23aa2ce0bf24e820fc6c540589af8c9c1",
+ "command": "python3 science/checks/cmb_map.py",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/mnt/user-data/uploads/Cosmic_Web/data/CMB/derived/smica_I_nside512_nest.npy": "3eeeedf179918ca84ce64125d53be33cf1ebd9ab95165f1f30fc529cfafafbc4",
+  "/mnt/user-data/uploads/Cosmic_Web/data/CMB/derived/smica_TMASK_nside512_nest.npy": "c5ddd3fa3073933a373a56d14c488e649f27ac433e66661789be500e6cec1d31",
+  "/home/claude/web-within/source/cmb/web/data/smica_I_n512.png": "c76cece918da267289b70c2c88ab2fd146ca1fe89eb27e0268af9bb9efd2c00e",
+  "/home/claude/web-within/source/cmb/web/data/smica_tmask_n512.png": "76da6de1a56a28f00bbbd5b0229a622aaca9e846ab76988ba78b7e3219741c72",
+  "/mnt/user-data/uploads/Cosmic_Web/data/CMB/derived/smica_I_nside2048_nest.npy": "5385d7ab13224ce5c51b756379b340f5aaff7c4a797065e75f079c0f6fb64919",
+  "/mnt/user-data/uploads/Cosmic_Web/data/CMB/derived/smica_TMASK_nside2048_nest.npy": "20fb5eaa35241426129189abb79edc8e711448e8338ab02f611b5e1714df7386",
+  "/home/claude/healpy/healpy-data/pixel_window_functions/pixel_window_n0512.fits": "e8347684500ea839dac2512b37cc39a5f59bddd41055f42c8efe8260d9d0a4b1",
+  "/home/claude/healpy/healpy-data/pixel_window_functions/pixel_window_n2048.fits": "15ec2d48a18dd6ef22bc92386c1971a209641b3a087e0b403ee84a47611c0113",
+  "/home/claude/healpy/healpy/lib/healpy/data/totcls.dat": "c1a4dc676d39ac37659e6faab890ad7ac695a8a013eed47c29980b0eb73833bf"
+ },
+ "tolerance": {
+  "M1_fidelity": "The map shipped to the page (Planck PR3 SMICA intensity, downgraded by averaging to the page's resolution, Galactic orientation, encoded for WebGL) compared, pixel by pixel after decoding, with the same downgrade of the source FITS map: PASS if the RMS of the difference is <= 1% of the RMS of the source map, over the part of the sky inside the SMICA confidence mask (where the PR3 file provides one), otherwise over |b| >= 20 deg.",
+  "M2_orientation": "On the page, with the 'raw sky' setting (dipole added), the hottest point of the rendered sphere lies within 1 deg of (l, b) = (264.021, 48.253), and the Galactic centre direction of the page's frame maps to (l, b) = (0, 0) within 0.1 deg.",
+  "M3_spectrum": "The angular power spectrum of the shipped map, deconvolved by its pixel window, against that of the source map smoothed to the same resolution: PASS if within 2% for every multipole bin of width 10 from l = 2 to l = 2 * Nside_page / 3, outside the same mask. Needs a spherical-harmonic transform (healpy or an equivalent); BLOCKED if none is available, and the layer then stays on the research branch.",
+  "M2_amendment_1": "The hottest point of 'dipole + CMB' is not the dipole's direction: with T = A cos(theta) and A = 3362 uK, a fluctuation of ~300 uK at an angle theta competes when A theta^2 / 2 ~ 300 uK, i.e. theta ~ 24 deg, so the first wording would fail a correct page. New wording: with the raw-sky setting, a monopole + dipole fitted by least squares to the values the page renders (its float output before colouring, over every rendered pixel of the whole-sky view) points within 1 deg of (l, b) = (264.021, 48.253) with an amplitude within 1% of 3362.08 uK; and the page's direction at the centre of its whole-sky view, and at the centre of the sky view after 'look at the Galactic centre', is (l, b) = (0, 0) within 0.1 deg. Tolerances unchanged in spirit (1 deg, 0.1 deg); the amplitude condition is new and stricter.",
+  "M3_amendment_2": {
+   "maps": "shipped: the Nside 512 map decoded from smica_I_n512.png the way the page decodes it (as in M1), in uK. Source: I_STOKES of COM_CMB_IQU-smica_2048_R3.00_full.fits (sha256 60952c645eb3...) at Nside 2048, read straight from the FITS on the Mac by data/CMB/extract_smica_2048.py (not from the downgraded maps), K_CMB x 1e6.",
+   "region": "The same sky region at both resolutions: a Nside 512 pixel is in it if all 16 of its Nside 2048 children have TMASK = 1 in the same FITS file (TMASK is 0 or 1 there). The Nside 2048 region is the children of those pixels. M1 used TMASK_512 > 0.5; M3 uses the stricter region, so that no 2048 pixel outside Planck's mask (a masked point source, for instance) contributes at either resolution.",
+   "preprocessing": "For each map separately, a monopole and a dipole fitted by unweighted least squares over the region's pixels are subtracted.",
+   "estimator": "Pseudo-spectrum by ring quadrature, as healpy's anafast does with iter=0 and no ring weights: a_lm = (4 pi / N_pix) x the sum over the region's pixels of T_p Y*_lm(theta_p, phi_p); C_l = sum_m |a_lm|^2 / (2l + 1), for 0 <= l <= 341; the same code at both resolutions. No mode-coupling correction: the region is the same for both maps and only their ratio is tested.",
+   "pixel_windows": "HEALPix's tabulated temperature pixel windows w_l for Nside 512 and 2048: pixel_window_n0512.fits and pixel_window_n2048.fits from the healpy-data repository (commit 9ae7af0, sha256 e8347684500e... and 15ec2d48a18d...).",
+   "statistic": "For 34 bins b = [2, 11], [12, 21], ..., [332, 341]: R_b = sum over l in b of (2l+1) C_l(shipped) / w_l(512)^2, divided by the sum over l in b of (2l+1) C_l(source) / w_l(2048)^2. PASS if |R_b - 1| <= 0.02 in every bin; FAIL if any bin lies outside.",
+   "transform_tests_first": "Before the data run, and gating it: if any of T1-T4 fails, M3 stays BLOCKED and the SMICA maps are not transformed. T1: the code's normalised associated Legendre functions against scipy.special's spherical harmonics for every l <= 400 and 0 <= m <= l at 50 random colatitudes, largest absolute difference <= 1e-10. T2: a pure dipole toward Planck's (l, b) evaluated at the Nside 512 pixel centres; the direction from the code's a_1m within 0.01 deg, the amplitude within 1e-4 (relative). T3: a Gaussian map synthesised by the code from random a_lm (C_l = 1 / (l (l+1)) for 2 <= l <= 682, seed 20261213) at Nside 512 and at Nside 2048; the full-sky spectrum recovered for l <= 341 within 0.2% of the realisation's own in every bin above (a tenth of M3's tolerance). T4: the whole M3 statistic on a synthetic sky: a Gaussian realisation of healpy's sample LambdaCDM spectrum (lib/healpy/data/totcls.dat, TT, l <= 2000, sha256 c1a4dc676d39..., seed 20261214) synthesised at the Nside 2048 pixel centres, averaged to Nside 512 over the 16 children as downgrade_smica.py does, quantised and offset as the PNG is (0.1 uK steps), then R_b computed exactly as above with the real region; |R_b - 1| <= 0.005 in every bin (a quarter of M3's tolerance), so that the estimator's own bias is known to be small before the data are seen."
+  }
+ },
+ "results": {
+  "M1_fidelity": {
+   "rms_diff_uK": 0.02886439012429164,
+   "rms_source_uK": 105.04071163272192,
+   "ratio": 0.0002747924083494109,
+   "max_abs_diff_uK_all_sky": 0.0499999731778189,
+   "texel_is_the_pixels_own": "3145728 of 3145728",
+   "pass": true
+  },
+  "M2_orientation": {
+   "pixels_fitted": 814272,
+   "fit_monopole_uK": 0.0010341549415077602,
+   "fit_amplitude_uK": 3362.054640280296,
+   "fit_l_b_deg": [
+    264.0217,
+    48.2516
+   ],
+   "angle_to_planck_deg": 0.0014371987966558324,
+   "amplitude_rel_dev": -7.542866232723711e-06,
+   "centre_whole_sky_l_b": [
+    0,
+    0
+   ],
+   "centre_sky_view_after_gc_l_b": [
+    0,
+    0
+   ],
+   "centre_offsets_deg": [
+    0.0,
+    0.0
+   ],
+   "page_errors": [],
+   "page_minus_shipped_rms_uK_INFO": 5.754380715835062,
+   "page_minus_shipped_diag_INFO": {
+    "median_abs_uK": 0.07096946347766675,
+    "p99_abs_uK": 22.639846520168025,
+    "frac_over_10uK": 0.08293543189499332,
+    "median_edge_dist_of_big_texels": 62.297501616639444,
+    "rms_within_2_texels_of_edge": 7.559999377820635,
+    "rms_elsewhere": 5.721284527922879,
+    "rms_polar_caps": 8.845945962907118,
+    "rms_equatorial": 3.2383705261175586
+   },
+   "sky_view_page_minus_shipped_rms_uK_INFO": 0.05925586910329923,
+   "note_INFO": "In the pinhole sky view (latitude ~55 deg) the page matches the shipped map to ~0.02 uK rms: decoding, HEALPix lookup and interpolation on the GPU are exact. The whole-sky view differs by ~6 uK rms at high latitudes because the software GPU (SwiftShader) computes the Mollweide projection's inverse trigonometry less precisely, displacing sample points by a fraction of a map pixel; float32 arithmetic alone does not reproduce it (checked 13 Dec).",
+   "residual_rms_after_dipole_uK_INFO": 102.54027549799795,
+   "pass": true
+  },
+  "M3_spectrum": {
+   "transform_tests": {
+    "T0_direct_sums_INFO": {
+     "nside": 32,
+     "lmax": 90,
+     "alm2map_max_abs_diff": 1.8900436771218665e-12,
+     "map2alm_max_abs_diff": 5.033915740999087e-14,
+     "map_rms": 25.808633678163876
+    },
+    "T1_legendre": {
+     "max_abs_diff": 2.1467272404152027e-12,
+     "limit": 1e-10,
+     "pass": true
+    },
+    "T2_dipole": {
+     "angle_deg": 1.5080649355333767e-05,
+     "amplitude_rel_dev": -1.1831940649464912e-07,
+     "limits": [
+      0.01,
+      0.0001
+     ],
+     "pass": true
+    },
+    "T3_band_limited": {
+     "max_abs_bin_dev": {
+      "512": 7.898307652243197e-06,
+      "2048": 4.7386781942826417e-07
+     },
+     "limit": 0.002,
+     "pass": true
+    },
+    "T4_synthetic_sky": {
+     "R_b_max_abs_dev": 0.0004988318968652816,
+     "worst_bin": [
+      332,
+      341
+     ],
+     "R_b": [
+      1.0,
+      1.00002,
+      1.00003,
+      1.00002,
+      1.00004,
+      1.00004,
+      1.00003,
+      1.00003,
+      1.0001,
+      1.00006,
+      1.0001,
+      1.00003,
+      1.00004,
+      1.00004,
+      1.00005,
+      1.00009,
+      1.00011,
+      1.00015,
+      1.00014,
+      1.00015,
+      1.00001,
+      1.0002,
+      1.00012,
+      1.00027,
+      1.00011,
+      0.99994,
+      1.00021,
+      1.00011,
+      1.00026,
+      1.0003,
+      1.00039,
+      1.00013,
+      1.00037,
+      1.0005
+     ],
+     "limit": 0.005,
+     "pass": true
+    }
+   },
+   "region": {
+    "pixels_512": 2642350,
+    "fraction": 0.8399804433186849
+   },
+   "pixel_window_definition_INFO": [
+    {
+     "nside": 512,
+     "pixels": 2000,
+     "points_per_pixel": 48,
+     "max_abs_rel_diff_l_le_341": 0.00010372656422319437,
+     "at_l_341": {
+      "definition": 0.9793434171686081,
+      "table": 0.9794450116345105
+     }
+    },
+    {
+     "nside": 2048,
+     "pixels": 2000,
+     "points_per_pixel": 48,
+     "max_abs_rel_diff_l_le_341": 4.850636141195963e-06,
+     "at_l_341": {
+      "definition": 0.9987000212734691,
+      "table": 0.9987048656273847
+     }
+    }
+   ],
+   "R_b": [
+    1.0,
+    1.00002,
+    1.00004,
+    1.00003,
+    1.00001,
+    1.00004,
+    1.00002,
+    1.00008,
+    1.00001,
+    1.00008,
+    1.00008,
+    1.00009,
+    1.00004,
+    1.00004,
+    1.00004,
+    0.99991,
+    0.99999,
+    1.00001,
+    1.00001,
+    0.99991,
+    1.00004,
+    0.99982,
+    1.00003,
+    0.99988,
+    1.00011,
+    0.99989,
+    1.00033,
+    1.00026,
+    1.00048,
+    1.00047,
+    1.00024,
+    1.00063,
+    1.00043,
+    1.00076
+   ],
+   "bins": [
+    [
+     2,
+     11
+    ],
+    [
+     12,
+     21
+    ],
+    [
+     22,
+     31
+    ],
+    [
+     32,
+     41
+    ],
+    [
+     42,
+     51
+    ],
+    [
+     52,
+     61
+    ],
+    [
+     62,
+     71
+    ],
+    [
+     72,
+     81
+    ],
+    [
+     82,
+     91
+    ],
+    [
+     92,
+     101
+    ],
+    [
+     102,
+     111
+    ],
+    [
+     112,
+     121
+    ],
+    [
+     122,
+     131
+    ],
+    [
+     132,
+     141
+    ],
+    [
+     142,
+     151
+    ],
+    [
+     152,
+     161
+    ],
+    [
+     162,
+     171
+    ],
+    [
+     172,
+     181
+    ],
+    [
+     182,
+     191
+    ],
+    [
+     192,
+     201
+    ],
+    [
+     202,
+     211
+    ],
+    [
+     212,
+     221
+    ],
+    [
+     222,
+     231
+    ],
+    [
+     232,
+     241
+    ],
+    [
+     242,
+     251
+    ],
+    [
+     252,
+     261
+    ],
+    [
+     262,
+     271
+    ],
+    [
+     272,
+     281
+    ],
+    [
+     282,
+     291
+    ],
+    [
+     292,
+     301
+    ],
+    [
+     302,
+     311
+    ],
+    [
+     312,
+     321
+    ],
+    [
+     322,
+     331
+    ],
+    [
+     332,
+     341
+    ]
+   ],
+   "max_abs_dev": 0.0007581282617006302,
+   "worst_bin": [
+    332,
+    341
+   ],
+   "mono_dipole_removed_uK": {
+    "shipped": [
+     0.36,
+     3.357,
+     -1.062,
+     0.087
+    ],
+    "source": [
+     0.36,
+     3.357,
+     -1.062,
+     0.087
+    ]
+   },
+   "binned_Dl_source_uK2": [
+    596.5,
+    699.73,
+    784.87,
+    1096.91,
+    1127.41,
+    1293.81,
+    1493.84,
+    1726.82,
+    1942.42,
+    2143.64,
+    2496.04,
+    2789.12,
+    2947.52,
+    3305.98,
+    3558.79,
+    3857.31,
+    3998.59,
+    4217.64,
+    4497.85,
+    4446.05,
+    4549.71,
+    4765.35,
+    4644.04,
+    4686.17,
+    4518.38,
+    4323.25,
+    4182.03,
+    4004.77,
+    3650.83,
+    3423.74,
+    3108.91,
+    2790.55,
+    2656.75,
+    2301.24
+   ],
+   "INFO_no_mono_dipole_removal_max_abs_dev": 0.0007589249337824899,
+   "INFO_full_sky_max_abs_dev": 0.00036265796004464335,
+   "verdict": "PASS"
+  },
+  "selftests_INFO": {
+   "G1_base_pixels_exact": true,
+   "G2_round_trip_mismatches": {
+    "1": 0,
+    "2": 0,
+    "64": 0,
+    "512": 0
+   },
+   "G3_equal_area_chi2_per_dof": 1.0129,
+   "G4_mask_along_plane": {
+    "masked_fraction": 0.15734545389811197,
+    "median_abs_b_of_masked_deg": 4.630479477787028,
+    "masked_fraction_within_5deg_of_plane": 0.9650566846804511,
+    "masked_fraction_beyond_30deg": 0.01160763268042913
+   }
+  }
+ },
+ "limitations": [
+  "the downgrade to Nside 512 (downgrade_smica.py on the Mac) is the reference for M1; M3 checks the shipped map against the Nside 2048 map read straight from the FITS (extract_smica_2048.py)",
+  "the HEALPix geometry and the spherical-harmonic transform are this project's own numpy code (healpy is not available), tested against the scheme's definitions (G1-G3), scipy's Y_lm (T0, T1), a dipole (T2) and synthetic skies (T3, T4); not against healpy",
+  "M3 compares pseudo-spectra on the same region (no mode-coupling correction): it tests that the two maps agree, not the sky's true spectrum",
+  "pixel windows from HEALPix's tables (healpy-data); the 2048 source map's own window is taken as w_2048"
+ ],
+ "notes": [
+  "assets: {'smica_I_n512.png': 'c76cece918da267289b70c2c88ab2fd146ca1fe89eb27e0268af9bb9efd2c00e', 'smica_tmask_n512.png': '76da6de1a56a28f00bbbd5b0229a622aaca9e846ab76988ba78b7e3219741c72'}"
+ ],
+ "label": "research"
+}
