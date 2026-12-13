@@ -1,0 +1,83 @@
+"""P2-SAT-HEX (pre-registration science/prereg/W6-SAT_saturn_data.json): Saturn's north polar mosaic from Cassini ISS.
+
+S1  navigation: limb-fit offsets of the 2017 polar frames (computed on the GPU workstation with SPICE by
+    ~/web_within_tmp/saturn/hex/code/check_s1.py; its output check_s1.json is this check's input)
+S2  the hexagon's wavenumber along planetographic 77-79 N: m = 6 strongest of m = 2..12 and >= 5 x their median power
+S3  the band (1 deg wide, 70-86 N planetographic, 0.5 deg steps) where m = 6 is relatively strongest lies in 76-80 N
+S4  INFO: the six vertex longitudes (System III west) of the m = 6 fit, 26 April 2017
+S5  INFO: natural-colour difference between the Cassini 2017 cap and OPAL 2026 in 62-72 N (computed by compose_globe.py;
+    its report is the input)
+
+usage: python3 sat_hex.py MOSAIC_DIR [s1|s2|s5]   (MOSAIC_DIR holds polar2_A.npy and polar2_meta.json)"""
+import sys, os, json, math, numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import common
+TASKS = ['W6-SAT']
+BA2 = (54364.0 / 60268.0) ** 2
+def pc(g): return math.degrees(math.atan(BA2 * math.tan(math.radians(g))))
+
+def spectrum(p):
+    p = p - p.mean(); F = np.fft.rfft(p); P = np.abs(F) ** 2
+    return P, F
+
+def band_profile(A, lats, lo_g, hi_g, ch=1):
+    m = (lats >= pc(lo_g)) & (lats < pc(hi_g))
+    rows = A[m, :, ch].astype(float)
+    good = np.isfinite(rows).mean(1) > 0.95
+    rows = rows[good]
+    prof = np.nanmean(rows, 0)
+    bad = ~np.isfinite(prof)
+    if bad.any():                                     # short gaps: linear in longitude (reported)
+        x = np.arange(prof.size); prof[bad] = np.interp(x[bad], x[~bad], prof[~bad], period=prof.size)
+    return prof, int(good.sum()), float(bad.mean())
+
+def s2(D):
+    f = os.path.join(D, 'polar2_A.npy'); mf = os.path.join(D, 'polar2_meta.json')
+    A = np.load(f); meta = json.load(open(mf)); la0, la1, dla = meta['lats']; lats = la0 + dla * np.arange(A.shape[0])
+    lo0, lo1, dlo = meta['lons']; lons = lo0 + dlo * np.arange(A.shape[1])
+    prof, nrows, gap = band_profile(A, lats, 77, 79)
+    P, F = spectrum(prof)
+    Pm = P[1:13]; m6 = Pm[5]; others = np.concatenate([Pm[1:5], Pm[6:12]])
+    ratio = float(m6 / np.median(Pm[1:12])); top = int(np.argmax(Pm[1:12]) + 2)
+    ok = top == 6 and ratio >= 5
+    common.record('P2-SAT-HEX', TASKS, 'PASS' if ok else 'FAIL',
+                  'S2 along planetographic 77-79 N the strongest wavenumber of 2-12 is m = %d; m = 6 power is %.1f x the median of m = 2..12' % (top, ratio),
+                  dict(test='S2', strongest_m=top, m6_over_median=ratio, power_m1_12=[float(x) for x in Pm], rows=nrows, longitude_gap_fraction=gap),
+                  inputs=[f, mf], tolerance='m = 6 strongest of m = 2..12 and >= 5 x their median power')
+    # S3
+    scan = []
+    for c in np.arange(70.5, 85.6, 0.5):
+        p, n, g = band_profile(A, lats, c - 0.5, c + 0.5)
+        if n == 0: continue
+        Q, _ = spectrum(p); rel = float(Q[6] / Q[1:13].sum()); scan.append((float(c), rel, n))
+    best = max(scan, key=lambda x: x[1])
+    common.record('P2-SAT-HEX', TASKS, 'PASS' if 76 <= best[0] <= 80 else 'FAIL',
+                  'S3 the m = 6 pattern is relatively strongest at planetographic %.1f N (reference 78 N, Fletcher et al. 2018)' % best[0],
+                  dict(test='S3', best_band_centre_planetographic=best[0], best_relative_power=best[1], scan=scan), inputs=[f, mf],
+                  tolerance='band centre within 76-80 N planetographic')
+    # S4: vertices = longitudes of the m = 6 maxima of the darkness (the dark interior reaching out at the corners)
+    ph = np.angle(F[6]); lon_e_max = (-ph / 6) % (2 * np.pi)          # cos(6 lambda + ph) is largest at 6 lambda = -ph
+    peaks_e = np.degrees((lon_e_max + np.arange(6) * 2 * np.pi / 6) % (2 * np.pi)) + lo0
+    troughs_e = (peaks_e + 30) % 360
+    common.record('P2-SAT-HEX', TASKS, 'INFO',
+                  'S4 m = 6 extremes along 77-79 N on 26 Apr 2017 (System III west): brightest at %s; darkest at %s' %
+                  (', '.join('%.1f' % ((360 - x) % 360) for x in sorted(peaks_e)), ', '.join('%.1f' % ((360 - x) % 360) for x in sorted(troughs_e))),
+                  dict(test='S4', brightest_west=sorted([(360 - x) % 360 for x in peaks_e]), darkest_west=sorted([(360 - x) % 360 for x in troughs_e]),
+                       amplitude_fraction=float(2 * np.abs(F[6]) / prof.size / prof.mean())), inputs=[f, mf],
+                  notes=['which extreme marks a corner depends on whether the band lies inside or outside the hexagon\'s edge there; for the record only'])
+
+def s1(D):
+    f = os.path.join(D, 'check_s1.json'); d = json.load(open(f))
+    ok = d['median'] is not None and d['median'] <= 1.0 and d['p95'] <= 2.0
+    common.record('P2-SAT-HEX', TASKS, 'PASS' if ok else 'FAIL',
+                  'S1 limb fits of %d 2017 polar frames with a lit limb (of %d): median offset %.2f px, 95th percentile %.2f px, largest %.2f px' % (d['used'], d['frames'], d['median'], d['p95'], d['max']),
+                  {k: v for k, v in d.items() if k != 'rows'} | dict(test='S1'), inputs=[f], tolerance='median <= 1.0 px and 95th percentile <= 2.0 px (SUM2 pixels)',
+                  notes=['computed on the GPU workstation (SPICE, NAIF Cassini kernels) by check_s1.py; the per-frame offsets are in the input file'])
+
+def s5(D):
+    f = os.path.join(D, 'seam_s5.json'); d = json.load(open(f))
+    common.record('P2-SAT-HEX', TASKS, 'INFO', 'S5 Cassini 2017 cap vs OPAL 2026, CIE76 Delta E by latitude 62-72 N planetocentric: median %.1f (range %.1f-%.1f)' % (d['median'], min(d['by_lat'].values()), max(d['by_lat'].values())),
+                  d | dict(test='S5'), inputs=[f], notes=['nine years and a season apart; no tolerance'])
+
+D = sys.argv[1]; what = sys.argv[2] if len(sys.argv) > 2 else 's2'
+common.run('P2-SAT-HEX', TASKS, {'s1': lambda: s1(D), 's2': lambda: s2(D), 's5': lambda: s5(D)}[what])

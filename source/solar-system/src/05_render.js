@@ -23,7 +23,6 @@ function resize() {
 function camBasis() {
   const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch), cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
   let v = [cp * cy, cp * sy, sp], up = [0, 0, 1];
-  if (ringFrameOn()) { v = vadd(vadd(vscl(RINGPT.er, v[0]), vscl(RINGPT.ep, v[1])), vscl(RINGPT.n, v[2])); up = RINGPT.n; }
   const T = cam.T || (cam.target ? cam.target.pos : [0, 0, 0]);
   const C = vadd(T, vscl(v, cam.dist)), F = vscl(v, -1);
   let R = vcross(F, up); R = vlen(R) < 1e-9 ? [1, 0, 0] : vnorm(R); let U = vcross(R, F);
@@ -87,7 +86,7 @@ function ringTextures(name, prof) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   const c = new Uint8Array(n * 4); for (let i = 0; i < n; i++) for (let k = 0; k < 4; k++) c[4 * i + k] = Math.round(255 * clamp(prof.col[4 * i + k], 0, 1));
   const col = tex2(n, 1, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, c, gl.LINEAR_MIPMAP_LINEAR); gl.generateMipmap(gl.TEXTURE_2D);
-  RINGS[name] = { tau, col, colData: c, Rin: prof.Rin, Rout: prof.Rout, opac: 1, src: prof.src || '' };
+  RINGS[name] = { tau, col, colData: c, Rin: prof.Rin, Rout: prof.Rout, opac: 1, src: prof.src || '', model: prof.model || '', note: prof.note || '' };
   // the ~1 km profile and its averages (2, 4, 8 km) in one float texture, read with texelFetch (see FS_RING)
   if (prof.hi) loadBin(prof.hi).then(buf => {
     const q = new Uint16Array(buf), n = q.length, t = new Float32Array(n); for (let i = 0; i < n; i++) { const v = q[i] / 65535; t[i] = 8 * v * v; }
@@ -224,8 +223,9 @@ function drawBody(b, B, VP, pxAng) {
   gl.activeTexture(gl.TEXTURE9); gl.bindTexture(gl.TEXTURE_2D_ARRAY, VT.ok ? VT.at.d.t : VT_DUMMY); gl.uniform1i(u.uAtD, 9);
   vtBind(u, 10, 'uPtA', 'uVtA', mA); vtBind(u, 11, 'uPtN', 'uVtN', mN); vtBind(u, 12, 'uPtC', 'uVtC', mC); vtBind(u, 13, 'uPtL', 'uVtL', mL);
   { const wa = mA ? b.tex[under || 'albedo'].vt.waterA : 0; gl.uniform1i(u.uWaterA, wa === 2 ? 2 : wa ? 1 : 0); }
-  // generated detail below the map's resolution: what kind of surface, and the size of the map's texels (km)
-  const kind = b.id === 399 || b.id === 10 || under ? 0 : photo === 'gas' ? 4 : photo === 'venus' || photo === 'titan' ? 5 : b.id === 499 ? 2 : photo === 'icy' ? 3 : 1;
+  // nothing is generated below a map's resolution (decision D18, 13 Dec 2026: data only): kind 0 for every world, so the
+  // shader's detail paths stay off; the map's texel size is still passed (the card reports it)
+  const kind = 0;
   // (the finer of the surface map and the relief map: below both, nothing was measured)
   let texKm = mA ? 2 * Math.PI * b.R / (VT.C * (mA.q << mA.top)) : tA ? 2 * Math.PI * b.R / tA.w : 2 * Math.PI * b.R / 256;
   if (mN) texKm = Math.min(texKm, 2 * Math.PI * b.R / (VT.C * (mN.q << mN.top)));
@@ -233,7 +233,7 @@ function drawBody(b, B, VP, pxAng) {
   gl.uniform1f(u.uTime, (state.t / 1000) % 864000);
   { const zw = kind === 4 && ZONAL4[b.id]; gl.uniform1f(u.uWindT, zw ? (state.t - WIND_T0) / 1000 : 0); if (zw) gl.uniform4fv(u.uWind4, zw); }
   { const v = kind === 4 && conv.vortex; gl.uniform4f(u.uVort, v ? v[0] : 0, v ? v[1] : 0, v ? v[2] : 0, v ? v[3] : 1); gl.uniform2f(u.uGasA, conv.gasA ?? (b.id === 599 ? 1 : 0.5), conv.gasS ?? 3.5); }
-  gl.uniform1f(u.uCloudTex, mC && layers.detail !== false ? 2 * Math.PI * b.R / (VT.C * (mC.q << mC.top)) : 0);
+  gl.uniform1f(u.uCloudTex, 0);                       // Earth's clouds as VIIRS measured them, no generated cumulus (D18)
   // eclipses (and the red light in Earth's umbra), and the light of the parent planet on a moon's night side
   const occ = occludersFor(b), O = new Float32Array(24); occ.forEach((c, i) => O.set([c.rel[0], c.rel[1], c.rel[2], c.R], 4 * i));
   gl.uniform4fv(u.uOcc, O); gl.uniform1i(u.uNocc, occ.length);
@@ -292,9 +292,6 @@ function drawRing(b, VP) {
   gl.uniform3fv(u.uSun, new Float32Array(vscl(cam.C, -1))); gl.uniform1f(u.uE, Math.pow(AU / vlen(b.pos), 2)); gl.uniform1f(u.uOpac, ring.opac); gl.uniform1f(u.uPre, state.pre);
   gl.uniformMatrix3fv(u.uM, false, colMajor(b.M)); gl.uniform3fv(u.uRad, b.radii);
   gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, ring.hi || black); gl.uniform1i(u.uTauHi, 2); gl.uniform1i(u.uHasHi, ring.hi && !Q.get('nohi') ? 1 : 0);
-  const near = b.id === 699 && ringParticlesActive(); gl.uniform2f(u.uNear, near ? 0.6 : 0, near ? 1.5 : 0);
-  // spokes: seen in the years around equinox (Saturn's last: May 2025), when the Sun is low on the rings
-  const sn = vnorm(vscl(b.pos, -1)), B0 = Math.abs(Math.asin(clamp(vdot(n, sn), -1, 1))) * R2D;
-  gl.uniform2f(u.uSpk, b.rings === 'saturn' ? 0.8 * (1 - smoothstep(4, 12, B0)) : 0, ((state.t / 1000) / (10.5622 * 3600) % 1) * 2 * Math.PI);
+  gl.uniform1i(u.uRingModel, ring.model === 'data' ? 1 : 0);
   gl.bindVertexArray(ringVAO); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 }

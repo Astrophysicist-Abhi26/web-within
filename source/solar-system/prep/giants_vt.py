@@ -98,7 +98,7 @@ def load(f):
     if H > im.shape[1] // 2: im = im[:im.shape[1] // 2]
     return im
 
-todo = set(sys.argv[1:]) or {'jupiter', 'saturn', 'uranus', 'neptune'}
+todo = set(sys.argv[1:]) or {'jupiter', 'uranus', 'neptune'}      # Saturn: saturn_vt.py (from data, D18)
 EPOCH = {'jupiter': (2461021.37, '11-12 Dec 2025'), 'saturn': (None, '2026'), 'uranus': (None, '2026'), 'neptune': (None, '2026')}
 
 if 'jupiter' in todo:
@@ -128,7 +128,6 @@ if 'jupiter' in todo:
     man['599']['albedo']['lon0'] = lon0; man['599']['albedo']['east'] = 1; save_manifest(man)
 
 for name, bid, f, ba, cap, col, credit in [
-        ('saturn', 699, 'opal_saturn_2026b.tif', 54364 / 60268, 1984, [0.89, 0.81, 0.64], 'NASA/ESA/STScI Hubble WFC3, OPAL programme: Saturn in 2026, its filter colours scaled to Saturn\'s measured colour; the parts hidden from Hubble (the north, and the band behind the edge-on rings) are filled by latitude, and moons caught in transit removed'),
         ('uranus', 799, 'opal_uranus_2026b_or_neptune.tif', 24973 / 25559, 744, [0.68, 0.84, 0.86], 'NASA/ESA/STScI Hubble WFC3, OPAL programme: Uranus in 2026, scaled to its measured colour; the south, turned away from the Sun and Earth, is filled by latitude'),
         ('neptune', 899, 'opal_neptune_2026b_or_uranus.tif', 24341 / 24764, 744, [0.58, 0.75, 0.86], 'NASA/ESA/STScI Hubble WFC3, OPAL programme: Neptune in 2026, scaled to its measured colour; north of 30\u00b0, turned away from Earth, is filled by latitude')]:
     if name not in todo: continue

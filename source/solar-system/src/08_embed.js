@@ -34,7 +34,7 @@ if (EMBED) {
   function pickBody(P, B, w) {
     let best = null;
     for (const b of BODIES) {
-      if (!b.pos || b.kind === 'comet' || b.kind === 'ringpt' || b.R < 50) continue;
+      if (!b.pos || b.kind === 'comet' || b.R < 50) continue;
       const d = vsub(b.pos, P), along = vdot(d, B), lat = vlen(vsub(d, vscl(B, along)));
       if (lat < 0.02 * w + 0.05 * b.R && Math.abs(along) < Math.max(0.5 * w, 20 * b.R) && (!best || b.R > best.R)) best = b;
     }
@@ -74,10 +74,10 @@ if (EMBED) {
       }
     }
     const P = cam.T || (t ? t.pos : [0, 0, 0]);
-    const w = t && t.kind !== 'ringpt' ? widthFor(cam.dist, t.R, 'disc') : widthFor(cam.dist, 0, 'plane');
+    const w = t ? widthFor(cam.dist, t.R, 'disc') : widthFor(cam.dist, 0, 'plane');
     return { space: 'ecl', P: P.slice(), R: B.R, U: B.U, B: Bk, w };
   }
-  const viewWidth = () => { const t = cam.target; return t && t.kind !== 'ringpt' ? widthFor(cam.dist, t.R, t.id === 399 ? 'surf' : 'disc') : widthFor(cam.dist, 0, 'plane'); };
+  const viewWidth = () => { const t = cam.target; return t ? widthFor(cam.dist, t.R, t.id === 399 ? 'surf' : 'disc') : widthFor(cam.dist, 0, 'plane'); };
   EMBED.exitTo = (kind) => { if (EMBED.paused || !EMBED.visible) return; zoomVel = 0; EMBED.onExit(kind, viewNow()); };
   // zooming: out past the host's threshold, or down onto Bengaluru, hands the view back (not while a world is held)
   EMBED.zoomed = (k) => {

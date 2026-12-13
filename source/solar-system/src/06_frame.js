@@ -17,7 +17,7 @@ function frame(now) {
   if (EMBED && EMBED.paused) { EMBED.looping = false; return; }
   const dt = Math.min(0.1, (now - lastT) / 1000); lastT = now; fps = 0.95 * fps + 0.05 / Math.max(dt, 1e-3);
   if (state.playing && !TEST) state.t += state.speed * dt * 1000;
-  updatePositions(state.t); updateRingPoint(); updateCometBodies(state.jd, cam.C);
+  updatePositions(state.t); updateCometBodies(state.jd, cam.C);
   stepFly(dt); stepZoom(dt);
   const B = camBasis(); cam.C = B.C;
   const VP = viewProj(B), pxAng = 2 * Math.tan(cam.fov / 2) / H, pxSr = pxAng * pxAng;
@@ -27,7 +27,6 @@ function frame(now) {
     b.pxR = Math.atan(b.R / Math.max(b.dist, 1e-3)) / pxAng;
     b.onScreen = vdot(r, B.F) / Math.max(b.dist, 1e-9) > cosHalf - Math.asin(Math.min(1, b.R * 1.6 / Math.max(b.dist, b.R * 1.6)));
   }
-  if (RINGPT) { const r = vsub(RINGPT.pos, B.C); RINGPT.dist = vlen(r); RINGPT.rel = new Float32Array(r); }
   // the eye adapts to the subject; the scene is then written pre-exposed, so dark scenes keep their precision
   const la = Math.log(subjectLum());
   state.la = state.adaptReset || TEST || state.la == null ? la : state.la + (la - state.la) * (1 - Math.exp(-dt / 0.45)); state.adaptReset = false;
@@ -73,7 +72,6 @@ function frame(now) {
     if (Math.atan(Ro / b.dist) / pxAng < 0.6) continue;
     drawRing(b, VP);
   }
-  drawRingParticles(B);
   gl.blendFunc(gl.ONE, gl.ONE);
   // 4) the Sun's magnetic field and the solar wind; orbits, small bodies and unresolved bodies (additive, behind the
   // discs they pass)
@@ -158,7 +156,6 @@ function drawDots(VP, pxSr) {
 // when only the night side or empty space is in view, keeps opening up to the dark-sky level
 function subjectLum() {
   const t = cam.target || state.sel; if (!t) return 2e-9;
-  if (t.kind === 'ringpt') return 0.5 / Math.PI * Math.pow(AU / vlen(t.pos), 2) * 0.16;   // the lit tops of the particles
   // the Sun is exposed for its disc, as through a solar filter: limb darkening, granulation and sunspots show
   if (t.id === 10) { const ch = sunChannel(); if (ch === 'wlc') return SUN_L * 1.1e-7;   // the corona at ~1.6 solar radii, after the radial filter
     if (ch !== 'wl') return SUN_L * ((t.tex && t.tex.lum && t.tex.lum[ch]) || 0.05) * 3.5;

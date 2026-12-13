@@ -258,75 +258,7 @@ vec3 sunSurface(vec3 Nb, vec3 Nw, vec3 V, vec2 uv, vec2 gx, vec2 gy) {
     if (c.x >= 0.0) spot = mix(1.0, clamp(c.r / 0.8, 0.02, 1.0), uSunFade);
     vec4 m = uVtN.w == 1 ? vtLook(uPtN, uVtN, uAtD, uvr, gx, gy) : vec4(-1.0);
     if (m.x >= 0.0) B += uSunFade * abs(m.r - 0.5) * 2.0 * uMagG;
-    // the fine structure of sunspots, below what HMI resolves - GENERATED (labelled on the card), from the physics of
-    // spot MHD (Rempel 2012; Priest 2014 ch. 8; Borrero & Ichimoto 2011; SST and DKIST images). HMI's ~1 Mm blur turns
-    // a spot into a soft dark blob; the real spot has a sharp outer edge (penumbra, I ~ 0.75-0.85 of the quiet Sun),
-    // a sharp inner edge (umbra, I ~ 0.2-0.35), penumbral filaments ~0.2 Mm wide and several Mm long along the nearly
-    // horizontal outward field (bright heads at the umbra, dark cores), and umbral dots ~0.3 Mm where convection
-    // still pushes between the umbra's strong vertical field. Edges follow the measured spot (where HMI's ratio
-    // crosses 0.93 and 0.62), roughened at ~1 Mm.
-    float aF = smoothstep(2.0e-3, 3.5e-4, fw) * uSunFade;
-    if (c.x >= 0.0 && spot < 0.975 && aF > 0.0) {
-      vec3 e1 = cross(vec3(0.0, 0.0, 1.0), Nb); e1 = dot(e1, e1) > 1e-8 ? normalize(e1) : vec3(1.0, 0.0, 0.0); vec3 e2 = cross(Nb, e1);
-      float d = 0.0016;                                   // ~1.1 Mm either side
-      vec4 sa = vtLook(uPtA, uVtA, uAtD, sunUV(normalize(Nb + e1 * d)), gx, gy), sb = vtLook(uPtA, uVtA, uAtD, sunUV(normalize(Nb - e1 * d)), gx, gy);
-      vec4 sc = vtLook(uPtA, uVtA, uAtD, sunUV(normalize(Nb + e2 * d)), gx, gy), sd = vtLook(uPtA, uVtA, uAtD, sunUV(normalize(Nb - e2 * d)), gx, gy);
-      vec3 g = e1 * (sa.r - sb.r) + e2 * (sc.r - sd.r); float gl = length(g);
-      float gOK = smoothstep(0.015, 0.06, gl);            // a clear outward direction (not at a pore's centre or a saddle)
-      g = gl > 1e-5 ? g / gl : e1;                        // outward: toward the brighter photosphere
-      // a penumbra needs an umbra inside it (pores, without one, have none): look ~3 Mm inward
-      vec4 si = vtLook(uPtA, uVtA, uAtD, sunUV(normalize(Nb - g * 0.0042)), gx, gy);
-      float hasU = smoothstep(0.80, 0.68, clamp(si.r / 0.8, 0.02, 1.0)); gOK *= hasU;
-      vec3 X = Nb * 1437.0;                               // km / 484 (1 unit ~ 0.48 Mm)
-      float cn = spot + 0.035 * vnoise3(X * 1.1).x + 0.02 * vnoise3(X * 3.3 + 5.0).x;
-      float Pn = smoothstep(0.945, 0.915, cn);            // inside the penumbra's outer edge
-      float Um = smoothstep(0.66, 0.60, cn - 0.03 * vnoise3(X * 2.2 + 11.0).x);
-      // filaments: radial streaks around the spot, ~0.25 Mm across and several Mm long, lying along the outward field.
-      // Around a spot the outward direction g turns with the angle about the spot's centre, so that angle is read from
-      // g itself (filaments then stand square to the umbra's edge, as observed, whatever the spot's shape), and the
-      // distance out from the brightness level; they drift outward (the Evershed flow, ~1-2 km/s)
-      float th = atan(dot(g, e2), dot(g, e1));
-      vec2 cs = vec2(cos(th), sin(th)) * 22.0;             // ~140 filaments around (noise period ~1/22 rad x 2)
-      float rr = (0.95 - cn) * 9.0 - uTime / 2400.0;
-      float fil = vnoise3(vec3(cs, rr)).x + 0.55 * vnoise3(vec3(cs * 2.1, rr * 1.7) + 7.0).x;
-      float core = smoothstep(0.07, 0.0, abs(vnoise3(vec3(cs * 1.5, rr * 0.8) + 3.0).x)) * 0.5;
-      float head = smoothstep(0.80, 0.70, cn) * smoothstep(0.62, 0.70, cn);
-      float Ipen = mix(0.62, 0.80, hasU) + gOK * (0.30 * fil - 0.12 * core + 0.10 * head * (fil + 0.5));   // pores: darker, plain
-      float Iumb = 0.24 + 0.06 * vnoise3(X * 0.7 + 2.0).x;
-      vec2 wu = worley(Nb * 2300.0, uTime / 1500.0);     // umbral dots
-      Iumb += 0.45 * (1.0 - smoothstep(0.03, 0.17, wu.x)) * step(0.6, WH);
-      float Im = mix(mix(1.0, Ipen, Pn), Iumb, Um);
-      spot = mix(spot, Im, aF); P = Pn * aF;
-    }
   }
-  // granulation: convection cells ~1 Mm across (Principles of Heliophysics 9.1), hot rising centres, cool narrow lanes;
-  // brightness contrast ~15% at 550 nm at disc centre, weakening toward the limb. The strong field of spots and pores
-  // stops it (inside the penumbra), and it shrinks and weakens in plage.
-  float aG = smoothstep(0.75, 0.25, fw * 600.0) * (1.0 - P) * smoothstep(0.80, 0.95, spot);
-  if (aG > 0.0) {
-    // granules ~1-1.4 Mm across, rounded and irregular: the cells' centres wander, and the sampling point is carried by
-    // slower, larger flows (mesogranulation), its lanes roughened at ~0.1 Mm
-    vec3 p = Nb * 600.0;
-    float tt = uTime / 900.0;
-    p += 0.65 * vnoise3(p * 0.55 + vec3(0.0, 0.0, tt)) + 0.25 * vnoise3(p * 1.6 + vec3(tt, 3.1, 0.0)) + 0.07 * vnoise3(p * 6.0 - tt);
-    vec2 w = worley(p, uTime / 600.0); float hg = WH;
-    float r = w.x / max(w.y, 1e-4);                         // 0 at a granule's centre, 1 on the lane between two
-    // Temperature at tau = 1 (radiative MHD models such as MURaM; DKIST and SST images): hot rising granules, brightest
-    // inside and cooler toward their edges, with fine structure; cool sinking lanes ~0.1-0.2 Mm wide, sharp-edged,
-    // widest where three granules meet; a few of the largest granules grow a dark centre before they split
-    // ("exploding"); magnetic bright points, ~0.1-0.2 Mm, sit in some lanes. Contrast at 550 nm: ~15% rms.
-    float lane = smoothstep(0.83, 0.97, r);
-    float fine = vnoise3(p * 4.1 + tt * 3.0).x + 0.5 * vnoise3(p * 9.3 - tt * 2.0).x;
-    float gT = 110.0 + 90.0 * (hg - 0.5) - 110.0 * smoothstep(0.25, 0.85, r) + 45.0 * fine;
-    gT -= step(0.94, hg) * 160.0 * (1.0 - smoothstep(0.05, 0.4, r));
-    float lT = -300.0 - 110.0 * fract(hg * 7.3) - 50.0 * fine;
-    vec2 wb = worley(p * 0.7 + vec3(17.0), uTime / 600.0);
-    float bp = (1.0 - smoothstep(0.035, 0.09, wb.x)) * lane * step(0.6, WH);
-    T += aG * sqrt(mu) * (mix(gT, lT, lane) + 600.0 * bp);
-  }
-  // the supergranular network (~20-30 Mm): magnetic bright points gather in its lanes; seen as faint faculae toward the limb
-  float aS = smoothstep(0.08, 0.02, fw * 25.0);
-  if (aS > 0.0) { vec2 w = worley(Nb * 25.0, 0.0); B += aS * 60.0 * (1.0 - smoothstep(0.0, 0.10, w.y - w.x)); }
   // faculae: the hot walls of magnetic flux tubes, seen sideways near the limb (Wilson depression; Yeo et al. 2013)
   float fac = clamp(B / 400.0, 0.0, 1.0) * smoothstep(1.0, 0.25, mu) * (0.4 + 0.6 * smoothstep(0.0, 0.3, mu));
   T += 260.0 * fac;
@@ -618,9 +550,10 @@ in vec3 vW; out vec4 o;
 uniform vec3 uC; uniform vec3 uN; uniform vec2 uR; uniform sampler2D uTau; uniform sampler2D uRCol;
 uniform vec3 uSun; uniform float uE; uniform mat3 uM; uniform vec3 uRad; uniform float uOpac; uniform float uPre;
 uniform sampler2D uTauHi; uniform int uHasHi;   // ~1 km profile and its averages: rows 0-15 65536 samples, 16-23 32768, 24-27 16384, 28-29 8192
-uniform vec2 uNear;                              // the particle field is drawn one by one inside uNear.x..y km of the camera (0: off)
-uniform float uTime; uniform vec2 uSpk;          // time (s); spokes: strength, and Saturn's magnetic-field rotation phase
-uniform int uFull;
+uniform int uFull; uniform int uRingModel;      // 1: Saturn's photometry from data (see below)
+// the normalisation of P = c_n (pi - phase)^n over the sphere, (1/4pi) int P dOmega = 1: log c_n as a polynomial in n,
+// fitted to the exact integral for 0.5 <= n <= 7 (relative error < 8e-4; c_3.301 = 0.1302, Dones et al. 1993: 0.130)
+float phaseNorm(float n) { return exp(((((6.092522e-05 * n - 1.577164e-03) * n + 1.773525e-02) * n - 1.245367e-01) * n - 3.531027e-01) * n + 9.411616e-03); }
 float hg(float g, float c) { return (1.0 - g * g) / pow(max(1e-4, 1.0 + g * g - 2.0 * g * c), 1.5); }
 float tauLv(float x, int L) {
   int n = 65536 >> L, row0 = L == 0 ? 0 : L == 1 ? 16 : L == 2 ? 24 : 28;
@@ -639,12 +572,6 @@ float tauAt(float x, float g) {
   float t0 = tauLv(x, l0), t1 = l0 + 1 >= 4 ? lo : tauLv(x, l0 + 1);
   return mix(t0, t1, f);
 }
-vec3 rhash(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx); }
-float rnoise(vec3 p) {
-  vec3 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f);
-  return mix(mix(mix(rhash(i).x, rhash(i + vec3(1, 0, 0)).x, u.x), mix(rhash(i + vec3(0, 1, 0)).x, rhash(i + vec3(1, 1, 0)).x, u.x), u.y),
-             mix(mix(rhash(i + vec3(0, 0, 1)).x, rhash(i + vec3(1, 0, 1)).x, u.x), mix(rhash(i + vec3(0, 1, 1)).x, rhash(i + vec3(1, 1, 1)).x, u.x), u.y), u.z);
-}
 void main() {
   vec3 Q = vW;
   // (a huge quad seen from just above it loses its near part to the rasterizer's precision: there, each pixel's ray is cut
@@ -657,56 +584,31 @@ void main() {
   float edge = smoothstep(-g, g, x) * (1.0 - smoothstep(1.0 - g, 1.0 + g, x));
   float tau = tauAt(x, g) * uOpac * edge; vec4 rc = textureGrad(uRCol, tc, vec2(g, 0.0), vec2(0.0));
   vec3 V = -normalize(Q), L = normalize(uSun - Q);
-  // ring-plane directions here: outward and prograde (the rings turn counterclockwise seen from the north)
-  vec3 er = normalize(rel - uN * dot(rel, uN)), ep = cross(uN, er);
-  // self-gravity wakes (A ring and outer B ring): ~60 m clumps canted ~21 deg from the orbital direction; looking along
-  // them, the eye sees through the gaps between them - the rings' azimuthal brightness asymmetry (Colwell et al. 2006,
-  // Hedman et al. 2007). Here as their averaged effect on the optical depth along the line of sight
-  float rk = r;
-  float wk = 0.32 * smoothstep(122300.0, 123500.0, rk) * (1.0 - smoothstep(133000.0, 136700.0, rk)) + 0.16 * smoothstep(108000.0, 112000.0, rk) * (1.0 - smoothstep(116500.0, 117500.0, rk));
-  if (wk > 0.0) {
-    vec3 wa = normalize(ep * 0.934 - er * 0.358), Vp = V - uN * dot(V, uN);
-    float lv = length(Vp);
-    if (lv > 1e-4) { float c = dot(Vp / lv, wa); tau *= 1.0 + wk * (1.0 - 2.0 * c * c) * (1.0 - abs(dot(V, uN))); }
-  }
-  // near the camera the particles themselves are drawn (05f_ringp.js): the averaged sheet gives way to them
-  if (uNear.y > 0.0) tau *= smoothstep(uNear.x, uNear.y, length(Q));
-  float mu = abs(dot(uN, V)), mu0 = abs(dot(uN, L));
+  float mu = max(abs(dot(uN, V)), 1e-3), mu0 = max(abs(dot(uN, L)), 1e-3);
   bool lit = dot(uN, V) * dot(uN, L) > 0.0;
-  float c = dot(L, V);                                       // cos of the scattering angle from the sun to the eye = -cos(phase)
-  float ph = acos(clamp(c, -1.0, 1.0));
-  // ring particles: big icy blocks scatter backwards; fine dust (rc.a) forwards
-  float P = mix(1.0 + 1.2 * exp(-ph / 0.5), 6.0 * hg(0.75, -c), rc.a);
-  // spokes in the B ring (seasonal: near equinox, 2025): radial smudges of charged dust that turn with Saturn's magnetic
-  // field (10.56 h) and shear out; dark in back-scattered light, bright looking toward the Sun - GENERATED (their
-  // places are not known); strongest on the morning side, where they form
-  if (uSpk.x > 0.0 && rk > 99000.0 && rk < 118000.0) {
-    float ang = atan(dot(er, cross(uN, vec3(1.0, 0.0, 0.0))), dot(er, vec3(1.0, 0.0, 0.0) - uN * uN.x));
-    float pm = ang - uSpk.y + (rk - 108000.0) * 2.2e-6 * (1.0 - 0.0);
-    float sp = rnoise(vec3(cos(pm) * 9.0, sin(pm) * 9.0, rk / 9000.0)) * rnoise(vec3(cos(pm) * 31.0, sin(pm) * 31.0, rk / 2500.0 + 5.0));
-    sp = smoothstep(0.30, 0.55, sp) * smoothstep(99000.0, 104000.0, rk) * (1.0 - smoothstep(114000.0, 118000.0, rk));
-    vec3 Ls = normalize(uSun - uC); float lt = dot(er, normalize(Ls - uN * dot(Ls, uN)));                 // 1 at noon
-    float dawn = dot(cross(uN, er), normalize(Ls - uN * dot(Ls, uN)));    // > 0 on the morning side
-    sp *= uSpk.x * smoothstep(-0.3, 0.6, dawn) * smoothstep(-0.9, -0.2, lt + 0.4);
-    P = P * (1.0 - 0.35 * sp) + 3.0 * sp * hg(0.6, -c);
+  float al = acos(clamp(dot(L, V), -1.0, 1.0));             // the phase angle (Sun - ring - eye)
+  float P; vec3 alb;
+  if (uRingModel == 1) {
+    // Saturn, from data: rc.rgb = the particles' single-scattering albedo in natural colour and rc.a = n / 8, the exponent of
+    // a power-law phase function P = c_n (pi - phase)^n (Dones et al. 1993), both solved per radius from calibrated Cassini
+    // ISS images at two phase angles with the measured UVIS optical depth (prep/rings_obs.py)
+    float n = rc.a * 8.0;
+    P = phaseNorm(n) * pow(max(PI - al, 1e-4), n); alb = rc.rgb;
+  } else {
+    // the faint rings of Jupiter, Uranus and Neptune: literature optical depths; big blocks scatter backwards, dust (rc.a)
+    // forwards (see the ring cards: these photometric constants are not from data)
+    P = mix(1.0 + 1.2 * exp(-al / 0.5), 6.0 * hg(0.75, -dot(L, V)), rc.a); alb = rc.rgb * 0.55;
   }
-  float w0 = 0.55;
-  mu = max(mu, 1e-3); mu0 = max(mu0, 1e-3);
+  // a classical many-particle-thick layer, single scattering (Chandrasekhar 1960; Cuzzi et al. 1984): the lit face reflects,
+  // the unlit face transmits diffusely
   float IF;
-  // the lit face: a clumpy layer (wakes and their gaps, Colwell et al. 2006), not a uniform one - the denser part covers more
-  // of the ring where the optical depth is higher, so the brightness keeps following it even when the Sun is low (a
-  // uniform layer would saturate and show no structure)
-  if (lit) {
-    float fd = clamp(0.5 + 0.28 * log(max(tau, 1e-4) / 0.6), 0.15, 0.92), td = tau / max(fd, 0.15) * 0.85, tt = tau * 0.15;
-    float sm = 1.0 / mu0 + 1.0 / mu;
-    IF = w0 * P / 4.0 * mu0 / (mu0 + mu) * (fd * (1.0 - exp(-td * sm)) + (1.0 - fd) * (1.0 - exp(-tt * sm)));
-  }
-  else IF = abs(mu - mu0) < 1e-3 ? w0 * P / 4.0 * tau / mu * exp(-tau / mu) : w0 * P / 4.0 * mu0 / (mu - mu0) * (exp(-tau / mu) - exp(-tau / mu0));
+  if (lit) IF = P / 4.0 * mu0 / (mu0 + mu) * (1.0 - exp(-tau * (1.0 / mu0 + 1.0 / mu)));
+  else IF = abs(mu - mu0) < 1e-3 ? P / 4.0 * tau / mu * exp(-tau / mu) : P / 4.0 * mu0 / (mu - mu0) * (exp(-tau / mu) - exp(-tau / mu0));
   // the planet's shadow on the rings (an ellipsoid between the point and the Sun)
   mat3 Mt = transpose(uM); vec3 ob = Mt * (Q - uC) / uRad, db = Mt * L / uRad;
   float aa = dot(db, db), bb = dot(ob, db); vec3 pm = ob - db * (bb / aa);
   float shadow = (bb < 0.0 && dot(pm, pm) < 1.0) ? smoothstep(0.97, 1.0, sqrt(dot(pm, pm))) : 1.0;
-  vec3 col = rc.rgb * max(IF, 0.0) * uE * shadow / PI;
+  vec3 col = alb * max(IF, 0.0) * uE * shadow / PI;
   float T = exp(-tau / mu);
   o = vec4(min(col * uPre, vec3(6.0e4)), T);
   gl_FragDepth = logDepth(length(Q));

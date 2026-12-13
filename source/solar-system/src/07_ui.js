@@ -6,7 +6,6 @@ function viewDist(b) { if (b.kind === 'comet') { const k = b.k; return (k ? k.Ld
   const d = b.id === 10 ? b.R * 4.5 : b.rings === 'saturn' ? b.R * 7 : b.kind === 'planet' ? b.R * 3.4 : b.R * 3.2; return d * Math.max(1, 0.9 * innerHeight / innerWidth); }
 // fly to a world; 'look' (a body id, negative for the opposite side) sets the direction the world is seen from
 function flyTo(b, dist, dur, look) {
-  if (ringFrameOn() && b !== RINGPT) ringAnglesToWorld();
   const T0 = cam.T || (cam.target ? cam.target.pos : [0, 0, 0]);
   let bY = cam.yaw, bP = litFacePitch(b) ?? cam.pitch;
   if (Array.isArray(look)) { const s = vnorm(look); bY = Math.atan2(s[1], s[0]); bP = Math.asin(clamp(s[2], -1, 1)); }
@@ -44,7 +43,7 @@ function stepFly(dt) {
   cam.pitch = fly.aP + (fly.bP - fly.aP) * e; cam.yaw = fly.aY + (fly.bY - fly.aY) * e; cam.roll = fly.aR * (1 - e);
   if (fly.t >= 1) { cam.target = fly.b; cam.T = null; fly = null; }
 }
-function minDist() { const t = cam.target; return t ? (t.kind === 'comet' ? 50 : t.kind === 'ringpt' ? t.R + 0.0015 : t.R + cloudTopOf(t) + Math.max(0.05, t.R * 2e-4)) : 1; }
+function minDist() { const t = cam.target; return t ? (t.kind === 'comet' ? 50 : t.R + cloudTopOf(t) + Math.max(0.05, t.R * 2e-4)) : 1; }
 function stepZoom(dt) {
   if (Math.abs(zoomVel) < 1e-4) { zoomVel = 0; return; }
   const k = zoomVel * Math.min(1, dt * 10); zoomVel -= k;
@@ -211,7 +210,10 @@ const VIEWS = [
   ['The Moon', () => flyTo(BYID.get(301))],
   ['The Sun', () => flyTo(BYID.get(10))],
   ['Saturn and its rings', () => flyTo(BYID.get(699), 4.2e5)],
-  ['Inside Saturn\'s A ring: the particles', () => flyToRing()],
+  // the day of Cassini's first dive inside the rings: its wide-angle camera's view of the north pole (the map's polar cap)
+  ['Saturn\'s hexagon, 26 April 2017 (Cassini)', () => { goTime('2017-04-26T04:30:00Z'); updatePositions(state.t);
+    const S = BYID.get(699), n = [S.M[2], S.M[5], S.M[8]], s = vnorm(vscl(S.pos, -1)), sp = vnorm(vsub(s, vscl(n, vdot(s, n))));
+    flyTo(S, 2.2e5, null, vnorm(vadd(vscl(n, Math.cos(0.7)), vscl(sp, Math.sin(0.7))))); }],
   ['Jupiter and the Galilean moons', () => flyTo(BYID.get(599), 2.6e6)],
   ['Mars', () => flyTo(BYID.get(499))],
   ['The inner Solar System', () => { flyTo(BYID.get(10), 6.5e8); }],
@@ -283,19 +285,14 @@ document.getElementById('sheetIn').innerHTML = /*__SHEET__*/'';
   if (EMBED) EMBED._ready(EMBED.api); else requestAnimationFrame(frame);
 })();
 
-// what on a world is generated rather than observed, for its card
+// where a world's picture stops being data (decision D18, 13 Dec 2026: nothing is generated in place of data)
 function generatedNote(b) {
   if (b.id === 399 || b.shape) return '';
-  if (b.id === 10) return 'Granulation (cells ~1,000 km) is generated from convection physics; sunspots and faculae come from SDO when the day\'s maps are loaded, and the fine structure inside the spots that HMI does not resolve (sharp umbra and penumbra edges, penumbral filaments along the spot\'s field, umbral dots) is generated from sunspot MHD (Rempel 2012).';
+  if (b.id === 10) return 'Only measured light: SDO/HMI\'s continuum (sunspots) and magnetogram (faculae) when the day\'s maps are loaded, on the measured limb darkening. Nothing finer than HMI resolves (about 0.5 arcseconds, ~360 km on the Sun) is drawn.';
   const m = vtMap(b, 'albedo'), tA = b.tex && b.tex.albedo && b.tex.albedo.levels ? b.tex.albedo.levels[b.tex.albedo.levels.length - 1] : null;
   const texKm = m ? 2 * Math.PI * b.R / (VT.C * (m.q << m.top)) : tA ? 2 * Math.PI * b.R / tA.w : null;
   const res = texKm ? (texKm >= 10 ? Math.round(texKm) + ' km' : texKm >= 1 ? texKm.toFixed(1) + ' km' : Math.round(texKm * 1000) + ' m') : null;
-  if (b.photo === 'gas') {
-    const rg = b.id === 699 ? ' Rings: gaps, ringlets and edges where Cassini measured them; density waves computed at the moons\' resonances; finer texture generated. Up close ("Inside Saturn\'s A ring"), the particles - 1 cm to 5 m, N(a) ~ a^-3, a layer ~10 m thick, gathered into self-gravity wakes ~60 m apart - are generated from those measurements: no spacecraft has resolved single ring particles.' : '';
-    const v = b.id === 599 ? ' Round the Great Red Spot the streaks follow its measured shape and anticyclonic flow.' : '';
-    return (res ? `The map resolves ${res}; finer cloud structure is generated, drawn out by the flow (zonal jets and eddies) from the map's own colours.` + v : '') + rg;
-  }
-  if (b.photo === 'venus' || b.photo === 'titan') return 'The cloud deck\'s faint fine texture is generated.';
-  if (!res) return 'No map of this world exists at useful resolution: its surface detail is generated.';
-  return `The map resolves ${res} per pixel; craters and roughness finer than that are generated in the measured size distribution, not observed.`;
+  const rg = b.id === 699 && RINGS.saturn && RINGS.saturn.note ? ' ' + RINGS.saturn.note : '';
+  if (!res) return 'No map of this world exists at useful resolution: it is shown with its measured size, albedo and colour only.' + rg;
+  return `The map's pixels are ${res} across; nothing finer is drawn.` + rg;
 }
