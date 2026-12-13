@@ -652,11 +652,6 @@ float corS(vec3 b) {
   float lat = asin(clamp(b.z, -1.0, 1.0)), lon = atan(b.y, b.x);
   return texture(uCorS, vec2(fract(lon / (2.0 * PI) + 0.5), 0.5 - lat / PI)).r * 1.2;
 }
-float hsh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float plumes(vec3 b) {                                       // fine radial rays in the coronal holes
-  vec2 q = vec2(atan(b.y, b.x) * 40.0, asin(clamp(b.z, -1.0, 1.0)) * 40.0); vec2 i = floor(q), f = fract(q); f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(hsh(i), hsh(i + vec2(1, 0)), f.x), mix(hsh(i + vec2(0, 1)), hsh(i + vec2(1, 1)), f.x), f.y);
-}
 void main() {
   vec2 n = vUV * 2.0 - 1.0; vec3 d = normalize(uF + uR * n.x * uTan.x + uU * n.y * uTan.y);
   vec3 c = vec3(0.0);
@@ -675,7 +670,7 @@ void main() {
     float m = 1.0;
     // its shape: the line of sight integrated through an electron density n(r) (Baumbach-Allen) shaped by the day's
     // potential-field model - dense helmet streamers along the current sheet (wide at their base, narrowing to stalks
-    // above 2.5 solar radii), coronal holes at ~1/4 of that, with plumes - each element weighted by Thomson scattering
+    // above 2.5 solar radii), coronal holes at ~1/4 of that - each element weighted by Thomson scattering
     // (1 + cos^2 of the scattering angle, sunlight falling off as 1/r^2). The result rescales Baumbach's mean profile.
     if (uHasCorS == 1 && ct > 0.0 && p < 14.0) {
       vec3 S = uSunDir * uSunD, C0 = d * (ct * uSunD), q0 = (C0 - S) / 695700.0;
@@ -687,7 +682,7 @@ void main() {
         float g = n * w * (1.0 + (s / r) * (s / r)) / (r * r);
         vec3 b = uSunMt * (y / r);
         float dh = corS(b), wd = mix(0.09, 0.6, exp(-(r - 1.0) / 0.9));
-        float f = 0.25 * (0.55 + 0.9 * plumes(b)) + 1.45 * exp(-(dh / wd) * (dh / wd));
+        float f = 0.25 + 1.45 * exp(-(dh / wd) * (dh / wd));        // (the generated plume rays were removed: D18)
         num += g * f; den += g;
       }
       m = num / max(den, 1e-30);
@@ -695,7 +690,7 @@ void main() {
     float sh = ct > 0.0 ? 1.0 : 0.5 + 0.5 * (1.0 + ct);
     float I = Kc * m + Fc * (0.75 + 0.25 * m);
     // the coronagraph view is shown as coronagraph images are: through a radial filter that takes out most of the steep
-    // fall with height (a thousandfold from 1.1 to 4 solar radii), so streamers and plumes stay visible far out
+    // fall with height (a thousandfold from 1.1 to 4 solar radii), so streamers stay visible far out
     if (uOcc > 0.0) I *= 0.070 / (Kc + Fc) * pow(p / 1.6, -1.2);
     c += uCorL * 1e-6 * I * vec3(1.0, 0.97, 0.93) * sh;
   }

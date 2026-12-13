@@ -837,23 +837,32 @@
    "lon0": 0.0,
    "east": 1,
    "gray": false,
-   "mean": 0.407122403383255,
+   "mean": 0.5001410841941833,
    "vt": {
     "q": 2,
-    "top": 2,
+    "top": 4,
     "fmt": "c",
     "blocks": {
+     "4_0_0": "data/vt/699_albedo/4_0_0.webp",
+     "4_1_0": "data/vt/699_albedo/4_1_0.webp",
+     "4_2_0": "data/vt/699_albedo/4_2_0.webp",
+     "4_3_0": "data/vt/699_albedo/4_3_0.webp",
+     "4_0_1": "data/vt/699_albedo/4_0_1.webp",
+     "4_1_1": "data/vt/699_albedo/4_1_1.webp",
+     "4_2_1": "data/vt/699_albedo/4_2_1.webp",
+     "4_3_1": "data/vt/699_albedo/4_3_1.webp",
+     "3_0_0": "data/vt/699_albedo/3_0_0.webp",
+     "3_1_0": "data/vt/699_albedo/3_1_0.webp",
      "2_0_0": "data/vt/699_albedo/2_0_0.webp",
      "1_0_0": "data/vt/699_albedo/1_0_0.webp",
      "0_0_0": "data/vt/699_albedo/0_0_0.webp"
     },
-    "mb": 0.0,
-    "native": 1800
+    "mb": 0.4,
+    "native": 7936
    },
-   "final": true,
-   "gasA": 0.45
+   "final": true
   },
-  "credit": "NASA/ESA/STScI Hubble WFC3, OPAL programme: Saturn in 2026, its filter colours scaled to Saturn's measured colour; the parts hidden from Hubble (the north, and the band behind the edge-on rings) are filled by latitude, and moons caught in transit removed"
+  "credit": "NASA/ESA/STScI Hubble WFC3, OPAL programme (A. Simon, M. Wong et al.): Saturn on 14 Sep 2026, natural colour from four filters (395-763 nm); just north of the equator, hidden behind the rings from Earth then, from OPAL 29 Aug 2025 and 22 Aug 2024. North of 72\u00b0N, which Hubble could not see well in 2026, and handed over gradually from 66\u00b0N: Cassini ISS wide-angle images of 26 Apr 2017, 01:31-05:41 UTC (NASA/JPL/SSI; PDS Ring-Moon Systems Node), map-projected with SPICE - the hexagon as it was then; it turns slowly west, ~0.01\u00b0 a day (Fletcher et al. 2018). The two epochs differ in colour where they meet. The clouds stay where these images put them."
  },
  "799": {
   "albedo": {

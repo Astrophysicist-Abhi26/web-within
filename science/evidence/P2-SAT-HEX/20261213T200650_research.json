@@ -1,0 +1,35 @@
+{
+ "check": "P2-SAT-HEX",
+ "tasks": [
+  "W6-SAT"
+ ],
+ "verdict": "PASS",
+ "summary": "N1 (amendment 4) 75 frames with their map-registration offsets, measured again against the mosaic built with them (polar5): residual offsets median 0.16 px, 95th percentile 0.41 px",
+ "date_utc": "2026-12-13 20:06",
+ "commit": "832f81ca0eb85aa3a09fe6a4a0d64c729fe09318 (with uncommitted changes)",
+ "command": "python3 science/checks/sat_hex.py /mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/hex/out n1",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/hex/out/nav_N1.json": "f556e4c3d92dce287732976259fd38e285033c4f8900d35964e80ef6b4fc848e"
+ },
+ "tolerance": "median <= 0.5 px and 95th percentile <= 1.0 px",
+ "results": {
+  "test": "N1",
+  "frames": 75,
+  "median_px": 0.15538482694408887,
+  "p95_px": 0.41392817976202934,
+  "max_px": 0.6357235597682726,
+  "mean_removed": [
+   -0.14333333333333334,
+   -0.06
+  ]
+ },
+ "limitations": [
+  "Self-consistency, not an independent validation of the pointing (amendment 4)."
+ ],
+ "notes": [],
+ "label": "research"
+}

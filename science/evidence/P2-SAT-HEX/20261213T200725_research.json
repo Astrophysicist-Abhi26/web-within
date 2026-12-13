@@ -1,0 +1,49 @@
+{
+ "check": "P2-SAT-HEX",
+ "tasks": [
+  "W6-SAT"
+ ],
+ "verdict": "INFO",
+ "summary": "S2 post hoc (erratum 3), polar5: m = 1 and 2 hold 85% of the power along 77-79 N; of m = 3..12 the strongest is m = 6, 4.4 x the next; brightness amplitudes m = 1 5.2%, m = 2 2.0%, m = 6 1.9%",
+ "date_utc": "2026-12-13 20:07",
+ "commit": "832f81ca0eb85aa3a09fe6a4a0d64c729fe09318 (with uncommitted changes)",
+ "command": "python3 science/checks/sat_hex.py /mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/hex/out s2post",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/hex/out/polar5_A.npy": "ac00213eded09e567dcaf6759b50f99e07a8f8933390ef501c8bfa23bd4a0e23",
+  "/mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/hex/out/polar5_meta.json": "2d87cdcaf10e8444578000563d0f6d463cc4984f452881d00734608b305f1da0"
+ },
+ "tolerance": null,
+ "results": {
+  "test": "S2-posthoc",
+  "mosaic": "polar5",
+  "share_m1_m2": 0.8497300595433419,
+  "strongest_m3_12": 6,
+  "ratio_to_next": 4.403351960292532,
+  "amplitude_m1": 0.05183792972539647,
+  "amplitude_m2": 0.020119976481274525,
+  "amplitude_m6": 0.018647891061357127,
+  "power_m1_12": [
+   11018.735196543548,
+   1659.9361628472604,
+   323.82658194139066,
+   264.366984095907,
+   51.274685867312705,
+   1425.922414386453,
+   11.307880690799466,
+   116.02318827583773,
+   18.003592139562326,
+   6.07957054704046,
+   1.8576632601938694,
+   23.488541781181194
+  ]
+ },
+ "limitations": [
+  "Post hoc: written after S2 failed; it does not change S2's verdict."
+ ],
+ "notes": [],
+ "label": "research"
+}

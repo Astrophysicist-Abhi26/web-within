@@ -168,7 +168,7 @@ function infoStatic(b) {
     const chs = ['wl', 'tc', 'wlc', ...b.tex.channels.filter(c => c !== 'mag' && c !== 'wl')], cur = sunTrue() ? 'tc' : sunChannel();
     const lim = b.tex.limb && b.tex.limb[cur];
     const txt = cur === 'wl' ? 'Visible light as solar observatories show it: its brightness through an orange colour table, as in SDO/HMI and DKIST images (the light itself is white: see True colour). Sunspots from SDO/HMI today; granulation generated to the measured statistics.'
-      : cur === 'wlc' ? 'The corona in white light, as a coronagraph (SOHO/LASCO, Mauna Loa K-Cor, Proba-3) or a total eclipse shows it: sunlight scattered by the corona\'s free electrons (Thomson scattering, the K-corona) and by dust (the F-corona), a millionth of the disc\'s brightness. The disc is hidden behind an occulter to 1.1 solar radii. Brightness from Baumbach\'s measured profile; its shape - helmet streamers along the current sheet, darker coronal holes with plumes - from today\'s potential-field model of SDO\'s magnetogram: a model of the electron density, not a photograph.'
+      : cur === 'wlc' ? 'The corona in white light, as a coronagraph (SOHO/LASCO, Mauna Loa K-Cor, Proba-3) or a total eclipse shows it: sunlight scattered by the corona\'s free electrons (Thomson scattering, the K-corona) and by dust (the F-corona), a millionth of the disc\'s brightness. The disc is hidden behind an occulter to 1.1 solar radii. Brightness from Baumbach\'s measured profile; its shape - helmet streamers along the current sheet, darker coronal holes - from today\'s potential-field model of SDO\'s magnetogram: a model of the electron density, not a photograph.'
       : cur === 'tc' ? 'Visible light in its true colour, as through a neutral solar filter: white, the limb (shallower, cooler gas) darker and warmer. Sunspots from SDO/HMI today; granulation generated to the measured statistics.'
       : 'SDO/AIA ' + names[cur] + ': ' + tips[cur] + '. ' + (lim ? 'Above the limb: SDO\'s own image of ' + lim.ts.slice(0, 4) + '-' + lim.ts.slice(4, 6) + '-' + lim.ts.slice(6, 8) + ' ' + lim.ts.slice(9, 11) + ':' + lim.ts.slice(11, 13) + ' UT, shown while the Sun is seen from near the direction SDO saw it from; elsewhere, the same plasma modelled edge-on (optically thin, falling off with its scale height).' : 'The corona above the limb is the same plasma seen edge-on (optically thin, falling off with its scale height).');
     const F = b.tex.field, vE = windAtEarth(), SW = b.tex.spaceWeather;
@@ -213,7 +213,7 @@ const VIEWS = [
   // the day of Cassini's first dive inside the rings: its wide-angle camera's view of the north pole (the map's polar cap)
   ['Saturn\'s hexagon, 26 April 2017 (Cassini)', () => { goTime('2017-04-26T04:30:00Z'); updatePositions(state.t);
     const S = BYID.get(699), n = [S.M[2], S.M[5], S.M[8]], s = vnorm(vscl(S.pos, -1)), sp = vnorm(vsub(s, vscl(n, vdot(s, n))));
-    flyTo(S, 1.5e5, null, vnorm(vadd(vscl(n, Math.cos(0.3)), vscl(sp, Math.sin(0.3))))); }],
+    flyTo(S, 1.2e5, null, vnorm(vadd(vscl(n, Math.cos(0.2)), vscl(sp, Math.sin(0.2))))); }],
   ['Jupiter and the Galilean moons', () => flyTo(BYID.get(599), 2.6e6)],
   ['Mars', () => flyTo(BYID.get(499))],
   ['The inner Solar System', () => { flyTo(BYID.get(10), 6.5e8); }],

@@ -7,7 +7,8 @@ the left edge, 8-bit sRGB, from
     F502N, F631N, F763M; F467M left out: its Minnaert-normalised values rise above F502N's toward the limb)
   - 0-16 N planetographic where 2026 has nothing (behind the rings as seen from Earth): OPAL 29 Aug 2025, then 22 Aug 2024
   - north of 72 N planetocentric, handed over gradually from 66 N (the two epochs differ in colour by Delta E ~5-15, W6-SAT S5):
-    Cassini ISS WAC RED/GRN/BL1, 25-26 Apr 2017 (the hexagon), beyond Hubble's good view in 2026
+    Cassini ISS WAC RED/GRN/BL1, 25 triplets of 26 Apr 2017 01:31-05:41 UTC (the hexagon; mosaic polar5, W6-SAT
+    amendment 4), beyond Hubble's good view in 2026
 Natural colour: a piecewise-linear reflectance spectrum through the filters, CIE 1931 2-degree observer, D65, linear sRGB.
 Nothing is filled, smoothed in or generated; replaces giants_vt.py's Saturn (zonal fills, recolouring, moon decals).
 
@@ -20,7 +21,7 @@ a = np.asarray(Image.open(sys.argv[1]).convert('RGB'))
 H, W = a.shape[:2]; assert W == 2 * H
 credit = ('NASA/ESA/STScI Hubble WFC3, OPAL programme (A. Simon, M. Wong et al.): Saturn on 14 Sep 2026, natural colour from four '
           'filters (395-763 nm); just north of the equator, hidden behind the rings from Earth then, from OPAL 29 Aug 2025 and 22 Aug 2024. North of 72°N, which Hubble could not see '
-          'well in 2026, and handed over gradually from 66°N: Cassini ISS wide-angle images of 25-26 Apr 2017 (NASA/JPL/SSI; PDS Ring-Moon '
+          'well in 2026, and handed over gradually from 66°N: Cassini ISS wide-angle images of 26 Apr 2017, 01:31-05:41 UTC (NASA/JPL/SSI; PDS Ring-Moon '
           'Systems Node), map-projected with SPICE - the hexagon as it was then; it turns slowly west, ~0.01° a day '
           '(Fletcher et al. 2018). The two epochs differ in colour where they meet. The clouds stay where these images put them.')
 preview('saturn', a)

@@ -1,0 +1,181 @@
+{
+ "check": "P2-SAT-HEX",
+ "tasks": [
+  "W6-SAT"
+ ],
+ "verdict": "PASS",
+ "summary": "S3 the m = 6 pattern is relatively strongest at planetographic 79.0 N (reference 78 N, Fletcher et al. 2018)",
+ "date_utc": "2026-12-13 20:04",
+ "commit": "832f81ca0eb85aa3a09fe6a4a0d64c729fe09318 (with uncommitted changes)",
+ "command": "python3 science/checks/sat_hex.py /mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/hex/out s3",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/hex/out/polar5_A.npy": "ac00213eded09e567dcaf6759b50f99e07a8f8933390ef501c8bfa23bd4a0e23",
+  "/mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/hex/out/polar5_meta.json": "2d87cdcaf10e8444578000563d0f6d463cc4984f452881d00734608b305f1da0"
+ },
+ "tolerance": "band centre within 76-80 N planetographic",
+ "results": {
+  "test": "S3",
+  "best_band_centre_planetographic": 79.0,
+  "best_relative_power": 0.16135347288516413,
+  "scan": [
+   [
+    71.5,
+    0.0036168151774298575,
+    21
+   ],
+   [
+    72.0,
+    0.00020628948579037227,
+    45
+   ],
+   [
+    72.5,
+    0.0006779214086953462,
+    47
+   ],
+   [
+    73.0,
+    0.0016107523756874664,
+    47
+   ],
+   [
+    73.5,
+    0.0038438924588841835,
+    47
+   ],
+   [
+    74.0,
+    0.005927388313803576,
+    47
+   ],
+   [
+    74.5,
+    0.006099044866745338,
+    48
+   ],
+   [
+    75.0,
+    0.002436350496791724,
+    48
+   ],
+   [
+    75.5,
+    0.00021504723226964842,
+    48
+   ],
+   [
+    76.0,
+    0.0033318596243590132,
+    47
+   ],
+   [
+    76.5,
+    0.028712605943829364,
+    47
+   ],
+   [
+    77.0,
+    0.059097338731899866,
+    48
+   ],
+   [
+    77.5,
+    0.07142983292149716,
+    48
+   ],
+   [
+    78.0,
+    0.09609989827778358,
+    48
+   ],
+   [
+    78.5,
+    0.12173033693685756,
+    49
+   ],
+   [
+    79.0,
+    0.16135347288516413,
+    49
+   ],
+   [
+    79.5,
+    0.07543396814206124,
+    48
+   ],
+   [
+    80.0,
+    0.002822919596404018,
+    48
+   ],
+   [
+    80.5,
+    0.011683871082103236,
+    48
+   ],
+   [
+    81.0,
+    0.011709060531227253,
+    49
+   ],
+   [
+    81.5,
+    0.012935325513401763,
+    49
+   ],
+   [
+    82.0,
+    0.003564907929936362,
+    48
+   ],
+   [
+    82.5,
+    0.0031382454574059057,
+    49
+   ],
+   [
+    83.0,
+    0.007493453883596816,
+    49
+   ],
+   [
+    83.5,
+    0.004992636083595618,
+    49
+   ],
+   [
+    84.0,
+    0.0028516138624275263,
+    49
+   ],
+   [
+    84.5,
+    0.0009826566601379492,
+    49
+   ],
+   [
+    85.0,
+    0.001452349563597421,
+    49
+   ],
+   [
+    85.5,
+    0.0035181836321763454,
+    49
+   ]
+  ],
+  "skipped_no_full_coverage": [
+   70.5,
+   71.0
+  ]
+ },
+ "limitations": [
+  "bands without a row covering at least 95 per cent of longitudes were skipped (the mosaic stops near 68-70 N): 70.5, 71.0"
+ ],
+ "notes": [],
+ "label": "research"
+}

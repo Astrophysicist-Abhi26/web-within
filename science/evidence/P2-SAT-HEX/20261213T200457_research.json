@@ -1,0 +1,44 @@
+{
+ "check": "P2-SAT-HEX",
+ "tasks": [
+  "W6-SAT"
+ ],
+ "verdict": "FAIL",
+ "summary": "S2 along planetographic 77-79 N the strongest wavenumber of 2-12 is m = 2; m = 6 power is 27.8 x the median of m = 2..12",
+ "date_utc": "2026-12-13 20:04",
+ "commit": "832f81ca0eb85aa3a09fe6a4a0d64c729fe09318 (with uncommitted changes)",
+ "command": "python3 science/checks/sat_hex.py /mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/hex/out s2",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/hex/out/polar5_A.npy": "ac00213eded09e567dcaf6759b50f99e07a8f8933390ef501c8bfa23bd4a0e23",
+  "/mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/hex/out/polar5_meta.json": "2d87cdcaf10e8444578000563d0f6d463cc4984f452881d00734608b305f1da0"
+ },
+ "tolerance": "m = 6 strongest of m = 2..12 and >= 5 x their median power",
+ "results": {
+  "test": "S2",
+  "strongest_m": 2,
+  "m6_over_median": 27.809481233613365,
+  "power_m1_12": [
+   11018.735196543548,
+   1659.9361628472604,
+   323.82658194139066,
+   264.366984095907,
+   51.274685867312705,
+   1425.922414386453,
+   11.307880690799466,
+   116.02318827583773,
+   18.003592139562326,
+   6.07957054704046,
+   1.8576632601938694,
+   23.488541781181194
+  ],
+  "rows": 97,
+  "longitude_gap_fraction": 0.0
+ },
+ "limitations": [],
+ "notes": [],
+ "label": "research"
+}

@@ -88,5 +88,41 @@ def s5(D):
     common.record('P2-SAT-HEX', TASKS, 'INFO', 'S5 Cassini 2017 cap vs OPAL 2026, CIE76 Delta E by latitude 62-72 N planetocentric: median %.1f (range %.1f-%.1f)' % (d['median'], min(d['by_lat'].values()), max(d['by_lat'].values())),
                   d | dict(test='S5'), inputs=[f], notes=['nine years and a season apart; no tolerance'])
 
+def s2post(D):
+    """post hoc, not a test (erratum 3): S2's spectrum without m = 1, 2, which carry the mosaic's illumination residual"""
+    M = os.environ.get('MOSAIC', 'polar2'); f = os.path.join(D, M + '_A.npy'); mf = os.path.join(D, M + '_meta.json')
+    A = np.load(f, mmap_mode='r'); meta = json.load(open(mf)); la0, la1, dla = meta['lats']; lats = la0 + dla * np.arange(A.shape[0])
+    prof, nrows, gap = band_profile(A, lats, 77, 79); P, F = spectrum(prof); Pm = P[1:13]
+    share12 = float(Pm[:2].sum() / Pm.sum()); sub = Pm[2:12]; top = int(np.argmax(sub) + 3); srt = np.sort(sub)[::-1]
+    amp = lambda m: float(2 * np.abs(F[m]) / prof.size / prof.mean())
+    common.record('P2-SAT-HEX', TASKS, 'INFO',
+                  'S2 post hoc (erratum 3), %s: m = 1 and 2 hold %.0f%% of the power along 77-79 N; of m = 3..12 the strongest is m = %d, %.1f x the next; brightness amplitudes m = 1 %.1f%%, m = 2 %.1f%%, m = 6 %.1f%%' % (M, 100 * share12, top, srt[0] / srt[1], 100 * amp(1), 100 * amp(2), 100 * amp(6)),
+                  dict(test='S2-posthoc', mosaic=M, share_m1_m2=share12, strongest_m3_12=top, ratio_to_next=float(srt[0] / srt[1]), amplitude_m1=amp(1), amplitude_m2=amp(2), amplitude_m6=amp(6),
+                       power_m1_12=[float(x) for x in Pm]), inputs=[f, mf], limitations=['Post hoc: written after S2 failed; it does not change S2\'s verdict.'])
+
+def n1(D):
+    """amendment 4, N1: the frames, with nav.json's offsets applied, measured again against the mosaic built with them (polar5)"""
+    f = os.path.join(D, 'nav_N1.json'); d = json.load(open(f)); off = np.array([v[:2] for v in d['frames'].values()])
+    m = np.hypot(*off.T); med, p95 = float(np.median(m)), float(np.percentile(m, 95)); ok = med <= 0.5 and p95 <= 1.0
+    common.record('P2-SAT-HEX', TASKS, 'PASS' if ok else 'FAIL',
+                  'N1 (amendment 4) %d frames with their map-registration offsets, measured again against the mosaic built with them (%s): residual offsets median %.2f px, 95th percentile %.2f px' % (len(m), d['reference'], med, p95),
+                  dict(test='N1', frames=len(m), median_px=med, p95_px=p95, max_px=float(m.max()), mean_removed=d['mean_removed']), inputs=[f],
+                  tolerance='median <= 0.5 px and 95th percentile <= 1.0 px', limitations=['Self-consistency, not an independent validation of the pointing (amendment 4).'])
+
+def n2(D):
+    """amendment 4, N2 (INFO): the polar vortex's centre, the darkest point within 1 deg of the pole in GRN, 3x3 smoothed"""
+    from scipy.ndimage import uniform_filter
+    M = os.environ.get('MOSAIC', 'polar5'); f = os.path.join(D, M + '_A.npy'); mf = os.path.join(D, M + '_meta.json')
+    A = np.load(f, mmap_mode='r'); meta = json.load(open(mf)); la0, la1, dla = meta['lats']; lo0, lo1, dlo = meta['lons']
+    lats = la0 + dla * np.arange(A.shape[0]); sel = np.nonzero(lats >= pc(89.0))[0]
+    g = np.array(A[sel[0]:, :, 1], float); g = np.where(np.isfinite(g), g, np.nanmax(g))
+    sm = uniform_filter(np.pad(g, ((1, 1), (0, 0)), mode='edge'), 3, mode='wrap')[1:-1]
+    i, j = np.unravel_index(np.argmin(sm), sm.shape); latc = float(lats[sel[0] + i]); lon = float(lo0 + dlo * j)   # the map's latitudes are planetocentric
+    latg = math.degrees(math.atan(math.tan(math.radians(latc)) / BA2))
+    km = math.radians(90 - latg) * 60268.0 ** 2 / 54364.0                  # along the meridian; radius of curvature at the pole a^2/b
+    common.record('P2-SAT-HEX', TASKS, 'INFO', 'N2 (amendment 4) the polar vortex centre in %s (darkest GRN point within 1 deg of the pole, 3x3 smoothed): %.3f deg planetographic from 90 N (%.3f planetocentric; about %.0f km), toward %.1f W' % (M, 90 - latg, 90 - latc, km, lon),
+                  dict(test='N2', mosaic=M, lat_planetocentric=latc, lat_planetographic=latg, lon_west=lon, deg_from_pole_planetographic=90 - latg, km_from_pole=float(km)), inputs=[f, mf],
+                  limitations=['The 3x3 smoothing is in the map grid (0.025 deg latitude x 0.05 deg longitude), so near the pole it is narrower in longitude than in latitude.'])
+
 D = sys.argv[1]; what = sys.argv[2] if len(sys.argv) > 2 else 's2'
-common.run('P2-SAT-HEX', TASKS, {'s1': lambda: s1(D), 's2': lambda: s2(D), 's3': lambda: s3(D), 's5': lambda: s5(D)}[what])
+common.run('P2-SAT-HEX', TASKS, {'s1': lambda: s1(D), 's2': lambda: s2(D), 's3': lambda: s3(D), 's5': lambda: s5(D), 's2post': lambda: s2post(D), 'n1': lambda: n1(D), 'n2': lambda: n2(D)}[what])

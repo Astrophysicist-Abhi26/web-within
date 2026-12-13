@@ -1,0 +1,34 @@
+{
+ "check": "P2-SAT-HEX",
+ "tasks": [
+  "W6-SAT"
+ ],
+ "verdict": "INFO",
+ "summary": "N2 (amendment 4) the polar vortex centre in polar5 (darkest GRN point within 1 deg of the pole, 3x3 smoothed): 0.397 deg planetographic from 90 N (0.487 planetocentric; about 463 km), toward 69.4 W",
+ "date_utc": "2026-12-13 20:07",
+ "commit": "832f81ca0eb85aa3a09fe6a4a0d64c729fe09318 (with uncommitted changes)",
+ "command": "python3 science/checks/sat_hex.py /mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/hex/out n2",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/hex/out/polar5_A.npy": "ac00213eded09e567dcaf6759b50f99e07a8f8933390ef501c8bfa23bd4a0e23",
+  "/mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/hex/out/polar5_meta.json": "2d87cdcaf10e8444578000563d0f6d463cc4984f452881d00734608b305f1da0"
+ },
+ "tolerance": null,
+ "results": {
+  "test": "N2",
+  "mosaic": "polar5",
+  "lat_planetocentric": 89.5125,
+  "lat_planetographic": 89.60333177752277,
+  "lon_west": 69.37500000000001,
+  "deg_from_pole_planetographic": 0.3966682224772313,
+  "km_from_pole": 462.55878444823014
+ },
+ "limitations": [
+  "The 3x3 smoothing is in the map grid (0.025 deg latitude x 0.05 deg longitude), so near the pole it is narrower in longitude than in latitude."
+ ],
+ "notes": [],
+ "label": "research"
+}
