@@ -93,7 +93,10 @@ def page_tests(m, i):
             await pg.wait_for_function('() => window.__cmb && window.__cmb.ready()', timeout=300000)
             # R2: pixel centres, each version at its finest level
             for v, N, src in (('m', 2048, m), ('i', 1024, i)):
-                await pg.evaluate(f"() => window.__cmb.set({{version: '{v}', level: {N}}})"); await pg.wait_for_timeout(1500)
+                await pg.evaluate(f"() => window.__cmb.set({{version: '{v}', level: {N}, hold: true}})")
+                for _ in range(60):                          # let any tile already in flight land before the test's own loads
+                    if (await pg.evaluate('() => window.__cmb.state()'))['inflight'] == 0: break
+                    await pg.wait_for_timeout(250)
                 pix = rng.choice(12 * N * N, 2000, replace=False); z, ph = pix2zphi(N, pix); st = np.sqrt(1 - z * z)
                 dirs = np.stack([st * np.cos(ph), st * np.sin(ph), z], 1); ref = src.reshape(-1, (2048 // N) ** 2).mean(1)[pix]
                 got = np.zeros(len(pix)); lv = np.zeros(len(pix))
@@ -117,7 +120,7 @@ def page_tests(m, i):
                          'interior_max_abs_diff_INFO': float(np.abs(got_c[4:] - exp[4:]).max())}
             # M2 again, on both versions: the dipole fitted to the rendered whole sky with "our motion" on
             for v in ('m', 'i'):
-                await pg.evaluate(f"() => window.__cmb.set({{version: '{v}', level: 0, view: 'moll', raw: true, mz: 1, mc: [0, 0]}})")
+                await pg.evaluate(f"() => window.__cmb.set({{version: '{v}', level: 0, hold: false, view: 'moll', raw: true, mz: 1, mc: [0, 0]}})")
                 for _ in range(60):
                     stt = await pg.evaluate('() => window.__cmb.state()')
                     if stt['queue'] == 0 and stt['inflight'] == 0: break

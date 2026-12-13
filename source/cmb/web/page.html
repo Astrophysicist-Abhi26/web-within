@@ -258,7 +258,7 @@ function wantLevel() {
   return Math.min(L, vmax(S.v));
 }
 function request() {
-  if (!S.ready) return;
+  if (!S.ready || S.hold) return;                        // tests that load their own tiles hold the view's requests
   const L = wantLevel(); if (L === 512) { protectSet = new Set(); return; }
   const want = new Map(), step = Math.max(16, Math.round(Math.min(W, H) / 24));
   for (let py = step / 2; py < H; py += step) for (let px = step / 2; px < W; px += step) {
@@ -424,7 +424,8 @@ info.innerHTML = CMB_INFO;
 if (TEST) window.__cmb = {
   ready: () => S.ready,
   set: (o) => { if (o.view) setView(o.view); if ('raw' in o) S.dip = !!o.raw; if ('mask' in o) S.mask = !!o.mask; if (o.gc) lookGc(); if (o.version) setVer(o.version);
-    if ('level' in o) S.forceLevel = o.level; for (const k of ['yaw', 'pitch', 'fov', 'mz']) if (k in o) S[k] = o[k]; if (o.mc) S.mc = o.mc; dirty = true; },
+    if ('level' in o) S.forceLevel = o.level; if ('hold' in o) { S.hold = !!o.hold; if (S.hold) { queue.length = 0; } }
+    for (const k of ['yaw', 'pitch', 'fov', 'mz']) if (k in o) S[k] = o[k]; if (o.mc) S.mc = o.mc; dirty = true; },
   state: () => ({ view: S.view, v: S.v, level: wantLevel(), loaded: keySlot.size, queue: queue.length, inflight, slots: NSLOT }),
   cam: () => { const c = camera(); return { F: c.F, R: c.R, U: c.U, fov: c.fov }; },
   dirAt: (px, py) => { const d = dirAt(px, py); return d ? lbOf(d) : null; },
