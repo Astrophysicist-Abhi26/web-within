@@ -437,4 +437,160 @@ def main_part3():
                         'R7 (the page\'s drawing direction) needs the page and runs in part 4.'])
 
 
-run('P2-CMB-REDO', ['FEAT-01'], {'2': main_part2, '3': main_part3}.get(os.environ.get('PART', ''), main_part1))
+# ---------------------------------------------------------------------------------------------------- part 4: R7
+def r7_and_download_INFO():
+    """R7 (amendment 6): the direction the page's texture follows, read back off the graphics card, on two test fields;
+    INFO (amendment 3): the bytes a first visit loads, and the files a standard zoom fetches"""
+    import asyncio, functools, http.server, shutil, socket, subprocess, tempfile, threading
+    from playwright.async_api import async_playwright
+    out = pathlib.Path(tempfile.mkdtemp(prefix='cmb_r7_'))
+    subprocess.run([sys.executable, str(REPO / 'source' / 'cmb' / 'web' / 'build.py'), str(out), '--tiles', str(TILES.parent)], check=True, capture_output=True)
+    s_ = socket.socket(); s_.bind(('127.0.0.1', 0)); port = s_.getsockname()[1]; s_.close()
+    class Hd(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a): pass
+    srv = http.server.ThreadingHTTPServer(('127.0.0.1', port), functools.partial(Hd, directory=str(out))); threading.Thread(target=srv.serve_forever, daemon=True).start()
+    # the test fields at the texel centres (rows from b = +90, columns from l = 0.25)
+    lon = np.radians((np.arange(720) + 0.5) * 0.5); lat = np.radians(90 - (np.arange(360) + 0.5) * 0.5); L, B = np.meshgrid(lon, lat)
+    nN = np.stack([-np.sin(B) * np.cos(L), -np.sin(B) * np.sin(L), np.cos(B)], -1); nE = np.stack([-np.sin(L), np.cos(L), 0 * L], -1)
+    nv = np.stack([np.cos(B) * np.cos(L), np.cos(B) * np.sin(L), np.sin(B)], -1); v = np.array([0.0, 1.0, 0.0])   # (l, b) = (90, 0)
+    dB = v - (nv @ v)[..., None] * nv; psiB = np.arctan2((dB * nE).sum(-1), (dB * nN).sum(-1))
+    fields = {'A': (np.full(L.shape, np.cos(np.radians(60))), np.full(L.shape, -np.sin(np.radians(60)))), 'B': (np.cos(2 * psiB), -np.sin(2 * psiB))}
+    rng = np.random.default_rng(20261218); pts = []
+    sing = np.array([[0, 1, 0], [0, -1, 0]], float)
+    while len(pts) < 160:
+        z = rng.uniform(-1, 1); ph = rng.uniform(0, 2 * np.pi); q = np.array([np.sqrt(1 - z * z) * np.cos(ph), np.sqrt(1 - z * z) * np.sin(ph), z])
+        if (sing @ q).max() < np.cos(np.radians(5)): pts.append(q)
+    for sgn in (1, -1):
+        for _ in range(20):
+            cz = rng.uniform(np.cos(np.radians(5)), 1); ph = rng.uniform(0, 2 * np.pi); st = np.sqrt(1 - cz * cz)
+            pts.append(np.array([st * np.cos(ph), st * np.sin(ph), sgn * cz]))
+    pts = np.array(pts); pl = np.arctan2(pts[:, 1], pts[:, 0]); pb = np.arcsin(pts[:, 2])
+    pN = np.stack([-np.sin(pb) * np.cos(pl), -np.sin(pb) * np.sin(pl), np.cos(pb)], 1); pE = np.stack([-np.sin(pl), np.cos(pl), 0 * pl], 1)
+    expect = {'A': np.cos(np.radians(30)) * pN + np.sin(np.radians(30)) * pE}
+    eB = v - (pts @ v)[:, None] * pts; expect['B'] = eB / np.linalg.norm(eB, axis=1)[:, None]
+    async def go():
+        res = {}
+        async with async_playwright() as p:
+            b = await p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'])
+            # INFO: a first visit, then a standard zoom (whole sky at 4x around the Galactic centre)
+            pg = await b.new_page(viewport={'width': 1440, 'height': 720}); got = []; errs = []
+            pg.on('pageerror', lambda e: errs.append(str(e)[:300]))
+            async def onresp(r):
+                try:
+                    if r.url.startswith(f'http://127.0.0.1:{port}/'): got.append((r.url.split(str(port))[1], len(await r.body())))
+                except Exception: pass
+            pg.on('response', lambda r: asyncio.ensure_future(onresp(r)))
+            await pg.goto(f'http://127.0.0.1:{port}/index.html?test', wait_until='load')
+            await pg.wait_for_function('() => window.__cmb && window.__cmb.ready()', timeout=300000); await pg.wait_for_timeout(1500)
+            first = list(got); got.clear()
+            await pg.evaluate("() => window.__cmb.set({view: 'moll', mz: 4, mc: [0, 0]})")
+            for _ in range(240):
+                st = await pg.evaluate('() => window.__cmb.state()')
+                if st['queue'] == 0 and st['inflight'] == 0: break
+                await pg.wait_for_timeout(500)
+            await pg.wait_for_timeout(1500); zoom = list(got)
+            res['download_INFO'] = {'first_visit_files': len(first), 'first_visit_MB': round(sum(x[1] for x in first) / 1e6, 2),
+                                    'zoom_4x_files': len(zoom), 'zoom_4x_MB': round(sum(x[1] for x in zoom) / 1e6, 2), 'zoom_level_read': st['level']}
+            await pg.close()
+            # R7
+            pg = await b.new_page(viewport={'width': 1440, 'height': 720}); pg.on('pageerror', lambda e: errs.append(str(e)[:300]))
+            await pg.goto(f'http://127.0.0.1:{port}/index.html?test', wait_until='load')
+            await pg.wait_for_function('() => window.__cmb && window.__cmb.ready()', timeout=300000)
+            for k, (Qf, Uf) in fields.items():
+                await pg.evaluate('([q, u]) => window.__cmb.polField(q, u)', [Qf.ravel().tolist(), Uf.ravel().tolist()])
+                res[k] = await pg.evaluate('(d) => window.__cmb.polDirs(d)', pts.tolist())
+            await pg.evaluate('() => window.__cmb.polRestore()')
+            res['page_errors'] = errs
+            await b.close()
+        return res
+    res = asyncio.run(go()); srv.shutdown(); shutil.rmtree(out, ignore_errors=True)
+    r7 = {'points': len(pts), 'near_poles': 40}
+    for k in ('A', 'B'):
+        g = np.array(res[k], float); nrm = np.linalg.norm(g, axis=1); gn = g / nrm[:, None]
+        err = np.degrees(np.arccos(np.clip(np.abs((gn * expect[k]).sum(1)), 0, 1)))
+        tang = np.abs((gn * pts).sum(1)).max()
+        r7[f'field_{k}'] = {'max_err_deg': float(err.max()), 'rms_err_deg': float(np.sqrt(np.mean(err ** 2))), 'max_err_near_poles_deg': float(err[160:].max()),
+                            'norm_range': [float(nrm.min()), float(nrm.max())], 'max_radial_component': float(tang)}
+    r7['limit_deg'] = 1.0; r7['page_errors'] = res['page_errors']
+    r7['pass'] = bool(max(r7['field_A']['max_err_deg'], r7['field_B']['max_err_deg']) <= 1.0 and not res['page_errors'])
+    return r7, res['download_INFO']
+
+
+def main_part4():
+    r7, dl = r7_and_download_INFO()
+    res = {'part': 4, 'R7': r7, 'download_INFO': dl}
+    for t in ('R8_bands', 'R9_panel_data'): res[t] = 'not run in this part'
+    summary = (f"part 4. R7 {'PASS' if r7['pass'] else 'FAIL'}: the direction the page's polarization texture follows, read back at 200 points (40 within 5 deg of the poles), "
+               f"matches the test fields within {max(r7['field_A']['max_err_deg'], r7['field_B']['max_err_deg']):.3f} deg (limit 1 deg). "
+               f"INFO: a first visit loads {dl['first_visit_files']} files, {dl['first_visit_MB']} MB; zooming the whole sky to 4x fetches {dl['zoom_4x_files']} more, {dl['zoom_4x_MB']} MB")
+    pre = json.load(open(PRE))
+    record('P2-CMB-REDO', ['FEAT-01'], 'PASS' if r7['pass'] else 'FAIL', summary, res,
+           inputs=[REPO / 'source' / 'cmb' / 'web' / 'page.html', REPO / 'source' / 'cmb' / 'web' / 'build.py', REPO / 'source' / 'cmb' / 'web' / 'data' / 'pol5.png', TILES / 'index.json'],
+           tolerance={'R7_drawing': pre['amendments'][2]['tests']['R7_drawing'], 'R7_details': pre['amendments'][5]['R7_details']},
+           limitations=['Headless Chromium with SwiftShader; the texture is stored as half floats (RGBA16F), as on any device.'])
+
+
+# ------------------------------------------------------------------------------------- part 5: R5c again (amendment 8)
+def synalm_TE(clTT, clTE, clEE, lmax, rng):
+    """Gaussian a_T, a_E with the given auto and cross spectra (Cholesky per l; m = 0 real)"""
+    aT = np.zeros((lmax + 1, lmax + 1), complex); aE = np.zeros_like(aT)
+    for l in range(2, lmax + 1):
+        g1 = np.r_[rng.normal(), (rng.normal(size=l) + 1j * rng.normal(size=l)) / np.sqrt(2)]
+        g2 = np.r_[rng.normal(), (rng.normal(size=l) + 1j * rng.normal(size=l)) / np.sqrt(2)]
+        a = np.sqrt(clTT[l]); b = clTE[l] / a if a > 0 else 0.0; c = np.sqrt(max(clEE[l] - b * b, 0.0))
+        aT[l, :l + 1] = a * g1; aE[l, :l + 1] = b * g1 + c * g2
+    return aT, aE
+
+
+def te_tb(R2048, T, Q, U, w, L, bins, mTE):
+    fsky = float(w.mean()); T = (T - T[w == 1].mean()) * w
+    aT = sht.map2alm(R2048, T, L); aE, aB = sht.map2alm_spin(R2048, Q * w, U * w, L)
+    TE = binned(cross_cl(aT, aE) / fsky, bins); TB = binned(cross_cl(aT, aB) / fsky, bins)
+    return {'r_TE': float(np.corrcoef(TE, mTE)[0, 1]), 'A_TE': float(TE @ mTE / (mTE @ mTE)), 'r_TB': float(np.corrcoef(TB, mTE)[0, 1]),
+            'A_TB': float(TB @ mTE / (mTE @ mTE)), 'binned_TE_uK2': TE.tolist(), 'binned_TB_uK2': TB.tolist()}
+
+
+def main_part5():
+    PIXWIN = pathlib.Path(os.environ.get('CW_PIXWIN', '/home/claude/healpy/healpy-data/pixel_window_functions'))
+    THEORY = pathlib.Path(os.environ.get('CW_PLANCK_SPECTRA', '/home/claude/planck_spectra')) / 'COM_PowerSpect_CMB-base-plikHM-TTTEEE-lowl-lowE-lensing-minimum-theory_R3.01.txt'
+    R2048 = sht.Rings(2048); L = 1300; bins = [(30 + 30 * k, 59 + 30 * k) for k in range(39)]
+    tm = np.load(SRC / 'smica_TMASK_nside2048_nest.npy'); pm = np.load(SRC / 'smica_PMASK_nside2048_nest.npy')
+    w = ((tm == 1) & (pm == 1)).astype(np.float64); del tm, pm
+    th = np.loadtxt(THEORY); lt = th[:, 0].astype(int); assert lt[0] == 2 and (np.diff(lt) == 1).all()
+    cl = {}
+    for k, col in (('TT', 1), ('TE', 2), ('EE', 3)):
+        cl[k] = np.zeros(L + 1); cl[k][2:] = 2 * np.pi * th[:L - 1, col] / (lt[:L - 1] * (lt[:L - 1] + 1.0))
+    wT, wP = sht.read_pixwin_cols(PIXWIN / 'pixel_window_n2048.fits'); b = sht.gauss_beam(np.radians(5 / 60), L, 0)
+    mTE = binned(cl['TE'] * b ** 2 * wT[:L + 1] * wP[:L + 1], bins)
+    # the data, with R5c's code path
+    I = np.load(SRC / 'smica_I_nside2048_nest.npy').astype(np.float64) * 1e6
+    Q = np.load(SRC / 'smica_Q_STOKES_nside2048_nest.npy').astype(np.float64) * 1e6
+    U = np.load(SRC / 'smica_U_STOKES_nside2048_nest.npy').astype(np.float64) * 1e6
+    data = te_tb(R2048, I, Q, U, w, L, bins, mTE); del I, Q, U
+    print('data', {k: data[k] for k in ('r_TE', 'A_TE', 'r_TB', 'A_TB')}, flush=True)
+    sims = []
+    for seed in (20261219, 20261220, 20261221):
+        aT, aE = synalm_TE(cl['TT'], cl['TE'], cl['EE'], L, np.random.default_rng(seed))
+        aT *= (b * wT[:L + 1])[:, None]; aE *= (b * wP[:L + 1])[:, None]
+        Ts = sht.alm2map(R2048, aT, L); Qs, Us = sht.alm2map_spin(R2048, aE, np.zeros_like(aE), L)
+        r = te_tb(R2048, Ts, Qs, Us, w, L, bins, mTE); del Ts, Qs, Us
+        sims.append({'seed': seed, **{k: r[k] for k in ('r_TE', 'A_TE', 'r_TB', 'A_TB')}}); print('sim', sims[-1], flush=True)
+    A_leak = float(np.mean([x['A_TB'] for x in sims])); dev = data['A_TB'] - A_leak
+    te_ok = data['r_TE'] >= 0.9 and 0.7 <= data['A_TE'] <= 1.3; tb_ok = abs(dev) <= 0.017
+    res = {'part': 5, 'R5c_again': {'data': data, 'simulations': sims, 'A_leak': A_leak, 'A_TB_data_minus_leak': dev, 'TB_limit': 0.017,
+                                    'TE_pass': bool(te_ok), 'TB_pass': bool(tb_ok), 'pass': bool(te_ok and tb_ok),
+                                    'implied_angle_deg_if_rest_is_rotation': float(np.degrees(np.arcsin(np.clip(dev, -1, 1))) / 2)}}
+    ok = te_ok and tb_ok
+    summary = (f"part 5, R5c again (amendment 8) {'PASS' if ok else 'FAIL'}: TE r = {data['r_TE']:.4f}, amplitude {data['A_TE']:.3f}; TB on the TE model A_TB = {data['A_TB']:+.4f} in the data, "
+               f"{A_leak:+.4f} from the mask's E-to-B leakage in three noiseless LambdaCDM simulations with no B ({', '.join(f'{x['A_TB']:+.4f}' for x in sims)}); "
+               f"difference {dev:+.4f} (limit +-0.017, a 0.5-deg polarization-angle offset)")
+    pre = json.load(open(PRE))
+    record('P2-CMB-REDO', ['FEAT-01'], 'PASS' if ok else 'FAIL', summary, res,
+           inputs=[SRC / f for f in ('smica_I_nside2048_nest.npy', 'smica_Q_STOKES_nside2048_nest.npy', 'smica_U_STOKES_nside2048_nest.npy',
+                                     'smica_TMASK_nside2048_nest.npy', 'smica_PMASK_nside2048_nest.npy')] + [THEORY, PIXWIN / 'pixel_window_n2048.fits', REPO / 'source' / 'cmb' / 'sht.py'],
+           tolerance={'R5c_TB_replaced': pre['amendments'][7]['R5c_TB_replaced'], 'R5c_TE': pre['amendments'][5]['R5c_details']},
+           limitations=['Amendment 8 was written after the data\'s A_TB had been seen (part 3); the simulations\' leakage was not known then.',
+                        'Three noiseless simulations give the leakage\'s mean, not its scatter with Planck\'s noise; the limit is a physical one (a 0.5-deg angle offset), not a statistical one.'])
+
+
+run('P2-CMB-REDO', ['FEAT-01'], {'2': main_part2, '3': main_part3, '4': main_part4, '5': main_part5}.get(os.environ.get('PART', ''), main_part1))
