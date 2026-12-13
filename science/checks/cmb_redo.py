@@ -245,4 +245,196 @@ def main_part2():
            limitations=['Headless Chromium with SwiftShader (single precision, like phones and laptops).', 'R5-R9 (polarization, panel) are not part of this run.'])
 
 
-run('P2-CMB-REDO', ['FEAT-01'], main_part2 if os.environ.get('PART') == '2' else main_part1)
+# ---------------------------------------------------------------------------------------------------- part 3: R5, R6
+# (FEAT-01 amendment 3, with amendment 6's details, written before this code)
+def cross_cl(a, b):
+    p = (a * np.conj(b)).real; p[:, 1:] *= 2
+    return np.array([p[l, :l + 1].sum() / (2 * l + 1) for l in range(a.shape[0])])
+
+
+def binned(cl, bins):
+    return np.array([cl[a:b + 1] @ (2 * np.arange(a, b + 1) + 1) / (2 * np.arange(a, b + 1) + 1).sum() for a, b in bins])
+
+
+def r5a():
+    N = 64; R = sht.Rings(N); z, ph = pix2zphi(N, np.arange(12 * N * N)); s2 = 1 - z * z; amp = np.sqrt(15 / (32 * np.pi))
+    out = {}
+    for mode in ('E', 'B'):
+        aE = np.zeros((5, 5), complex); aB = np.zeros((5, 5), complex); (aE if mode == 'E' else aB)[2, 0] = 1.0
+        Q, U = sht.alm2map_spin(R, aE, aB, 4)
+        expQ, expU = (-amp * s2, 0 * s2) if mode == 'E' else (0 * s2, -amp * s2)
+        out[f'pure_{mode}_max_rel_dev'] = float(max(np.abs(Q - expQ).max(), np.abs(U - expU).max()) / amp)
+    zr = R.z; sr = np.sqrt(1 - zr * zr); k = np.sqrt(5 / np.pi)
+    expect = {0: ((1 / 4) * np.sqrt(15 / (2 * np.pi)) * sr ** 2, (1 / 4) * np.sqrt(15 / (2 * np.pi)) * sr ** 2),
+              1: (-(1 / 4) * k * sr * (1 - zr), (1 / 4) * k * sr * (1 + zr)),
+              2: ((1 / 8) * k * (1 - zr) ** 2, (1 / 8) * k * (1 + zr) ** 2)}
+    ext = {}
+    for m, F1, F2 in sht.spin2_rows(2, zr):
+        p2, m2 = F1[2 - m] + F2[2 - m], F1[2 - m] - F2[2 - m]
+        ext[f'm{m}'] = float(max(np.abs(p2 - expect[m][0]).max(), np.abs(m2 - expect[m][1]).max()))
+    out['spin_harmonics_l2_max_abs_dev'] = ext
+    out['pass'] = bool(max(out['pure_E_max_rel_dev'], out['pure_B_max_rel_dev']) <= 1e-10 and max(ext.values()) <= 1e-12)
+    return out
+
+
+def r5b(R2048):
+    L = 682; LA = 341; l = np.arange(L + 1); clE = np.where(l >= 2, 1.0 / np.maximum(l * (l + 1), 1), 0.0)
+    aE = sht.synalm(clE, L, np.random.default_rng(20261215)); aB = sht.synalm(0.5 * clE, L, np.random.default_rng(20261216))
+    c = lambda x: x[:LA + 1, :LA + 1]
+    own = {'EE': cross_cl(c(aE), c(aE)), 'BB': cross_cl(c(aB), c(aB)), 'EB': cross_cl(c(aE), c(aB))}
+    bins = [(2 + 10 * k, 11 + 10 * k) for k in range(34)]
+    B = {k: binned(v, bins) for k, v in own.items()}
+    res = {}
+    for N, R in ((512, sht.Rings(512)), (2048, R2048)):
+        Q, U = sht.alm2map_spin(R, aE, aB, L); rE, rB = sht.map2alm_spin(R, Q, U, LA); del Q, U
+        rec = {'EE': binned(cross_cl(rE, rE), bins), 'BB': binned(cross_cl(rB, rB), bins), 'EB': binned(cross_cl(rE, rB), bins)}
+        res[N] = {'EE_max_abs_ratio_dev': float(np.abs(rec['EE'] / B['EE'] - 1).max()), 'BB_max_abs_ratio_dev': float(np.abs(rec['BB'] / B['BB'] - 1).max()),
+                  'EB_max_abs_dev_over_sqrt_EEBB': float((np.abs(rec['EB'] - B['EB']) / np.sqrt(B['EE'] * B['BB'])).max())}
+    return {'per_nside': res, 'limit': 0.002, 'bins': '34 bins 2-11 ... 332-341',
+            'pass': bool(all(max(v.values()) <= 0.002 for v in res.values()))}
+
+
+def r5c_info(R2048, PIXWIN, THEORY):
+    I = np.load(SRC / 'smica_I_nside2048_nest.npy').astype(np.float64) * 1e6
+    tm = np.load(SRC / 'smica_TMASK_nside2048_nest.npy'); pm = np.load(SRC / 'smica_PMASK_nside2048_nest.npy')
+    w = ((tm == 1) & (pm == 1)).astype(np.float64); fsky = float(w.mean())
+    T = (I - I[w == 1].mean()) * w; del I
+    L = 1300; aT = sht.map2alm(R2048, T, L); del T
+    Q = np.load(SRC / 'smica_Q_STOKES_nside2048_nest.npy').astype(np.float64) * 1e6 * w
+    U = np.load(SRC / 'smica_U_STOKES_nside2048_nest.npy').astype(np.float64) * 1e6 * w
+    aE, aB = sht.map2alm_spin(R2048, Q, U, L); del Q, U
+    bins = [(30 + 30 * k, 59 + 30 * k) for k in range(39)]
+    TE = binned(cross_cl(aT, aE) / fsky, bins); TB = binned(cross_cl(aT, aB) / fsky, bins)
+    EE = binned(cross_cl(aE, aE) / fsky, bins); BB = binned(cross_cl(aB, aB) / fsky, bins)
+    th = np.loadtxt(THEORY); lt = th[:, 0].astype(int); assert lt[0] == 2 and (np.diff(lt) == 1).all()
+    clTE = np.zeros(L + 1); clTE[2:] = (2 * np.pi * th[:L - 1, 2] / (lt[:L - 1] * (lt[:L - 1] + 1.0)))
+    clEE = np.zeros(L + 1); clEE[2:] = (2 * np.pi * th[:L - 1, 3] / (lt[:L - 1] * (lt[:L - 1] + 1.0)))
+    wT, wP = sht.read_pixwin_cols(PIXWIN / 'pixel_window_n2048.fits'); b = sht.gauss_beam(np.radians(5 / 60), L, 0)
+    win = b ** 2 * wT[:L + 1] * wP[:L + 1]
+    mTE = binned(clTE * win, bins); mEE = binned(clEE * win, bins)
+    r = float(np.corrcoef(TE, mTE)[0, 1]); A = float(TE @ mTE / (mTE @ mTE)); rTB = float(np.corrcoef(TB, mTE)[0, 1])
+    r5c = {'region': 'TMASK x PMASK', 'f_sky': fsky, 'bins': '39 bins 30-59 ... 1170-1199', 'r_TE': r, 'amplitude_TE': A, 'r_TB_vs_TE_model': rTB,
+           'binned_TE_uK2': TE.tolist(), 'binned_TE_model_uK2': mTE.tolist(), 'binned_TB_uK2': TB.tolist(),
+           'limits': {'r_TE': '>= 0.9', 'amplitude': '0.7 - 1.3', '|r_TB|': '< 0.3'},
+           'pass': bool(r >= 0.9 and 0.7 <= A <= 1.3 and abs(rTB) < 0.3)}
+    info_EEBB = {'binned_EE_uK2': EE.tolist(), 'binned_EE_model_uK2_INFO': mEE.tolist(), 'binned_BB_uK2': BB.tolist(),
+                 'EE_over_model_median': float(np.median(EE / mEE)), 'note': 'pseudo-spectra / f_sky with noise bias included (auto-spectra), binary mask'}
+    del aT
+    # Q_STOKES_INP's effective resolution: its EE pseudo-spectrum over Q_STOKES's, on PMASK, l 2-1199
+    wp = (pm == 1).astype(np.float64)
+    Qi = np.load(SRC / 'smica_Q_STOKES_INP_nside2048_nest.npy').astype(np.float64) * 1e6 * wp
+    Ui = np.load(SRC / 'smica_U_STOKES_INP_nside2048_nest.npy').astype(np.float64) * 1e6 * wp
+    iE, iB = sht.map2alm_spin(R2048, Qi, Ui, L); del Qi, Ui
+    Qm = np.load(SRC / 'smica_Q_STOKES_nside2048_nest.npy').astype(np.float64) * 1e6 * wp
+    Um = np.load(SRC / 'smica_U_STOKES_nside2048_nest.npy').astype(np.float64) * 1e6 * wp
+    mE, mB = sht.map2alm_spin(R2048, Qm, Um, L); del Qm, Um
+    bins2 = [(2, 9), (10, 29)] + bins
+    eei, eem, cross = binned(cross_cl(iE, iE), bins2), binned(cross_cl(mE, mE), bins2), binned(cross_cl(iE, mE), bins2)
+    info_res = {'bins': [list(x) for x in bins2], 'EE_inp_over_EE_measured': (eei / eem).tolist(), 'cross_over_measured': (cross / eem).tolist(),
+                'r_inp_measured': (cross / np.sqrt(eei * eem)).tolist(), 'region': 'PMASK'}
+    return r5c, info_EEBB, info_res
+
+
+def pix_smooth(nv, eth, eph, Qp, Up, pts, sig):
+    """amendment 6's pixel-space smoother: Gaussian weights within 4 sigma, each pixel's polarization tensor rotated
+    along the great circle to the point (Rodrigues) and projected on the point's e_theta, e_phi"""
+    out = np.zeros((len(pts), 2)); c4 = np.cos(4 * sig)
+    for i, p in enumerate(pts):
+        th = np.arccos(np.clip(p[2], -1, 1)); ph = np.arctan2(p[1], p[0])
+        e0t = np.array([np.cos(th) * np.cos(ph), np.cos(th) * np.sin(ph), -np.sin(th)]); e0p = np.array([-np.sin(ph), np.cos(ph), 0.0])
+        d = nv @ p; sel = d >= c4; n = nv[sel]; cg = np.clip(d[sel], -1, 1); g = np.arccos(cg); sg = np.sin(g)
+        ax = np.cross(n, p); nrm = np.linalg.norm(ax, axis=1); ok = nrm > 1e-15
+        ax[ok] /= nrm[ok, None]; ax[~ok] = 0.0
+        def rot(v):
+            kv = (ax * v).sum(1)[:, None]
+            return v * cg[:, None] + np.cross(ax, v) * sg[:, None] + ax * kv * (1 - cg[:, None])
+        a = rot(eth[sel]); b = rot(eph[sel]); q = Qp[sel]; u = Up[sel]
+        xa, xb, ya, yb = a @ e0t, b @ e0t, a @ e0p, b @ e0p
+        Ptt = q * (xa * xa - xb * xb) + u * (2 * xa * xb); Ppp = q * (ya * ya - yb * yb) + u * (2 * ya * yb)
+        Ptp = q * (xa * ya - xb * yb) + u * (xa * yb + xb * ya)
+        wgt = np.exp(-g * g / (2 * sig * sig)); wgt /= wgt.sum()
+        out[i] = [wgt @ (0.5 * (Ptt - Ppp)), wgt @ Ptp]
+    return out
+
+
+def r6():
+    sys.path.insert(0, str(REPO / 'source' / 'cmb')); import build_pol as bp
+    N = bp.NSIDE; R = sht.Rings(N); z, ph = pix2zphi(N, np.arange(12 * N * N)); st = np.sqrt(1 - z * z)
+    nv = np.stack([st * np.cos(ph), st * np.sin(ph), z], 1)
+    eth = np.stack([z * np.cos(ph), z * np.sin(ph), -st], 1); eph = np.stack([-np.sin(ph), np.cos(ph), 0 * z], 1)
+    sig = bp.FWHM / np.sqrt(8 * np.log(2))
+    rng = np.random.default_rng(20261217); pz = rng.uniform(-1, 1, 300); pphi = rng.uniform(0, 2 * np.pi, 300); ps = np.sqrt(1 - pz * pz)
+    pts = np.stack([ps * np.cos(pphi), ps * np.sin(pphi), pz], 1)
+    # the gate: an analytic l = 2, m = 0 E mode, whose smoothing is the spin-2 beam at l = 2, exp(-sigma^2)
+    amp = np.sqrt(15 / (32 * np.pi)); g = pix_smooth(nv, eth, eph, -amp * st * st, 0 * z, pts, sig)
+    exp_ = np.exp(-sig * sig) * (-amp * (1 - pz * pz)); dev = np.hypot(g[:, 0] - exp_, g[:, 1]); rmsm = float(np.sqrt(np.mean(exp_ ** 2)))
+    gate = {'max_dev_over_rms': float(dev.max() / rmsm), 'rms_dev_over_rms': float(np.sqrt(np.mean(dev ** 2)) / rmsm), 'limit': 1e-3}
+    gate['pass'] = bool(gate['max_dev_over_rms'] <= 1e-3)
+    out = {'gate_l2_E_mode': gate}
+    if not gate['pass']:
+        out['pass'] = False; out['note'] = 'gate failed: R6 not run'; return out
+    Q = bp.downgrade(np.load(SRC / 'smica_Q_STOKES_INP_nside2048_nest.npy').astype(np.float64) * 1e6)
+    U = bp.downgrade(np.load(SRC / 'smica_U_STOKES_INP_nside2048_nest.npy').astype(np.float64) * 1e6)
+    a = bp.smoothed_alm(R, Q=Q, U=U)
+    hQ, hU = sht.alm2points_spin(a['E'], a['B'], bp.LMAX, pz, pphi)
+    px = pix_smooth(nv, eth, eph, Q, U, pts, sig)
+    d = np.hypot(hQ - px[:, 0], hU - px[:, 1]); rmsP = float(np.sqrt(np.mean(hQ ** 2 + hU ** 2)))
+    out.update({'points': 300, 'rms_P_harmonic_uK': rmsP, 'rms_dev_uK': float(np.sqrt(np.mean(d ** 2))), 'ratio': float(np.sqrt(np.mean(d ** 2)) / rmsP),
+                'max_dev_uK': float(d.max()), 'limit': 0.03})
+    out['pass'] = bool(out['ratio'] <= 0.03)
+    return out
+
+
+def smoothed_corr_INFO():
+    """5-degree smoothed measured and inpainted Q, U (Nside 512, as the texture) correlated where PMASKINP = 1"""
+    sys.path.insert(0, str(REPO / 'source' / 'cmb')); import build_pol as bp
+    R = sht.Rings(bp.NSIDE); res = {}
+    sm = {}
+    for tag, (q, u) in (('measured', ('smica_Q_STOKES_nside2048_nest.npy', 'smica_U_STOKES_nside2048_nest.npy')),
+                        ('inpainted', ('smica_Q_STOKES_INP_nside2048_nest.npy', 'smica_U_STOKES_INP_nside2048_nest.npy'))):
+        Q = bp.downgrade(np.load(SRC / q).astype(np.float64) * 1e6); U = bp.downgrade(np.load(SRC / u).astype(np.float64) * 1e6)
+        a = bp.smoothed_alm(R, Q=Q, U=U); sm[tag] = sht.alm2map_spin(R, a['E'], a['B'], bp.LMAX)
+    keep = np.load(SRC / 'smica_PMASKINP_nside2048_nest.npy').reshape(-1, 16).min(1) == 1
+    for i, k in enumerate(('Q', 'U')):
+        x, y = sm['measured'][i][keep], sm['inpainted'][i][keep]
+        res[f'r_{k}'] = float(np.corrcoef(x, y)[0, 1]); res[f'rms_{k}_measured_uK'] = float(x.std()); res[f'rms_{k}_inpainted_uK'] = float(y.std())
+    res['region'] = 'PMASKINP = 1 (all 16 children)'; res['sky_fraction'] = float(keep.mean())
+    return res
+
+
+def main_part3():
+    PIXWIN = pathlib.Path(os.environ.get('CW_PIXWIN', '/home/claude/healpy/healpy-data/pixel_window_functions'))
+    THEORY = pathlib.Path(os.environ.get('CW_PLANCK_SPECTRA', '/home/claude/planck_spectra')) / 'COM_PowerSpect_CMB-base-plikHM-TTTEEE-lowl-lowE-lensing-minimum-theory_R3.01.txt'
+    res = {'part': 3}
+    res['R5a'] = r5a(); print('R5a', res['R5a'], flush=True)
+    R2048 = sht.Rings(2048)
+    res['R5b'] = r5b(R2048); print('R5b', res['R5b'], flush=True)
+    res['R5c'], res['EE_BB_pseudo_INFO'], res['Q_INP_resolution_INFO'] = r5c_info(R2048, PIXWIN, THEORY)
+    print('R5c', {k: res['R5c'][k] for k in ('r_TE', 'amplitude_TE', 'r_TB_vs_TE_model', 'pass')}, flush=True)
+    del R2048
+    res['R6'] = r6(); print('R6', res['R6'], flush=True)
+    res['smoothed_measured_vs_inpainted_INFO'] = smoothed_corr_INFO(); print('INFO', res['smoothed_measured_vs_inpainted_INFO'], flush=True)
+    for t in ('R7_drawing', 'R8_bands', 'R9_panel_data'): res[t] = 'not run in this part'
+    res['R5_pass'] = bool(res['R5a']['pass'] and res['R5b']['pass'] and res['R5c']['pass'])
+    ok = res['R5_pass'] and res['R6']['pass']
+    v = lambda b: 'PASS' if b else 'FAIL'
+    r6s = (f"R6 {v(res['R6']['pass'])}: 5-deg smoothing, harmonic vs pixel space with parallel transport, RMS difference {100 * res['R6']['ratio']:.2f}% of the smoothed polarization (limit 3%), after its l = 2 gate ({res['R6']['gate_l2_E_mode']['max_dev_over_rms']:.1e})"
+           if 'ratio' in res['R6'] else f"R6 FAIL: its l = 2 gate failed ({res['R6']['gate_l2_E_mode']['max_dev_over_rms']:.1e}, limit 1e-3)")
+    summary = (f"part 3 (polarization). R5a {v(res['R5a']['pass'])}: l = 2 E and B modes {max(res['R5a']['pure_E_max_rel_dev'], res['R5a']['pure_B_max_rel_dev']):.1e}, spin-2 harmonics m = 0-2 {max(res['R5a']['spin_harmonics_l2_max_abs_dev'].values()):.1e}. "
+               f"R5b {v(res['R5b']['pass'])}: EE, BB, EB round trip max {max(max(x.values()) for x in res['R5b']['per_nside'].values()):.1e} (limit 2e-3). "
+               f"R5c {v(res['R5c']['pass'])}: Planck's measured T, Q, U give a TE pseudo-spectrum with r = {res['R5c']['r_TE']:.3f} against Planck's best fit, amplitude {res['R5c']['amplitude_TE']:.3f}, TB r = {res['R5c']['r_TB_vs_TE_model']:+.3f}. "
+               + r6s + ". R7-R9 not yet run")
+    pre = json.load(open(PRE))
+    record('P2-CMB-REDO', ['FEAT-01'], 'PASS' if ok else 'FAIL', summary, res,
+           inputs=[SRC / f for f in ('smica_I_nside2048_nest.npy', 'smica_Q_STOKES_nside2048_nest.npy', 'smica_U_STOKES_nside2048_nest.npy',
+                                     'smica_Q_STOKES_INP_nside2048_nest.npy', 'smica_U_STOKES_INP_nside2048_nest.npy', 'smica_TMASK_nside2048_nest.npy',
+                                     'smica_PMASK_nside2048_nest.npy', 'smica_PMASKINP_nside2048_nest.npy')]
+                  + [THEORY, PIXWIN / 'pixel_window_n2048.fits', REPO / 'source' / 'cmb' / 'sht.py', REPO / 'source' / 'cmb' / 'build_pol.py'],
+           tolerance={'R5_spin2': pre['amendments'][2]['tests']['R5_spin2'], 'R6_smoothing': pre['amendments'][2]['tests']['R6_smoothing'],
+                      'amendment_6': {k: pre['amendments'][5][k] for k in ('conventions', 'R5a_extended', 'R5b_details', 'R5c_details', 'R6_details')}},
+           limitations=['The spin-2 transform is this project\'s own numpy code (healpy is not available here); its convention is fixed by R5a against hand-derived spin-weighted harmonics and by R5c against Planck\'s own TE measurement, not against healpy.',
+                        'R5c uses a binary mask without apodisation and no mode-coupling correction (amendment 6); a pseudo-spectrum divided by f_sky.',
+                        'R7 (the page\'s drawing direction) needs the page and runs in part 4.'])
+
+
+run('P2-CMB-REDO', ['FEAT-01'], {'2': main_part2, '3': main_part3}.get(os.environ.get('PART', ''), main_part1))

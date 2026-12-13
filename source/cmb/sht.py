@@ -169,8 +169,8 @@ def synalm(cl, lmax, rng):
     return alm
 
 
-def read_pixwin(path):
-    """the TEMPERATURE column of a HEALPix pixel-window FITS table (pixel_window_nNNNN.fits)"""
+def read_pixwin(path, column='TEMPERATURE'):
+    """one column (TEMPERATURE by default, or POLARIZATION) of a HEALPix pixel-window FITS table (pixel_window_nNNNN.fits)"""
     raw = open(path, 'rb').read(); off = 0
     while True:
         cards = []
@@ -191,5 +191,119 @@ def read_pixwin(path):
         fields.append((nm, code[fm[-1]], (rep,)) if rep > 1 else (nm, code[fm[-1]]))
     dt = np.dtype(fields); assert dt.itemsize == n1, (dt, n1)
     tab = np.frombuffer(raw, dtype=dt, count=n2, offset=off)
-    col = [nm for nm in names if nm.upper().startswith('TEMPERATURE')][0]
+    col = [nm for nm in names if nm.upper().startswith(column)][0]
     return np.asarray(tab[col], float).reshape(-1)
+
+
+# ---- spin 2 (FEAT-01 amendments 3 and 6): HEALPix's polarization convention (COSMO), after Zaldarriaga & Seljak 1997
+# (Phys. Rev. D 55, 1830, app. A) and Gorski et al. 2005: (Q +- iU) = sum +-2a_lm +-2Y_lm, a_E = -(2a + -2a)/2,
+# a_B = i (2a - -2a)/2, so that
+#   Q = -sum (a_E W_lm + i a_B X_lm),  U = -sum (a_B W_lm - i a_E X_lm),
+#   W_lm = (2Y_lm + -2Y_lm)/2 = F1_lm(theta) e^(i m phi),  X_lm = (2Y_lm - -2Y_lm)/2 = F2_lm(theta) e^(i m phi),
+# with +-2Y_lm from Y_lm by the spin-raising operator edth = -sin^s (d/dtheta + i/sin d/dphi) sin^-s (Goldberg et al.
+# 1967). In terms of the normalised lambda_lm above (Zaldarriaga & Seljak's F1, F2 with N_lm folded in):
+#   F1 = n_l [ (2 (m^2 - l) / s^2 - l (l - 1)) lambda_lm + 2 (z / s^2) f_lm lambda_(l-1)m ]
+#   F2 = n_l (2 m / s^2) [ f_lm lambda_(l-1)m - (l - 1) z lambda_lm ]
+#   n_l = 1 / sqrt((l - 1) l (l + 1) (l + 2)),  f_lm = sqrt((2l + 1) / (2l - 1) (l^2 - m^2)),  s^2 = 1 - z^2.
+# Under z -> -z, F1 has the parity (-1)^(l+m) and F2 the opposite one. Tested in science/checks/cmb_redo.py (R5).
+
+def spin2_rows(lmax, z):
+    """yield (m, F1, F2) for m = 0 .. lmax: F1[l - m, k] and F2[l - m, k] at z_k for l = m .. lmax (zero for l < 2)"""
+    z = np.asarray(z, float); s2 = 1 - z * z
+    for m, Lam in legendre_rows(lmax, z):
+        l = np.arange(m, lmax + 1, dtype=float)[:, None]
+        prev = np.zeros_like(Lam); prev[1:] = Lam[:-1]             # lambda_(l-1)m; lambda_(m-1)m = 0
+        n = np.where(l >= 2, 1 / np.sqrt(np.maximum((l - 1) * l * (l + 1) * (l + 2), 1.0)), 0.0)
+        f = np.sqrt(np.maximum((2 * l + 1) / np.maximum(2 * l - 1, 1.0) * (l * l - m * m), 0.0))
+        F1 = n * ((2 * (m * m - l) / s2 - l * (l - 1)) * Lam + 2 * (z / s2) * f * prev)
+        F2 = n * (2 * m / s2) * (f * prev - (l - 1) * z * Lam)
+        yield m, F1, F2
+
+
+def map2alm_spin(R, nest_Q, nest_U, lmax):
+    """a_E, a_B ([l, m], m <= l) of NESTED Stokes Q, U (COSMO) by ring quadrature (iter = 0, no weights):
+    a_E = -(4 pi / N) sum_p (Q F1 + i U F2) e^(-i m phi),  a_B = -(4 pi / N) sum_p (U F1 - i Q F2) e^(-i m phi)"""
+    w = 4 * np.pi / R.npix
+    def ns(m_):
+        F = _ring_fft(R, R.to_rings(np.asarray(m_, float)), lmax) * w
+        FN = F[R.north]; FS = np.where(R.south[:, None] >= 0, F[np.maximum(R.south, 0)], 0)
+        return FN + FS, FN - FS
+    Qs, Qd = ns(nest_Q); Us, Ud = ns(nest_U)
+    aE = np.zeros((lmax + 1, lmax + 1), complex); aB = np.zeros((lmax + 1, lmax + 1), complex)
+    for m, F1, F2 in spin2_rows(lmax, R.z[R.north]):
+        l = np.arange(m, lmax + 1); even = (l + m) % 2 == 0
+        C = np.column_stack([Qs[:, m].real, Qs[:, m].imag, Qd[:, m].real, Qd[:, m].imag, Us[:, m].real, Us[:, m].imag, Ud[:, m].real, Ud[:, m].imag])
+        P1 = F1 @ C; P2 = F2 @ C
+        F1Q = np.where(even, P1[:, 0] + 1j * P1[:, 1], P1[:, 2] + 1j * P1[:, 3])     # F1: sum for l + m even
+        F1U = np.where(even, P1[:, 4] + 1j * P1[:, 5], P1[:, 6] + 1j * P1[:, 7])
+        F2Q = np.where(even, P2[:, 2] + 1j * P2[:, 3], P2[:, 0] + 1j * P2[:, 1])     # F2: difference for l + m even
+        F2U = np.where(even, P2[:, 6] + 1j * P2[:, 7], P2[:, 4] + 1j * P2[:, 5])
+        aE[l, m] = -(F1Q + 1j * F2U); aB[l, m] = -(F1U - 1j * F2Q)
+    return aE, aB
+
+
+def alm2map_spin(R, aE, aB, lmax):
+    """NESTED Stokes Q, U (COSMO) of a_E, a_B at the pixel centres"""
+    nN = R.north.size; G = {k: np.zeros((nN, lmax + 1), complex) for k in ('QN', 'QS', 'UN', 'US')}
+    for m, F1, F2 in spin2_rows(lmax, R.z[R.north]):
+        l = np.arange(m, lmax + 1); e = (l + m) % 2 == 0; o = ~e
+        def mv(a, F, sel):
+            v = a[l[sel], m]; return v.real @ F[sel] + 1j * (v.imag @ F[sel])
+        E1e, E1o, B1e, B1o = mv(aE, F1, e), mv(aE, F1, o), mv(aB, F1, e), mv(aB, F1, o)
+        E2e, E2o, B2e, B2o = mv(aE, F2, e), mv(aE, F2, o), mv(aB, F2, e), mv(aB, F2, o)
+        G['QN'][:, m] = -((E1e + E1o) + 1j * (B2e + B2o)); G['QS'][:, m] = -((E1e - E1o) + 1j * (B2o - B2e))
+        G['UN'][:, m] = -((B1e + B1o) - 1j * (E2e + E2o)); G['US'][:, m] = -((B1e - B1o) - 1j * (E2o - E2e))
+    out = []
+    for k in ('Q', 'U'):
+        Gf = np.zeros((R.z.size, lmax + 1), complex); Gf[R.north] = G[k + 'N']; Gf[R.south[:-1]] = G[k + 'S'][:-1]
+        out.append(R.to_nest(_ring_ifft(R, Gf, lmax)))
+    return out[0], out[1]
+
+
+def alm2points(alm, lmax, z, phi):
+    """a scalar field of a_lm at arbitrary points (z = cos theta, phi)"""
+    z = np.asarray(z, float); phi = np.asarray(phi, float); T = np.zeros(z.size)
+    for m, Lam in legendre_rows(lmax, z):
+        G = alm[m:, m] @ Lam
+        T += (1.0 if m == 0 else 2.0) * (G * np.exp(1j * m * phi)).real
+    return T
+
+
+def alm2points_spin(aE, aB, lmax, z, phi):
+    """Stokes Q, U (COSMO) of a_E, a_B at arbitrary points (z = cos theta, phi)"""
+    z = np.asarray(z, float); phi = np.asarray(phi, float); Q = np.zeros(z.size); U = np.zeros(z.size)
+    for m, F1, F2 in spin2_rows(lmax, z):
+        e = aE[m:, m]; b = aB[m:, m]; c = 1.0 if m == 0 else 2.0; ph = np.exp(1j * m * phi)
+        Q += c * ((-(e @ F1) - 1j * (b @ F2)) * ph).real; U += c * ((-(b @ F1) + 1j * (e @ F2)) * ph).real
+    return Q, U
+
+
+def alm2rows(lmax, z, nphi, phi0, alm=None, aE=None, aB=None):
+    """fields on rows of equal z with nphi points each at phi = phi0 + 2 pi k / nphi: the scalar field of alm, or Q and
+    U of a_E, a_B (an equal-angle grid; nphi > 2 lmax). Returns an array (len(z), nphi), or two."""
+    assert nphi > 2 * lmax
+    z = np.asarray(z, float); m_ = np.arange(lmax + 1); c = np.where(m_ == 0, 1.0, 2.0) * np.exp(1j * m_ * phi0)
+    def synth(G):
+        d = np.zeros((z.size, nphi), complex); d[:, :lmax + 1] = G * c
+        return (np.fft.ifft(d, axis=1) * nphi).real
+    if alm is not None:
+        G = np.zeros((z.size, lmax + 1), complex)
+        for m, Lam in legendre_rows(lmax, z): G[:, m] = alm[m:, m] @ Lam
+        return synth(G)
+    GQ = np.zeros((z.size, lmax + 1), complex); GU = np.zeros_like(GQ)
+    for m, F1, F2 in spin2_rows(lmax, z):
+        e = aE[m:, m]; b = aB[m:, m]
+        GQ[:, m] = -(e @ F1) - 1j * (b @ F2); GU[:, m] = -(b @ F1) + 1j * (e @ F2)
+    return synth(GQ), synth(GU)
+
+
+def gauss_beam(fwhm_rad, lmax, spin=0):
+    """a Gaussian beam's window: exp(-[l(l+1) - s^2] sigma^2 / 2), sigma = FWHM / sqrt(8 ln 2) (healpy's gauss_beam; s = 2
+    for E and B), zero below l = s"""
+    l = np.arange(lmax + 1); sig = fwhm_rad / np.sqrt(8 * np.log(2))
+    return np.where(l >= spin, np.exp(-(l * (l + 1) - spin * spin) * sig * sig / 2), 0.0)
+
+
+def read_pixwin_cols(path):
+    """both columns (TEMPERATURE, POLARIZATION) of a HEALPix pixel-window table"""
+    return read_pixwin(path), read_pixwin(path, 'POLARIZATION')
