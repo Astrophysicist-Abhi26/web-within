@@ -66,7 +66,7 @@ The decisions listed for Abhishek on 12 December (Claude Doc "The Web Within: th
 
 ## D14-D17 · 13 December 2026, 19:06 IST · Abhishek Choudhary
 
-His answers in chat at 19:06 IST, and to three questions put at about 19:12 IST (answered by 19:24 IST). Recorded at 19:24 IST.
+His answers in chat at 19:06 IST, and to three follow-up questions put to him in chat the same evening. Recorded at 19:24 IST.
 
 | # | Task | Question as put | Answer | How it is carried out |
 |---|---|---|---|---|
