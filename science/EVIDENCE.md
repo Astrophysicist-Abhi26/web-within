@@ -542,6 +542,11 @@ acceptance criterion declared yet; BLOCKED = could not run (missing input). `bas
   Tolerance: a frozen file keeps its first hash, or lists a dated amendment  
   Commit: `c7def90c6f096528a7d1419abfc451cc27a5b069 (with uncommitted changes)` · command: `python3 science/checks/prereg_freeze.py`  
   Limitation: A hash proves the text did not change after this commit; it cannot prove what was looked at before it.  
+- **PASS** · 2026-12-13 13:55 UTC · research · tasks NOV-02, W4-02, W6-02 · `evidence/P2-PILOTB-FREEZE/20261213T135534_research.json`  
+  12 pre-registrations hashed; changed: science/pilot_B/PREREGISTRATION.md  
+  Tolerance: a frozen file keeps its first hash, or lists a dated amendment  
+  Commit: `aed9ced9c21f1a0bd97bc55d71bce39753f3133f` · command: `python3 prereg_freeze.py`  
+  Limitation: A hash proves the text did not change after this commit; it cannot prove what was looked at before it.  
 
 ## P2-PILOTB-IDA
 - **PASS** · 2026-12-10 14:40 UTC · research · tasks NOV-03, PILOT-B · `evidence/P2-PILOTB-IDA/20261210T144032_research.json`  
