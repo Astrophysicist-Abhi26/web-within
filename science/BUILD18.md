@@ -60,3 +60,7 @@ Run on 13 December 2026, 15:10-15:30 IST, headless Chromium with SwiftShader (no
 
 Not tested here: a real GPU, phones and iPads (the pages were tested at phone size on 4 December, W4-05-PHONE). After
 the push: the live site is loaded once more from GitHub Pages (below).
+
+**Live, 13 December 2026, 15:33 IST** (fetched from the IISc GPU workstation, outside the build machine): `sw.js`
+reports version 18.0; `sgr-a/` is served with the title "Sgr A* · The Web Within II" and the tag "Build 18";
+`milky-way/` holds the link "Sgr A* on its own"; the main page is served (HTTP 200 for all four).
