@@ -85,6 +85,16 @@
    },
    "info_not_gating": "Initial download size and the tiles a standard zoom fetches; the EE and BB pseudo-spectra; the correlation between the 5-degree smoothed measured and inpainted Q, U outside PMASKINP; the effective resolution of Q_STOKES_INP (its spectrum against Q_STOKES's).",
    "tolerances_fixed_here": "All of the above; none is changed after the runs. A failed test stays in the register and the redo is fixed and re-run."
+  },
+  {
+   "n": 4,
+   "written": "2026-12-13 19:50 IST (read from the clock), after R3 failed (P2-CMB-REDO, record 20261213T*_research, first part) and before the page of the redo exists",
+   "what_failed": "R3 assumed that Planck's inpainted map (I_STOKES_INP) is the measured map (I_STOKES) with the 1.5% of the sky in its inpainting mask filled. It is not: outside that mask the two differ by up to 8,130 uK and by 14.4 uK rms inside TMASK. In harmonic space they agree below l = 300 and the inpainted map is progressively smoother above (power ratio 0.96 at l = 900-1200, 0.68 at 1500-1800; cross-correlation 0.92 at 1200-1500). The failed run stays in the register; the tiles built on R3's assumption (inpainted tiles only where the mask touches) are withdrawn.",
+   "change": "Each of Planck's two maps is shipped whole and as released, never mixed: the measured map at Nside 512, 1024 and 2048; the inpainted map at Nside 512 and 1024 (Nside 2048 would add almost nothing above l = 1500, where its power is under 0.7 of the measured map's). The inpainted map is the default view, labelled as Planck's inpainted map: the Galaxy's band and the point sources filled (1.5% of the sky), and smoother than the measured map at scales below about 10 arcminutes; 'as measured' shows the measured map at full resolution.",
+   "tests_replaced": {
+    "R3_inpainting_confined": "replaced by R3b: R1 and R2 hold for each version's own tiles against its own source map; the page's text for the inpainted view states both of its differences from the measured map (filled region, smoother below about 10 arcminutes), checked in the built page's text."
+   },
+   "unchanged": "All other tests and tolerances of amendment 3."
   }
  ],
  "errata": [

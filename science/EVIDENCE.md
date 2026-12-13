@@ -292,6 +292,14 @@ acceptance criterion declared yet; BLOCKED = could not run (missing input). `bas
   Limitation: M3 compares pseudo-spectra on the same region (no mode-coupling correction): it tests that the two maps agree, not the sky's true spectrum  
   Limitation: pixel windows from HEALPix's tables (healpy-data); the 2048 source map's own window is taken as w_2048  
 
+## P2-CMB-REDO
+- **FAIL** · 2026-12-13 14:20 UTC · research · tasks FEAT-01 · `evidence/P2-CMB-REDO/20261213T142011_research.json`  
+  part 1 of the redo's tests. R1 PASS: every tile of both versions within 0.050 uK of the source, no clipping inside TMASK. R3 FAIL: Planck's inpainted map is not the measured map with holes filled: outside its inpainting mask the two differ by up to 8130 uK (14.4 uK rms inside TMASK); the same below l = 300, smoother above (cross-correlation 0.92 at l = 1200-1500)  
+  Tolerance: {'R1_tiles': 'Every shipped tile, decoded by an independent reader (PIL), equals the source map averaged to its level (block means of Nside 2048 children, recomputed in the check) to within 0.05 uK, except pixels clipped by the encoding range, of which there must be none where TMASK = 1. PASS if every tile of every level and version holds.', 'R3_inpainting_confined': "The two versions agree to within 0.05 uK wherever TMASKINP = 1; the inpainted version's own tiles are only those touching TMASKINP = 0."}  
+  Commit: `2324e669f093f1293aa089e59024d1152a5f9f7f (with uncommitted changes)` · command: `python3 cmb_redo.py`  
+  Limitation: Only the offline tests of the temperature tiles; the page is not built yet.  
+  Limitation: The tiles checked are those build_tiles.py wrote on the assumption R3 tests (inpainted tiles only where the mask touches); if R3 fails, that assumption and the tiles built on it are wrong.  
+
 ## P2-LG-POT
 - **FAIL** · 2026-12-03 01:05 UTC · research · tasks W3-04, W3-03 · `evidence/P2-LG-POT/20261203T010513_research.json`  
   v_c of the orbit potential within 2.9% (4-30 kpc) and 3.0% (1-4 kpc) of the mass model, v_c(R0) 233.6 vs 239.31 (FAIL); enclosed mass pass; DOP853 vs leapfrog: 99% of objects within tolerance (pass)  

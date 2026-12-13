@@ -1,0 +1,169 @@
+{
+ "check": "P2-CMB-REDO",
+ "tasks": [
+  "FEAT-01"
+ ],
+ "verdict": "FAIL",
+ "summary": "part 1 of the redo's tests. R1 PASS: every tile of both versions within 0.050 uK of the source, no clipping inside TMASK. R3 FAIL: Planck's inpainted map is not the measured map with holes filled: outside its inpainting mask the two differ by up to 8130 uK (14.4 uK rms inside TMASK); the same below l = 300, smoother above (cross-correlation 0.92 at l = 1200-1500)",
+ "date_utc": "2026-12-13 14:20",
+ "commit": "2324e669f093f1293aa089e59024d1152a5f9f7f (with uncommitted changes)",
+ "command": "python3 cmb_redo.py",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/mnt/user-data/uploads/Cosmic_Web/data/CMB/derived/smica_I_nside2048_nest.npy": "5385d7ab13224ce5c51b756379b340f5aaff7c4a797065e75f079c0f6fb64919",
+  "/mnt/user-data/uploads/Cosmic_Web/data/CMB/derived/smica_I_STOKES_INP_nside2048_nest.npy": "8e1b941465efdaef4143018bab86847efbced934b576a4ba0576eafeac99d4bc",
+  "/mnt/user-data/uploads/Cosmic_Web/data/CMB/derived/smica_TMASKINP_nside2048_nest.npy": "18af6b4dbc3832cb48cacd4659d568906f05f1ffa7a9eae0ea955756f148ab8e",
+  "/mnt/user-data/uploads/Cosmic_Web/data/CMB/derived/smica_TMASK_nside2048_nest.npy": "20fb5eaa35241426129189abb79edc8e711448e8338ab02f611b5e1714df7386",
+  "/home/claude/cmb_tiles/t/index.json": "65f0b5b132d5f6c86eda224e12e7dc049b9b08e850dc8f053042a2f5d69ab85a",
+  "/home/claude/web-within/source/cmb/build_tiles.py": "3e8e2e9d943c71d7b67b213ba6d141eb671bdffe365e17dadf3a3ed3fbfc1037"
+ },
+ "tolerance": {
+  "R1_tiles": "Every shipped tile, decoded by an independent reader (PIL), equals the source map averaged to its level (block means of Nside 2048 children, recomputed in the check) to within 0.05 uK, except pixels clipped by the encoding range, of which there must be none where TMASK = 1. PASS if every tile of every level and version holds.",
+  "R3_inpainting_confined": "The two versions agree to within 0.05 uK wherever TMASKINP = 1; the inpainted version's own tiles are only those touching TMASKINP = 0."
+ },
+ "results": {
+  "R3_source": {
+   "max_abs_diff_uK_where_TMASKINP_1": 8129.650217597373,
+   "rms_diff_uK_where_TMASK_1": 14.353198639832726,
+   "fraction_differing_by_more_than_1uK_where_TMASKINP_1": 0.943996826159149
+  },
+  "R1_tiles": {
+   "512": {
+    "tiles_checked": {
+     "m": 48,
+     "i": 32
+    },
+    "max_abs_diff_uK": {
+     "m": 0.04999998547418727,
+     "i": 0.049999999889223545
+    },
+    "clipped_pixels_where_TMASK_1": 0
+   },
+   "1024": {
+    "tiles_checked": {
+     "m": 192,
+     "i": 69
+    },
+    "max_abs_diff_uK": {
+     "m": 0.04999999462143023,
+     "i": 0.049999991108961694
+    },
+    "clipped_pixels_where_TMASK_1": 0
+   },
+   "2048": {
+    "tiles_checked": {
+     "m": 768,
+     "i": 113
+    },
+    "max_abs_diff_uK": {
+     "m": 0.04999999871961336,
+     "i": 0.04999999769506758
+    },
+    "clipped_pixels_where_TMASK_1": 0
+   }
+  },
+  "R1_pass": true,
+  "R3_inpainted_tiles_listed_wrongly": 0,
+  "R3_pass": false,
+  "inpainted_vs_measured_INFO": [
+   {
+    "l": [
+     2,
+     30
+    ],
+    "power_ratio_inp_over_measured": 0.9999549383155987,
+    "cross_over_measured": 0.9999752601044634,
+    "r": 0.9999977911507213
+   },
+   {
+    "l": [
+     30,
+     100
+    ],
+    "power_ratio_inp_over_measured": 0.9998155599097583,
+    "cross_over_measured": 0.9998718407189296,
+    "r": 0.9999640617023268
+   },
+   {
+    "l": [
+     100,
+     300
+    ],
+    "power_ratio_inp_over_measured": 0.999976972095231,
+    "cross_over_measured": 0.9998596389636419,
+    "r": 0.9998711514987487
+   },
+   {
+    "l": [
+     300,
+     600
+    ],
+    "power_ratio_inp_over_measured": 0.9969683286234493,
+    "cross_over_measured": 0.9970930607611349,
+    "r": 0.9986079353300961
+   },
+   {
+    "l": [
+     600,
+     900
+    ],
+    "power_ratio_inp_over_measured": 0.9893655681159808,
+    "cross_over_measured": 0.9890555730875306,
+    "r": 0.9943569153925158
+   },
+   {
+    "l": [
+     900,
+     1200
+    ],
+    "power_ratio_inp_over_measured": 0.9571651565165677,
+    "cross_over_measured": 0.9558680173930544,
+    "r": 0.9770223314425538
+   },
+   {
+    "l": [
+     1200,
+     1500
+    ],
+    "power_ratio_inp_over_measured": 0.8707374105968095,
+    "cross_over_measured": 0.862349154550285,
+    "r": 0.9241437695714669
+   },
+   {
+    "l": [
+     1500,
+     1800
+    ],
+    "power_ratio_inp_over_measured": 0.6760573742760543,
+    "cross_over_measured": 0.6345664518473727,
+    "r": 0.7717654475086363
+   },
+   {
+    "l": [
+     1800,
+     2000
+    ],
+    "power_ratio_inp_over_measured": 0.43582364790707073,
+    "cross_over_measured": 0.3715465369079652,
+    "r": 0.5628048378632988
+   }
+  ],
+  "R2_page_lookup": "not run in this part",
+  "R4_colours": "not run in this part",
+  "R5_spin2": "not run in this part",
+  "R6_smoothing": "not run in this part",
+  "R7_drawing": "not run in this part",
+  "R8_bands": "not run in this part",
+  "R9_panel_data": "not run in this part",
+  "M2_again": "not run in this part"
+ },
+ "limitations": [
+  "Only the offline tests of the temperature tiles; the page is not built yet.",
+  "The tiles checked are those build_tiles.py wrote on the assumption R3 tests (inpainted tiles only where the mask touches); if R3 fails, that assumption and the tiles built on it are wrong."
+ ],
+ "notes": [],
+ "label": "research"
+}
