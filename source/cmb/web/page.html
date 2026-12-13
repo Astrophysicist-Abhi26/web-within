@@ -97,16 +97,27 @@ uniform usampler2D uAtlas; uniform isampler2D uPT; uniform sampler2D uLut, uMask
 uniform int uSPR, uMaxLevel;
 uniform float uDip, uMaskOn, uFillOn, uScale, uView, uRawOut, uFov, uAspect, uCamD, uMollZ, uTestCol;
 uniform vec2 uRes, uMollC; uniform vec3 uF, uR, uU, uDhat;
+// atan2 to single precision (Cephes atanf, Moshier 1989; abs error < 3e-7 rad): a GPU's own atan may be 4096 ulp off,
+// a whole pixel at Nside 2048 (P2-CMB-REDO, R2's first runs)
+float atanp(float x) {
+  float y0 = 0.0;
+  if (x > 2.414213562373095) { y0 = 1.5707963267948966; x = -1.0 / x; }
+  else if (x > 0.4142135623730950) { y0 = 0.7853981633974483; x = (x - 1.0) / (x + 1.0); }
+  float z = x * x;
+  return y0 + ((((8.05374449538e-2 * z - 1.38776856032e-1) * z + 1.99777106478e-1) * z - 3.33329491539e-1) * z * x + x);
+}
+float atan2p(float y, float x) { float ax = abs(x), ay = abs(y); float r = ax > 0.0 ? atanp(ay / ax) : 1.5707963267948966; if (x < 0.0) r = 3.141592653589793 - r; return y < 0.0 ? -r : r; }
 // HEALPix: continuous coordinates within a base face (x, y in [0, 1]) and the face number (Gorski et al. 2005;
-// ang2pix_nest), as source/cmb/healpix_nest.py; x runs with the NESTED ix, y with iy
+// ang2pix_nest), as source/cmb/healpix_nest.py; x runs with the NESTED ix, y with iy. Near the poles 1 - |z| is taken
+// as (x^2 + y^2) / (1 + |z|), which keeps its precision where z is within a float's step of 1
 vec3 hp(vec3 d) {
-  float z = clamp(d.z, -1.0, 1.0), phi = atan(d.y, d.x), za = abs(z), tt = mod(phi * 0.6366197723675814, 4.0), x, y, f;
+  float z = clamp(d.z, -1.0, 1.0), phi = atan2p(d.y, d.x), za = abs(z), tt = mod(phi * 0.6366197723675814, 4.0), x, y, f;
   if (za <= 2.0 / 3.0) {
     float t1 = 0.5 + tt, t2 = z * 0.75, jp = t1 - t2, jm = t1 + t2, ifp = floor(jp), ifm = floor(jm);
     f = (ifp == ifm) ? (ifp >= 4.0 ? 4.0 : ifp + 4.0) : ((ifp < ifm) ? ifp : ifm + 8.0);
     x = jm - ifm; y = 1.0 - (jp - ifp);
   } else {
-    float ntt = min(3.0, floor(tt)), tp = tt - ntt, tmp = sqrt(3.0 * (1.0 - za));
+    float ntt = min(3.0, floor(tt)), tp = tt - ntt, tmp = sqrt(3.0 * (d.x * d.x + d.y * d.y) / (1.0 + za));
     float jp = min(tp * tmp, 1.0), jm = min((1.0 - tp) * tmp, 1.0);
     if (z > 0.0) { f = ntt; x = 1.0 - jm; y = 1.0 - jp; } else { f = ntt + 8.0; x = jp; y = jm; }
   }
