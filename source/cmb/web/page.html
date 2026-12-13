@@ -4,26 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The cosmic microwave background · research build</title>
-<meta name="claude:search" content="An interactive map of the cosmic microwave background, the oldest light in the Universe, as the Planck satellite measured it. Look around the microwave sky from inside, see the whole sky in a Mollweide projection, switch on the dipole from our own motion, hide the Galaxy, or step outside the last-scattering sphere to compare its size with a simulated cosmic web. Also called the CMB sky, Planck map or afterglow of the Big Bang.">
+<meta name="claude:search" content="An interactive map of the cosmic microwave background, the oldest light in the Universe, as the Planck satellite measured it, in Planck's own colours and at Planck's full resolution. See the whole sky, look around from inside and zoom in, switch between Planck's inpainted and measured maps, add the dipole from our own motion, hide the Galaxy, or step outside the last-scattering sphere to compare its size with a simulated cosmic web. Also called the CMB sky, Planck map or afterglow of the Big Bang.">
 <style>
-  :root { --fg: #f2efe9; --dim: #b9b3a8; --acc: #ffb46b; --bg: #000; --panel: rgba(18,16,14,.86); --line: rgba(255,255,255,.14); }
+  :root { --fg: #f3efe7; --dim: #b8b1a5; --acc: #ffb46b; --bg: #000; --panel: rgba(14,13,12,.9); --line: rgba(255,255,255,.14); }
   html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; overflow: hidden; }
   #gl, #ov { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
   #ov { pointer-events: none; }
-  #hud { position: fixed; left: 12px; top: 12px; max-width: min(470px, 62vw); pointer-events: none; text-shadow: 0 1px 3px #000; background: rgba(0,0,0,.58); border-radius: 10px; padding: 10px 13px; backdrop-filter: blur(3px); }
-  #hud h1 { font-size: 22px; margin: 0 0 2px; font-weight: 650; }
-  #hud .tag { display: inline-block; font-size: 11px; color: #000; background: var(--acc); border-radius: 3px; padding: 1px 6px; margin-left: 6px; vertical-align: 3px; }
+  #hud { position: fixed; left: 14px; top: 14px; max-width: min(450px, 58vw); pointer-events: none; text-shadow: 0 1px 2px #000; background: rgba(0,0,0,.62); border-radius: 10px; padding: 10px 14px 9px; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+  #hud h1 { font-size: 23px; margin: 0 0 3px; font-weight: 640; letter-spacing: .1px; }
+  #hud .tag { display: inline-block; font-size: 11px; color: #000; background: var(--acc); border-radius: 3px; padding: 1px 6px; margin-left: 7px; vertical-align: 3px; font-weight: 600; }
   #hud p { margin: 4px 0; color: var(--dim); font-size: 13.5px; }
-  #hud .mono { font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--fg); }
-  #hud .mono b { color: var(--acc); font-weight: 500; }
+  #read { font: 12.5px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--fg); margin-top: 6px; }
+  #read b { color: var(--acc); font-weight: 500; }
   .bar { position: fixed; display: flex; gap: 6px; flex-wrap: wrap; }
-  #views { top: 12px; right: 12px; justify-content: flex-end; max-width: 52vw; }
-  #toggles { left: 12px; bottom: 12px; flex-direction: column; align-items: flex-start; }
-  button { font: 13.5px/1 inherit; font-family: inherit; color: var(--fg); background: rgba(20,20,20,.78); border: 1px solid var(--line); border-radius: 999px; padding: 8px 13px; cursor: pointer; }
+  #views { top: 14px; right: 14px; justify-content: flex-end; max-width: 54vw; }
+  #toggles { left: 14px; bottom: 14px; flex-direction: column; align-items: flex-start; }
+  button { font: 13.5px/1 inherit; font-family: inherit; color: var(--fg); background: rgba(22,21,20,.8); border: 1px solid var(--line); border-radius: 999px; padding: 8px 13px; cursor: pointer; }
   button.on { background: var(--acc); color: #000; border-color: var(--acc); }
-  #key { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; font: 12px ui-monospace, Menlo, monospace; color: var(--fg); background: rgba(0,0,0,.62); padding: 5px 10px; border-radius: 7px; }
-  #kc { width: 200px; height: 10px; border-radius: 2px; }
-  #info { position: fixed; right: 12px; top: 60px; width: min(470px, calc(100vw - 24px)); max-height: calc(100vh - 130px); overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; font-size: 13.5px; display: none; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: rgba(22,21,20,.8); }
+  .seg button { border: 0; border-radius: 0; background: transparent; }
+  .seg button.on { background: var(--acc); color: #000; }
+  #key { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; align-items: center; gap: 9px; font: 12px ui-monospace, Menlo, monospace; color: var(--fg); background: rgba(0,0,0,.55); padding: 6px 11px; border-radius: 8px; }
+  #kc { width: 240px; height: 11px; border-radius: 2px; }
+  #info { position: fixed; right: 14px; top: 62px; width: min(480px, calc(100vw - 28px)); max-height: calc(100vh - 140px); overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; font-size: 13.5px; display: none; }
   #info.open { display: block; } #info h3 { font-size: 14px; margin: 14px 0 4px; color: var(--acc); } #info p { margin: 6px 0; color: #ddd7cd; }
   #info .pass { color: #8fd18f; } #info .fail { color: #ff8f7a; } #info .blk { color: #c9c08a; }
   .lbl { position: fixed; font: 12px/1.3 -apple-system, Inter, sans-serif; color: #fff; text-shadow: 0 1px 2px #000; pointer-events: none; white-space: nowrap; transform: translate(9px, -50%); background: rgba(0,0,0,.6); padding: 2px 7px; border-radius: 5px; }
@@ -31,29 +34,33 @@
   .lbl i { font-style: normal; color: var(--acc); font: 11px ui-monospace, Menlo, monospace; display: block; }
   .dot { position: fixed; width: 7px; height: 7px; margin: -4px 0 0 -4px; border: 1.5px solid #fff; border-radius: 50%; pointer-events: none; }
   #err { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 30px; color: #fff; }
-  @media (max-width: 640px) { button { font-size: 12.5px; padding: 7px 10px; } #views { max-width: 70vw; } #key { bottom: 64px; } }
+  #note { position: fixed; right: 14px; bottom: 14px; max-width: min(330px, 40vw); font-size: 12px; color: var(--dim); background: rgba(0,0,0,.55); border-radius: 8px; padding: 7px 10px; pointer-events: none; }
+  @media (max-width: 640px) { button { font-size: 12.5px; padding: 7px 10px; } #views { max-width: 72vw; } #key { bottom: 74px; } #kc { width: 150px; } #note { display: none; } #hud h1 { font-size: 19px; } }
 </style>
 </head>
 <body>
 <canvas id="gl"></canvas><canvas id="ov"></canvas>
 <div id="hud">
   <h1>The cosmic microwave background<span class="tag">Research build · not reviewed</span></h1>
-  <p id="sub">The oldest light, set free 380,000 years after the Big Bang when the Universe became transparent, now 2.72548 K cold. This is Planck's map of our own sky (observed): the colours are differences of a few hundred millionths of a degree.</p>
-  <div class="mono" id="read"></div>
+  <p id="sub">The oldest light, set free 380,000 years after the Big Bang when the Universe became transparent, now 2.72548 K cold. This is the Planck satellite's map of our own sky (observed); the colours are differences of a few hundred millionths of a degree.</p>
+  <div id="read"></div>
 </div>
 <div id="views" class="bar">
-  <button data-view="sky" class="on">Sky around you</button>
-  <button data-view="moll">Whole sky</button>
+  <button data-view="moll" class="on">Whole sky</button>
+  <button data-view="sky">Around you</button>
   <button data-view="out">Last scattering</button>
   <button id="ib">Physics and tests</button>
 </div>
 <div id="toggles" class="bar">
+  <div class="seg" id="ver"><button data-v="i" class="on">Planck’s inpainted map</button><button data-v="m">As measured</button></div>
+  <button id="tFill">Show what Planck filled</button>
   <button id="tDip">Our motion (dipole)</button>
   <button id="tMask">Hide the Galaxy</button>
   <button id="tGc">Look at the Galactic centre</button>
   <button id="tLbl" class="on">Labels</button>
 </div>
-<div id="key"><span id="k0"></span><canvas id="kc" width="200" height="1"></canvas><span id="k1"></span></div>
+<div id="key"><span id="k0"></span><canvas id="kc" width="256" height="1"></canvas><span id="k1"></span></div>
+<div id="note"></div>
 <div id="info"></div>
 <div id="err"></div>
 <script>
@@ -66,8 +73,8 @@ const cv = document.getElementById('gl'), ov = document.getElementById('ov'), ct
 const gl = cv.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: TEST });
 const err = (m) => { const e = document.getElementById('err'); e.style.display = 'flex'; e.textContent = m; };
 if (!gl) { err('This page needs WebGL 2.'); return; }
+if (typeof DecompressionStream === 'undefined') { err('This browser cannot unpack the maps (it needs DecompressionStream: Safari 16.4, Chrome 80 or later).'); return; }
 const FLOATRT = !!gl.getExtension('EXT_color_buffer_float');
-const N = CMB_META.nside, AW = CMB_META.atlas[0], AH = CMB_META.atlas[1];
 const D2R = Math.PI / 180, R2D = 180 / Math.PI;
 // Planck 2018 I (A&A 641, A1): the solar dipole, 3362.08 +- 0.99 uK toward (l, b) = (264.021, 48.253); T0 = 2.72548 K
 const DIP = { A: 3362.08, l: 264.021, b: 48.253, v: 299792.458 * 3362.08e-6 / 2.72548 };
@@ -76,111 +83,214 @@ const lbOf = (d) => { const r = Math.hypot(d[0], d[1], d[2]); return [((Math.ata
 const DHAT = unit(DIP.l, DIP.b);
 // distances (Planck 2018 VI, TT,TE,EE+lowE+lensing): D_M = r* / theta* = 144.43 Mpc / 0.0104109
 const DM = 144.43 / 0.0104109, W1 = 742.0;            // Mpc; World 1's box: 500 Mpc/h with h = 0.674 (as built)
+const TI = CMB_META.tiles, LUT = CMB_META.lut;        // tile index (levels, versions) and Planck's colour table
+const BASE = { 512: 0, 1024: 48, 2048: 240 };          // page-table offsets: 48 + 192 + 768 tiles
+const OFF = TI.encoding.offset_uK, STEP = TI.encoding.step_uK;
 
+// ---- shaders
 const VS = `#version 300 es
 void main() { vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)); gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }`;
 const FS = `#version 300 es
-precision highp float; precision highp sampler2D;
+precision highp float; precision highp int; precision highp usampler2D; precision highp isampler2D; precision highp sampler2D;
 out vec4 o;
-uniform sampler2D uMap, uMask; uniform float uN, uDip, uMaskOn, uScale, uView, uRawOut, uFov, uAspect, uCamD;
-uniform vec2 uRes; uniform vec3 uF, uR, uU, uDhat;
-// HEALPix NESTED: continuous face coordinates (Gorski et al. 2005; ang2pix_nest), as source/cmb/healpix_nest.py
+uniform usampler2D uAtlas; uniform isampler2D uPT; uniform sampler2D uLut, uMask, uFill, uDirs;
+uniform int uSPR, uMaxLevel;
+uniform float uDip, uMaskOn, uFillOn, uScale, uView, uRawOut, uFov, uAspect, uCamD, uMollZ, uTestCol;
+uniform vec2 uRes, uMollC; uniform vec3 uF, uR, uU, uDhat;
+// HEALPix: continuous coordinates within a base face (x, y in [0, 1]) and the face number (Gorski et al. 2005;
+// ang2pix_nest), as source/cmb/healpix_nest.py; x runs with the NESTED ix, y with iy
 vec3 hp(vec3 d) {
   float z = clamp(d.z, -1.0, 1.0), phi = atan(d.y, d.x), za = abs(z), tt = mod(phi * 0.6366197723675814, 4.0), x, y, f;
   if (za <= 2.0 / 3.0) {
-    float t1 = uN * (0.5 + tt), t2 = uN * z * 0.75, jp = t1 - t2, jm = t1 + t2, ifp = floor(jp / uN), ifm = floor(jm / uN);
+    float t1 = 0.5 + tt, t2 = z * 0.75, jp = t1 - t2, jm = t1 + t2, ifp = floor(jp), ifm = floor(jm);
     f = (ifp == ifm) ? (ifp >= 4.0 ? 4.0 : ifp + 4.0) : ((ifp < ifm) ? ifp : ifm + 8.0);
-    x = jm - ifm * uN; y = uN - (jp - ifp * uN);
+    x = jm - ifm; y = 1.0 - (jp - ifp);
   } else {
-    float ntt = min(3.0, floor(tt)), tp = tt - ntt, tmp = uN * sqrt(3.0 * (1.0 - za));
-    float jp = min(tp * tmp, uN), jm = min((1.0 - tp) * tmp, uN);
-    if (z > 0.0) { f = ntt; x = uN - jm; y = uN - jp; } else { f = ntt + 8.0; x = jp; y = jm; }
+    float ntt = min(3.0, floor(tt)), tp = tt - ntt, tmp = sqrt(3.0 * (1.0 - za));
+    float jp = min(tp * tmp, 1.0), jm = min((1.0 - tp) * tmp, 1.0);
+    if (z > 0.0) { f = ntt; x = 1.0 - jm; y = 1.0 - jp; } else { f = ntt + 8.0; x = jp; y = jm; }
   }
   return vec3(x, y, f);
 }
-// the map is stored as 16-bit fixed point in two bytes (red high, green low): T = (256 R + G) * 0.1 - 2000 uK
-float tex16(vec2 t) { vec4 c = texelFetch(uMap, ivec2(t), 0); return (floor(c.r * 255.0 + 0.5) * 256.0 + floor(c.g * 255.0 + 0.5)) * 0.1 - 2000.0; }
-float sampleT(vec3 q) {                                // bilinear between the texel centres of one face
-  vec2 base = vec2(mod(q.z, 4.0), floor(q.z / 4.0)) * uN, c = clamp(q.xy - 0.5, vec2(0.0), vec2(uN - 1.0));
-  vec2 i0 = floor(c), f = c - i0, i1 = min(i0 + 1.0, vec2(uN - 1.0));
-  return mix(mix(tex16(base + i0), tex16(base + vec2(i1.x, i0.y)), f.x), mix(tex16(base + vec2(i0.x, i1.y)), tex16(base + i1), f.x), f.y);
+// tiles: 256 x 256 pixels of a face with a one-pixel border, in an atlas of 258 x 258 slots; the page table says which
+// slot holds which tile (-1: not loaded); values are 16-bit integers, T = v * step + offset (uK)
+int slotOf(int i) { return texelFetch(uPT, ivec2(i % 64, i / 64), 0).r; }
+float atl(int s, ivec2 lp) { return float(texelFetch(uAtlas, ivec2(s % uSPR, s / uSPR) * 258 + lp, 0).r) * ${STEP.toFixed(4)} + (${OFF.toFixed(4)}); }
+bool level(vec3 q, int N, int base, out float T) {
+  float n = float(N); int nt = N / 256;
+  vec2 c = clamp(q.xy * n - 0.5, vec2(0.0), vec2(n - 1.0));                     // pixel-centre coordinates in the face
+  ivec2 t = min(ivec2(floor(c / 256.0)), ivec2(nt - 1));
+  int s = slotOf(base + int(q.z + 0.5) * nt * nt + t.y * nt + t.x);
+  if (s < 0) return false;
+  vec2 i0 = floor(c), fr = c - i0, i1 = min(i0 + 1.0, vec2(n - 1.0));
+  ivec2 org = t * 256 - 1, a = ivec2(i0) - org, b = ivec2(i1) - org;          // bilinear between pixel centres
+  T = mix(mix(atl(s, a), atl(s, ivec2(b.x, a.y)), fr.x), mix(atl(s, ivec2(a.x, b.y)), atl(s, b), fr.x), fr.y);
+  return true;
 }
-float sampleM(vec3 q) { vec2 base = vec2(mod(q.z, 4.0), floor(q.z / 4.0)) * uN; return texelFetch(uMask, ivec2(base + clamp(floor(q.xy), vec2(0.0), vec2(uN - 1.0))), 0).r; }
-vec3 cmap(float t) {                                   // diverging: cold blue - pale - warm red, t in [-1, 1]
-  t = clamp(t, -1.0, 1.0);
-  vec3 c0 = vec3(0.02, 0.06, 0.30), c1 = vec3(0.12, 0.42, 0.88), c2 = vec3(0.97, 0.95, 0.86), c3 = vec3(1.0, 0.58, 0.14), c4 = vec3(0.55, 0.04, 0.02);
-  if (t < -0.5) return mix(c0, c1, (t + 1.0) * 2.0);
-  if (t < 0.0) return mix(c1, c2, (t + 0.5) * 2.0);
-  if (t < 0.5) return mix(c2, c3, t * 2.0);
-  return mix(c3, c4, (t - 0.5) * 2.0);
+float sampleT(vec3 q, out float lv) {
+  float T;
+  if (uMaxLevel >= 2048 && level(q, 2048, 240, T)) { lv = 2048.0; return T; }
+  if (uMaxLevel >= 1024 && level(q, 1024, 48, T)) { lv = 1024.0; return T; }
+  if (level(q, 512, 0, T)) { lv = 512.0; return T; }
+  lv = 0.0; return 0.0;
 }
+float maskAt(sampler2D m, vec3 q, float n) { vec2 ip = clamp(floor(q.xy * n), vec2(0.0), vec2(n - 1.0)); return texelFetch(m, ivec2(vec2(mod(q.z, 4.0), floor(q.z / 4.0)) * n + ip), 0).r; }
 void main() {
   vec2 p = gl_FragCoord.xy / uRes * 2.0 - 1.0;
-  vec3 d; bool hit = true;
+  vec3 d;
   if (uView < 0.5) {                                   // the sky around you: a pinhole camera at the centre
     d = normalize(uF + p.x * tan(uFov / 2.0) * uAspect * uR + p.y * tan(uFov / 2.0) * uU);
   } else if (uView < 1.5) {                            // the whole sky, Mollweide, Galactic centre in the middle, l to the left
     float X = p.x * 2.0 * sqrt(2.0), Y = p.y * sqrt(2.0);
     if (uAspect >= 2.0) X *= uAspect / 2.0; else Y *= 2.0 / uAspect;
+    X = uMollC.x + X / uMollZ; Y = uMollC.y + Y / uMollZ;
     if (X * X / 8.0 + Y * Y / 2.0 > 1.0) { o = vec4(0.0); return; }
-    float th = asin(Y / sqrt(2.0)), lat = asin((2.0 * th + sin(2.0 * th)) / 3.141592653589793), lon = -3.141592653589793 * X / (2.0 * sqrt(2.0) * cos(th));
+    float th = asin(clamp(Y / sqrt(2.0), -1.0, 1.0)), lat = asin(clamp((2.0 * th + sin(2.0 * th)) / 3.141592653589793, -1.0, 1.0)), lon = -3.141592653589793 * X / (2.0 * sqrt(2.0) * cos(th));
     d = vec3(cos(lat) * cos(lon), cos(lat) * sin(lon), sin(lat));
-  } else {                                             // last scattering from outside: the far half of the shell, seen through the cut-away near half
+  } else if (uView < 2.5) {                            // last scattering from outside: the far half of the shell
     vec3 ro = -uF * uCamD, rd = normalize(uF + p.x * tan(uFov / 2.0) * uAspect * uR + p.y * tan(uFov / 2.0) * uU);
     float b = dot(ro, rd), c = dot(ro, ro) - 1.0, h = b * b - c;
     if (h < 0.0) { o = vec4(0.0); return; }
-    vec3 P = ro + rd * (-b + sqrt(h)); d = normalize(P);
+    d = normalize(ro + rd * (-b + sqrt(h)));
+  } else {                                             // tests: one direction per pixel from a texture
+    d = normalize(texelFetch(uDirs, ivec2(gl_FragCoord.xy), 0).xyz);
   }
-  vec3 q = hp(d); float T = sampleT(q);
+  vec3 q = hp(d); float lv; float T = sampleT(q, lv);
   if (uDip > 0.5) T += ${DIP.A.toFixed(2)} * dot(d, uDhat);
-  float m = sampleM(q);
-  if (uRawOut > 0.5) { o = vec4(T, m, 0.0, 1.0); return; }
-  vec3 col = cmap(T / uScale);
-  if (uMaskOn > 0.5 && m < 0.5) col = vec3(0.30);
-  if (uView > 1.5) col *= 0.92;
-  o = vec4(pow(col, vec3(1.0)), 1.0);
+  if (uTestCol > 0.5) { T = texelFetch(uDirs, ivec2(gl_FragCoord.xy), 0).w; lv = 512.0; }      // tests: colour of a given T
+  float m = maskAt(uMask, q, 512.0), fl = maskAt(uFill, q, 1024.0);
+  if (uRawOut > 0.5) { o = vec4(T, m, lv, 1.0); return; }
+  if (lv == 0.0) { o = vec4(vec3(0.12), 1.0); return; }
+  float u = clamp(T / uScale, -1.0, 1.0) * 0.5 + 0.5;
+  vec3 col = texture(uLut, vec2(u * 255.0 / 256.0 + 0.5 / 256.0, 0.5)).rgb;  // Planck's colour scale, linear between its entries
+  if (uFillOn > 0.5 && fl < 0.999) { float s = mod(gl_FragCoord.x + gl_FragCoord.y, 7.0) < 2.0 ? 1.0 : 0.0; col = mix(col, vec3(0.05), 0.55 * s + 0.25); }
+  if (uMaskOn > 0.5 && m < 0.5) col = vec3(0.27);
+  if (uView > 1.5 && uView < 2.5) {                    // the shell from outside: a little darker towards its edge, for depth
+    vec3 ro = -uF * uCamD; float mu = abs(dot(normalize(d - ro), d)); col *= 0.78 + 0.2 * pow(mu, 0.35); }
+  o = vec4(col, 1.0);
 }`;
 function sh(t, s) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; }
 const prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
 if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { err(gl.getProgramInfoLog(prog)); return; }
-const U = {}; for (const n of ['uMap', 'uMask', 'uN', 'uDip', 'uMaskOn', 'uScale', 'uView', 'uRawOut', 'uFov', 'uAspect', 'uCamD', 'uRes', 'uF', 'uR', 'uU', 'uDhat']) U[n] = gl.getUniformLocation(prog, n);
+const U = {}; for (const n of ['uAtlas', 'uPT', 'uLut', 'uMask', 'uFill', 'uDirs', 'uSPR', 'uMaxLevel', 'uDip', 'uMaskOn', 'uFillOn', 'uScale', 'uView', 'uRawOut', 'uFov', 'uAspect', 'uCamD', 'uMollZ', 'uRes', 'uMollC', 'uF', 'uR', 'uU', 'uDhat', 'uTestCol']) U[n] = gl.getUniformLocation(prog, n);
 const vao = gl.createVertexArray();
 
-const S = { view: Q.get('view') || 'sky', dip: Q.get('raw') === '1', mask: false, labels: true, yaw: 0, pitch: 0, fov: 70 * D2R, outD: 2.6, outYaw: 0.9, outPitch: 0.35, ready: false };
-// the two atlases are lossless PNGs, decoded here byte for byte (the browser's own image decoding may apply colour
-// management, which would change the numbers): chunks, zlib (the browser's DecompressionStream), the five row filters
+// ---- PNG, decoded here byte for byte (a browser's own decoding may apply colour management, which would change the
+// numbers): chunks, zlib (DecompressionStream), the five row filters; 8-bit grey/RGB and 16-bit grey
 async function png(url) {
   const r = await fetch(url); if (!r.ok) throw new Error(url + ': HTTP ' + r.status);
-  const buf = await r.arrayBuffer(), d = new DataView(buf), parts = []; let p = 8, w = 0, h = 0, ct = -1;
+  const buf = await r.arrayBuffer(), d = new DataView(buf), parts = []; let p = 8, w = 0, h = 0, ct = -1, bd = 8;
   while (p < buf.byteLength) { const len = d.getUint32(p), type = String.fromCharCode(d.getUint8(p + 4), d.getUint8(p + 5), d.getUint8(p + 6), d.getUint8(p + 7));
-    if (type === 'IHDR') { w = d.getUint32(p + 8); h = d.getUint32(p + 12); ct = d.getUint8(p + 17); if (d.getUint8(p + 16) !== 8 || d.getUint8(p + 20) !== 0) throw new Error(url + ': not an 8-bit, non-interlaced PNG'); }
+    if (type === 'IHDR') { w = d.getUint32(p + 8); h = d.getUint32(p + 12); bd = d.getUint8(p + 16); ct = d.getUint8(p + 17); if (d.getUint8(p + 20) !== 0) throw new Error(url + ': interlaced'); }
     else if (type === 'IDAT') parts.push(new Uint8Array(buf, p + 8, len)); else if (type === 'IEND') break;
     p += 12 + len; }
-  const bpp = { 0: 1, 2: 3, 4: 2, 6: 4 }[ct]; if (!bpp) throw new Error(url + ': colour type ' + ct);
-  const raw = new Uint8Array(await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+  const ch = { 0: 1, 2: 3, 4: 2, 6: 4 }[ct]; if (!ch || !(bd === 8 || (bd === 16 && ct === 0))) throw new Error(url + ': colour type ' + ct + ', depth ' + bd);
+  const bpp = ch * bd / 8, raw = new Uint8Array(await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
   const st = w * bpp, out = new Uint8Array(h * st);
   for (let y = 0; y < h; y++) { const f = raw[y * (st + 1)], ri = y * (st + 1) + 1, o = y * st, u = o - st;
     for (let x = 0; x < st; x++) { const a = x >= bpp ? out[o + x - bpp] : 0, b = y ? out[u + x] : 0, c = (x >= bpp && y) ? out[u + x - bpp] : 0, v = raw[ri + x];
       let q; if (f === 0) q = v; else if (f === 1) q = v + a; else if (f === 2) q = v + b; else if (f === 3) q = v + ((a + b) >> 1);
       else { const pp = a + b - c, pa = Math.abs(pp - a), pb = Math.abs(pp - b), pc = Math.abs(pp - c); q = v + (pa <= pb && pa <= pc ? a : pb <= pc ? b : c); }
       out[o + x] = q & 255; } }
-  return { w, h, bpp, data: out };
+  if (bd === 16) { const v = new Uint16Array(w * h); for (let i = 0; i < w * h; i++) v[i] = (out[2 * i] << 8) | out[2 * i + 1]; return { w, h, ch, bd, data: v }; }
+  return { w, h, ch, bd, data: out };
 }
-const tex = (im) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-  const F = { 1: [gl.R8, gl.RED], 3: [gl.RGB8, gl.RGB] }[im.bpp]; if (!F) throw new Error('unexpected channels ' + im.bpp);
-  gl.texImage2D(gl.TEXTURE_2D, 0, F[0], im.w, im.h, 0, F[1], gl.UNSIGNED_BYTE, im.data);
-  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
-  return t; };
-let tMap = null, tMask = null, loadMsg = 'loading Planck’s map (5.7 MB) …';
-if (typeof DecompressionStream === 'undefined') err('This browser cannot unpack the map (it needs DecompressionStream: Safari 16.4, Chrome 80 or later).');
-Promise.all([png('data/' + CMB_META.files.map), png('data/' + CMB_META.files.mask)])
-  .then(([a, b]) => { if (a.w !== AW || a.h !== AH) throw new Error('unexpected map size ' + a.w + 'x' + a.h); tMap = tex(a); tMask = tex(b); S.ready = true; loadMsg = ''; dirty = true; })
+const setTex = (k, v) => { for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, v], [gl.TEXTURE_MAG_FILTER, v], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b); };
+function tex8(im) { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, im.w, im.h, 0, gl.RED, gl.UNSIGNED_BYTE, im.data); setTex(t, gl.NEAREST); return t; }
+// Planck's colour scale (Planck_Parchment_RGB.txt: the Planck style guide's table for CMB maps), 256 entries
+const tLut = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tLut); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB8, 256, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array(LUT.flat())); setTex(tLut, gl.LINEAR);
+const tDirs = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tDirs); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 1, 1, 0, gl.RGBA, gl.FLOAT, new Float32Array(4)); setTex(tDirs, gl.NEAREST);
+
+// ---- tiles: an atlas of 258 x 258 slots, a page table, least-recently-used reuse; a CPU copy for the pointer read-out
+const MAXT = gl.getParameter(gl.MAX_TEXTURE_SIZE), AT = MAXT >= 4096 ? 4096 : 2048, SPR = Math.floor(AT / 258), NSLOT = SPR * SPR;
+const tAtlas = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tAtlas); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.R16UI, AT, AT); setTex(tAtlas, gl.NEAREST);
+const tPT = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tPT); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.R16I, 64, 16); setTex(tPT, gl.NEAREST);
+const PT = new Int16Array(1024).fill(-1), slotKey = new Array(NSLOT).fill(null), slotUse = new Float64Array(NSLOT), keySlot = new Map(), cpu = new Map(), pending = new Map();
+let clock = 0, inflight = 0; const queue = [];
+const S = { view: Q.get('view') || 'moll', v: Q.get('v') === 'm' ? 'm' : 'i', dip: Q.get('raw') === '1', mask: false, fill: false, labels: true,
+  yaw: 0, pitch: 0, fov: 70 * D2R, mz: 1, mc: [0, 0], outD: 2.6, outYaw: 0.9, outPitch: 0.35, ready: false, forceLevel: 0 };
+const vmax = (v) => Math.max(...TI.versions[v]);
+const ptIndex = (N, f, tx, ty) => BASE[N] + f * (N / 256) ** 2 + ty * (N / 256) + tx;
+const key = (v, N, f, tx, ty) => `${v}/${N}/${f}_${tx}_${ty}`;
+function uploadPT() { gl.bindTexture(gl.TEXTURE_2D, tPT); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 2); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 64, 16, gl.RED_INTEGER, gl.SHORT, PT); }
+function rebuildPT() { PT.fill(-1); for (const [k, s] of keySlot) { const [v, N, rest] = k.split('/'); if (v !== S.v) continue; const [f, tx, ty] = rest.split('_').map(Number); PT[ptIndex(+N, f, tx, ty)] = s; } uploadPT(); }
+function freeSlot(protect) {
+  let best = -1, bt = Infinity;
+  for (let s = 0; s < NSLOT; s++) { if (slotKey[s] === null) return s; const k = slotKey[s]; if (protect.has(k) || k.includes('/512/')) continue; if (slotUse[s] < bt) { bt = slotUse[s]; best = s; } }
+  return best;
+}
+let protectSet = new Set();
+async function loadTile(k) {
+  if (keySlot.has(k)) { slotUse[keySlot.get(k)] = ++clock; return; }
+  if (pending.has(k)) return pending.get(k);
+  const pr = (async () => {
+    const im = await png('data/t/' + k + '.png'); if (im.w !== 258 || im.h !== 258 || im.bd !== 16) throw new Error(k + ': unexpected tile');
+    const s = freeSlot(protectSet); if (s < 0) return;
+    if (slotKey[s] !== null) { const old = slotKey[s]; keySlot.delete(old); cpu.delete(old); }
+    gl.bindTexture(gl.TEXTURE_2D, tAtlas); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 2);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, (s % SPR) * 258, Math.floor(s / SPR) * 258, 258, 258, gl.RED_INTEGER, gl.UNSIGNED_SHORT, im.data);
+    slotKey[s] = k; slotUse[s] = ++clock; keySlot.set(k, s); cpu.set(k, im.data); rebuildPT(); dirty = true;
+  })().finally(() => pending.delete(k));
+  pending.set(k, pr); return pr;
+}
+function pump() {
+  while (inflight < 6 && queue.length) { const k = queue.shift(); if (keySlot.has(k) || pending.has(k)) continue; inflight++; loadTile(k).catch(e => console.warn(e.message)).finally(() => { inflight--; pump(); }); }
+}
+// HEALPix face coordinates in JavaScript, the shader's hp()
+function hpJ(d) {
+  const z = Math.max(-1, Math.min(1, d[2])), phi = Math.atan2(d[1], d[0]), za = Math.abs(z), tt = ((phi * 0.6366197723675814) % 4 + 4) % 4; let x, y, f;
+  if (za <= 2 / 3) { const t1 = 0.5 + tt, t2 = z * 0.75, jp = t1 - t2, jm = t1 + t2, ifp = Math.floor(jp), ifm = Math.floor(jm);
+    f = ifp === ifm ? (ifp >= 4 ? 4 : ifp + 4) : (ifp < ifm ? ifp : ifm + 8); x = jm - ifm; y = 1 - (jp - ifp); }
+  else { const ntt = Math.min(3, Math.floor(tt)), tp = tt - ntt, tmp = Math.sqrt(3 * (1 - za)), jp = Math.min(tp * tmp, 1), jm = Math.min((1 - tp) * tmp, 1);
+    if (z > 0) { f = ntt; x = 1 - jm; y = 1 - jp; } else { f = ntt + 8; x = jp; y = jm; } }
+  return [x, y, f];
+}
+function tileOf(q, N) { const n = N, c = [Math.min(Math.max(q[0] * n - 0.5, 0), n - 1), Math.min(Math.max(q[1] * n - 0.5, 0), n - 1)];
+  const nt = N / 256; return [q[2], Math.min(Math.floor(c[0] / 256), nt - 1), Math.min(Math.floor(c[1] / 256), nt - 1)]; }
+// the finest level the view needs: map pixels no larger than about one screen pixel
+function wantLevel() {
+  if (S.forceLevel) return Math.min(S.forceLevel, vmax(S.v));
+  let pix;                                              // radians per screen pixel at the centre
+  if (S.view === 'sky') pix = S.fov / H; else if (S.view === 'moll') pix = Math.PI / (Math.min(H, W / 2) * S.mz); else return 512;
+  const L = pix < 0.8e-3 ? 2048 : pix < 1.6e-3 ? 1024 : 512;
+  return Math.min(L, vmax(S.v));
+}
+function request() {
+  if (!S.ready) return;
+  const L = wantLevel(); if (L === 512) { protectSet = new Set(); return; }
+  const want = new Map(), step = Math.max(16, Math.round(Math.min(W, H) / 24));
+  for (let py = step / 2; py < H; py += step) for (let px = step / 2; px < W; px += step) {
+    const d = dirAt(px, py); if (!d) continue; const [f, tx, ty] = tileOf(hpJ(d), L), k = key(S.v, L, f, tx, ty);
+    const r = Math.hypot(px - W / 2, py - H / 2); if (!want.has(k) || want.get(k) > r) want.set(k, r);
+  }
+  protectSet = new Set(want.keys()); for (const k of protectSet) if (keySlot.has(k)) slotUse[keySlot.get(k)] = ++clock;
+  queue.length = 0; queue.push(...[...want.entries()].filter(([k]) => !keySlot.has(k)).sort((a, b) => a[1] - b[1]).map(([k]) => k)); pump();
+}
+// the temperature under the pointer, from the CPU copies, as the shader computes it
+function tAt(d) {
+  const q = hpJ(d);
+  for (const N of [2048, 1024, 512]) { if (N > vmax(S.v)) continue; const [f, tx, ty] = tileOf(q, N), a = cpu.get(key(S.v, N, f, tx, ty)); if (!a) continue;
+    const c = [Math.min(Math.max(q[0] * N - 0.5, 0), N - 1), Math.min(Math.max(q[1] * N - 0.5, 0), N - 1)], i0 = c.map(Math.floor), fr = [c[0] - i0[0], c[1] - i0[1]], i1 = i0.map(v => Math.min(v + 1, N - 1));
+    const at = (ix, iy) => a[(iy - (256 * ty - 1)) * 258 + (ix - (256 * tx - 1))] * STEP + OFF;
+    const T = (at(i0[0], i0[1]) * (1 - fr[0]) + at(i1[0], i0[1]) * fr[0]) * (1 - fr[1]) + (at(i0[0], i1[1]) * (1 - fr[0]) + at(i1[0], i1[1]) * fr[0]) * fr[1];
+    return [T + (S.dip ? DIP.A * (d[0] * DHAT[0] + d[1] * DHAT[1] + d[2] * DHAT[2]) : 0), N]; }
+  return null;
+}
+let tMask = null, tFill = null, loadMsg = 'loading Planck’s map …';
+async function loadBase(v) {
+  const nt = 2, ks = []; for (let f = 0; f < 12; f++) for (let ty = 0; ty < nt; ty++) for (let tx = 0; tx < nt; tx++) ks.push(key(v, 512, f, tx, ty));
+  let done = 0; await Promise.all(ks.map(k => loadTile(k).then(() => { done++; loadMsg = `loading Planck’s map: ${done} of ${ks.length} pieces`; dirty = true; })));
+}
+Promise.all([loadBase(S.v), png('data/' + CMB_META.files.mask).then(im => tMask = tex8(im)), png('data/' + CMB_META.files.fill).then(im => tFill = tex8(im))])
+  .then(() => { S.ready = true; loadMsg = ''; dirty = true; request(); })
   .catch(e => err('Could not load the map: ' + e.message));
 
-// the camera: Galactic frame (x toward l = 0, y toward l = 90, z toward the north Galactic pole)
+// ---- the camera: Galactic frame (x toward l = 0, y toward l = 90, z toward the north Galactic pole)
 function basis(yaw, pitch) {
   const F = [Math.cos(pitch) * Math.cos(yaw), Math.cos(pitch) * Math.sin(yaw), Math.sin(pitch)];
-  let R = [Math.sin(yaw), -Math.cos(yaw), 0];          // to the right of F with north up: toward decreasing l
+  const R = [Math.sin(yaw), -Math.cos(yaw), 0];          // to the right of F with north up: toward decreasing l
   const Uv = [R[1] * F[2] - R[2] * F[1], R[2] * F[0] - R[0] * F[2], R[0] * F[1] - R[1] * F[0]];
   return { F, R, U: Uv };
 }
@@ -192,23 +302,25 @@ function camera() {
   if (S.view === 'out') { const b = basis(S.outYaw, S.outPitch); return { ...b, fov: 46 * D2R, camD: S.outD }; }
   const b = basis(S.yaw, S.pitch); return { ...b, fov: S.fov, camD: 0 };
 }
-function draw(rawOut) {
+function draw(rawOut, list, testCol) {
   if (!S.ready) return;
-  const c = camera();
-  gl.useProgram(prog); gl.bindVertexArray(vao); gl.viewport(0, 0, W, H);
-  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tMap); gl.uniform1i(U.uMap, 0);
-  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tMask); gl.uniform1i(U.uMask, 1);
-  gl.uniform1f(U.uN, N); gl.uniform1f(U.uDip, S.dip ? 1 : 0); gl.uniform1f(U.uMaskOn, S.mask ? 1 : 0);
-  gl.uniform1f(U.uScale, S.dip ? 3500 : 300); gl.uniform1f(U.uView, { sky: 0, moll: 1, out: 2 }[S.view]); gl.uniform1f(U.uRawOut, rawOut ? 1 : 0);
-  gl.uniform1f(U.uFov, c.fov); gl.uniform1f(U.uAspect, W / H); gl.uniform1f(U.uCamD, c.camD); gl.uniform2f(U.uRes, W, H);
-  gl.uniform3fv(U.uF, c.F); gl.uniform3fv(U.uR, c.R); gl.uniform3fv(U.uU, c.U); gl.uniform3fv(U.uDhat, DHAT);
+  const c = camera(), w = list ? list.w : W, h = list ? list.h : H;
+  gl.useProgram(prog); gl.bindVertexArray(vao); gl.viewport(0, 0, w, h);
+  const bind = (unitN, t, name) => { gl.activeTexture(gl.TEXTURE0 + unitN); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(U[name], unitN); };
+  bind(0, tAtlas, 'uAtlas'); bind(1, tPT, 'uPT'); bind(2, tLut, 'uLut'); bind(3, tMask, 'uMask'); bind(4, tFill, 'uFill'); bind(5, tDirs, 'uDirs');
+  gl.uniform1i(U.uSPR, SPR); gl.uniform1i(U.uMaxLevel, S.forceLevel ? Math.min(S.forceLevel, vmax(S.v)) : vmax(S.v));
+  gl.uniform1f(U.uDip, S.dip ? 1 : 0); gl.uniform1f(U.uMaskOn, S.mask ? 1 : 0); gl.uniform1f(U.uFillOn, S.fill && S.v === 'i' ? 1 : 0);
+  gl.uniform1f(U.uScale, S.dip ? 3500 : 300); gl.uniform1f(U.uView, list ? 3 : { sky: 0, moll: 1, out: 2 }[S.view]); gl.uniform1f(U.uRawOut, rawOut ? 1 : 0);
+  gl.uniform1f(U.uFov, c.fov); gl.uniform1f(U.uAspect, W / H); gl.uniform1f(U.uCamD, c.camD); gl.uniform1f(U.uMollZ, S.mz); gl.uniform2f(U.uMollC, S.mc[0], S.mc[1]);
+  gl.uniform1f(U.uTestCol, testCol ? 1 : 0); gl.uniform2f(U.uRes, W, H); gl.uniform3fv(U.uF, c.F); gl.uniform3fv(U.uR, c.R); gl.uniform3fv(U.uU, c.U); gl.uniform3fv(U.uDhat, DHAT);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
 }
-// screen <-> sky, the same mappings as the shader (labels, the cursor read-out and the tests)
+// screen <-> sky, the same mappings as the shader (labels, the pointer read-out, tile requests and the tests)
+function mollXY(x, y) { const a = W / H; let X = x * 2 * Math.SQRT2, Y = y * Math.SQRT2; if (a >= 2) X *= a / 2; else Y *= 2 / a; return [S.mc[0] + X / S.mz, S.mc[1] + Y / S.mz]; }
 function dirAt(px, py) {                                   // px, py in canvas pixels, y down
   const x = (px + 0.5) / W * 2 - 1, y = 1 - (py + 0.5) / H * 2, a = W / H, c = camera();
-  if (S.view === 'moll') { let X = x * 2 * Math.SQRT2, Y = y * Math.SQRT2; if (a >= 2) X = x * 2 * Math.SQRT2 * (a / 2); else Y = y * Math.SQRT2 * (2 / a);
-    if (X * X / 8 + Y * Y / 2 > 1) return null; const th = Math.asin(Y / Math.SQRT2), lat = Math.asin((2 * th + Math.sin(2 * th)) / Math.PI), lon = -Math.PI * X / (2 * Math.SQRT2 * Math.cos(th));
+  if (S.view === 'moll') { const [X, Y] = mollXY(x, y); if (X * X / 8 + Y * Y / 2 > 1) return null;
+    const th = Math.asin(Math.max(-1, Math.min(1, Y / Math.SQRT2))), lat = Math.asin(Math.max(-1, Math.min(1, (2 * th + Math.sin(2 * th)) / Math.PI))), lon = -Math.PI * X / (2 * Math.SQRT2 * Math.cos(th));
     return [Math.cos(lat) * Math.cos(lon), Math.cos(lat) * Math.sin(lon), Math.sin(lat)]; }
   const t = Math.tan(c.fov / 2), d = [0, 1, 2].map(i => c.F[i] + x * t * a * c.R[i] + y * t * c.U[i]);
   if (S.view === 'sky') { const n = Math.hypot(...d); return d.map(v => v / n); }
@@ -217,9 +329,9 @@ function dirAt(px, py) {                                   // px, py in canvas p
 }
 function toScreen(dvec) {                                   // world direction (or point, for 'out') -> canvas pixels
   const a = W / H, c = camera();
-  if (S.view === 'moll') { const [l, b] = lbOf(dvec); let lon = -(((l + 180) % 360) - 180) * D2R; const lat = b * D2R;
+  if (S.view === 'moll') { const [l, b] = lbOf(dvec); const lon = -(((l + 180) % 360) - 180) * D2R, lat = b * D2R;
     let th = lat; for (let k = 0; k < 30; k++) { const f = 2 * th + Math.sin(2 * th) - Math.PI * Math.sin(lat); th -= f / (2 + 2 * Math.cos(2 * th) + 1e-12); }
-    let X = 2 * Math.SQRT2 / Math.PI * lon * Math.cos(th), Y = Math.SQRT2 * Math.sin(th);
+    const X = (2 * Math.SQRT2 / Math.PI * lon * Math.cos(th) - S.mc[0]) * S.mz, Y = (Math.SQRT2 * Math.sin(th) - S.mc[1]) * S.mz;
     let x = X / (2 * Math.SQRT2), y = Y / Math.SQRT2; if (a >= 2) x /= (a / 2); else y /= (2 / a);
     return [(x + 1) / 2 * W, (1 - y) / 2 * H]; }
   const p = S.view === 'out' ? dvec.map((v, i) => v + c.F[i] * c.camD) : dvec;
@@ -227,26 +339,25 @@ function toScreen(dvec) {                                   // world direction (
   const t = Math.tan(c.fov / 2), x = (p[0] * c.R[0] + p[1] * c.R[1] + p[2] * c.R[2]) / z / (t * a), y = (p[0] * c.U[0] + p[1] * c.U[1] + p[2] * c.U[2]) / z / t;
   return [(x + 1) / 2 * W, (1 - y) / 2 * H];
 }
-// labels: places on our sky (observed), and in the last-scattering view the scale of World 1
-const PLACES = [['gc', 0, 0, 'Galactic centre', 'the Milky Way’s disc glows here'],
+// ---- labels: places on our sky (observed), and in the last-scattering view the scale of World 1
+const PLACES = [['gc', 0, 0, 'Galactic centre', 'the Milky Way’s disc lies along the middle'],
   ['dip', DIP.l, DIP.b, 'Our motion: 370 km/s this way', 'the dipole, +3,362 µK (Planck 2018)'],
   ['anti', (DIP.l + 180) % 360, -DIP.b, 'and away from here', '−3,362 µK'],
   ['cold', 209, -57, 'The Cold Spot', 'a large cold region (Cruz et al. 2005)'],
-  ['lmc', 280.5, -32.9, 'Large Magellanic Cloud', 'masked: its own microwave glow']];
+  ['lmc', 280.5, -32.9, 'Large Magellanic Cloud', 'its own microwave glow, masked']];
 const LBL = new Map();
 function labels() {
   for (const [, e] of LBL) e.forEach(x => x.style.display = 'none');
   ctx2.clearRect(0, 0, W, H);
   if (!S.labels || !S.ready) return;
-  const put = (key, pt, name, sub) => { if (!pt || pt[0] < -40 || pt[1] < -40 || pt[0] > W + 40 || pt[1] > H + 40) return;
-    if (!LBL.has(key)) { const d = document.createElement('div'); d.className = 'dot'; const l = document.createElement('div'); l.className = 'lbl'; document.body.append(d, l); LBL.set(key, [d, l]); }
-    const [d, l] = LBL.get(key); d.style.display = l.style.display = ''; d.style.left = l.style.left = pt[0] / dpr + 'px'; d.style.top = l.style.top = pt[1] / dpr + 'px';
+  const put = (k, pt, name, sub) => { if (!pt || pt[0] < -40 || pt[1] < -40 || pt[0] > W + 40 || pt[1] > H + 40) return;
+    if (!LBL.has(k)) { const d = document.createElement('div'); d.className = 'dot'; const l = document.createElement('div'); l.className = 'lbl'; document.body.append(d, l); LBL.set(k, [d, l]); }
+    const [d, l] = LBL.get(k); d.style.display = l.style.display = ''; d.style.left = l.style.left = pt[0] / dpr + 'px'; d.style.top = l.style.top = pt[1] / dpr + 'px';
     l.innerHTML = name + (sub ? '<i>' + sub + '</i>' : ''); };
   if (S.view !== 'out') { for (const [k, l, b, n, s] of PLACES) { if (k === 'anti' && !S.dip) continue; if (k === 'dip' && !S.dip) { put(k, toScreen(unit(l, b)), 'We move this way at 370 km/s', 'switch on “Our motion” to see it'); continue; } put(k, toScreen(unit(l, b)), n, s); } return; }
-  // World 1's box at the centre, drawn to scale (742 Mpc) inside the last-scattering sphere (radius 13.9 Gpc, comoving)
   const h = W1 / 2 / DM, cn = []; for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) cn.push([sx * h, sy * h, sz * h]);
   ctx2.beginPath();
-  for (let i = 0; i < 8; i++) for (let j = i + 1; j < 8; j++) { const d = cn[i].reduce((s, v, k) => s + (v !== cn[j][k] ? 1 : 0), 0); if (d !== 1) continue;
+  for (let i = 0; i < 8; i++) for (let j = i + 1; j < 8; j++) { const dd = cn[i].reduce((s, v, k) => s + (v !== cn[j][k] ? 1 : 0), 0); if (dd !== 1) continue;
     const a = toScreen(cn[i]), b = toScreen(cn[j]); if (a && b) { ctx2.moveTo(a[0], a[1]); ctx2.lineTo(b[0], b[1]); } }
   ctx2.strokeStyle = 'rgba(0,0,0,.85)'; ctx2.lineWidth = 5 * dpr; ctx2.stroke(); ctx2.strokeStyle = 'rgb(255,200,130)'; ctx2.lineWidth = 2 * dpr; ctx2.stroke();
   const c0 = toScreen([0, 0, 0]), c1 = toScreen([h, h, h]);
@@ -254,53 +365,93 @@ function labels() {
   put('w1', c1 && c0 ? [c0[0] + 34 * dpr, c0[1] - 26 * dpr] : null, 'World 1, the cosmic web: 742 Mpc across', 'a simulated universe, drawn to scale (in the dashed circle)');
   const cam = camera(), rim = toScreen(cam.R.map(v => -v * 1.0)); put('ls', rim ? [rim[0] - 10 * dpr, rim[1] + 40 * dpr] : null, 'Last scattering, 13.9 billion parsecs from us', 'our sky as Planck measured it; World 1 would fit 19 times across its radius');
 }
-// colour key
-function key() { const k = document.getElementById('kc'), c = k.getContext('2d'), im = c.createImageData(200, 1);
-  const stops = [[0.02, 0.06, 0.30], [0.12, 0.42, 0.88], [0.97, 0.95, 0.86], [1.0, 0.58, 0.14], [0.55, 0.04, 0.02]];
-  for (let i = 0; i < 200; i++) { const t = i / 199 * 4, j = Math.min(3, Math.floor(t)), f = t - j; for (let ch = 0; ch < 3; ch++) im.data[4 * i + ch] = 255 * (stops[j][ch] * (1 - f) + stops[j + 1][ch] * f); im.data[4 * i + 3] = 255; }
+// ---- the colour key: Planck's table
+function drawKey() { const k = document.getElementById('kc'), c = k.getContext('2d'), im = c.createImageData(256, 1);
+  for (let i = 0; i < 256; i++) { for (let ch = 0; ch < 3; ch++) im.data[4 * i + ch] = LUT[i][ch]; im.data[4 * i + 3] = 255; }
   c.putImageData(im, 0, 0); const s = S.dip ? 3500 : 300; document.getElementById('k0').textContent = '−' + s + ' µK'; document.getElementById('k1').textContent = '+' + s + ' µK'; }
-// read-out under the pointer
+const NOTE = { i: 'Planck’s inpainted map (SMICA, 2018): the Galaxy’s band and bright point sources, 1.5% of the sky, are filled with a statistical estimate, and the finest details (below about 10′) are slightly smoother than in the measured map.',
+  m: 'As measured (SMICA, 2018) at Planck’s full resolution: 1.7′ pixels and a 5′ beam. Along the Galaxy’s plane the map keeps leftovers of the Milky Way’s own microwave glow.' };
 let mx = -1, my = -1;
 function readout() {
   const r = document.getElementById('read'), viewName = { sky: 'the sky around you', moll: 'the whole sky (Mollweide, Galactic)', out: 'last scattering, seen from outside' }[S.view];
   let s = `view <b>${viewName}</b><br>` + (loadMsg ? loadMsg + '<br>' : '');
-  if (S.view === 'out') s += `World 1: 742 Mpc · last scattering: ${(DM / 1000).toFixed(2)} Gpc (comoving)`;
-  if (mx >= 0 && S.ready) { const d = dirAt(mx * dpr, my * dpr); if (d) { const [l, b] = lbOf(d); s += `pointer l ${l.toFixed(2)}° b ${b.toFixed(2)}°`; } }
-  r.innerHTML = s;
+  const lvTxt = { 512: '6.9′ pixels', 1024: '3.4′ pixels', 2048: '1.7′ pixels (full resolution)' };
+  if (S.view === 'out') s += `World 1: 742 Mpc · last scattering: ${(DM / 1000).toFixed(2)} Gpc (comoving)<br>`;
+  if (queue.length || inflight) s += `sharpening: ${queue.length + inflight} pieces to load<br>`;
+  if (mx >= 0 && S.ready) { const d = dirAt(mx * dpr, my * dpr); if (d) { const [l, b] = lbOf(d), t = tAt(d); s += `pointer l ${l.toFixed(2)}° b ${b.toFixed(2)}°` + (t ? ` · <b>${t[0] >= 0 ? '+' : '−'}${Math.abs(t[0]).toFixed(1)} µK</b> (${lvTxt[t[1]]})` : ''); } }
+  r.innerHTML = s; document.getElementById('note').textContent = NOTE[S.v];
 }
-function frame() { if (dirty) { draw(false); labels(); key(); readout(); dirty = false; } requestAnimationFrame(frame); }
+let lastReq = 0;
+function frame(t) { if (dirty) { draw(false); labels(); drawKey(); readout(); if (t - lastReq > 120) { request(); lastReq = t; } dirty = false; } requestAnimationFrame(frame); }
 requestAnimationFrame(frame);
-// controls
-let drag = null;
-cv.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY, S.yaw, S.pitch, S.outYaw, S.outPitch]; cv.setPointerCapture(e.pointerId); });
-cv.addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY;
-  if (drag) { const dx = (e.clientX - drag[0]) / innerHeight, dy = (e.clientY - drag[1]) / innerHeight;
-    if (S.view === 'sky') { S.yaw = drag[2] + dx * S.fov; S.pitch = Math.max(-1.55, Math.min(1.55, drag[3] + dy * S.fov)); }
-    if (S.view === 'out') { S.outYaw = drag[4] - dx * 3; S.outPitch = Math.max(-1.4, Math.min(1.4, drag[5] + dy * 3)); } }
-  dirty = true; });
-addEventListener('pointerup', () => drag = null);
-cv.addEventListener('wheel', e => { e.preventDefault(); if (S.view === 'sky') S.fov = Math.max(5 * D2R, Math.min(140 * D2R, S.fov * Math.exp(e.deltaY * 0.001)));
-  if (S.view === 'out') S.outD = Math.max(1.02, Math.min(8, S.outD * Math.exp(e.deltaY * 0.001))); dirty = true; }, { passive: false });
+// ---- controls: drag to look (around you) or turn (last scattering) or pan (whole sky); wheel or pinch to zoom
+let drag = null; const ptrs = new Map();
+const pinch = () => { const [a, b] = [...ptrs.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
+cv.addEventListener('pointerdown', e => { ptrs.set(e.pointerId, [e.clientX, e.clientY]); cv.setPointerCapture(e.pointerId);
+  drag = { x: e.clientX, y: e.clientY, yaw: S.yaw, pitch: S.pitch, oy: S.outYaw, op: S.outPitch, mc: [...S.mc], d: ptrs.size > 1 ? pinch() : 0 }; });
+cv.addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; dirty = true;
+  if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+  if (ptrs.size > 1 && drag) { const d = pinch(); if (drag.d) zoom(drag.d / d); drag.d = d; return; }
+  if (!drag) return; const dx = (e.clientX - drag.x) / innerHeight, dy = (e.clientY - drag.y) / innerHeight;
+  if (S.view === 'sky') { S.yaw = drag.yaw + dx * S.fov; S.pitch = Math.max(-1.55, Math.min(1.55, drag.pitch + dy * S.fov)); }
+  if (S.view === 'out') { S.outYaw = drag.oy - dx * 3; S.outPitch = Math.max(-1.4, Math.min(1.4, drag.op + dy * 3)); }
+  if (S.view === 'moll') { const a = innerWidth / innerHeight, sx = a >= 2 ? a / 2 : 1, sy = a >= 2 ? 1 : 2 / a;
+    S.mc = [drag.mc[0] - (e.clientX - drag.x) / innerWidth * 4 * Math.SQRT2 * sx / S.mz, drag.mc[1] + (e.clientY - drag.y) / innerHeight * 2 * Math.SQRT2 * sy / S.mz]; clampMoll(); } });
+const endP = (e) => { ptrs.delete(e.pointerId); drag = ptrs.size ? { ...drag, d: ptrs.size > 1 ? pinch() : 0 } : null; };
+cv.addEventListener('pointerup', endP); cv.addEventListener('pointercancel', endP);
+function clampMoll() { if (S.mz <= 1) { S.mz = 1; S.mc = [0, 0]; return; } const lim = [2 * Math.SQRT2 * (1 - 1 / S.mz), Math.SQRT2 * (1 - 1 / S.mz)]; S.mc = [Math.max(-lim[0], Math.min(lim[0], S.mc[0])), Math.max(-lim[1], Math.min(lim[1], S.mc[1]))]; }
+function zoom(f) {
+  if (S.view === 'sky') S.fov = Math.max(1.5 * D2R, Math.min(140 * D2R, S.fov * f));
+  if (S.view === 'moll') { S.mz = Math.max(1, Math.min(40, S.mz / f)); clampMoll(); }
+  if (S.view === 'out') S.outD = Math.max(1.02, Math.min(8, S.outD * f));
+  dirty = true;
+}
+cv.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(e.deltaY * 0.001)); }, { passive: false });
 const setView = (v) => { S.view = v; document.querySelectorAll('#views [data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === v)); dirty = true; };
 document.querySelectorAll('#views [data-view]').forEach(b => b.onclick = () => setView(b.dataset.view));
+const setVer = (v) => { if (v === S.v) return; S.v = v; document.querySelectorAll('#ver button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); rebuildPT(); loadBase(v).then(() => { loadMsg = ''; dirty = true; }); dirty = true; };
+document.querySelectorAll('#ver button').forEach(b => b.onclick = () => setVer(b.dataset.v));
+document.querySelectorAll('#ver button').forEach(b => b.classList.toggle('on', b.dataset.v === S.v));
 const tg = (id, k) => { const b = document.getElementById(id); b.classList.toggle('on', S[k]); b.onclick = () => { S[k] = !S[k]; b.classList.toggle('on', S[k]); dirty = true; }; };
-tg('tDip', 'dip'); tg('tMask', 'mask'); tg('tLbl', 'labels');
+tg('tDip', 'dip'); tg('tMask', 'mask'); tg('tLbl', 'labels'); tg('tFill', 'fill');
 const lookGc = () => { setView('sky'); S.yaw = 0; S.pitch = 0; dirty = true; };
 document.getElementById('tGc').onclick = lookGc;
 setView(S.view);
-// physics and tests
 const info = document.getElementById('info');
 document.getElementById('ib').onclick = () => { info.classList.toggle('open'); };
 info.innerHTML = CMB_INFO;
-// tests (?test): what the page renders, as numbers
+// ---- tests (?test): what the page renders, as numbers
 if (TEST) window.__cmb = {
   ready: () => S.ready,
-  set: (o) => { if (o.view) setView(o.view); if ('raw' in o) S.dip = !!o.raw; if ('mask' in o) S.mask = !!o.mask; if (o.gc) lookGc();
-    for (const k of ['yaw', 'pitch', 'fov']) if (k in o) S[k] = o[k]; dirty = true; },
+  set: (o) => { if (o.view) setView(o.view); if ('raw' in o) S.dip = !!o.raw; if ('mask' in o) S.mask = !!o.mask; if (o.gc) lookGc(); if (o.version) setVer(o.version);
+    if ('level' in o) S.forceLevel = o.level; for (const k of ['yaw', 'pitch', 'fov', 'mz']) if (k in o) S[k] = o[k]; if (o.mc) S.mc = o.mc; dirty = true; },
+  state: () => ({ view: S.view, v: S.v, level: wantLevel(), loaded: keySlot.size, queue: queue.length, inflight, slots: NSLOT }),
   cam: () => { const c = camera(); return { F: c.F, R: c.R, U: c.U, fov: c.fov }; },
   dirAt: (px, py) => { const d = dirAt(px, py); return d ? lbOf(d) : null; },
   size: () => [W, H],
-  readT: () => {                                              // the float values before colouring (T in uK, mask fraction)
+  // load every tile the given directions fall in at level N (for the version shown); resolves when all are in
+  ensure: async (dirs, N) => { const ks = new Set(); for (const d of dirs) { const [f, tx, ty] = tileOf(hpJ(d), N); ks.add(key(S.v, N, f, tx, ty)); }
+    protectSet = new Set(ks); for (const k of ks) await loadTile(k); return [...ks].filter(k => keySlot.has(k)).length; },
+  // the shader's temperature at each direction (uK), with the level it read: an n x 1 float render
+  readDirs: (dirs) => { if (!FLOATRT) return { error: 'no float render targets' };
+    const n = dirs.length, data = new Float32Array(4 * n); dirs.forEach((d, i) => data.set([d[0], d[1], d[2], 0], 4 * i));
+    gl.bindTexture(gl.TEXTURE_2D, tDirs); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, n, 1, 0, gl.RGBA, gl.FLOAT, data);
+    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, n, 1, 0, gl.RGBA, gl.FLOAT, null);
+    const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+    draw(true, { w: n, h: 1 }); const px = new Float32Array(4 * n); gl.readPixels(0, 0, n, 1, gl.RGBA, gl.FLOAT, px);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb); gl.deleteTexture(t); dirty = true;
+    return { T: Array.from({ length: n }, (_, i) => px[4 * i]), level: Array.from({ length: n }, (_, i) => px[4 * i + 2]) }; },
+  lut: () => LUT,
+  // the colours the shader gives to temperatures Ts (uK): rendered through the same path, read back as 8-bit RGB
+  colors: (Ts) => { const n = Ts.length, data = new Float32Array(4 * n); Ts.forEach((t, i) => data.set([1, 0, 0, t], 4 * i));
+    gl.bindTexture(gl.TEXTURE_2D, tDirs); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, n, 1, 0, gl.RGBA, gl.FLOAT, data);
+    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, n, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+    const keep = [S.dip, S.mask, S.fill]; S.dip = false; S.mask = false; S.fill = false;
+    draw(false, { w: n, h: 1 }, true); const px = new Uint8Array(4 * n); gl.readPixels(0, 0, n, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    [S.dip, S.mask, S.fill] = keep; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb); gl.deleteTexture(t); dirty = true;
+    return Array.from({ length: n }, (_, i) => [px[4 * i], px[4 * i + 1], px[4 * i + 2]]); },
+  readT: () => {                                              // the float values before colouring (T in uK, mask, level)
     if (!FLOATRT) return { error: 'no float render targets' };
     const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, W, H, 0, gl.RGBA, gl.FLOAT, null);
     const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);

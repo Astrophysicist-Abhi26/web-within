@@ -95,6 +95,14 @@
     "R3_inpainting_confined": "replaced by R3b: R1 and R2 hold for each version's own tiles against its own source map; the page's text for the inpainted view states both of its differences from the measured map (filled region, smoother below about 10 arcminutes), checked in the built page's text."
    },
    "unchanged": "All other tests and tolerances of amendment 3."
+  },
+  {
+   "n": 5,
+   "written": "2026-12-13 19:58 IST (read from the clock), before R2, R4 or M2 has been run on the redone page",
+   "test": "R2_page_lookup",
+   "what": "R2's 0.05 uK is the encoding's half-step alone. The shader computes the face coordinates in single precision, so at a pixel centre it can sit about 1e-4 pixel off and mix in that fraction of a neighbour, up to about 0.01 uK where neighbours differ by 100 uK. The tolerance becomes 0.1 uK (two half-steps), fixed on that reasoning before any run. With amendment 4 the inpainted version is read at its finest level, Nside 1024, against its own map averaged to Nside 1024.",
+   "also": "M2 again: on both versions (each must pass amendment 1's limits).",
+   "unchanged": "Everything else."
   }
  ],
  "errata": [
