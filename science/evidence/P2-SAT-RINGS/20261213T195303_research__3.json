@@ -1,0 +1,27 @@
+{
+ "check": "P2-SAT-RINGS",
+ "tasks": [
+  "W6-SAT"
+ ],
+ "verdict": "INFO",
+ "summary": "R4 0.97% of the B ring's 1-km bins at the detection limit (drawn at it: lower limits)",
+ "date_utc": "2026-12-13 19:53",
+ "commit": "60c3584e071bfd12d5b63f154e29eca540314887 (with uncommitted changes)",
+ "command": "python3 sat_rings.py",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/rings/out/tau_1km.npz": "536108b761e4690d6de039210a24455a61e4752dfc95e344f48aedcf43b75cef"
+ },
+ "tolerance": null,
+ "results": {
+  "test": "R4",
+  "fraction": 0.0096875,
+  "bins": 248
+ },
+ "limitations": [],
+ "notes": [],
+ "label": "research"
+}

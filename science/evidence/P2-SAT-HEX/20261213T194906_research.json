@@ -1,0 +1,41 @@
+{
+ "check": "P2-SAT-HEX",
+ "tasks": [
+  "W6-SAT"
+ ],
+ "verdict": "INFO",
+ "summary": "S5 Cassini 2017 cap vs OPAL 2026, CIE76 Delta E by latitude 62-72 N planetocentric: median 9.8 (range 5.4-15.4)",
+ "date_utc": "2026-12-13 19:49",
+ "commit": "60c3584e071bfd12d5b63f154e29eca540314887 (with uncommitted changes)",
+ "command": "python3 sat_hex.py /mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/hex/out s5",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/hex/out/seam_s5.json": "e484472ac54cf0ec9348467f7049d418ac8e59d449b5136bba6254ee90e78dcc"
+ },
+ "tolerance": null,
+ "results": {
+  "by_lat": {
+   "62": 5.424566289454495,
+   "63": 6.4984890623894085,
+   "64": 7.023433320629403,
+   "65": 8.260134008699415,
+   "66": 9.343517156763845,
+   "67": 10.306827597673236,
+   "68": 11.15223470347934,
+   "69": 12.074276273743278,
+   "70": 13.080541821714553,
+   "71": 15.372345610847407
+  },
+  "median": 9.82517237721854,
+  "note": "CIE76 on the medians of each 1-deg band; colours as calibrated (no rescaling)",
+  "test": "S5"
+ },
+ "limitations": [],
+ "notes": [
+  "nine years and a season apart; no tolerance"
+ ],
+ "label": "research"
+}

@@ -33,7 +33,7 @@ def band_profile(A, lats, lo_g, hi_g, ch=1):
     return prof, int(good.sum()), float(bad.mean())
 
 def s2(D):
-    f = os.path.join(D, 'polar2_A.npy'); mf = os.path.join(D, 'polar2_meta.json')
+    M = os.environ.get('MOSAIC', 'polar2'); f = os.path.join(D, M + '_A.npy'); mf = os.path.join(D, M + '_meta.json')
     A = np.load(f); meta = json.load(open(mf)); la0, la1, dla = meta['lats']; lats = la0 + dla * np.arange(A.shape[0])
     lo0, lo1, dlo = meta['lons']; lons = lo0 + dlo * np.arange(A.shape[1])
     prof, nrows, gap = band_profile(A, lats, 77, 79)
@@ -47,7 +47,7 @@ def s2(D):
                   inputs=[f, mf], tolerance='m = 6 strongest of m = 2..12 and >= 5 x their median power')
 
 def s3(D):
-    f = os.path.join(D, 'polar2_A.npy'); mf = os.path.join(D, 'polar2_meta.json')
+    M = os.environ.get('MOSAIC', 'polar2'); f = os.path.join(D, M + '_A.npy'); mf = os.path.join(D, M + '_meta.json')
     A = np.load(f); meta = json.load(open(mf)); la0, la1, dla = meta['lats']; lats = la0 + dla * np.arange(A.shape[0])
     lo0, lo1, dlo = meta['lons']
     prof, nrows, gap = band_profile(A, lats, 77, 79)

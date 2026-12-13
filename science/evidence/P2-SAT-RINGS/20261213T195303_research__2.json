@@ -1,0 +1,41 @@
+{
+ "check": "P2-SAT-RINGS",
+ "tasks": [
+  "W6-SAT"
+ ],
+ "verdict": "FAIL",
+ "summary": "R2 UVIS (2008) vs RSS X band (2005) at 10 km: A ring r = 0.844, ratio 0.851; C ring r = 0.887, ratio 0.501",
+ "date_utc": "2026-12-13 19:53",
+ "commit": "60c3584e071bfd12d5b63f154e29eca540314887 (with uncommitted changes)",
+ "command": "python3 sat_rings.py",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/rings/out/tau_1km.npz": "536108b761e4690d6de039210a24455a61e4752dfc95e344f48aedcf43b75cef",
+  "/mnt/user-data/uploads/Cosmic_Web/data/06_solar_system/rings/rings_rss_rev007_x43_tau01km.tab": "f76db8041aa063d9e18d96cdb88255970557c6c3b36c328540bd44e43400b5ea"
+ },
+ "tolerance": "Pearson r >= 0.8 and median ratio within 0.7-1.4, in the A and the C ring",
+ "results": {
+  "test": "R2",
+  "regions": {
+   "A": {
+    "pearson_r": 0.8442,
+    "median_ratio_uvis_over_rss": 0.8513,
+    "bins": 1330
+   },
+   "C": {
+    "pearson_r": 0.8875,
+    "median_ratio_uvis_over_rss": 0.5012,
+    "bins": 1174
+   }
+  },
+  "rss_radius": "column 1 + column 3 (timing and pole corrections, per the label)"
+ },
+ "limitations": [
+  "different wavelengths (UV vs 3.6 cm) and geometries (B = 66.7 vs 23.6 deg): self-gravity wakes and particle sizes make them differ"
+ ],
+ "notes": [],
+ "label": "research"
+}

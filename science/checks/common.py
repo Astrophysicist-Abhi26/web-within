@@ -66,6 +66,9 @@ def record(check, tasks, verdict, summary, results, inputs=(), tolerance=None, l
     rec['label'] = os.environ.get('RUN_LABEL', 'research')      # 'baseline' = Build 17 inputs, 'research' = current branch
     d = EVID / check; d.mkdir(parents=True, exist_ok=True)       # every run is kept: a FAIL stays in the record after a fix
     out = d / (datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S') + '_' + rec['label'] + '.json')
+    k = 2
+    while out.exists():                                          # two records in one second: keep both (fixed 14 Dec 2026)
+        out = d / (out.stem.split('__')[0] + '__%d.json' % k); k += 1
     out.write_text(json.dumps(rec, indent=1, ensure_ascii=False, default=float))
     print(f'[{verdict}] {check}: {summary}')
     return rec

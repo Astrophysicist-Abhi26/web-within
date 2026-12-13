@@ -1,0 +1,41 @@
+{
+ "check": "P2-SAT-RINGS",
+ "tasks": [
+  "W6-SAT"
+ ],
+ "verdict": "PASS",
+ "summary": "R2b (amendment 1) UVIS beta Cen 2008 vs VIMS R Car 2013 (both stellar) at 10 km: A ring r = 0.917, ratio 1.052; C ring r = 0.989, ratio 0.764",
+ "date_utc": "2026-12-13 19:53",
+ "commit": "60c3584e071bfd12d5b63f154e29eca540314887 (with uncommitted changes)",
+ "command": "python3 sat_rings.py r2b",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/rings/out/tau_1km.npz": "536108b761e4690d6de039210a24455a61e4752dfc95e344f48aedcf43b75cef",
+  "/mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/vims/VIMS_2013_152_RCAR_I_TAU_01KM.TAB": "e093da53cf7b45f7a62240ccabf8aa2665b775dba4ed2864357901cd827ff5a5"
+ },
+ "tolerance": "Pearson r >= 0.8 and median ratio within 0.7-1.4, in the A and the C ring",
+ "results": {
+  "test": "R2b",
+  "regions": {
+   "A": {
+    "pearson_r": 0.9167,
+    "median_ratio_uvis_over_vims": 1.052,
+    "bins": 1330
+   },
+   "C": {
+    "pearson_r": 0.9887,
+    "median_ratio_uvis_over_vims": 0.7644,
+    "bins": 1173
+   }
+  },
+  "vims": "VIMS_2013_152_RCAR_I_TAU_01KM (PDS COVIMS_8001), ring elevation 63.48 deg"
+ },
+ "limitations": [
+  "different epochs (2008, 2013) and longitudes; self-gravity wakes in the A ring"
+ ],
+ "notes": [],
+ "label": "research"
+}

@@ -1,0 +1,57 @@
+{
+ "check": "P2-SAT-RINGS",
+ "tasks": [
+  "W6-SAT"
+ ],
+ "verdict": "FAIL",
+ "summary": "R1 Encke and Keeler gap edges in the UVIS beta Cen profile vs French et al. 2016: Encke inner -0.4 km, Encke outer +0.2 km, Keeler inner +0.5 km, Keeler outer -8.5 km",
+ "date_utc": "2026-12-13 19:53",
+ "commit": "60c3584e071bfd12d5b63f154e29eca540314887 (with uncommitted changes)",
+ "command": "python3 sat_rings.py",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/rings/out/tau_1km.npz": "536108b761e4690d6de039210a24455a61e4752dfc95e344f48aedcf43b75cef"
+ },
+ "tolerance": "|measured - reference| <= 5 km for all four edges",
+ "results": {
+  "test": "R1",
+  "edges": {
+   "Encke inner": {
+    "measured_km": 133422.58774909689,
+    "reference_km": 133423.0,
+    "diff_km": -0.41,
+    "ring_tau": 0.5365,
+    "gap_tau": 0.0015
+   },
+   "Encke outer": {
+    "measured_km": 133745.25443778682,
+    "reference_km": 133745.0,
+    "diff_km": 0.25,
+    "ring_tau": 0.6086,
+    "gap_tau": 0.0035
+   },
+   "Keeler inner": {
+    "measured_km": 136485.46724113374,
+    "reference_km": 136485.0,
+    "diff_km": 0.47,
+    "ring_tau": 0.6383,
+    "gap_tau": 0.0029
+   },
+   "Keeler outer": {
+    "measured_km": 136521.4742571801,
+    "reference_km": 136530.0,
+    "diff_km": -8.53,
+    "ring_tau": 0.6459,
+    "gap_tau": 0.0029
+   }
+  }
+ },
+ "limitations": [
+  "one occultation (one longitude); the edges carry waves from Pan and Daphnis of a few km"
+ ],
+ "notes": [],
+ "label": "research"
+}
