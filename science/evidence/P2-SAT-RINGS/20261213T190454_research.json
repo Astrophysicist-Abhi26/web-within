@@ -1,0 +1,30 @@
+{
+ "check": "P2-SAT-RINGS",
+ "tasks": [
+  "W6-SAT"
+ ],
+ "verdict": "INFO",
+ "summary": "R1 post hoc (erratum 1): Keeler gap outer edge at 136521.5 km vs 136,522 km (PDS RMS Node table): -0.5 km",
+ "date_utc": "2026-12-13 19:04",
+ "commit": "440a07191d94a43eaab266193abe5a663e302e45 (with uncommitted changes)",
+ "command": "python3 sat_rings.py keeler",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/rings/out/tau_1km.npz": "536108b761e4690d6de039210a24455a61e4752dfc95e344f48aedcf43b75cef"
+ },
+ "tolerance": null,
+ "results": {
+  "test": "R1-posthoc",
+  "measured_km": 136521.4742571801,
+  "reference_km": 136522,
+  "diff_km": -0.5257428199111018
+ },
+ "limitations": [],
+ "notes": [
+  "not a pass of R1: the reference was corrected after R1 was computed (see the prereg errata)"
+ ],
+ "label": "research"
+}

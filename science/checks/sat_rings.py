@@ -75,4 +75,39 @@ def main():
     common.record('P2-SAT-RINGS', TASKS, 'INFO', 'R4 %.2f%% of the B ring\'s 1-km bins at the detection limit (drawn at it: lower limits)' % (100 * sat[B].mean()),
                   dict(test='R4', fraction=float(sat[B].mean()), bins=int(sat[B].sum())), inputs=[up])
 
-common.run('P2-SAT-RINGS', TASKS, main)
+def main_r2b():
+    """amendment 1: UVIS against a VIMS stellar occultation (same physics: geometric optical depth)"""
+    common.PLACES['saturn_rings_vims'] = [common.ROOT / 'data/06_solar_system/rings/vims', '/mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/vims']
+    up = common.find('saturn_rings_uvis', 'tau_1km.npz'); vp = common.find('saturn_rings_vims', 'VIMS_2013_152_RCAR_I_TAU_01KM.TAB')
+    U = np.load(up); r, t, sat = U['r'], U['tau'], U['sat']
+    d = np.loadtxt(vp, delimiter=',', usecols=(0, 3, 4, 5))
+    rv, tv, tmax, tmin = d[:, 0], d[:, 1], d[:, 2], d[:, 3]
+    okv = (tv < tmax) & (tv > -0.5)
+    res = {}; allok = True
+    for nm, spans in [('A', [(122500, 133300), (133900, 136400)]), ('C', [(78000, 90000)])]:
+        xu, xv = [], []
+        for lo, hi in spans:
+            c, bu = bin10(r, np.where(sat, np.nan, t), lo, hi); c2, bv = bin10(rv[okv], tv[okv], lo, hi)
+            xu.append(bu); xv.append(bv)
+        xu, xv = np.concatenate(xu), np.concatenate(xv)
+        ok = np.isfinite(xu) & np.isfinite(xv) & (xu > 0.01) & (xv > 0.01)
+        rho = float(np.corrcoef(xu[ok], xv[ok])[0, 1]); ratio = float(np.median(xu[ok] / xv[ok]))
+        res[nm] = dict(pearson_r=round(rho, 4), median_ratio_uvis_over_vims=round(ratio, 4), bins=int(ok.sum()))
+        allok &= rho >= 0.8 and 0.7 <= ratio <= 1.4
+    common.record('P2-SAT-RINGS', TASKS, 'PASS' if allok else 'FAIL',
+                  'R2b (amendment 1) UVIS beta Cen 2008 vs VIMS R Car 2013 (both stellar) at 10 km: A ring r = %.3f, ratio %.3f; C ring r = %.3f, ratio %.3f' % (res['A']['pearson_r'], res['A']['median_ratio_uvis_over_vims'], res['C']['pearson_r'], res['C']['median_ratio_uvis_over_vims']),
+                  dict(test='R2b', regions=res, vims='VIMS_2013_152_RCAR_I_TAU_01KM (PDS COVIMS_8001), ring elevation 63.48 deg'), inputs=[up, vp],
+                  tolerance='Pearson r >= 0.8 and median ratio within 0.7-1.4, in the A and the C ring',
+                  limitations=['different epochs (2008, 2013) and longitudes; self-gravity wakes in the A ring'])
+
+def keeler_posthoc():
+    """erratum 1: the measured Keeler outer edge against the corrected reference (post hoc, INFO)"""
+    up = common.find('saturn_rings_uvis', 'tau_1km.npz'); U = np.load(up)
+    x, a, b = half_crossing(U['r'], U['tau'], *WIN['Keeler outer'])
+    common.record('P2-SAT-RINGS', TASKS, 'INFO', 'R1 post hoc (erratum 1): Keeler gap outer edge at %.1f km vs 136,522 km (PDS RMS Node table): %+.1f km' % (x, x - 136522),
+                  dict(test='R1-posthoc', measured_km=x, reference_km=136522, diff_km=x - 136522), inputs=[up],
+                  notes=['not a pass of R1: the reference was corrected after R1 was computed (see the prereg errata)'])
+
+if len(sys.argv) > 1 and sys.argv[1] == 'r2b': common.run('P2-SAT-RINGS', TASKS, main_r2b)
+elif len(sys.argv) > 1 and sys.argv[1] == 'keeler': common.run('P2-SAT-RINGS', TASKS, keeler_posthoc)
+else: common.run('P2-SAT-RINGS', TASKS, main)
