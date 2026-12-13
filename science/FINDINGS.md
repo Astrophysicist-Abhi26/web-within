@@ -533,6 +533,62 @@ enclosure, faulty readings out, at least 10 readings), and the inputs of baselin
 100 km) and B2 (Duriscoe et al. 2018's weighted sum to 300 km). No fit, not even a baseline's zero-point, until Abhishek
 decides amendment 1 (D11).
 
+## Fifteenth round: the CMB page redone (13 December 2026, 19:43-22:10 IST)
+
+Abhishek asked (D16) for a sharper sky, Planck's own look, a polarization layer and a physics panel, and to see the page
+before it goes live. Every test was fixed beforehand in `prereg/FEAT-01_cmb.json`, amendments 3-8.
+
+**The sky (L1, L2).** Planck's two SMICA maps, each whole and never mixed: the inpainted map (the default; Nside 512 and
+1024) and the measured map (Nside 512, 1024 and 2048, Planck's 1.7' pixels). They are cut into 256 x 256 tiles with a border,
+16-bit at 0.1 uK, and loaded only where one looks. Each PNG packs 2 x 2 tiles, because an artifact holds at most 512 files
+and the single tiles were 1,248 (found when publishing; R1 and R2 re-run on the packed files). The colours are Planck's table.
+- R1: every tile within 0.050 uK of its map.
+- R2: at 2,000 pixel centres per map, the values the page reads back are within 0.061 uK (limit 0.1). Four failed runs
+  are kept, each with its fix: the page's loading competed with the test, the GPU's atan was off, a tile-edge rounding,
+  and the 512-file limit.
+- R3 failed (the inpainted map differs everywhere, not only where it was filled). Amendment 4 replaced it; R3b PASS.
+- R4: the colour table is exact.
+- M2 again: the dipole fitted to what the page draws is 0.001 deg (measured) and 0.005 deg (inpainted) from Planck's.
+- A first visit loads 15 files, 5.3 MB; zooming the whole sky 4x fetches 8 more, 3.1 MB.
+
+**Polarization (L3).** Spin-2 transforms were added to the numpy SHT, in HEALPix's COSMO convention after Zaldarriaga &
+Seljak (1997). The layer draws Planck's inpainted Q and U smoothed to 5 deg as line-integral-convolution streaks over T
+smoothed to the same 5 deg, the way Planck pictured it in 2015. The polarization's rms at 5 deg is 0.42 uK.
+- R5a: l = 2 E and B modes to 5e-13; hand-derived spin-weighted harmonics (m = 0-2) to 2e-13 (limits 1e-10, 1e-12).
+- R5b: EE, BB and EB round trip to 6e-6 (limit 2e-3).
+- R6: the harmonic 5-deg smoothing agrees with an independent smoothing on the sky (Gaussian weights, each neighbour's
+  polarization tensor rotated along the great circle) to 0.03% (limit 3%). Its l = 2 gate came first: 7e-6 (limit 1e-3).
+- R7: the direction the page's streaks follow matches two test fields within 0.020 deg at 200 points, 40 of them within
+  5 deg of the poles (limit 1 deg).
+- INFO: the smoothed measured and inpainted Q, U correlate at only 0.81 and 0.82 where PMASKINP = 1. Q_STOKES_INP keeps
+  70-80% of the measured EE power at l = 30-150 and almost none above l of about 1000: it is strongly low-passed.
+
+**R5c: FAIL twice, and what it found.** On Planck's measured T, Q and U (region TMASK x PMASK, f_sky 0.82), TE matches the
+best fit (r = 0.9996, amplitude 0.972), so the transform's sign and its E/B labelling are right. But TB followed TE
+(r = 0.71, limit 0.3), at A_TB = +0.021 of the TE model.
+- Amendment 8, written after seeing this, tested one guess: that the mask leaks E into B. Three noiseless LambdaCDM
+  simulations without B, run through the same mask and code, give A_TB = -0.0010, -0.0007 and +0.0004 (mean -0.0004).
+- The difference, +0.0214, is over the limit of 0.017, which is what a 0.5-deg angle offset would give. So R5c fails
+  again, and the mask is ruled out: the TB is in Planck's SMICA maps.
+- Read as a rotation of the polarization angle, TB gives 0.61 deg. EB, checked afterwards and recorded as INFO only, gives
+  A_EB = +0.0094, which reads as 0.27 deg.
+- For comparison, Planck's own combined miscalibration and birefringence is 0.31 +- 0.05 (stat) +- 0.28 (syst) deg
+  (Planck intermediate results XLIX, 2016). Minami & Komatsu (2020) found beta = 0.35 +- 0.14 deg.
+- EB agrees with those; TB is twice as large. Without error bars and with no treatment of foregrounds (dust has its own TB
+  and EB), we cannot tell whether one rotation explains both. This is a hypothesis to test, not a measurement.
+- For the page, the streaks' direction would be off by a fraction of a degree, which is invisible.
+
+**Physics panel (L4).** The panel draws Planck 2018's TT, TE and EE as released: the unbinned points for l = 2-29 with
+their asymmetric errors, the binned points, and the best-fit LambdaCDM. It also shows the page's own TT spectrum, which is
+approximate. That spectrum is within 3% of the fit up to l of about 1200 and 4-7% low above, because the inpainting smooths
+the finest scales; D_2 = 198 uK2 is the low quadrupole. Six band-pass views are drawn with half-cosine tapers.
+- R8: at least 99.9998% of each band map's power is inside its band (limit 97%).
+- R9: 14,405 values are exactly equal to the released files, whose sha256 are as recorded.
+
+**Decision rule.** Amendment 3 says the page is shown to Abhishek only if every test passes. 11 of 12 pass. R5c fails
+because Planck's maps carry TB, not because of the page. The page is shown to him with this failure stated; Build 19
+(cmb/) waits for his word.
+
 ## Changed on the research branch
 
 1. `source/milky-way/physics.py`, `src/08_ui.js`: component curves keep their sign.
@@ -577,3 +633,9 @@ decides amendment 1 (D11).
     `science/checks/pilot_b_seal.py` (P2-PILOTB-SEAL, new); `science/prereg/PB-EA_single_scattering.json`,
     `source/pilot_b/skyglow.py` and `science/checks/pilot_b_ea.py` (P2-PILOTB-EA, new). On the Mac:
     `scripts/pilot_b_seal.py`, `data/pilot_B/split_ida.tsv`, `data/pilot_B/sealed/` (new).
+34. `source/cmb/`: `build_tiles.py` (2 x 2 tiles per PNG, `read_map`), `sht.py` (spin-2 transforms, point and row
+    synthesis, Gaussian beams, both pixel-window columns), `build_pol.py`, `build_bands.py`, `page_spectrum.py` (new);
+    `web/page.html` (polarization layer, physics panel, band views, test hooks), `web/build.py`,
+    `web/data/planck/` (Planck's spectrum files and SHA256SUMS), `web/data/pol5.png` and the polarization masks (new);
+    `science/checks/cmb_redo.py` (parts 3, 4, 5, 5b and the final run); `science/prereg/FEAT-01_cmb.json`
+    (amendments 6-8).
