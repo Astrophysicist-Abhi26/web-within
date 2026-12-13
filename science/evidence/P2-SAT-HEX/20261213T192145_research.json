@@ -1,0 +1,33 @@
+{
+ "check": "P2-SAT-HEX",
+ "tasks": [
+  "W6-SAT"
+ ],
+ "verdict": "FAIL",
+ "summary": "S1 limb fits of 55 2017 polar frames with a lit limb (of 126): median offset 1.60 px, 95th percentile 3.77 px, largest 4.61 px",
+ "date_utc": "2026-12-13 19:21",
+ "commit": "66546e6370bb665d17f6973d38d8835b53c2e1fb",
+ "command": "python3 sat_hex.py /mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/hex/out s1",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/hex/out/check_s1.json": "0591473b36fd0f96db96355c0590d05dbb99b8f026edb830f202798e61ca4d51"
+ },
+ "tolerance": "median <= 1.0 px and 95th percentile <= 2.0 px (SUM2 pixels)",
+ "results": {
+  "frames": 126,
+  "used": 55,
+  "median": 1.6007810593582121,
+  "p95": 3.769825314185531,
+  "max": 4.6097722286464435,
+  "at_search_edge": 0,
+  "test": "S1"
+ },
+ "limitations": [],
+ "notes": [
+  "computed on the GPU workstation (SPICE, NAIF Cassini kernels) by check_s1.py; the per-frame offsets are in the input file"
+ ],
+ "label": "research"
+}

@@ -45,6 +45,13 @@
     "R2b_independent_stellar": "The UVIS beta Cen 2008-202 profile against a Cassini VIMS stellar occultation (2.9 micron; PDS COVIMS_8001), the one with the highest ring elevation that covers 74,000-137,000 km, both averaged to 10 km, where neither is at its detection limit: PASS if Pearson r >= 0.8 in the A ring (122,500-133,300 and 133,900-136,400 km) and in the C ring (78,000-90,000 km), and the median ratio tau_UVIS / tau_VIMS lies within 0.7-1.4 in both (different elevations and longitudes: self-gravity wakes in the A ring)."
    },
    "disclosure": "Written after seeing R2 (UVIS/RSS: A ring r 0.844, ratio 0.851; C ring r 0.887, ratio 0.501). No VIMS profile has been downloaded or looked at."
+  },
+  {
+   "written": "2026-12-14 00:56 IST",
+   "before": "the limb-height diagnostic (limb_h.py, running) has produced any number",
+   "tests": {
+    "S1h_limb_height": "Diagnostic after S1's FAIL (median 1.60 px, p95 3.77 px): in reflected light Saturn's visible limb is the top of its hazes, above the 1-bar ellipsoid S1 used, so a limb fit with that ellipsoid is biased outward along the visible arc. For the same 55 frames, fit (h, dl, ds): the ellipsoid inflated by h (0-400 km) and translated. Report the median h and the offsets (INFO). Decision fixed now: if the offsets with h fitted have median <= 1.0 px and 95th percentile <= 2.0 px (S1's tolerances), the mosaic is kept with the SPICE pointing as it is and S1's FAIL is read as the limb's height, post hoc; otherwise every frame is re-navigated (limb fits with h; map-space registration for frames without a limb) before the mosaic is used."
+   }
   }
  ],
  "errata": [
