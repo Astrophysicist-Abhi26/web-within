@@ -1,0 +1,16 @@
+{
+ "id": "PB-EA_single_scattering",
+ "written": "2026-12-13 18:57 IST (read from the clock), before any code of the scattering model exists",
+ "context": "Pilot B pre-registration (science/pilot_B/PREREGISTRATION.md), section 7, step 3: experiment E-A, single scattering in a uniform atmosphere against the analytic solution, before any fit. The test is of the H1 model's scattering kernel, the code that the fit will use, in the limit where the answer is known exactly.",
+ "kernel": "For a unit lamp on flat ground at horizontal distance D from an observer looking at the zenith, K(D) = integral from s = 0 to H of sigma_s p(theta) / (4 pi) * I(psi) / r^2 * exp(-tau_in) * exp(-tau_out) ds, with r^2 = D^2 + s^2, cos(psi) = s / r (emission angle from the lamp's vertical), cos(theta) = -s / r (scattering angle), tau_in the optical depth from the lamp to the scattering point and tau_out from the scattering point down to the observer. Units: km, km^-1; K in sr^-1 km^-2 per unit lamp intensity.",
+ "analytic_cases": {
+  "A1": "isotropic phase (p = 1), isotropic lamp (I = 1), no extinction: K = sigma_s / (4 pi) * arctan(H / D) / D",
+  "A2": "Rayleigh phase p = 3/4 (1 + cos^2 theta), isotropic lamp, no extinction: K = sigma_s / (4 pi) * (3/4) / D * [(3/2) arctan(H/D) - (1/2) D H / (D^2 + H^2)]",
+  "A3": "isotropic phase and lamp, uniform extinction beta (tau_in = beta r, tau_out = beta s), scattering sigma_s = 0.9 beta: with a = beta D and U = H/D + sqrt(1 + H^2/D^2), K = sigma_s / (4 pi) * (2 / D) * Im[exp(-i a) (E1(a (1 - i)) - E1(a (U - i)))], E1 the exponential integral of complex argument (from substituting s = D sinh t, then u = e^t, and splitting 1/(1+u^2) into partial fractions)",
+  "A4": "isotropic phase, Lambertian lamp I = cos(psi), no extinction: K = sigma_s / (4 pi) * (1 - D / sqrt(D^2 + H^2)) / D"
+ },
+ "grid": "H = 100 km; D = 0.5, 2, 10, 50, 150 and 300 km; for A3 beta = 0.01, 0.1 and 0.5 km^-1; sigma_s = 0.1 km^-1 in A1, A2 and A4. The model is run with its production settings (its own height grid), in its uniform-atmosphere, flat-ground limit.",
+ "tolerance": "every case and distance: |K_model / K_analytic - 1| <= 1e-3 (0.001 mag is ten times below the precision that matters to H1). Also reported, not gated: the change when the model's height grid is doubled.",
+ "verdict": "PASS if every case is within the tolerance, FAIL otherwise; a FAIL stops the fit (pre-registration, section 7) until the kernel is fixed and this test passes on a new run, with the failed run kept.",
+ "not_tested_here": "Earth's curvature, stratified profiles, aerosol phase functions, the near field inside a lamp's own pixel and multiple scattering: they have no exact solution in this form and get their own tests later (against published models, not against this code)."
+}
