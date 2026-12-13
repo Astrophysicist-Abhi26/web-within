@@ -79,7 +79,12 @@ for i, la in enumerate(latc_o[sel]): cvb[i] = gaussian_filter1d(cvb[i], min(sig 
 wedge = np.clip(2.0 * cvb - 1.0, 0, 1) * capok
 wcap = np.clip((latc_o[sel] - 66.0) / 6.0, 0, 1)[:, None] * wedge      # a hand-over over 66-72 N: the two epochs differ (S5)
 sub = out[sel]; vs = valid[sel]
-wcap = np.where(vs, wcap, capok.astype(float))           # where OPAL has nothing, the cap alone
+# where OPAL has nothing, the cap alone - but OPAL's limb is ragged pixel by pixel (its map ends where Hubble's view grazed
+# the planet), and switching on that ragged edge drew saw-teeth: the switch uses OPAL's validity smoothed over ~1 deg
+vsm = gaussian_filter1d(vs.astype(float), sig, axis=0, mode='nearest')
+for i, la in enumerate(latc_o[sel]): vsm[i] = gaussian_filter1d(vsm[i], min(sig / max(np.cos(np.radians(la)), 1e-3), W / 6.0), mode='wrap')
+vsm = np.clip(2.0 * vsm - 1.0, 0, 1) * vs
+wcap = np.where(capok, 1.0 - (1.0 - wcap) * vsm, 0.0)
 sub = sub * (1 - wcap[..., None]) + cap * wcap[..., None]
 out[sel] = sub; s2 = srco[sel]; s2[wcap > 0.5] = 4; srco[sel] = s2
 valid[sel] = vs | capok

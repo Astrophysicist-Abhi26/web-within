@@ -12,7 +12,8 @@ page = open('/home/claude/solar/out/index.html').read()
 first = sorted(KEEP)[0]
 a = "const Q = new URLSearchParams(EMBED ? EMBED.query : location.search)"
 assert a in page
-page = page.replace(a, "const Q = new URLSearchParams(EMBED ? EMBED.query : (location.search || '?body=%s&dist=%d'))" % (first, 420000 if first == '699' else 60000))
+dq = os.environ.get('DEFAULTQ') or '?body=%s&dist=%d' % (first, 420000 if first == '699' else 60000)      # e.g. DEFAULTQ='?view=4'
+page = page.replace(a, "const Q = new URLSearchParams(EMBED ? EMBED.query : (location.search || '%s'))" % dq)
 open(OUT + 'index.html', 'w').write(page)
 for f in ['bodies.json', 'moons.json', 'rot.json', 'sites.json', 'star_names.json', 'comets.json', 'stars.b64.txt', 'sun_field.b64.txt'] + \
          [os.path.basename(x) for x in glob.glob(SRC + 'rings_*')]:

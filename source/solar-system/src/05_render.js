@@ -8,7 +8,7 @@ const colMajor = (m) => new Float32Array([m[0], m[3], m[6], m[1], m[4], m[7], m[
 // a white Lambertian surface in full sunlight in the same 500-900 nm band (~520 W m^-2 / pi): 3.6e-6 of it, in the
 // shader's units (sunlit albedo-1 radiance = E / pi) 1.2e-6. The eye adapts to them on the night side (subjectLum).
 const EARTH_NIGHT = 1.2e-6;
-const layers = { orbits: true, labels: true, asteroids: true, comets: true, stars: true, milkyway: true, atmos: true, clouds: true, lights: true, surface: false, field: false, wind: false };
+const layers = { orbits: true, labels: true, asteroids: true, comets: true, stars: true, milkyway: true, atmos: true, clouds: true, lights: true, surface: false, field: false, wind: false, pub: true };
 const cam = { target: null, dist: 4e4, yaw: -0.6, pitch: 0.25, roll: 0, fov: 45 * D2R, C: [0, 0, 0] };
 let W = 1, H = 1, dpr = 1, RT = null;
 function resize() {
@@ -172,6 +172,8 @@ function occludersFor(b) {
 }
 // Venus and Titan can be shown beneath their clouds (radar, near-infrared): a false view, switched on by the reader
 const underOf = (b) => layers.surface && b.under && b.tex && b.tex[b.under] ? b.under : null;
+// Saturn's hexagon as NASA published it (contrast-enhanced press map PIA21611), or the calibrated measurements (button off)
+const albOf = (b) => layers.pub && b.tex && b.tex.albedo_pub && (VT.ok || b.tex.albedo_pub.levels) ? 'albedo_pub' : 'albedo';
 const cloudTopOf = (b) => underOf(b) ? 0 : (b.cloudTop || 0);
 // zonal winds at the cloud tops (m/s, System III), [latitude deg, speed] nodes - APPROXIMATE, read from the published
 // profiles' jet positions and peaks: Jupiter after Porco et al. 2003 and Tollefson et al. 2017 (planetographic);
@@ -208,9 +210,9 @@ function drawBody(b, B, VP, pxAng) {
   gl.uniform1f(u.uK, b.k || 0.9);
   const pxR = b.pxR;
   // textures
-  const tA = layerTex(b, under || 'albedo', pxR), tN = under ? null : layerTex(b, 'normal', pxR), mA = vtMap(b, under || 'albedo');
+  const tA = layerTex(b, under || albOf(b), pxR), tN = under ? null : layerTex(b, 'normal', pxR), mA = vtMap(b, under || albOf(b));
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tA ? tA.t : white); gl.uniform1i(u.uTex, 0); gl.uniform1i(u.uHasTex, tA ? 1 : 0);
-  const conv = (b.tex && b.tex[under || 'albedo']) || {};
+  const conv = (b.tex && b.tex[under || albOf(b)]) || {};
   // a map whose features drift (Jupiter's clouds follow the Great Red Spot's drift in System III): shift its origin with time
   const lon0 = (conv.lon0 ?? -180) + (conv.drift ? conv.drift.rate * (state.jd - conv.drift.jd) : 0);
   gl.uniform2f(u.uMap, lon0, conv.east ?? 1); gl.uniform1i(u.uGray, conv.gray ? 1 : 0);
@@ -235,7 +237,7 @@ function drawBody(b, B, VP, pxAng) {
   gl.activeTexture(gl.TEXTURE8); gl.bindTexture(gl.TEXTURE_2D_ARRAY, VT.ok ? VT.at.c.t : VT_DUMMY); gl.uniform1i(u.uAtC, 8);
   gl.activeTexture(gl.TEXTURE9); gl.bindTexture(gl.TEXTURE_2D_ARRAY, VT.ok ? VT.at.d.t : VT_DUMMY); gl.uniform1i(u.uAtD, 9);
   vtBind(u, 10, 'uPtA', 'uVtA', mA); vtBind(u, 11, 'uPtN', 'uVtN', mN); vtBind(u, 12, 'uPtC', 'uVtC', mC); vtBind(u, 13, 'uPtL', 'uVtL', mL);
-  { const wa = mA ? b.tex[under || 'albedo'].vt.waterA : 0; gl.uniform1i(u.uWaterA, wa === 2 ? 2 : wa ? 1 : 0); }
+  { const wa = mA ? b.tex[under || albOf(b)].vt.waterA : 0; gl.uniform1i(u.uWaterA, wa === 2 ? 2 : wa ? 1 : 0); }
   // nothing is generated below a map's resolution (decision D18, 13 Dec 2026: data only): kind 0 for every world, so the
   // shader's detail paths stay off; the map's texel size is still passed (the card reports it)
   const kind = 0;

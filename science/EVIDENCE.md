@@ -699,6 +699,155 @@ acceptance criterion declared yet; BLOCKED = could not run (missing input). `bas
   Limitation: Chief rays only (no pupil-size or aberration spread), monochromatic (indices at about 555 nm).  
   Limitation: This simple tracer leaves the lens conic's valid aperture beyond about 47 deg, so wider fields are not tested.  
 
+## P2-SAT-HEX
+- **FAIL** · 2026-12-13 19:16 UTC · research · tasks W6-SAT · `evidence/P2-SAT-HEX/20261213T191639_research.json`  
+  S2 along planetographic 77-79 N the strongest wavenumber of 2-12 is m = 2; m = 6 power is 8.3 x the median of m = 2..12  
+  Tolerance: m = 6 strongest of m = 2..12 and >= 5 x their median power  
+  Commit: `d5dc0cc5ebe7ccd9deaa54569cd39c90a3fe8aab (with uncommitted changes)` · command: `python3 sat_hex.py /mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/hex/out s2`  
+- **FAIL** · 2026-12-13 19:16 UTC · research · tasks W6-SAT · `evidence/P2-SAT-HEX/20261213T191648_research.json`  
+  S2 along planetographic 77-79 N the strongest wavenumber of 2-12 is m = 2; m = 6 power is 8.3 x the median of m = 2..12  
+  Tolerance: m = 6 strongest of m = 2..12 and >= 5 x their median power  
+  Commit: `d5dc0cc5ebe7ccd9deaa54569cd39c90a3fe8aab (with uncommitted changes)` · command: `python3 sat_hex.py /mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/hex/out s2`  
+- **INFO** · 2026-12-13 19:17 UTC · research · tasks W6-SAT · `evidence/P2-SAT-HEX/20261213T191700_research.json`  
+  S4 m = 6 extremes along 77-79 N on 26 Apr 2017 (System III west): brightest at 320.2, 260.2, 200.2, 140.2, 80.2, 20.2; darkest at 350.2, 290.2, 230.2, 170.2, 110.2, 50.2  
+  Commit: `d5dc0cc5ebe7ccd9deaa54569cd39c90a3fe8aab (with uncommitted changes)` · command: `python3 sat_hex.py /mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/hex/out s3`  
+  Note: which extreme marks a corner depends on whether the band lies inside or outside the hexagon's edge there; for the record only  
+- **INFO** · 2026-12-13 19:17 UTC · research · tasks W6-SAT · `evidence/P2-SAT-HEX/20261213T191727_research.json`  
+  S2 post hoc (erratum): m = 1 and 2 hold 91% of the power along 77-79 N (illumination residual of a one-time mosaic); of m = 3..12 the strongest is m = 6, 2.6 x the next  
+  Commit: `d5dc0cc5ebe7ccd9deaa54569cd39c90a3fe8aab (with uncommitted changes)` · command: `python3 -`  
+  Note: not a pass of S2: the comparison set was changed after S2 was computed (see the prereg errata)  
+- **FAIL** · 2026-12-13 19:21 UTC · research · tasks W6-SAT · `evidence/P2-SAT-HEX/20261213T192145_research.json`  
+  S1 limb fits of 55 2017 polar frames with a lit limb (of 126): median offset 1.60 px, 95th percentile 3.77 px, largest 4.61 px  
+  Tolerance: median <= 1.0 px and 95th percentile <= 2.0 px (SUM2 pixels)  
+  Commit: `66546e6370bb665d17f6973d38d8835b53c2e1fb` · command: `python3 sat_hex.py /mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/hex/out s1`  
+  Note: computed on the GPU workstation (SPICE, NAIF Cassini kernels) by check_s1.py; the per-frame offsets are in the input file  
+- **INFO** · 2026-12-13 19:43 UTC · research · tasks W6-SAT · `evidence/P2-SAT-HEX/20261213T194340_research.json`  
+  S1h (amendment 2) limb fits with the limb height free: h median 200 km (IQR 50-250); offsets median 4.07 px, 95th percentile 6.60 px -> the decision rule requires every frame to be re-navigated before the mosaic is used  
+  Commit: `4764fd7a4f84fb7b86950dbe7b243828d7c902a1 (with uncommitted changes)` · command: `python3 -`  
+  Note: computed on the GPU workstation by limb_h.py (SPICE); a short limb arc leaves height and translation nearly degenerate, so the joint fit is weak  
+- **INFO** · 2026-12-13 19:46 UTC · research · tasks W6-SAT · `evidence/P2-SAT-HEX/20261213T194655_research.json`  
+  S4 m = 6 extremes along 77-79 N on 26 Apr 2017 (System III west): brightest at 319.6, 259.6, 199.6, 139.6, 79.6, 19.6; darkest at 349.6, 289.6, 229.6, 169.6, 109.6, 49.6  
+  Commit: `60c3584e071bfd12d5b63f154e29eca540314887 (with uncommitted changes)` · command: `python3 sat_hex.py /mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/hex/out s3`  
+  Note: which extreme marks a corner depends on whether the band lies inside or outside the hexagon's edge there; for the record only  
+- **INFO** · 2026-12-13 19:49 UTC · research · tasks W6-SAT · `evidence/P2-SAT-HEX/20261213T194906_research.json`  
+  S5 Cassini 2017 cap vs OPAL 2026, CIE76 Delta E by latitude 62-72 N planetocentric: median 9.8 (range 5.4-15.4)  
+  Commit: `60c3584e071bfd12d5b63f154e29eca540314887 (with uncommitted changes)` · command: `python3 sat_hex.py /mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/hex/out s5`  
+  Note: nine years and a season apart; no tolerance  
+- **PASS** · 2026-12-13 19:53 UTC · research · tasks W6-SAT · `evidence/P2-SAT-HEX/20261213T195304_research.json`  
+  S3 the m = 6 pattern is relatively strongest at planetographic 79.0 N (reference 78 N, Fletcher et al. 2018)  
+  Tolerance: band centre within 76-80 N planetographic  
+  Commit: `60c3584e071bfd12d5b63f154e29eca540314887 (with uncommitted changes)` · command: `python3 sat_hex.py /mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/hex/out s3`  
+  Limitation: bands without a row covering at least 95 per cent of longitudes were skipped (the mosaic stops near 68-70 N): 70.5, 71.0, 71.5, 72.0, 72.5, 73.0, 73.5, 74.0  
+- **INFO** · 2026-12-13 19:53 UTC · research · tasks W6-SAT · `evidence/P2-SAT-HEX/20261213T195304_research__2.json`  
+  S4 m = 6 extremes along 77-79 N on 26 Apr 2017 (System III west): brightest at 320.2, 260.2, 200.2, 140.2, 80.2, 20.2; darkest at 350.2, 290.2, 230.2, 170.2, 110.2, 50.2  
+  Commit: `60c3584e071bfd12d5b63f154e29eca540314887 (with uncommitted changes)` · command: `python3 sat_hex.py /mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/hex/out s3`  
+  Note: which extreme marks a corner depends on whether the band lies inside or outside the hexagon's edge there; for the record only  
+- **PASS** · 2026-12-13 19:53 UTC · research · tasks W6-SAT · `evidence/P2-SAT-HEX/20261213T195305_research.json`  
+  S2 along planetographic 77-79 N the strongest wavenumber of 2-12 is m = 6; m = 6 power is 22.0 x the median of m = 2..12  
+  Tolerance: m = 6 strongest of m = 2..12 and >= 5 x their median power  
+  Commit: `60c3584e071bfd12d5b63f154e29eca540314887 (with uncommitted changes)` · command: `python3 sat_hex.py /mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/hex/out s2`  
+- **PASS** · 2026-12-13 19:53 UTC · research · tasks W6-SAT · `evidence/P2-SAT-HEX/20261213T195305_research__2.json`  
+  S3 the m = 6 pattern is relatively strongest at planetographic 79.0 N (reference 78 N, Fletcher et al. 2018)  
+  Tolerance: band centre within 76-80 N planetographic  
+  Commit: `60c3584e071bfd12d5b63f154e29eca540314887 (with uncommitted changes)` · command: `python3 sat_hex.py /mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/hex/out s3`  
+  Limitation: bands without a row covering at least 95 per cent of longitudes were skipped (the mosaic stops near 68-70 N): 70.5, 71.0  
+- **INFO** · 2026-12-13 19:53 UTC · research · tasks W6-SAT · `evidence/P2-SAT-HEX/20261213T195305_research__3.json`  
+  S4 m = 6 extremes along 77-79 N on 26 Apr 2017 (System III west): brightest at 319.6, 259.6, 199.6, 139.6, 79.6, 19.6; darkest at 349.6, 289.6, 229.6, 169.6, 109.6, 49.6  
+  Commit: `60c3584e071bfd12d5b63f154e29eca540314887 (with uncommitted changes)` · command: `python3 sat_hex.py /mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/hex/out s3`  
+  Note: which extreme marks a corner depends on whether the band lies inside or outside the hexagon's edge there; for the record only  
+- **FAIL** · 2026-12-13 20:04 UTC · research · tasks W6-SAT · `evidence/P2-SAT-HEX/20261213T200457_research.json`  
+  S2 along planetographic 77-79 N the strongest wavenumber of 2-12 is m = 2; m = 6 power is 27.8 x the median of m = 2..12  
+  Tolerance: m = 6 strongest of m = 2..12 and >= 5 x their median power  
+  Commit: `832f81ca0eb85aa3a09fe6a4a0d64c729fe09318 (with uncommitted changes)` · command: `python3 science/checks/sat_hex.py /mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/hex/out s2`  
+- **PASS** · 2026-12-13 20:04 UTC · research · tasks W6-SAT · `evidence/P2-SAT-HEX/20261213T200457_research__2.json`  
+  S3 the m = 6 pattern is relatively strongest at planetographic 79.0 N (reference 78 N, Fletcher et al. 2018)  
+  Tolerance: band centre within 76-80 N planetographic  
+  Commit: `832f81ca0eb85aa3a09fe6a4a0d64c729fe09318 (with uncommitted changes)` · command: `python3 science/checks/sat_hex.py /mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/hex/out s3`  
+  Limitation: bands without a row covering at least 95 per cent of longitudes were skipped (the mosaic stops near 68-70 N): 70.5, 71.0  
+- **INFO** · 2026-12-13 20:04 UTC · research · tasks W6-SAT · `evidence/P2-SAT-HEX/20261213T200457_research__3.json`  
+  S4 m = 6 extremes along 77-79 N on 26 Apr 2017 (System III west): brightest at 319.6, 259.6, 199.6, 139.6, 79.6, 19.6; darkest at 349.6, 289.6, 229.6, 169.6, 109.6, 49.6  
+  Commit: `832f81ca0eb85aa3a09fe6a4a0d64c729fe09318 (with uncommitted changes)` · command: `python3 science/checks/sat_hex.py /mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/hex/out s3`  
+  Note: which extreme marks a corner depends on whether the band lies inside or outside the hexagon's edge there; for the record only  
+- **PASS** · 2026-12-13 20:06 UTC · research · tasks W6-SAT · `evidence/P2-SAT-HEX/20261213T200650_research.json`  
+  N1 (amendment 4) 75 frames with their map-registration offsets, measured again against the mosaic built with them (polar5): residual offsets median 0.16 px, 95th percentile 0.41 px  
+  Tolerance: median <= 0.5 px and 95th percentile <= 1.0 px  
+  Commit: `832f81ca0eb85aa3a09fe6a4a0d64c729fe09318 (with uncommitted changes)` · command: `python3 science/checks/sat_hex.py /mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/hex/out n1`  
+  Limitation: Self-consistency, not an independent validation of the pointing (amendment 4).  
+- **INFO** · 2026-12-13 20:06 UTC · research · tasks W6-SAT · `evidence/P2-SAT-HEX/20261213T200651_research.json`  
+  N2 (amendment 4) the polar vortex centre in polar5 (darkest GRN point within 1 deg of the pole, 3x3 smoothed): 0.487 deg from 90 N (about 568 km), toward 69.4 W  
+  Commit: `832f81ca0eb85aa3a09fe6a4a0d64c729fe09318 (with uncommitted changes)` · command: `python3 science/checks/sat_hex.py /mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/hex/out n2`  
+  Limitation: The 3x3 smoothing is in the map grid (0.025 deg latitude x 0.05 deg longitude), so near the pole it is narrower in longitude than in latitude.  
+- **INFO** · 2026-12-13 20:07 UTC · research · tasks W6-SAT · `evidence/P2-SAT-HEX/20261213T200716_research.json`  
+  N2 (amendment 4) the polar vortex centre in polar5 (darkest GRN point within 1 deg of the pole, 3x3 smoothed): 0.397 deg planetographic from 90 N (0.487 planetocentric; about 463 km), toward 69.4 W  
+  Commit: `832f81ca0eb85aa3a09fe6a4a0d64c729fe09318 (with uncommitted changes)` · command: `python3 science/checks/sat_hex.py /mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/hex/out n2`  
+  Limitation: The 3x3 smoothing is in the map grid (0.025 deg latitude x 0.05 deg longitude), so near the pole it is narrower in longitude than in latitude.  
+- **INFO** · 2026-12-13 20:07 UTC · research · tasks W6-SAT · `evidence/P2-SAT-HEX/20261213T200725_research.json`  
+  S2 post hoc (erratum 3), polar5: m = 1 and 2 hold 85% of the power along 77-79 N; of m = 3..12 the strongest is m = 6, 4.4 x the next; brightness amplitudes m = 1 5.2%, m = 2 2.0%, m = 6 1.9%  
+  Commit: `832f81ca0eb85aa3a09fe6a4a0d64c729fe09318 (with uncommitted changes)` · command: `python3 science/checks/sat_hex.py /mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/hex/out s2post`  
+  Limitation: Post hoc: written after S2 failed; it does not change S2's verdict.  
+- **INFO** · 2026-12-13 20:07 UTC · research · tasks W6-SAT · `evidence/P2-SAT-HEX/20261213T200726_research.json`  
+  S2 post hoc (erratum 3), polar4: m = 1 and 2 hold 84% of the power along 77-79 N; of m = 3..12 the strongest is m = 6, 4.0 x the next; brightness amplitudes m = 1 5.3%, m = 2 1.9%, m = 6 1.9%  
+  Commit: `832f81ca0eb85aa3a09fe6a4a0d64c729fe09318 (with uncommitted changes)` · command: `python3 science/checks/sat_hex.py /mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/hex/out s2post`  
+  Limitation: Post hoc: written after S2 failed; it does not change S2's verdict.  
+- **INFO** · 2026-12-13 22:16 UTC · research · tasks W6-SAT · `evidence/P2-SAT-HEX/20261213T221627_research.json`  
+  NASA PIA21611 (25 Apr 2017, natural colour) vs our mosaic polar5: registered with correlation 0.76 (high-passed green, 1,000-14,000 km from the pole; other handedness 0.08), 31.5 km/px, rotation 270.00 deg; interior/exterior brightness NASA 0.73-0.84, ours 0.91-0.94 (calibrated I/F): NASA's release has ~3x the measured contrast; along 77-79 N NASA m = 6 6.0% (strongest, 44x median), m = 1 6.1%, m = 2 4.3%; ours m = 6 1.9%, m = 1 5.2%, m = 2 2.0%  
+  Commit: `4fd10523cb95b6c83231d6e6cab2b09965433ac8 (with uncommitted changes)` · command: `python3 science/checks/sat_hex.py /home/claude/hexcmp nasa`  
+  Limitation: Post hoc and not pre-registered.  
+  Limitation: NASA's processing (stretch, colour balance, illumination correction) is not documented in the release; frames 25 Apr vs ours 26 Apr 01:31-05:41 UTC, so small storms moved.  
+
+## P2-SAT-RINGS
+- **INFO** · 2026-12-13 19:02 UTC · research · tasks W6-SAT · `evidence/P2-SAT-RINGS/20261213T190254_research.json`  
+  R4 0.97% of the B ring's 1-km bins at the detection limit (drawn at it: lower limits)  
+  Commit: `47eb6291a1d717243f9e5b655b7d1934328c4b2a (with uncommitted changes)` · command: `python3 sat_rings.py`  
+- **INFO** · 2026-12-13 19:04 UTC · research · tasks W6-SAT · `evidence/P2-SAT-RINGS/20261213T190454_research.json`  
+  R1 post hoc (erratum 1): Keeler gap outer edge at 136521.5 km vs 136,522 km (PDS RMS Node table): -0.5 km  
+  Commit: `440a07191d94a43eaab266193abe5a663e302e45 (with uncommitted changes)` · command: `python3 sat_rings.py keeler`  
+  Note: not a pass of R1: the reference was corrected after R1 was computed (see the prereg errata)  
+- **FAIL** · 2026-12-13 19:41 UTC · research · tasks W6-SAT · `evidence/P2-SAT-RINGS/20261213T194141_research.json`  
+  R3 held-out photometry (28 Mar 2016, phase ~62 deg), median |predicted/observed - 1| in 500-km bins: RED A 0.244 B 0.293 (C 0.230, CD 0.461); GRN A 0.249 B 0.300 (C 0.258, CD 0.411); BL1 A 0.286 B 0.327 (C 0.266, CD 0.426)  
+  Tolerance: median |pred/obs - 1| <= 0.15 in the A ring and the B ring, each filter  
+  Commit: `4764fd7a4f84fb7b86950dbe7b243828d7c902a1 (with uncommitted changes)` · command: `python3 sat_rings.py r3 /mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/rings/out/check_r3.json`  
+  Note: computed on the GPU workstation (SPICE, NAIF Cassini kernels, ring navigation) by check_r3.py; per-bin values in the input file  
+- **FAIL** · 2026-12-13 19:53 UTC · research · tasks W6-SAT · `evidence/P2-SAT-RINGS/20261213T195303_research.json`  
+  R1 Encke and Keeler gap edges in the UVIS beta Cen profile vs French et al. 2016: Encke inner -0.4 km, Encke outer +0.2 km, Keeler inner +0.5 km, Keeler outer -8.5 km  
+  Tolerance: |measured - reference| <= 5 km for all four edges  
+  Commit: `60c3584e071bfd12d5b63f154e29eca540314887 (with uncommitted changes)` · command: `python3 sat_rings.py`  
+  Limitation: one occultation (one longitude); the edges carry waves from Pan and Daphnis of a few km  
+- **FAIL** · 2026-12-13 19:53 UTC · research · tasks W6-SAT · `evidence/P2-SAT-RINGS/20261213T195303_research__2.json`  
+  R2 UVIS (2008) vs RSS X band (2005) at 10 km: A ring r = 0.844, ratio 0.851; C ring r = 0.887, ratio 0.501  
+  Tolerance: Pearson r >= 0.8 and median ratio within 0.7-1.4, in the A and the C ring  
+  Commit: `60c3584e071bfd12d5b63f154e29eca540314887 (with uncommitted changes)` · command: `python3 sat_rings.py`  
+  Limitation: different wavelengths (UV vs 3.6 cm) and geometries (B = 66.7 vs 23.6 deg): self-gravity wakes and particle sizes make them differ  
+- **INFO** · 2026-12-13 19:53 UTC · research · tasks W6-SAT · `evidence/P2-SAT-RINGS/20261213T195303_research__3.json`  
+  R4 0.97% of the B ring's 1-km bins at the detection limit (drawn at it: lower limits)  
+  Commit: `60c3584e071bfd12d5b63f154e29eca540314887 (with uncommitted changes)` · command: `python3 sat_rings.py`  
+- **PASS** · 2026-12-13 19:53 UTC · research · tasks W6-SAT · `evidence/P2-SAT-RINGS/20261213T195304_research.json`  
+  R2b (amendment 1) UVIS beta Cen 2008 vs VIMS R Car 2013 (both stellar) at 10 km: A ring r = 0.917, ratio 1.052; C ring r = 0.989, ratio 0.764  
+  Tolerance: Pearson r >= 0.8 and median ratio within 0.7-1.4, in the A and the C ring  
+  Commit: `60c3584e071bfd12d5b63f154e29eca540314887 (with uncommitted changes)` · command: `python3 sat_rings.py r2b`  
+  Limitation: different epochs (2008, 2013) and longitudes; self-gravity wakes in the A ring  
+- **PASS** · 2026-12-13 22:10 UTC · research · tasks W6-SAT · `evidence/P2-SAT-RINGS/20261213T221053_research.json`  
+  R3b_i held-out photometry, T1_2016-03-27 (phase 68-69 deg, between the fit sets; 6 frames): median |pred/obs - 1| over pooled 500-km bins (signed median in brackets): RED A 0.018 (+0.014) B 0.022 (+0.022); GRN A 0.022 (+0.017) B 0.028 (+0.028); BL1 A 0.027 (+0.020) B 0.017 (+0.017)  
+  Tolerance: median |pred/obs - 1| <= 0.10 in the A ring and the B ring, each filter  
+  Commit: `c37e6b0aefef7e90d7943b7c639a18754168d46b` · command: `python3 science/checks/sat_rings.py r3b /mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/rings/out/check_r3b.json`  
+  Note: computed on the GPU workstation by check_r3b.py; per-frame bins in the input file  
+  Note: amendments 5-6, erratum 5  
+- **FAIL** · 2026-12-13 22:10 UTC · research · tasks W6-SAT · `evidence/P2-SAT-RINGS/20261213T221053_research__2.json`  
+  R3b_ii held-out photometry, T2_2016-10-11 (observer elevation 52 deg; 3 frames): median |pred/obs - 1| over pooled 500-km bins (signed median in brackets): RED A 0.072 (-0.065) B 0.172 (-0.172); GRN A 0.066 (-0.057) B 0.170 (-0.170); BL1 A 0.069 (-0.067) B 0.172 (-0.172)  
+  Tolerance: median |pred/obs - 1| <= 0.15 in the A ring and the B ring, each filter  
+  Commit: `c37e6b0aefef7e90d7943b7c639a18754168d46b (with uncommitted changes)` · command: `python3 science/checks/sat_rings.py r3b /mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/rings/out/check_r3b.json`  
+  Note: computed on the GPU workstation by check_r3b.py; per-frame bins in the input file  
+  Note: amendments 5-6, erratum 5  
+- **FAIL** · 2026-12-13 22:10 UTC · research · tasks W6-SAT · `evidence/P2-SAT-RINGS/20261213T221053_research__3.json`  
+  R3b_iii held-out photometry, T3_2007-06-12 (the low Sun and near-opposition view (south face); 9 frames): median |pred/obs - 1| over pooled 500-km bins (signed median in brackets): RED A 0.220 (-0.219) B 0.030 (-0.020); GRN A 0.216 (-0.214) B 0.028 (-0.021); BL1 A 0.208 (-0.207) B 0.029 (-0.018)  
+  Tolerance: median |pred/obs - 1| <= 0.15 in the A ring and the B ring, each filter  
+  Commit: `c37e6b0aefef7e90d7943b7c639a18754168d46b (with uncommitted changes)` · command: `python3 science/checks/sat_rings.py r3b /mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/rings/out/check_r3b.json`  
+  Note: computed on the GPU workstation by check_r3b.py; per-frame bins in the input file  
+  Note: amendments 5-6, erratum 5  
+- **INFO** · 2026-12-13 22:10 UTC · research · tasks W6-SAT · `evidence/P2-SAT-RINGS/20261213T221053_research__4.json`  
+  R3b INFO: the C ring and the Cassini Division in the held-out sets (median |pred/obs - 1|)  
+  Commit: `c37e6b0aefef7e90d7943b7c639a18754168d46b (with uncommitted changes)` · command: `python3 science/checks/sat_rings.py r3b /mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/rings/out/check_r3b.json`  
+
 ## W4-05-BEFORE
 - **INFO** · 2026-12-03 16:38 UTC · research · tasks W4-05 · `evidence/W4-05-BEFORE/20261203T163801_research.json`  
   the Sgr A* view reproduced: four visible faults and four physics gaps  

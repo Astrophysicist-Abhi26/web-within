@@ -1,0 +1,66 @@
+{
+ "reference": "NASA/JPL-Caltech/Space Science Institute/Hampton University, PIA21611 (released 24 May 2017): Cassini ISS WAC red/green/blue, 25 Apr 2017, natural colour, polar stereographic at ~25 km/px as stated; the TIFF from assets.science.nasa.gov",
+ "registration": {
+  "equidistant": {
+   "score": 0.7576444745063782,
+   "cx": 508.0,
+   "cy": 511.5,
+   "km_per_px": 31.500000000000007,
+   "mirror": 1,
+   "rot_deg": 270.0,
+   "proj": "equidistant"
+  },
+  "stereographic": {
+   "score": 0.7507163882255554,
+   "cx": 508.0,
+   "cy": 511.5,
+   "km_per_px": 31.550000000000008,
+   "mirror": 1,
+   "rot_deg": 270.0,
+   "proj": "stereographic"
+  },
+  "method": "high-passed green channel unwrapped about the pole, 1,000-14,000 km; circular cross-correlation in angle; grid over centre, scale and handedness",
+  "other_handedness_best_equidistant": 0.0758
+ },
+ "contrast": {
+  "region_interior_km": [
+   3000,
+   8000
+  ],
+  "region_exterior_km": [
+   14500,
+   16500
+  ],
+  "ours_minnaert_IF_ratio_BL1_GRN_RED": [
+   0.941,
+   0.912,
+   0.909
+  ],
+  "nasa_linear_ratio_R_G_B": [
+   0.727,
+   0.742,
+   0.84
+  ],
+  "ours_texture_linear_ratio_R_G_B": [
+   0.907,
+   0.911,
+   0.957
+  ]
+ },
+ "spectrum_77_79N": {
+  "nasa": {
+   "strongest_m_2_12": 6,
+   "m6_over_median": 44.38267517089844,
+   "amp_m1": 0.06073879450559616,
+   "amp_m2": 0.04324128106236458,
+   "amp_m6": 0.06014164537191391
+  },
+  "ours_polar5": {
+   "amp_m1": 0.052,
+   "amp_m2": 0.02,
+   "amp_m6": 0.019,
+   "strongest_m_2_12": 2
+  }
+ },
+ "sha256_pia_png": "97e692f71007133b1139d3bf22a7a990ce4e73e716a8bd0fb59de4b301b07ae9"
+}

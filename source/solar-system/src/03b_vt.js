@@ -157,7 +157,7 @@ function vtFrame(B, pxAng) {
   const active = [];
   for (const b of BODIES) {
     if (!b.onScreen || !b.tex || b.pxR < 1) continue;
-    const list = b.id === 10 ? (sunChannel() === 'wl' ? ['wl', 'mag'] : [sunChannel()]) : ['albedo', 'normal', 'clouds', 'night', 'radar', 'ir'];
+    const list = b.id === 10 ? (sunChannel() === 'wl' ? ['wl', 'mag'] : [sunChannel()]) : ['albedo', 'albedo_pub', 'normal', 'clouds', 'night', 'radar', 'ir'];
     for (const layer of list) { const m = vtMap(b, layer); if (m && (b.id === 10 || vtLayerOn(b, layer))) active.push(m); }
   }
   for (const kind of ['c', 'd']) {
@@ -178,7 +178,8 @@ function vtFrame(B, pxAng) {
 }
 function vtLayerOn(b, layer) {
   if (layer === 'clouds') return layers.clouds; if (layer === 'night') return layers.lights;
-  if (layer === 'radar' || layer === 'ir') return !!underOf(b); if (layer === 'albedo') return !underOf(b) || b.under !== 'albedo';
+  if (layer === 'radar' || layer === 'ir') return !!underOf(b); if (layer === 'albedo_pub') return !underOf(b) && albOf(b) === 'albedo_pub';
+  if (layer === 'albedo') return (!underOf(b) || b.under !== 'albedo') && albOf(b) === 'albedo';
   return true;
 }
 // bind a map's page table to a texture unit and describe it to the shader (nx, top, q, on)

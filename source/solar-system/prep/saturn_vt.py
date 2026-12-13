@@ -12,7 +12,10 @@ the left edge, 8-bit sRGB, from
 Natural colour: a piecewise-linear reflectance spectrum through the filters, CIE 1931 2-degree observer, D65, linear sRGB.
 Nothing is filled, smoothed in or generated; replaces giants_vt.py's Saturn (zonal fills, recolouring, moon decals).
 
-usage: python3 saturn_vt.py saturn_globe_7936.png"""
+usage: python3 saturn_vt.py saturn_globe_15872.png [albedo|albedo_pub]
+  albedo      the measured globe (natural colour as calibrated)
+  albedo_pub  the same globe with the hexagon region as NASA published it (saturn_pia/make_pub_cap.py), for the page's
+              "As NASA published" view"""
 import sys
 sys.path.insert(0, '/home/claude/solar/prep')
 from vtlib import *
@@ -24,8 +27,15 @@ credit = ('NASA/ESA/STScI Hubble WFC3, OPAL programme (A. Simon, M. Wong et al.)
           'well in 2026, and handed over gradually from 66°N: Cassini ISS wide-angle images of 26 Apr 2017, 01:31-05:41 UTC (NASA/JPL/SSI; PDS Ring-Moon '
           'Systems Node), map-projected with SPICE - the hexagon as it was then; it turns slowly west, ~0.01° a day '
           '(Fletcher et al. 2018). The two epochs differ in colour where they meet. The clouds stay where these images put them.')
+LAYER = sys.argv[2] if len(sys.argv) > 2 else 'albedo'
+if LAYER == 'albedo_pub':
+    credit = ('As NASA published it: within ~15,500 km of the pole (north of ~77°N), the Cassini imaging team\'s natural-colour map '
+              'PIA21611 of 25 Apr 2017 (Cassini ISS wide-angle red, green and blue; NASA/JPL-Caltech/Space Science Institute/Hampton '
+              'University), placed where it matches our Cassini mosaic (correlation 0.76); its contrast is about 2.5-3 times the '
+              'calibrated measurements. Out to ~72°N our Cassini mosaic is given the same colours and contrast, fading back to '
+              'the measured map. The rest of the planet is as measured: ' + credit)
 preview('saturn', a)
-pyramid('saturn', vt.ArraySource(a), W, W, 699, 'albedo', quality=90, bl=8, gray=False, mean=mean_lin(a), final=True,
+pyramid('saturn', vt.ArraySource(a), W, W, 699, LAYER, quality=90, bl=8, gray=False, mean=mean_lin(a), final=True,
         lon0=0.0, east=1, credit=credit)
-man['699']['albedo'].pop('gasA', None); save_manifest(man)
+man['699'][LAYER].pop('gasA', None); save_manifest(man)
 log('done')

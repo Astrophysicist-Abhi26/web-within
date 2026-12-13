@@ -589,7 +589,7 @@ the finest scales; D_2 = 198 uK2 is the low quadrupole. Six band-pass views are 
 because Planck's maps carry TB, not because of the page. The page is shown to him with this failure stated; Build 19
 (cmb/) waits for his word.
 
-## Sixteenth round: Saturn from data only (13-14 December 2026, 23:31-02:00 IST, read from the clock)
+## Sixteenth round: Saturn from data only (13-14 December 2026, 23:31-03:57 IST, read from the clock)
 
 Abhishek (D18, 23:31 IST): build everything from an actual, available dataset, or leave the object out and say what is
 missing; no toy models. Charter rule 13 records it. World 6 first, Saturn first, because he asked where the hexagon and
@@ -618,8 +618,16 @@ from calibrated Cassini ISS images at ~19 deg (6 Aug, 11 Sep 2016) and ~100-118 
   in the Cassini Division, in all three filters (median |pred/obs - 1|: A 0.24-0.29, B 0.29-0.33). By the decision rule the
   photometry is not shipped. The review page uses it with the failure in its note.
 - Amendment 5 (01:30 IST, before any of its images was downloaded): R3b, an empirical phase curve per 500-km bin from
-  seven phase sets (0.7-118 deg) with three held-out tests (68 deg; observer elevation 52 deg; the low Sun and
-  near-opposition view of 2026, 2007-06-12). Running.
+  fit sets at 0.7-118 deg, with three held-out tests. Amendment 6 (02:04 IST): the two 2013 low-phase sets had no usable
+  ring pixels (the planet fills every frame), nor had 2013-01-07; 2005-05-20 (16 frames per filter, phase 0-2.5 deg at
+  the opposition spot) gave the low-phase knots. Erratum 5: several frames per filter pooled bin by bin.
+- R3b_i PASS: at 68 deg phase, between fit sets, within 1.7-2.8% in the A and B rings, all filters.
+- R3b_ii FAIL: with Cassini 52 deg above the rings, the B ring comes out 17% too dark (A ring 7%): the optically thick B
+  ring's multiple scattering is not in the single-scattering geometry factor.
+- R3b_iii FAIL: the 2007 low-Sun, near-opposition view (south face): the A ring 21-22% too dark, the B ring within 3%: at a
+  low Sun the A ring's self-gravity wakes hide their gaps, which one occultation's optical depth cannot know.
+- By the decision rule the photometry does not go to main. The review page uses the R3b table (far closer than R3), with
+  both failures in the ring card's note.
 
 **The hexagon.** A polar mosaic of Cassini ISS wide-angle RED, GRN and BL1 frames of 26 April 2017 (01:31-05:41 UTC; 25
 triplets), SPICE geometry, Minnaert-normalised, natural colour through the CIE observer.
@@ -647,6 +655,24 @@ hid; Cassini 2017 north of 72 N, handed over from 66 N; the cap's coverage edge 
 - S5 INFO: the two epochs differ by Delta E 5.4 (62 N) to 15.4 (71 N), median 9.8. Visible as a colour seam.
 - Not fixed: OPAL's 2026 view of 62-72 N is near the limb, smeared radially; it shows in the hand-over zone. The
   mosaic's outer frames (62-72 N) differ in brightness from frame to frame.
+
+**After Abhishek's review (03:30 IST): "This doesn't look like a Hexagon."** He asked for NASA's or ESA's actual
+photographs and the published maps. NASA's PIA21611 (released 24 May 2017; NASA/JPL-Caltech/SSI/Hampton University) has
+a natural-colour polar map of 25 April 2017, the day before our frames.
+- Registered against our mosaic: correlation 0.76 (high-passed green, 1,000-14,000 km from the pole; the mirrored fit 0.08),
+  31.5 km per pixel of the published panel, rotation 270 deg. The same hexagon, vortex, storms and the comma-shaped cloud
+  sit in the same places (INFO, post hoc, P2-SAT-HEX).
+- The difference is contrast. Hexagon interior against exterior: NASA's release 0.73-0.84, our calibrated I/F 0.91-0.94.
+  NASA's map is a straight-line stretch of ours (per channel, linear light, radial profiles: slope 2.3-2.6, residual
+  < 0.009). The release does not describe a stretch; Sromovsky et al. (2021) list the press colours without one.
+- Along 77-79 N NASA's map passes S2's criterion (m = 6 strongest of 2-12, 44 x their median). Its m = 1 (6.0%) and m = 2
+  (4.3%) are as large as ours in absolute terms; its m = 6 is 6.0% against our 1.9%.
+- The page now has both: "As NASA published" (default; the button can turn it off) puts PIA21611 itself within 15,500 km
+  of the pole and gives our mosaic NASA's colours and contrast out to ~72 N; off, the calibrated measurements. Each is
+  labelled in the planet card. The hexagon view looks down on the pole from 115,000 km.
+- Also: the globe is now 15,872 px wide (23 km per pixel along a meridian), and the saw-teeth at 66-72 N came from switching
+  on OPAL's ragged limb; that switch is smoothed now (compose_globe.py). Hubble's own data at 62-72 N are still smeared
+  along the meridians, and one patch near 70 N still shows it.
 
 **A bug in the evidence register, found and fixed.** `common.record` named records by the second, so a check writing
 several records in one second kept only the last: R1, R2, R2b and three S-test records were overwritten. Fixed (suffix
@@ -712,3 +738,8 @@ main-ring photometry, so their forward scattering is missing.
     `giants_vt.py` (Saturn removed); `src/04_shaders.js`, `05_render.js`, `06_frame.js`, `07_ui.js`, `08_embed.js`
     (D18: generated layers removed; the rings' photometry from data), `05f_ringp.js` (deleted);
     `tools/review_build.py` (new); `ss/data/rings_saturn*.json/txt`, `vt/699_albedo/`, `textures.json`.
+36. `source/solar-system/prep/saturn_pia/` (new: registration against NASA's PIA21611, the published-look cap),
+    `prep/saturn_vt.py` (layer `albedo_pub`), `src/03b_vt.js`, `05_render.js`, `07_ui.js`, `shell.html` ("As NASA
+    published"), `tools/review_build.py` (DEFAULTQ); `prep/saturn_gpu/hex/code/compose_globe.py` (OPAL's limb switch
+    smoothed; 15,872 px); `science/checks/sat_hex.py` (nasa), `sat_rings.py` (r3b); `ss/data/vt/699_albedo*`,
+    `rings_saturn.json`, `rings_saturn_phase.b64.txt`, `textures.json`.

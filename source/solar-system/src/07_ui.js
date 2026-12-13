@@ -101,7 +101,7 @@ document.getElementById('tplay').onclick = togglePlay; document.getElementById('
 
 // ---------------------------------------------------------------- layers
 document.getElementById('layersBtn').onclick = (e) => { const l = document.getElementById('layers'); l.classList.toggle('open'); e.currentTarget.setAttribute('aria-expanded', String(l.classList.contains('open'))); };
-function toggleLayer(k) { layers[k] = !layers[k]; const b = document.getElementById('L_' + k); if (b) b.setAttribute('aria-pressed', String(layers[k])); if (k === 'surface') infoEl._static = null; if (k === 'wind') document.getElementById('windKey').hidden = !layers.wind; }
+function toggleLayer(k) { layers[k] = !layers[k]; const b = document.getElementById('L_' + k); if (b) b.setAttribute('aria-pressed', String(layers[k])); if (k === 'surface' || k === 'pub') infoEl._static = null; if (k === 'wind') document.getElementById('windKey').hidden = !layers.wind; }
 for (const k of Object.keys(layers)) { const b = document.getElementById('L_' + k); if (b) b.onclick = () => toggleLayer(k); }
 state.dotFloor = 0.5; state.orbitGain = 1; state.astShow = 0;
 // how many of the ~1.6 million small bodies to draw (brightest first): all on a desktop, fewer on phones, fewer still if frames drop
@@ -159,6 +159,7 @@ function infoStatic(b) {
   if (b.facts) for (const [k, v] of Object.entries(b.facts)) rows.push([k, v]);
   let src = b.tex && b.tex.credit ? `<p class="src">${b.tex.credit}${b.tex.note ? '. ' + b.tex.note : ''}</p>` : '';
   if (b.under && b.tex && b.tex[b.under]) src += `<p class="src">${layers.surface ? '<b>Now showing:</b> ' : 'With “Under the clouds”: '}${b.underNote}. ${b.tex[b.under].credit || ''}</p>`;
+  if (b.tex && b.tex.albedo_pub) src = (albOf(b) === 'albedo_pub' ? `<p class="src"><b>Now showing, “As NASA published”:</b> ${b.tex.albedo_pub.credit}</p><p class="src"><b>The measurements (button off):</b> ${b.tex.credit}</p>` : `<p class="src"><b>Now showing the calibrated measurements:</b> ${b.tex.credit}</p><p class="src">With “As NASA published”: the hexagon as the Cassini team released it (PIA21611), with about three times this contrast.</p>`) + src.replace(`<p class="src">${b.tex.credit}${b.tex.note ? '. ' + b.tex.note : ''}</p>`, '');
   if (b.shape) src += `<p class="src">Shape: ${b.shape.credit} (${b.shape.nt.toLocaleString('en-US')} facets).</p>`;
   { const g = generatedNote(b); if (g) src += `<p class="src">${g}</p>`; }
   // the Sun: which light to see it in (visible, or one of SDO's ultraviolet channels)
@@ -167,9 +168,9 @@ function infoStatic(b) {
     const tips = { wl: 'Visible light (the photosphere, ~5,800 K) in the orange colours observatories show it in', tc: 'Visible light as it is: white, the cooler limb darker and warmer', wlc: 'The corona in white light, behind an occulting disc, as a coronagraph or a total eclipse shows it', a171: 'Fe IX, ~0.7 million K: coronal loops', a193: 'Fe XII, ~1.5 million K: the corona and coronal holes', a211: 'Fe XIV, ~2 million K: active regions', a304: 'He II, ~50,000 K: chromosphere and transition region, prominences', a1700: 'ultraviolet continuum: the photosphere and temperature minimum' };
     const chs = ['wl', 'tc', 'wlc', ...b.tex.channels.filter(c => c !== 'mag' && c !== 'wl')], cur = sunTrue() ? 'tc' : sunChannel();
     const lim = b.tex.limb && b.tex.limb[cur];
-    const txt = cur === 'wl' ? 'Visible light as solar observatories show it: its brightness through an orange colour table, as in SDO/HMI and DKIST images (the light itself is white: see True colour). Sunspots from SDO/HMI today; granulation generated to the measured statistics.'
+    const txt = cur === 'wl' ? 'Visible light as solar observatories show it: its brightness through an orange colour table, as in SDO/HMI and DKIST images (the light itself is white: see True colour). Sunspots from SDO/HMI today; nothing finer than HMI resolves is drawn.'
       : cur === 'wlc' ? 'The corona in white light, as a coronagraph (SOHO/LASCO, Mauna Loa K-Cor, Proba-3) or a total eclipse shows it: sunlight scattered by the corona\'s free electrons (Thomson scattering, the K-corona) and by dust (the F-corona), a millionth of the disc\'s brightness. The disc is hidden behind an occulter to 1.1 solar radii. Brightness from Baumbach\'s measured profile; its shape - helmet streamers along the current sheet, darker coronal holes - from today\'s potential-field model of SDO\'s magnetogram: a model of the electron density, not a photograph.'
-      : cur === 'tc' ? 'Visible light in its true colour, as through a neutral solar filter: white, the limb (shallower, cooler gas) darker and warmer. Sunspots from SDO/HMI today; granulation generated to the measured statistics.'
+      : cur === 'tc' ? 'Visible light in its true colour, as through a neutral solar filter: white, the limb (shallower, cooler gas) darker and warmer. Sunspots from SDO/HMI today; nothing finer than HMI resolves is drawn.'
       : 'SDO/AIA ' + names[cur] + ': ' + tips[cur] + '. ' + (lim ? 'Above the limb: SDO\'s own image of ' + lim.ts.slice(0, 4) + '-' + lim.ts.slice(4, 6) + '-' + lim.ts.slice(6, 8) + ' ' + lim.ts.slice(9, 11) + ':' + lim.ts.slice(11, 13) + ' UT, shown while the Sun is seen from near the direction SDO saw it from; elsewhere, the same plasma modelled edge-on (optically thin, falling off with its scale height).' : 'The corona above the limb is the same plasma seen edge-on (optically thin, falling off with its scale height).');
     const F = b.tex.field, vE = windAtEarth(), SW = b.tex.spaceWeather;
     const fld = F ? `<p class="src"><b>Magnetic field</b> (layer “Magnetic field”): a potential-field source-surface model computed from SDO/HMI's magnetogram of ${F.ts.slice(6, 8)} Nov ${F.ts.slice(9, 11)}:${F.ts.slice(11, 13)} UT - ${F.nLoops.toLocaleString()} closed loops (white) and the open field of the coronal holes (green: pointing away from the Sun, magenta: toward it; ${Math.round(F.open * 100)}% of the surface). In the SDO channels the loops glow with the plasma that fills them, in hydrostatic equilibrium (Rosner-Tucker-Vaiana loop scaling). Only the side facing Earth was measured: the far side is taken as quiet. ` +
@@ -211,9 +212,9 @@ const VIEWS = [
   ['The Sun', () => flyTo(BYID.get(10))],
   ['Saturn and its rings', () => flyTo(BYID.get(699), 4.2e5)],
   // the day of Cassini's first dive inside the rings: its wide-angle camera's view of the north pole (the map's polar cap)
-  ['Saturn\'s hexagon, 26 April 2017 (Cassini)', () => { goTime('2017-04-26T04:30:00Z'); updatePositions(state.t);
+  ['Saturn\'s hexagon, 26 April 2017 (Cassini)', () => { goTime('2017-04-26T04:30:00Z'); updatePositions(state.t); if (!layers.pub) toggleLayer('pub');
     const S = BYID.get(699), n = [S.M[2], S.M[5], S.M[8]], s = vnorm(vscl(S.pos, -1)), sp = vnorm(vsub(s, vscl(n, vdot(s, n))));
-    flyTo(S, 1.2e5, null, vnorm(vadd(vscl(n, Math.cos(0.2)), vscl(sp, Math.sin(0.2))))); }],
+    flyTo(S, 1.15e5, null, vnorm(vadd(vscl(n, Math.cos(0.12)), vscl(sp, Math.sin(0.12))))); }],
   ['Jupiter and the Galilean moons', () => flyTo(BYID.get(599), 2.6e6)],
   ['Mars', () => flyTo(BYID.get(499))],
   ['The inner Solar System', () => { flyTo(BYID.get(10), 6.5e8); }],

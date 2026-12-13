@@ -594,6 +594,6 @@
   "area": "World 6 Solar System",
   "action": "Saturn from data only (D18): the north-polar hexagon from Cassini ISS 2017 images, the globe from Hubble OPAL, the rings' structure from the UVIS stellar occultation, their brightness and colour from calibrated Cassini images; every generated layer removed.",
   "accept": "Pre-registered tests in prereg/W6-SAT_saturn_data.json (S1-S5, N1-N2, R1-R4, R2b, R3b) recorded in P2-SAT-HEX and P2-SAT-RINGS; failures kept; Abhishek's review before main.",
-  "status": "In progress (14 Dec 2026): review page published; S3, N1, R2b PASS; S1, S2 (polar5), R1, R2, R3 FAIL (kept, explained in FINDINGS sixteenth round); R3b running."
+  "status": "Review page republished (14 Dec 2026): hexagon as NASA published (PIA21611, registered r = 0.76) by default, calibrated measurements on a button; ring brightness from the R3b table (R3b_i PASS, R3b_ii/iii FAIL). Open: S2 on our mosaic (lighting residual m = 1, 2), the rings' wakes and multiple scattering, D/E/G rings."
  }
 ]

@@ -100,6 +100,17 @@ def s2post(D):
                   dict(test='S2-posthoc', mosaic=M, share_m1_m2=share12, strongest_m3_12=top, ratio_to_next=float(srt[0] / srt[1]), amplitude_m1=amp(1), amplitude_m2=amp(2), amplitude_m6=amp(6),
                        power_m1_12=[float(x) for x in Pm]), inputs=[f, mf], limitations=['Post hoc: written after S2 failed; it does not change S2\'s verdict.'])
 
+def nasa(D):
+    """INFO, not pre-registered (14 Dec 2026, after Abhishek's review): our mosaic against the Cassini imaging team's own
+    natural-colour polar map of 25 Apr 2017 (PIA21611), an independent processing of Cassini ISS data"""
+    f = os.path.join(D, 'nasa_compare.json'); d = json.load(open(f)); r = d['registration']['equidistant']; c = d['contrast']; sp = d['spectrum_77_79N']
+    common.record('P2-SAT-HEX', TASKS, 'INFO',
+                  'NASA PIA21611 (25 Apr 2017, natural colour) vs our mosaic polar5: registered with correlation %.2f (high-passed green, 1,000-14,000 km from the pole; other handedness %.2f), %.1f km/px, rotation %.2f deg; interior/exterior brightness NASA %.2f-%.2f, ours %.2f-%.2f (calibrated I/F): NASA\'s release has ~3x the measured contrast; along 77-79 N NASA m = 6 %.1f%% (strongest, %.0fx median), m = 1 %.1f%%, m = 2 %.1f%%; ours m = 6 1.9%%, m = 1 5.2%%, m = 2 2.0%%' % (
+                      r['score'], d['registration'].get('other_handedness_best_equidistant', float('nan')), r['km_per_px'], r['rot_deg'], min(c['nasa_linear_ratio_R_G_B']), max(c['nasa_linear_ratio_R_G_B']), min(c['ours_minnaert_IF_ratio_BL1_GRN_RED']), max(c['ours_minnaert_IF_ratio_BL1_GRN_RED']),
+                      100 * sp['nasa']['amp_m6'], sp['nasa']['m6_over_median'], 100 * sp['nasa']['amp_m1'], 100 * sp['nasa']['amp_m2']),
+                  d | dict(test='NASA-PIA21611'), inputs=[f],
+                  limitations=['Post hoc and not pre-registered.', 'NASA\'s processing (stretch, colour balance, illumination correction) is not documented in the release; frames 25 Apr vs ours 26 Apr 01:31-05:41 UTC, so small storms moved.'])
+
 def n1(D):
     """amendment 4, N1: the frames, with nav.json's offsets applied, measured again against the mosaic built with them (polar5)"""
     f = os.path.join(D, 'nav_N1.json'); d = json.load(open(f)); off = np.array([v[:2] for v in d['frames'].values()])
@@ -125,4 +136,4 @@ def n2(D):
                   limitations=['The 3x3 smoothing is in the map grid (0.025 deg latitude x 0.05 deg longitude), so near the pole it is narrower in longitude than in latitude.'])
 
 D = sys.argv[1]; what = sys.argv[2] if len(sys.argv) > 2 else 's2'
-common.run('P2-SAT-HEX', TASKS, {'s1': lambda: s1(D), 's2': lambda: s2(D), 's3': lambda: s3(D), 's5': lambda: s5(D), 's2post': lambda: s2post(D), 'n1': lambda: n1(D), 'n2': lambda: n2(D)}[what])
+common.run('P2-SAT-HEX', TASKS, {'s1': lambda: s1(D), 's2': lambda: s2(D), 's3': lambda: s3(D), 's5': lambda: s5(D), 's2post': lambda: s2post(D), 'n1': lambda: n1(D), 'nasa': lambda: nasa(D), 'n2': lambda: n2(D)}[what])
