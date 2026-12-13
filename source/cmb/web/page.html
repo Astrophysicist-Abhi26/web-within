@@ -234,16 +234,29 @@ function freeSlot(protect) {
   return best;
 }
 let protectSet = new Set();
+// each PNG holds SH x SH tiles (build_tiles.py: tile (tx, ty) at rows (ty % SH) * 258, columns (tx % SH) * 258); the
+// last 24 files stay decoded, so the tiles beside one just loaded need no second download
+const SH = TI.sheet || 1, SW = SH * 258, sheets = new Map();
+function sheetOf(k) { const [v, N, rest] = k.split('/'), [f, tx, ty] = rest.split('_').map(Number);
+  return [`${v}/${N}/${f}_${Math.floor(tx / SH)}_${Math.floor(ty / SH)}`, tx % SH, ty % SH]; }
+function getSheet(sk) {
+  let p = sheets.get(sk); if (p) { sheets.delete(sk); sheets.set(sk, p); return p; }
+  p = png('data/t/' + sk + '.png').then(im => { if (im.w !== SW || im.h !== SW || im.bd !== 16) throw new Error(sk + ': unexpected file'); return im.data; });
+  p.catch(() => { if (sheets.get(sk) === p) sheets.delete(sk); });
+  sheets.set(sk, p); while (sheets.size > 24) sheets.delete(sheets.keys().next().value);
+  return p;
+}
 async function loadTile(k) {
   if (keySlot.has(k)) { slotUse[keySlot.get(k)] = ++clock; return; }
   if (pending.has(k)) return pending.get(k);
   const pr = (async () => {
-    const im = await png('data/t/' + k + '.png'); if (im.w !== 258 || im.h !== 258 || im.bd !== 16) throw new Error(k + ': unexpected tile');
+    const [sk, ax, ay] = sheetOf(k), sd = await getSheet(sk), td = new Uint16Array(258 * 258);
+    for (let r = 0; r < 258; r++) { const o = (ay * 258 + r) * SW + ax * 258; td.set(sd.subarray(o, o + 258), r * 258); }
     const s = freeSlot(protectSet); if (s < 0) return;
     if (slotKey[s] !== null) { const old = slotKey[s]; keySlot.delete(old); cpu.delete(old); }
     gl.bindTexture(gl.TEXTURE_2D, tAtlas); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 2);
-    gl.texSubImage2D(gl.TEXTURE_2D, 0, (s % SPR) * 258, Math.floor(s / SPR) * 258, 258, 258, gl.RED_INTEGER, gl.UNSIGNED_SHORT, im.data);
-    slotKey[s] = k; slotUse[s] = ++clock; keySlot.set(k, s); cpu.set(k, im.data); rebuildPT(); dirty = true;
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, (s % SPR) * 258, Math.floor(s / SPR) * 258, 258, 258, gl.RED_INTEGER, gl.UNSIGNED_SHORT, td);
+    slotKey[s] = k; slotUse[s] = ++clock; keySlot.set(k, s); cpu.set(k, td); rebuildPT(); dirty = true;
   })().finally(() => pending.delete(k));
   pending.set(k, pr); return pr;
 }

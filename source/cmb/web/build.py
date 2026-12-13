@@ -53,7 +53,7 @@ if __name__ == '__main__':
     idx = json.loads((tiles / 't' / 'index.json').read_text())
     lut = [[int(v) for v in line.split()] for line in (HERE / 'data' / 'Planck_Parchment_RGB.txt').read_text().split('\n') if line.strip()]
     assert len(lut) == 256
-    meta = {'tiles': {k: idx[k] for k in ('encoding', 'tile', 'border', 'levels', 'versions')}, 'lut': lut,
+    meta = {'tiles': {k: idx[k] for k in ('encoding', 'tile', 'border', 'sheet', 'levels', 'versions')}, 'lut': lut,
             'files': {'mask': 'smica_tmask_n512.png', 'fill': 'smica_tmaskinp_n1024.png'}}
     page = (HERE / 'page.html').read_text()
     page = page.replace('/*__CMB_META__*/', 'const CMB_META = ' + json.dumps(meta) + ';')

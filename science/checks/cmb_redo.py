@@ -3,8 +3,10 @@ Part 1 (first run, FAIL): R1 and R3 offline. Part 2 (PART=2): R1 on the rebuilt 
 R2 (the page's read-back at pixel centres, headless Chromium), R3b, R4 (Planck's colour table) and M2 again on both
 versions. The polarization and panel tests (R5-R9) follow in later parts.
 
-Inputs: CW_CMB_DERIVED (the Nside 2048 SMICA arrays, extracted on the Mac) and CW_CMB_TILES (build_tiles.py's output)."""
-import json, os, pathlib, sys
+Inputs: CW_CMB_DERIVED (the Nside 2048 SMICA arrays, extracted on the Mac) and CW_CMB_TILES (build_tiles.py's output).
+Since 13 Dec 2026 (after part 2's fourth run) each PNG holds 2 x 2 tiles: an artifact version holds at most 512 files and
+the single tiles were 1,248. R1 and R2 are re-run on the packed files; the tests and limits are unchanged."""
+import functools, json, os, pathlib, sys
 import numpy as np
 from PIL import Image
 from common import REPO, record, run
@@ -16,6 +18,21 @@ import sht
 SRC = pathlib.Path(os.environ.get('CW_CMB_DERIVED', REPO.parent / 'data' / 'CMB' / 'derived'))
 TILES = pathlib.Path(os.environ.get('CW_CMB_TILES', '/home/claude/cmb_tiles')) / 't'
 PRE = REPO / 'science' / 'prereg' / 'FEAT-01_cmb.json'
+
+
+@functools.lru_cache(maxsize=64)
+def _sheet(path):
+    return np.array(Image.open(path)) if os.path.exists(path) else None
+
+
+def tile_file(v, N, f, tx, ty, idx):
+    """a tile's 258 x 258 values as the page gets them: cut out of the PNG that holds it (2 x 2 tiles per PNG since the
+    files were packed for the artifact's 512-file limit; one tile per PNG before, when the index has no 'sheet')"""
+    sh = idx.get('sheet', 1)
+    a = _sheet(str(TILES / v / str(N) / f'{f}_{tx // sh}_{ty // sh}.png'))
+    if a is None: return None
+    ay, ax = ty % sh, tx % sh
+    return a[ay * 258:(ay + 1) * 258, ax * 258:(ax + 1) * 258]
 
 
 def r1_r3(m, i, keep, tm, idx):
@@ -35,9 +52,9 @@ def r1_r3(m, i, keep, tm, idx):
                     IX, IY = np.meshgrid(ix, iy); pix = xyf2pix(N, IX, IY, np.full(IX.shape, f))
                     wrong_inp += int((not keepN[pix].all()) != ((f, tx, ty) in listed))
                     for v in ('m', 'i'):
-                        p = TILES / v / str(N) / f'{f}_{tx}_{ty}.png'
-                        if not p.exists(): continue
-                        a = np.array(Image.open(p)).astype(np.float64) * 0.1 - 3276.8
+                        t = tile_file(v, N, f, tx, ty, idx)
+                        if t is None: continue
+                        a = t.astype(np.float64) * 0.1 - 3276.8
                         r = ref[v][pix]; clip = (r < -3276.8) | (r > 65535 * 0.1 - 3276.8)
                         clipped_in_tmask += int((clip & (tmN[pix] == 1)).sum())
                         mx[v] = max(mx[v], float(np.abs(a - r)[~clip].max())); n[v] += 1
@@ -59,11 +76,11 @@ def r1_v2(m, i, tm, idx):
             for f in range(12):
                 for ty in range(nt):
                     for tx in range(nt):
-                        p = TILES / v / str(N) / f'{f}_{tx}_{ty}.png'
-                        if not p.exists(): missing += 1; continue
+                        t = tile_file(v, N, f, tx, ty, idx)
+                        if t is None: missing += 1; continue
                         ix = np.clip(np.arange(256 * tx - 1, 256 * tx + 257), 0, N - 1); iy = np.clip(np.arange(256 * ty - 1, 256 * ty + 257), 0, N - 1)
                         IX, IY = np.meshgrid(ix, iy); pix = xyf2pix(N, IX, IY, np.full(IX.shape, f))
-                        a = np.array(Image.open(p)).astype(np.float64) * 0.1 - 3276.8; r = ref[pix]
+                        a = t.astype(np.float64) * 0.1 - 3276.8; r = ref[pix]
                         clip = (r < -3276.8) | (r > 65535 * 0.1 - 3276.8); clipped_in_tmask += int((clip & (tmN[pix] == 1)).sum())
                         mx = max(mx, float(np.abs(a - r)[~clip].max())); n += 1
             out[f'{v}/{N}'] = {'tiles': n, 'missing': missing, 'max_abs_diff_uK': mx, 'clipped_pixels_where_TMASK_1': clipped_in_tmask}
