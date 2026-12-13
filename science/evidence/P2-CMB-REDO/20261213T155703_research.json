@@ -1,0 +1,158 @@
+{
+ "check": "P2-CMB-REDO",
+ "tasks": [
+  "FEAT-01"
+ ],
+ "verdict": "FAIL",
+ "summary": "part 5, R5c again (amendment 8) FAIL: TE r = 0.9996, amplitude 0.972; TB on the TE model A_TB = +0.0210 in the data, -0.0004 from the mask's E-to-B leakage in three noiseless LambdaCDM simulations with no B (-0.0010, -0.0007, +0.0004); difference +0.0214 (limit +-0.017, a 0.5-deg polarization-angle offset)",
+ "date_utc": "2026-12-13 15:57",
+ "commit": "e6cbe2193d038dc6d911f30ca405be4bb09603a4",
+ "command": "python3 cmb_redo.py",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/mnt/user-data/uploads/Cosmic_Web/data/CMB/derived/smica_I_nside2048_nest.npy": "5385d7ab13224ce5c51b756379b340f5aaff7c4a797065e75f079c0f6fb64919",
+  "/mnt/user-data/uploads/Cosmic_Web/data/CMB/derived/smica_Q_STOKES_nside2048_nest.npy": "7c1c715599376f5517ad43174e09a5445d67d6f0be51b7f955889f21fc5384af",
+  "/mnt/user-data/uploads/Cosmic_Web/data/CMB/derived/smica_U_STOKES_nside2048_nest.npy": "e1b1dcd7087e256e1e5cf8e787e358fce7fff9bca03b1ed06871db9a8a382516",
+  "/mnt/user-data/uploads/Cosmic_Web/data/CMB/derived/smica_TMASK_nside2048_nest.npy": "20fb5eaa35241426129189abb79edc8e711448e8338ab02f611b5e1714df7386",
+  "/mnt/user-data/uploads/Cosmic_Web/data/CMB/derived/smica_PMASK_nside2048_nest.npy": "590de5b8c0cf5197f89bcd63748da634f801a581fae1d1c0b9dab59725d26f26",
+  "/home/claude/planck_spectra/COM_PowerSpect_CMB-base-plikHM-TTTEEE-lowl-lowE-lensing-minimum-theory_R3.01.txt": "50eecd4422e22026070bdacf9fa8a7e7ef3badf4fa50fffea040df669715cf51",
+  "/home/claude/healpy/healpy-data/pixel_window_functions/pixel_window_n2048.fits": "15ec2d48a18dd6ef22bc92386c1971a209641b3a087e0b403ee84a47611c0113",
+  "/home/claude/web-within/source/cmb/sht.py": "08a153de095a22334648bac830130868bbf3e13a33c17386af4c1c95f22fbc01"
+ },
+ "tolerance": {
+  "R5c_TB_replaced": "The TB criterion becomes: three noiseless Gaussian simulations of the best-fit TT, TE and EE (no B; seeds 20261219, 20261220, 20261221; times the 5 arcmin Gaussian beam and the Nside 2048 pixel windows; l <= 1300), synthesised at Nside 2048 and analysed with exactly R5c's region, preprocessing, transforms and bins; A_leak = the mean of their A_TB; PASS if |A_TB(data) - A_leak| <= 0.017, the TB/TE ratio a 0.5 deg polarization-angle offset gives (sin 1 deg). The TE criteria are unchanged and are re-run with the same code. This criterion was written after A_TB(data) had been seen; A_leak was not known when it was written.",
+  "R5c_TE": "Nside 2048; region w = TMASK x PMASK (both binary); T = I_STOKES minus its mean over the region; Q and U as released; all three multiplied by w; transforms to l_max 1300; pseudo-spectra C_l = sum over m of Re(a^X conj(a^Y)) / (2l + 1), divided by f_sky = mean(w); 39 bins [30 + 30k, 59 + 30k] for k = 0..38, (2l+1)-weighted means; model: the best-fit theory file's TE (D_l to C_l) times b_l^2 for a Gaussian beam of 5 arcmin FWHM and w_T(l) w_P(l) from pixel_window_n2048.fits (its TEMPERATURE and POLARIZATION columns). r: Pearson correlation of the 39 binned values with the 39 binned model values; amplitude: sum(d m) / sum(m^2), unweighted. TB: Pearson correlation of the binned TB pseudo-spectrum with the same binned TE model; |r| < 0.3."
+ },
+ "results": {
+  "part": 5,
+  "R5c_again": {
+   "data": {
+    "r_TE": 0.9996061418092372,
+    "A_TE": 0.9718951668750009,
+    "r_TB": 0.7135304586609131,
+    "A_TB": 0.02099654292421002,
+    "binned_TE_uK2": [
+     0.0029973982531631155,
+     -0.008097459174008302,
+     -0.014447626880791388,
+     -0.014124866838099904,
+     -0.009856761152644323,
+     -0.0032440007072246867,
+     0.002311174647783541,
+     0.0062415802634001255,
+     0.007767702508196,
+     0.0069753492166250925,
+     0.004635424721146289,
+     0.002010234825189514,
+     -0.00022695023528734225,
+     -0.0016256281924490685,
+     -0.0019237707906032883,
+     -0.001426192348015455,
+     -0.0006233546268050487,
+     8.550125912236581e-05,
+     0.00041409683517008844,
+     0.0002994930057167572,
+     -5.852840605189967e-05,
+     -0.0006411777088562424,
+     -0.0010234633731298472,
+     -0.0011653306595970263,
+     -0.001019836153132951,
+     -0.0007215733317008107,
+     -0.00031457653973255645,
+     3.586743124835123e-05,
+     0.00024209038823646154,
+     0.0003045357467721123,
+     0.00020701317003616305,
+     5.573118386843246e-05,
+     -0.00012745976510941472,
+     -0.00022100287680186815,
+     -0.0002699618410279617,
+     -0.00022604897402050885,
+     -0.00014356130411109376,
+     -7.130378531773546e-05,
+     -1.8002534556057298e-05
+    ],
+    "binned_TB_uK2": [
+     -0.0003631395808073798,
+     -4.601805290551432e-05,
+     -0.00046889829150912287,
+     -0.00037229207281459586,
+     -0.0003438735123763759,
+     -1.5087775470096712e-05,
+     -7.531758514658415e-05,
+     0.00027326377527657497,
+     4.8682269794772785e-05,
+     4.7020308433453305e-05,
+     1.5279569279347902e-05,
+     5.4699989802543854e-05,
+     6.864282961354261e-06,
+     5.103612466454861e-06,
+     -1.054838901719887e-05,
+     -1.3519089489499145e-05,
+     -2.5769705800108794e-05,
+     -2.3052252236079953e-05,
+     3.853062422846361e-05,
+     7.1383725411827105e-06,
+     -1.152809648504946e-05,
+     -1.2836550169977793e-05,
+     -1.076583418031683e-05,
+     -1.593447015368223e-05,
+     -4.396898638321337e-06,
+     -2.34549483112139e-06,
+     -5.702989106965979e-06,
+     1.1321597169768657e-05,
+     -1.6355259586341435e-06,
+     1.087443944402576e-05,
+     2.9593319636735638e-06,
+     1.0617678748986524e-05,
+     5.7248821925927696e-06,
+     -7.309291928424307e-07,
+     -6.251442256643928e-06,
+     2.5569610743288142e-06,
+     -2.629991227843024e-06,
+     6.2065494238937214e-06,
+     3.783632272437634e-06
+    ]
+   },
+   "simulations": [
+    {
+     "seed": 20261219,
+     "r_TE": 0.9997894595637984,
+     "A_TE": 0.9872930809897558,
+     "r_TB": -0.37751133299953465,
+     "A_TB": -0.0010042509412474426
+    },
+    {
+     "seed": 20261220,
+     "r_TE": 0.9992533471636299,
+     "A_TE": 0.9792765981459504,
+     "r_TB": -0.14930520462377667,
+     "A_TB": -0.0007054276129283174
+    },
+    {
+     "seed": 20261221,
+     "r_TE": 0.9997974583207841,
+     "A_TE": 0.9862673748965923,
+     "r_TB": 0.1050704689896969,
+     "A_TB": 0.0003918505166344717
+    }
+   ],
+   "A_leak": -0.00043927601251376276,
+   "A_TB_data_minus_leak": 0.021435818936723784,
+   "TB_limit": 0.017,
+   "TE_pass": true,
+   "TB_pass": false,
+   "pass": false,
+   "implied_angle_deg_if_rest_is_rotation": 0.6141380160213965
+  }
+ },
+ "limitations": [
+  "Amendment 8 was written after the data's A_TB had been seen (part 3); the simulations' leakage was not known then.",
+  "Three noiseless simulations give the leakage's mean, not its scatter with Planck's noise; the limit is a physical one (a 0.5-deg angle offset), not a statistical one."
+ ],
+ "notes": [],
+ "label": "research"
+}

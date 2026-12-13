@@ -1,0 +1,318 @@
+{
+ "check": "P2-CMB-REDO",
+ "tasks": [
+  "FEAT-01"
+ ],
+ "verdict": "FAIL",
+ "summary": "final run on the page to be shown: not all PASS: R5c (amendment 8). R1 0.050 uK; R2 0.061/0.054 uK; R4 table exact; M2 0.001/0.005 deg; R7 0.020 deg; R8 min 100.00% in band; R9 14405 values, max rel diff 0.0e+00; R5a, R5b, R5c (amendment 8), R6 by their records. First visit 5.27 MB",
+ "date_utc": "2026-12-13 15:57",
+ "commit": "e6cbe2193d038dc6d911f30ca405be4bb09603a4 (with uncommitted changes)",
+ "command": "python3 cmb_redo.py",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/mnt/user-data/uploads/Cosmic_Web/data/CMB/derived/smica_I_nside2048_nest.npy": "5385d7ab13224ce5c51b756379b340f5aaff7c4a797065e75f079c0f6fb64919",
+  "/mnt/user-data/uploads/Cosmic_Web/data/CMB/derived/smica_I_STOKES_INP_nside2048_nest.npy": "8e1b941465efdaef4143018bab86847efbced934b576a4ba0576eafeac99d4bc",
+  "/mnt/user-data/uploads/Cosmic_Web/data/CMB/derived/smica_TMASK_nside2048_nest.npy": "20fb5eaa35241426129189abb79edc8e711448e8338ab02f611b5e1714df7386",
+  "/home/claude/cmb_sheets/t/index.json": "43836d2a8bb48a0c3701b85f23e4c4f6424f5bf70fcb30759756e6fddfb9c920",
+  "/home/claude/cmb_sheets/bands.json": "1a2b62d973558e4dda80e55ebe9174cae3bc327a4daeddfcf9938596922fb2a0",
+  "/home/claude/web-within/source/cmb/build_tiles.py": "8cf35c3f02fb8b2c92c54ba9244a2108d9d81dcb5d1ffdafde225c21f0b25992",
+  "/home/claude/web-within/source/cmb/build_bands.py": "f0ee3f97c087cb8b6ea58b16ead8f6a569403a44cb088fb3d9bf358fc6a75933",
+  "/home/claude/web-within/source/cmb/web/page.html": "3ef67d9fab91e0c6374c987df377ab8279d735ea9eac434bff0bb6474121960d",
+  "/home/claude/web-within/source/cmb/web/build.py": "bbcbe66fb9ceeb1fe5d65c2a73ca85d676a84661164d3a5784cbcbeb01e66b2b",
+  "/home/claude/web-within/source/cmb/web/data/pol5.png": "d5e6f85a736773fc3c2752318c0839c4ade75402598bbd8eb8d09af8136110b0",
+  "/home/claude/web-within/source/cmb/web/data/planck/COM_PowerSpect_CMB-EE-binned_R3.02.txt": "bd30fc1121c0d1c2e1a6ac997b30ac14ea1fdd42bc91ecc40d594c00463ffdb2",
+  "/home/claude/web-within/source/cmb/web/data/planck/COM_PowerSpect_CMB-EE-full_R3.01.txt": "c865c56fe215e17e45eeed1069ddcd7d13365735f439fd63cc9c9325db97d67f",
+  "/home/claude/web-within/source/cmb/web/data/planck/COM_PowerSpect_CMB-TE-binned_R3.02.txt": "191a588f9000885e931739ddb4f88717c29f79a45abd337837dac8032aed0137",
+  "/home/claude/web-within/source/cmb/web/data/planck/COM_PowerSpect_CMB-TE-full_R3.01.txt": "8b2c97d8865ebfdfb2b23c3e6883a39820734b804ba6e353533657b3a2f71425",
+  "/home/claude/web-within/source/cmb/web/data/planck/COM_PowerSpect_CMB-TT-binned_R3.01.txt": "ed2b8b51b033e668e661f6cf4eb7705f15bcaf358189dfc4a4481cc7020130cd",
+  "/home/claude/web-within/source/cmb/web/data/planck/COM_PowerSpect_CMB-TT-full_R3.01.txt": "ccf3113604020536f6f13ccf51680a7316ad0f32da558eee7f625e613bdd5522",
+  "/home/claude/web-within/source/cmb/web/data/planck/COM_PowerSpect_CMB-base-plikHM-TTTEEE-lowl-lowE-lensing-minimum-theory_R3.01.txt": "50eecd4422e22026070bdacf9fa8a7e7ef3badf4fa50fffea040df669715cf51"
+ },
+ "tolerance": {
+  "amendment_3_tests": {
+   "R1_tiles": "Every shipped tile, decoded by an independent reader (PIL), equals the source map averaged to its level (block means of Nside 2048 children, recomputed in the check) to within 0.05 uK, except pixels clipped by the encoding range, of which there must be none where TMASK = 1. PASS if every tile of every level and version holds.",
+   "R2_page_lookup": "In headless Chromium, at 2,000 random pixel centres per version, with Nside 2048 tiles forced and loaded, the temperature the page reads back equals the source pixel's to within 0.05 uK.",
+   "R3_inpainting_confined": "The two versions agree to within 0.05 uK wherever TMASKINP = 1; the inpainted version's own tiles are only those touching TMASKINP = 0.",
+   "R4_colours": "The page's colour table equals Planck_Parchment_RGB.txt entry by entry, and -300 and +300 uK map to its first and last entries.",
+   "R5_spin2": "(a) a pure E mode l = 2, m = 0 gives Q = -E sqrt(15/(32 pi)) sin^2(theta), U = 0, and a pure B mode the same in U, at Nside 64 pixel centres, to 1e-10 relative; (b) band-limited random E and B (l <= 682) at Nside 512 and 2048: EE, BB and EB recovered within 0.2% of the realisation's own in bins of width 10 for l <= 341 (as T3); (c) on the measured maps (I_STOKES, Q_STOKES, U_STOKES, region TMASK = PMASK = 1): the TE pseudo-spectrum in bins of width 30 over 30 <= l <= 1200, divided by the sky fraction, correlates with Planck's best-fit TE (times the 5 arcmin beam and the pixel windows) with r >= 0.9 and a least-squares amplitude between 0.7 and 1.3; and the TB pseudo-spectrum's correlation with the same TE is below 0.3 in absolute value. (c) fixes the sign and the E/B labelling of the transform against Planck's own measurement; noise does not bias a cross-spectrum.",
+   "R6_smoothing": "The 5-degree smoothed Q and U from the spin-2 transform agree with an independent smoothing in pixel space (Gaussian weights, each neighbour's Q + iU parallel-transported to the target point) at 300 random points: RMS difference within 3% of the smoothed polarization's RMS. The pixel-space code is first checked on a pure l = 2 E mode, where smoothing is the beam factor exactly.",
+   "R7_drawing": "At 200 random directions (some within 5 degrees of the poles), the direction the page uses for the texture equals the polarization direction from Q and U in the IAU sense (angle 1/2 atan2(-U_COSMO, Q) from north towards east) to within 1 degree, on test fields of known Q and U.",
+   "R8_bands": "Each band-pass map, analysed again, has at least 97% of its power inside its band (taper zones included).",
+   "R9_panel_data": "Every point and curve the physics panel draws equals the released Planck files' values (checked value by value), and the files' sha256 match those recorded.",
+   "M2_again": "M2 (amendment 1) re-run on the redone page."
+  },
+  "amendment_5": "R2's 0.05 uK is the encoding's half-step alone. The shader computes the face coordinates in single precision, so at a pixel centre it can sit about 1e-4 pixel off and mix in that fraction of a neighbour, up to about 0.01 uK where neighbours differ by 100 uK. The tolerance becomes 0.1 uK (two half-steps), fixed on that reasoning before any run. With amendment 4 the inpainted version is read at its finest level, Nside 1024, against its own map averaged to Nside 1024.",
+  "amendment_7": {
+   "R8_details": "Each band map's finest level, decoded from the shipped tiles by an independent reader (PIL), analysed again with map2alm at its Nside to l_max = 3 Nside - 1; the fraction of its power inside [l1, l2], sum over l1 <= l <= l2 of (2l + 1) C_l divided by the sum over all l <= l_max, at least 0.97 in every band.",
+   "R9_details": "The files and their sha256 (as unpacked from the archive the GPU workstation fetched from IRSA's Planck archive on 13 December 2026, archive sha256 bde28332731eadf69625d2503bb3e650bab3f3aa1211813556a74fbce6a1823e): {\"COM_PowerSpect_CMB-EE-binned_R3.02.txt\": \"bd30fc1121c0d1c2e1a6ac997b30ac14ea1fdd42bc91ecc40d594c00463ffdb2\", \"COM_PowerSpect_CMB-EE-full_R3.01.txt\": \"c865c56fe215e17e45eeed1069ddcd7d13365735f439fd63cc9c9325db97d67f\", \"COM_PowerSpect_CMB-TE-binned_R3.02.txt\": \"191a588f9000885e931739ddb4f88717c29f79a45abd337837dac8032aed0137\", \"COM_PowerSpect_CMB-TE-full_R3.01.txt\": \"8b2c97d8865ebfdfb2b23c3e6883a39820734b804ba6e353533657b3a2f71425\", \"COM_PowerSpect_CMB-TT-binned_R3.01.txt\": \"ed2b8b51b033e668e661f6cf4eb7705f15bcaf358189dfc4a4481cc7020130cd\", \"COM_PowerSpect_CMB-TT-full_R3.01.txt\": \"ccf3113604020536f6f13ccf51680a7316ad0f32da558eee7f625e613bdd5522\", \"COM_PowerSpect_CMB-base-plikHM-TTTEEE-lowl-lowE-lensing-minimum-theory_R3.01.txt\": \"50eecd4422e22026070bdacf9fa8a7e7ef3badf4fa50fffea040df669715cf51\"}. The panel draws, for TT, TE and EE: the unbinned points of the *-full files for 2 <= l <= 29 with their lower and upper errors; the binned points of the *-binned files (l, D_l, -dD_l, +dD_l); and the best-fit model of the minimum-theory file for 2 <= l <= 2500 (TT) and 2 <= l <= 2000 (TE, EE). A test hook returns the arrays the drawing code is given; every value equals the file's to within 1e-9 relative (a JSON round trip), and every file's sha256 equals the list."
+  }
+ },
+ "results": {
+  "part": "final",
+  "R1_tiles": {
+   "m/512": {
+    "tiles": 48,
+    "missing": 0,
+    "max_abs_diff_uK": 0.04999998547418727,
+    "clipped_pixels_where_TMASK_1": 0
+   },
+   "m/1024": {
+    "tiles": 192,
+    "missing": 0,
+    "max_abs_diff_uK": 0.04999999462143023,
+    "clipped_pixels_where_TMASK_1": 0
+   },
+   "m/2048": {
+    "tiles": 768,
+    "missing": 0,
+    "max_abs_diff_uK": 0.04999999871961336,
+    "clipped_pixels_where_TMASK_1": 0
+   },
+   "i/512": {
+    "tiles": 48,
+    "missing": 0,
+    "max_abs_diff_uK": 0.049999999889223545,
+    "clipped_pixels_where_TMASK_1": 0
+   },
+   "i/1024": {
+    "tiles": 192,
+    "missing": 0,
+    "max_abs_diff_uK": 0.049999996670521796,
+    "clipped_pixels_where_TMASK_1": 0
+   }
+  },
+  "R1_pass": true,
+  "R2_m": {
+   "level": 2048,
+   "pixels": 2000,
+   "read_at_this_level": 2000,
+   "max_abs_diff_uK": 0.06108991848304868,
+   "rms_diff_uK": 0.028211324978224088,
+   "over_0.1uK": 0,
+   "pass": true
+  },
+  "M2_again_m": {
+   "pixels_fitted": 814272,
+   "fit_amplitude_uK": 3362.0530265854386,
+   "fit_l_b_deg": [
+    264.0217,
+    48.2516
+   ],
+   "angle_to_planck_deg": 0.0014437405763353661,
+   "amplitude_rel_dev": -8.02283543555049e-06,
+   "centre_offsets_deg": [
+    0.0,
+    0.0
+   ],
+   "pass": true
+  },
+  "R2_i": {
+   "level": 1024,
+   "pixels": 2000,
+   "read_at_this_level": 2000,
+   "max_abs_diff_uK": 0.05379271798301488,
+   "rms_diff_uK": 0.029074725685061198,
+   "over_0.1uK": 0,
+   "pass": true
+  },
+  "M2_again_i": {
+   "pixels_fitted": 814272,
+   "fit_amplitude_uK": 3362.0858526601905,
+   "fit_l_b_deg": [
+    264.0277,
+    48.2501
+   ],
+   "angle_to_planck_deg": 0.005352165419162594,
+   "amplitude_rel_dev": 1.7407855228412927e-06,
+   "centre_offsets_deg": [
+    0.0,
+    0.0
+   ],
+   "pass": true
+  },
+  "R4": {
+   "table_equal": true,
+   "ends": {
+    "-300": [
+     0,
+     0,
+     255
+    ],
+    "+300": [
+     100,
+     0,
+     0
+    ],
+    "first": [
+     0,
+     0,
+     255
+    ],
+    "last": [
+     100,
+     0,
+     0
+    ]
+   },
+   "ends_exact": true,
+   "interior_max_abs_diff_INFO": 0.49533573136073983,
+   "pass": true
+  },
+  "page_errors": [],
+  "R3b": {
+   "inpainted_note_says_filled_and_smoother": true,
+   "pass": true
+  },
+  "R7": {
+   "points": 200,
+   "near_poles": 40,
+   "field_A": {
+    "max_err_deg": 0.0026621303025774457,
+    "rms_err_deg": 0.0026577765808885544,
+    "max_err_near_poles_deg": 0.002661568513191357,
+    "norm_range": [
+     0.9999998987892893,
+     1.0000001296422951
+    ],
+    "max_radial_component": 6.346869896312057e-08
+   },
+   "field_B": {
+    "max_err_deg": 0.019904695729820773,
+    "rms_err_deg": 0.0033360684745564213,
+    "max_err_near_poles_deg": 0.004661744370522743,
+    "norm_range": [
+     0.9999999173798237,
+     1.0000001290929945
+    ],
+    "max_radial_component": 6.967335843671967e-08
+   },
+   "limit_deg": 1.0,
+   "page_errors": [],
+   "pass": true
+  },
+  "download_INFO": {
+   "first_visit_files": 15,
+   "first_visit_MB": 5.27,
+   "zoom_4x_files": 8,
+   "zoom_4x_MB": 3.14,
+   "zoom_level_read": 1024
+  },
+  "R8": {
+   "bands": [
+    {
+     "key": "b1",
+     "l1": 2,
+     "l2": 30,
+     "nside": 512,
+     "lmax_analysis": 1535,
+     "fraction_in_band": 0.9999996710102111,
+     "rms_uK": 44.997119518186416
+    },
+    {
+     "key": "b2",
+     "l1": 30,
+     "l2": 150,
+     "nside": 512,
+     "lmax_analysis": 1535,
+     "fraction_in_band": 0.999999707944421,
+     "rms_uK": 53.83308424659741
+    },
+    {
+     "key": "b3",
+     "l1": 150,
+     "l2": 300,
+     "nside": 512,
+     "lmax_analysis": 1535,
+     "fraction_in_band": 0.9999997886887977,
+     "rms_uK": 55.87215062060981
+    },
+    {
+     "key": "b4",
+     "l1": 400,
+     "l2": 650,
+     "nside": 512,
+     "lmax_analysis": 1535,
+     "fraction_in_band": 0.9999991048912059,
+     "rms_uK": 29.237170142565912
+    },
+    {
+     "key": "b5",
+     "l1": 700,
+     "l2": 950,
+     "nside": 1024,
+     "lmax_analysis": 3071,
+     "fraction_in_band": 0.9999986269026073,
+     "rms_uK": 21.208838813886505
+    },
+    {
+     "key": "b6",
+     "l1": 1000,
+     "l2": 2000,
+     "nside": 1024,
+     "lmax_analysis": 3071,
+     "fraction_in_band": 0.9999975412287089,
+     "rms_uK": 14.093665025543281
+    }
+   ],
+   "limit": 0.97,
+   "pass": true
+  },
+  "R9": {
+   "files_sha256_match": {
+    "COM_PowerSpect_CMB-EE-binned_R3.02.txt": true,
+    "COM_PowerSpect_CMB-EE-full_R3.01.txt": true,
+    "COM_PowerSpect_CMB-TE-binned_R3.02.txt": true,
+    "COM_PowerSpect_CMB-TE-full_R3.01.txt": true,
+    "COM_PowerSpect_CMB-TT-binned_R3.01.txt": true,
+    "COM_PowerSpect_CMB-TT-full_R3.01.txt": true,
+    "COM_PowerSpect_CMB-base-plikHM-TTTEEE-lowl-lowE-lensing-minimum-theory_R3.01.txt": true
+   },
+   "values_checked": 14405,
+   "max_rel_diff": 0.0,
+   "shapes_match": true,
+   "limit_rel": 1e-09,
+   "pass": true
+  },
+  "R5_R6_by_record": {
+   "R5a": {
+    "record": "20261213T153508_research.json",
+    "pass": true
+   },
+   "R5b": {
+    "record": "20261213T153508_research.json",
+    "pass": true
+   },
+   "R6": {
+    "record": "20261213T153508_research.json",
+    "pass": true
+   },
+   "R5c_again": {
+    "record": "20261213T155703_research.json",
+    "pass": false
+   }
+  },
+  "all": {
+   "R1": true,
+   "R2": true,
+   "R3b": true,
+   "R4": true,
+   "M2_again": true,
+   "R7": true,
+   "R8": true,
+   "R9": true,
+   "R5a": true,
+   "R5b": true,
+   "R5c (amendment 8)": false,
+   "R6": true
+  }
+ },
+ "limitations": [
+  "Headless Chromium with SwiftShader (single precision).",
+  "R5 and R6 are offline tests of the transform and the smoothing, quoted by record; they do not depend on the page."
+ ],
+ "notes": [],
+ "label": "research"
+}

@@ -669,4 +669,39 @@ def main_final():
            limitations=['Headless Chromium with SwiftShader (single precision).', 'R5 and R6 are offline tests of the transform and the smoothing, quoted by record; they do not depend on the page.'])
 
 
-run('P2-CMB-REDO', ['FEAT-01'], {'2': main_part2, '3': main_part3, '4': main_part4, '5': main_part5, 'final': main_final}.get(os.environ.get('PART', ''), main_part1))
+# --------------------------------------------------- part 5b (INFO, post hoc): is the data's TB a rotation? EB says
+def main_part5b():
+    """Not a test (post hoc, after part 5): if Planck's maps carry a rotation alpha of the polarization angle, TB = sin(2 alpha)
+    TE and EB = (1/2) sin(4 alpha) (EE - BB); EB, a cross-spectrum, has no noise bias. Same region, bins and code as R5c."""
+    PIXWIN = pathlib.Path(os.environ.get('CW_PIXWIN', '/home/claude/healpy/healpy-data/pixel_window_functions'))
+    THEORY = pathlib.Path(os.environ.get('CW_PLANCK_SPECTRA', '/home/claude/planck_spectra')) / 'COM_PowerSpect_CMB-base-plikHM-TTTEEE-lowl-lowE-lensing-minimum-theory_R3.01.txt'
+    R2048 = sht.Rings(2048); L = 1300; bins = [(30 + 30 * k, 59 + 30 * k) for k in range(39)]
+    tm = np.load(SRC / 'smica_TMASK_nside2048_nest.npy'); pm = np.load(SRC / 'smica_PMASK_nside2048_nest.npy')
+    w = ((tm == 1) & (pm == 1)).astype(np.float64); fsky = float(w.mean()); del tm, pm
+    th = np.loadtxt(THEORY); lt = th[:, 0].astype(int)
+    clEE = np.zeros(L + 1); clEE[2:] = 2 * np.pi * th[:L - 1, 3] / (lt[:L - 1] * (lt[:L - 1] + 1.0))
+    wT, wP = sht.read_pixwin_cols(PIXWIN / 'pixel_window_n2048.fits'); b = sht.gauss_beam(np.radians(5 / 60), L, 0)
+    mEE = binned(clEE * b ** 2 * wP[:L + 1] ** 2, bins)
+    Q = np.load(SRC / 'smica_Q_STOKES_nside2048_nest.npy').astype(np.float64) * 1e6 * w
+    U = np.load(SRC / 'smica_U_STOKES_nside2048_nest.npy').astype(np.float64) * 1e6 * w
+    aE, aB = sht.map2alm_spin(R2048, Q, U, L); del Q, U
+    EB = binned(cross_cl(aE, aB) / fsky, bins)
+    A_EB = float(EB @ mEE / (mEE @ mEE)); r_EB = float(np.corrcoef(EB, mEE)[0, 1])
+    prev = None
+    for f in sorted(glob.glob(str(REPO / 'science' / 'evidence' / 'P2-CMB-REDO' / '*_research.json'))):
+        r = json.load(open(f))['results']
+        if isinstance(r.get('R5c_again'), dict): prev = (pathlib.Path(f).name, r['R5c_again'])
+    dTB = prev[1]['A_TB_data_minus_leak'] if prev else None
+    res = {'part': '5b', 'INFO_post_hoc': {'A_EB_on_EE_model': A_EB, 'r_EB_vs_EE_model': r_EB, 'binned_EB_uK2': EB.tolist(), 'binned_EE_model_uK2': mEE.tolist(),
+           'angle_from_EB_deg': float(np.degrees(np.arcsin(np.clip(2 * A_EB, -1, 1))) / 4), 'from_record': prev[0] if prev else None,
+           'angle_from_TB_minus_leak_deg': float(np.degrees(np.arcsin(np.clip(dTB, -1, 1))) / 2) if dTB is not None else None,
+           'note': 'EE - BB approximated by EE (BB << EE); a rotation predicts A_EB = (1/2) sin(4 alpha) and TB - leak = sin(2 alpha) TE'}}
+    i = res['INFO_post_hoc']
+    summary = (f"part 5b, INFO, post hoc: EB on the EE model, A_EB = {A_EB:+.4f} (r = {r_EB:.2f}), a polarization-angle rotation of {i['angle_from_EB_deg']:+.2f} deg if read as one; "
+               f"TB minus the mask's leakage reads as {i['angle_from_TB_minus_leak_deg']:+.2f} deg" if i['angle_from_TB_minus_leak_deg'] is not None else f"part 5b, INFO: A_EB = {A_EB:+.4f}")
+    record('P2-CMB-REDO', ['FEAT-01'], 'INFO', summary, res,
+           inputs=[SRC / f for f in ('smica_Q_STOKES_nside2048_nest.npy', 'smica_U_STOKES_nside2048_nest.npy', 'smica_TMASK_nside2048_nest.npy', 'smica_PMASK_nside2048_nest.npy')] + [THEORY],
+           limitations=['Post hoc and not pre-registered: a diagnostic of part 5\'s result, not a test.', 'No error bars; no foreground EB (dust has its own EB); SMICA only.'])
+
+
+run('P2-CMB-REDO', ['FEAT-01'], {'2': main_part2, '3': main_part3, '4': main_part4, '5': main_part5, '5b': main_part5b, 'final': main_final}.get(os.environ.get('PART', ''), main_part1))
