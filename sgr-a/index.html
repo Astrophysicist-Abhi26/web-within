@@ -1,0 +1,866 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sgr A* · The Web Within II</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<style>
+  :root { --fg: #f2efe9; --dim: #b9b3a8; --acc: #ffb46b; --bg: #000; --panel: rgba(18,16,14,.82); --line: rgba(255,255,255,.14); }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; overflow: hidden; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
+  #hud { position: fixed; left: 16px; top: 12px; max-width: min(460px, 62vw); pointer-events: none; text-shadow: 0 1px 3px #000; }
+  #hud h1 { font-size: 22px; margin: 0 0 2px; font-weight: 650; letter-spacing: .2px; }
+  #hud .tag { display: inline-block; font-size: 11px; color: #000; background: var(--acc); border-radius: 3px; padding: 1px 6px; margin-left: 6px; vertical-align: 3px; }
+  #hud .home a { pointer-events: auto; color: var(--acc); text-decoration: none; }
+  #hud p { margin: 4px 0; color: var(--dim); font-size: 13.5px; }
+  #hud .mono { font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--fg); }
+  #hud .mono b { color: var(--acc); font-weight: 500; }
+  .bar { position: fixed; display: flex; gap: 6px; flex-wrap: wrap; }
+  #modes { top: 12px; right: 12px; justify-content: flex-end; max-width: 52vw; }
+  #toggles { left: 12px; bottom: 12px; flex-direction: column; align-items: flex-start; }
+  #zoom { right: 12px; bottom: 12px; flex-direction: column; }
+  button { font: inherit; font-size: 13.5px; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 6px 13px; cursor: pointer; -webkit-tap-highlight-color: transparent; backdrop-filter: blur(6px); }
+  button.on { background: var(--acc); color: #1a1208; border-color: var(--acc); }
+  #zoom button { width: 40px; height: 40px; padding: 0; border-radius: 20px; font-size: 18px; }
+  #info { position: fixed; right: 12px; top: 58px; width: min(440px, calc(100vw - 24px)); max-height: calc(100vh - 140px); overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: none; backdrop-filter: blur(8px); font-size: 13.5px; }
+  #info.open { display: block; }
+  #info h2 { font-size: 15px; margin: 12px 0 4px; color: var(--acc); font-weight: 600; }
+  #info h2:first-child { margin-top: 0; }
+  #info p, #info li { color: var(--dim); margin: 4px 0; }
+  #info table { border-collapse: collapse; width: 100%; font-size: 12.5px; margin: 4px 0; }
+  #info td { border-top: 1px solid var(--line); padding: 3px 4px; vertical-align: top; color: var(--dim); }
+  #info td:first-child { color: var(--fg); white-space: nowrap; }
+  .pass { color: #8fd18f !important; } .fail { color: #ff8f7a !important; }
+  #key { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; font: 12px ui-monospace, Menlo, monospace; color: var(--dim); text-shadow: 0 1px 2px #000; pointer-events: none; }
+  #key canvas { position: static; width: 160px; height: 10px; border-radius: 2px; }
+  #err { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 30px; color: var(--fg); }
+  #mdotBox { position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%); display: none; align-items: center; gap: 8px; font: 12.5px ui-monospace, Menlo, monospace; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 4px 12px; backdrop-filter: blur(6px); white-space: nowrap; }
+  #mdotBox input { width: 160px; accent-color: var(--acc); }
+  #scale { position: fixed; pointer-events: none; height: 2px; background: var(--fg); box-shadow: 0 1px 2px #000; }
+  #scaleT { position: fixed; pointer-events: none; font: 12px ui-monospace, Menlo, monospace; color: var(--fg); text-shadow: 0 1px 2px #000; }
+  .bar::-webkit-scrollbar { display: none; }
+  .short { display: none; }
+  button { white-space: nowrap; }
+  @media (max-width: 640px) {
+    #hud { max-width: calc(100vw - 32px); } #hud h1 { font-size: 18px; } #hud p { display: none; }
+    #modes, #toggles { left: 10px; right: 60px; max-width: none; flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; scrollbar-width: none; }
+    #modes { top: auto; bottom: 12px; } #toggles { bottom: 56px; flex-direction: row; align-items: center; }
+    #zoom { bottom: 12px; right: 10px; }
+    #key { left: 16px; transform: none; bottom: 100px; }
+    .full { display: none; } .short { display: inline; }
+    button { font-size: 13px; padding: 6px 11px; }
+    #info { top: auto; bottom: 100px; max-height: calc(100vh - 230px); }
+    #mdotBox { left: 10px; right: 10px; transform: none; bottom: 100px; justify-content: center; } #mdotBox input { width: 120px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="hud">
+  <h1>Sgr A*<span class="tag">Build 18</span></h1>
+  <p class="home"><a href="../">← The Web Within</a> · the black hole of World 4, on its own</p>
+  <p id="sub">The black hole at the centre of the Milky Way, 4.3 million times the Sun's mass. Each pixel's light is traced back through the spinning hole's curved spacetime to the hot gas that sent it.</p>
+  <div class="mono" id="read"></div>
+</div>
+<div id="modes" class="bar">
+  <button data-mode="close" class="on">Up close</button>
+  <button data-mode="far">From Earth</button>
+  <button data-mode="eht"><span class="full">As the EHT sees it</span><span class="short">EHT view</span></button>
+  <button data-mode="disc"><span class="full">Thin disc (what if?)</span><span class="short">Disc?</span></button>
+  <button id="ib"><span class="full">Physics and tests</span><span class="short">Physics</span></button>
+</div>
+<div id="toggles" class="bar">
+  <button id="tPlay"><span class="full">Play time</span><span class="short">Time</span></button>
+  <button id="tStars"><span class="full">Stars behind</span><span class="short">Stars</span></button>
+  <button id="tGam">Faint gas</button>
+  <button id="tTurb">Turbulence</button>
+</div>
+<div id="zoom" class="bar"><button id="zIn">+</button><button id="zOut">−</button></div>
+<div id="mdotBox"><label for="mdot">Inflow</label> <input id="mdot" type="range" min="-9" max="-0.5" step="0.01"> <span id="mdotT"></span></div>
+<div id="key"><span id="k0">0</span><canvas id="kc" width="160" height="1"></canvas><span id="k1"></span></div>
+<div id="scale"></div><div id="scaleT"></div>
+<div id="info"></div>
+<div id="err"></div>
+<script>
+// Sgr A* on the GPU: the same equations as the reference code (source/sgra/kerr.py and riaf.py), in single precision.
+// Shared by the Sgr A* module page and the Milky Way engine. Units: G = c = M = 1; frequencies in Hz, lengths in GM/c^2.
+//
+// Geodesics: Hamiltonian H = 1/2 g^{mu nu} p_mu p_nu in Cartesian Kerr-Schild form, g^{mu nu} = eta^{mu nu} - f l^mu l^nu,
+// integrated with chart spin s = -a and p_T = -1: the past-directed ray of the hole of spin +a in OUTGOING Kerr-Schild
+// coordinates (regular on the past horizon a backward-traced ray approaches; see kerr.py). Fourth-order Runge-Kutta,
+// step h = eps r / max(1, |dx/dlambda|). Tested in P2-BH-KERR (shadow edge vs Bardeen 1973, a second code, invariants).
+// Plasma: RIAF of Broderick et al. (2009), n_e = n0 r^-1.1 exp(-cot^2 theta / 2), T_e = T0 r^-0.84,
+// B^2/8pi = n_e m_p c^2 / (6 r beta). Flow: Keplerian outside the ISCO, plunging inside with the ISCO's E and L, normalized
+// at (r, theta) (W4-05); with uSub = 1, mixed with free fall as Pu, Akiyama & Asada (2016) do (W4-06). Emission: thermal synchrotron of Leung, Gammie & Noble (2011), averaged over pitch angles (8-point
+// Gauss-Legendre); absorption by Kirchhoff's law; the transfer is accumulated as brightness temperature at the observed
+// frequency, T_b = sum exp(-tau) S (1 - exp(-dtau)), S = (T_e / E_f) x / (e^x - 1), x = h nu_f / k T_e, E_f = nu_f / nu_obs.
+// In these units no intermediate quantity leaves the range of a 32-bit float.
+const KERR_GLSL = `
+uniform float uA, uRh, uRisco, uEisco, uLisco;
+uniform float uEps, uRout, uResc;
+uniform int uMaxSteps;
+uniform float uFlow, uN0, uT0, uBetaP, uNu, uL, uC2n, uTurb, uTime;
+uniform float uSub, uSubA, uSubB;   // uSub = 1: sub-Keplerian flow of Pu, Akiyama & Asada (2016) with alpha = uSubA, beta = uSubB (W4-06)
+uniform float uDisc, uDiscROut;      // uDisc = 1: an opaque thin disc in the equatorial plane from the ISCO to uDiscROut (W4-07); 0 elsewhere
+float gDiscR = 0.0, gDiscEf = 0.0;   // set by kTrace when a ray ends on the disc (fate 2): hit radius, nu_fluid / nu_camera
+const float GLMU[8] = float[8](0.019855072, 0.101666761, 0.237233795, 0.408282679, 0.591717321, 0.762766205, 0.898333239, 0.980144928);
+const float GLSN[8] = float[8](0.999802869, 0.994818511, 0.971452586, 0.912855549, 0.806145528, 0.646674351, 0.439314685, 0.198282424);
+const float GLW[8] = float[8](0.050614268, 0.111190517, 0.156853323, 0.181341892, 0.181341892, 0.156853323, 0.111190517, 0.050614268);
+
+float ksR(vec3 X, float s, out float sq) {
+  float w = dot(X, X) - s * s;
+  sq = sqrt(w * w + 4.0 * s * s * X.z * X.z);
+  return sqrt(0.5 * (w + sq));
+}
+// dX/dlambda and dp/dlambda (spatial covariant p, constant p_T = pt) for chart spin s
+void kRhs(vec3 X, vec3 p, float pt, float s, out vec3 dX, out vec3 dP, out float r) {
+  float sq; r = ksR(X, s, sq);
+  float r2 = r * r, ra = r2 + s * s;
+  float Ax = r * X.x + s * X.y, Ay = r * X.y - s * X.x;
+  vec3 l = vec3(Ax / ra, Ay / ra, X.z / r);
+  float iDn = 1.0 / (r2 * r2 + s * s * X.z * X.z);
+  float f = 2.0 * r2 * r * iDn;
+  float L = -pt + dot(l, p);
+  vec3 rg = vec3(r * X.x / sq, r * X.y / sq, X.z * ra / (r * sq));
+  float dfdr = 2.0 * r2 * iDn * (3.0 * s * s * X.z * X.z - r2 * r2) * iDn;
+  vec3 fg = dfdr * rg; fg.z -= 4.0 * r2 * r * iDn * s * s * X.z * iDn;
+  vec3 t = 2.0 * r * rg / (ra * ra);
+  float dLx = p.x * ((rg.x * X.x + r) / ra - Ax * t.x) + p.y * ((rg.x * X.y - s) / ra - Ay * t.x) + p.z * (-X.z * rg.x / r2);
+  float dLy = p.x * ((rg.y * X.x + s) / ra - Ax * t.y) + p.y * ((rg.y * X.y + r) / ra - Ay * t.y) + p.z * (-X.z * rg.y / r2);
+  float dLz = p.x * (rg.z * X.x / ra - Ax * t.z) + p.y * (rg.z * X.y / ra - Ay * t.z) + p.z * (1.0 / r - X.z * rg.z / r2);
+  float fL = f * L;
+  dX = p - fL * l;
+  dP = 0.5 * L * L * fg + fL * vec3(dLx, dLy, dLz);
+}
+// covariant null momentum with p_T = pt along unit direction d at X (chart spin s)
+vec3 kNull(vec3 X, vec3 d, float pt, float s) {
+  float sq; float r = ksR(X, s, sq); float ra = r * r + s * s;
+  vec3 l = vec3((r * X.x + s * X.y) / ra, (r * X.y - s * X.x) / ra, X.z / r);
+  float f = 2.0 * r * r * r / (r * r * r * r + s * s * X.z * X.z), c = dot(l, d);
+  float A = 1.0 - f * c * c, B = 2.0 * f * c * pt, C = -(1.0 + f) * pt * pt;
+  return d * (-B + sqrt(B * B - 4.0 * A * C)) / (2.0 * A);
+}
+// the illustrative turbulence: a log-normal texture carried round by the flow for one local orbit at a time and
+// cross-faded with a second copy half an orbit apart (so differential rotation winds it into spirals without limit)
+float hash1(float n) { return fract(sin(n * 12.9898 + 4.1414) * 43758.5453); }
+// 16 modes: azimuthal numbers 1-8 and radial wavenumbers 6-30 per e-fold, of the sign that makes trailing spirals in a
+// flow turning in +phi, amplitudes falling as m^-0.8: filaments stretched along the flow, as shear makes them in GRMHD
+// simulations (an earlier version allowed m up to 24 at any sign, which drew radial spokes); normalized to unit variance
+float turbField(float lr, float ph, float mu, float seed) {
+  float g = 0.0, w2 = 0.0;
+  for (int k = 0; k < 16; k++) {
+    float fk = float(k);
+    float m = 1.0 + floor(hash1(fk + 1.0) * 8.0), q = 6.0 + hash1(fk + 7.0) * 24.0, c = (hash1(fk + 13.0) - 0.5) * 6.0;
+    float A = pow(m, -0.8);
+    g += A * cos(m * ph + q * lr + c * mu + 6.2831853 * hash1(fk * 3.1 + seed)); w2 += A * A;
+  }
+  return g * inversesqrt(0.5 * w2);
+}
+float turb(vec3 X, float r, float mu) {
+  if (uTurb <= 0.0) return 1.0;
+  float Om = 1.0 / (r * sqrt(r) + uA), tOrb = uTime * Om / 6.2831853, ph = atan(X.y, X.x), lr = log(r);
+  float t0 = fract(tOrb), t1 = fract(tOrb + 0.5);
+  float g0 = turbField(lr, ph - 6.2831853 * t0, mu, floor(tOrb) * 1.618);
+  float g1 = turbField(lr, ph - 6.2831853 * t1, mu, floor(tOrb + 0.5) * 1.618 + 0.5);
+  float w0 = sin(3.1415927 * t0), w1 = sin(3.1415927 * t1);
+  float g = (w0 * g0 + w1 * g1) * inversesqrt(w0 * w0 + w1 * w1 + 1e-6);
+  return exp(uTurb * g - 0.5 * uTurb * uTurb);
+}
+// photon energy in the fluid frame (nu_fluid / nu_camera) for the traced momentum; ok = flow timelike there
+float kFluidE(vec3 X, vec3 p, float pt, float r, out bool ok, out float cth) {
+  float a = uA; cth = clamp(X.z / r, -1.0, 1.0); float s2 = 1.0 - cth * cth;
+  float Om, vr = 0.0;
+  if (r >= uRisco) Om = 1.0 / (r * sqrt(r) + a);
+  else {
+    float D0 = r * r - 2.0 * r + a * a, gtt = -(1.0 - 2.0 / r), gtp = -2.0 * a / r, gpp = r * r + a * a + 2.0 * a * a / r, grr = r * r / D0;
+    float det = gtp * gtp - gtt * gpp, Gtt = -gpp / det, Gtp = gtp / det, Gpp = -gtt / det, E = uEisco, L = uLisco;
+    float ut = -Gtt * E + Gtp * L, up = -Gtp * E + Gpp * L, num = -1.0 - Gtt * E * E + 2.0 * Gtp * E * L - Gpp * L * L;
+    Om = up / ut; vr = -sqrt(max(num, 0.0) / grr) / ut;
+  }
+  float S = r * r + a * a * cth * cth, D = r * r - 2.0 * r + a * a;
+  float gtt = -(1.0 - 2.0 * r / S), gtp = -2.0 * a * r * s2 / S, gpp = (r * r + a * a + 2.0 * a * a * r * s2 / S) * s2, grr = S / D;
+  float den = -(gtt + 2.0 * gtp * Om + gpp * Om * Om + grr * vr * vr);
+  ok = den > 0.0 && r > uRh;
+  if (!ok) return 0.0;
+  float ut = inversesqrt(den), ur = ut * vr, up = ut * Om, ra = r * r + a * a;
+  if (uSub > 0.5) {
+    // u^r and Omega mixed with free fall from rest at infinity (u^r_ff = -sqrt(2 r (r^2 + a^2)) / Sigma, Omega_ff = 2 a r / A),
+    // then u^t from u.u = -1 with u^r given; as kerr.flow_u_bl(r, theta, a, alpha, beta)
+    float urm = ur + (1.0 - uSubA) * (-sqrt(2.0 * r * ra) / S - ur);
+    float Omm = Om + (1.0 - uSubB) * (2.0 * a * r / (ra * ra - a * a * D * s2) - Om);
+    float d0 = -(gtt + 2.0 * gtp * Omm + gpp * Omm * Omm);
+    ok = d0 > 0.0;
+    if (!ok) return 0.0;
+    ut = sqrt((1.0 + grr * urm * urm) / d0); ur = urm; up = ut * Omm;
+  }
+  float uT = ut - 2.0 * r / D * ur, upo = up - a / D * ur;
+  vec3 lo = vec3((r * X.x - a * X.y) / ra, (r * X.y + a * X.x) / ra, X.z / r);
+  return -pt * uT + dot(p, vec3(lo.x * ur - X.y * upo, lo.y * ur + X.x * upo, lo.z * ur));
+}
+// K_2(x) from Abramowitz & Stegun 9.8.1-9.8.8 (checked against scipy in P2-BH-EHT: 1.2e-7)
+float besselK2(float x) {
+  float K0, K1;
+  if (x <= 2.0) {
+    float t = (x / 3.75) * (x / 3.75), y = x * x / 4.0, lg = log(x / 2.0);
+    float I0 = 1.0 + t * (3.5156229 + t * (3.0899424 + t * (1.2067492 + t * (0.2659732 + t * (0.0360768 + t * 0.0045813)))));
+    float I1 = x * (0.5 + t * (0.87890594 + t * (0.51498869 + t * (0.15084934 + t * (0.02658733 + t * (0.00301532 + t * 0.00032411))))));
+    K0 = -lg * I0 - 0.57721566 + y * (0.42278420 + y * (0.23069756 + y * (0.03488590 + y * (0.00262698 + y * (0.00010750 + y * 0.0000074)))));
+    K1 = lg * I1 + (1.0 / x) * (1.0 + y * (0.15443144 + y * (-0.67278579 + y * (-0.18156897 + y * (-0.01919402 + y * (-0.00110404 + y * -0.00004686))))));
+  } else {
+    float z = 2.0 / x, e = exp(-x) * inversesqrt(x);
+    K0 = e * (1.25331414 + z * (-0.07832358 + z * (0.02189568 + z * (-0.01062446 + z * (0.00587872 + z * (-0.00251540 + z * 0.00053208))))));
+    K1 = e * (1.25331414 + z * (0.23498619 + z * (-0.03655620 + z * (0.01504268 + z * (-0.00780353 + z * (0.00325614 + z * -0.00068245))))));
+  }
+  return K0 + 2.0 * K1 / x;
+}
+// absorption coefficient times GM/c^2 (per unit fluid-frame path in M) and source brightness temperature at (r, theta)
+void kPlasma(float r, float cth, float Ef, float tx, out float aL, out float ST) {
+  float s2 = max(1.0 - cth * cth, 1e-6);
+  float ne = uN0 * pow(r, -1.1) * exp(-0.5 * cth * cth / s2) * tx;
+  float Te = uT0 * pow(r, -0.84), th = Te * 1.68637005e-10;
+  aL = 0.0; ST = 0.0;
+  if (ne < 1.0 || th < 0.05) return;
+  float B = sqrt(0.006296914553 * ne / (r * uBetaP)), nuc = 2799248.99 * B, nus0 = (2.0 / 9.0) * nuc * th * th, nuf = uNu * Ef;
+  float sum = 0.0;
+  for (int k = 0; k < 8; k++) {
+    float X = nuf / (nus0 * GLSN[k]);
+    float F = pow(sqrt(X) + 1.88774862 * pow(X, 1.0 / 6.0), 2.0) * exp(-pow(X, 1.0 / 3.0));
+    sum += GLW[k] * F / X;
+  }
+  float x = 4.799243e-11 * nuf / Te, em1 = x < 1e-3 ? x * (1.0 + 0.5 * x) : exp(min(x, 80.0)) - 1.0;
+  aL = uC2n * ne * em1 * sum / (besselK2(1.0 / th) * Ef * Ef) * uL;
+  ST = Te / Ef * x / em1;
+}
+// trace one ray from (X, p, pt); returns brightness temperature (K) at uNu and the escape state
+// fate: 1 captured, 0 escaped, 2 ended on the thin disc (uDisc = 1), -1 unfinished; p: direction of an escaped ray (chart Cartesian)
+float kTrace(inout vec3 X, inout vec3 p, float pt, out float fate, out float tauOut) {
+  float s = -uA, Tb = 0.0, tau = 0.0; fate = -1.0;
+  for (int i = 0; i < 6000; i++) {
+    if (i >= uMaxSteps) break;
+    vec3 k1x, k1p, k2x, k2p, k3x, k3p, k4x, k4p; float r, rr;
+    kRhs(X, p, pt, s, k1x, k1p, r);
+    float h = uEps * r / max(1.0, length(k1x));
+    kRhs(X + 0.5 * h * k1x, p + 0.5 * h * k1p, pt, s, k2x, k2p, rr);
+    kRhs(X + 0.5 * h * k2x, p + 0.5 * h * k2p, pt, s, k3x, k3p, rr);
+    kRhs(X + h * k3x, p + h * k3p, pt, s, k4x, k4p, rr);
+    vec3 Xn = X + h / 6.0 * (k1x + 2.0 * k2x + 2.0 * k3x + k4x), pn = p + h / 6.0 * (k1p + 2.0 * k2p + 2.0 * k3p + k4p);
+    if (uFlow > 0.5 && tau < 30.0) {
+      vec3 Xm = 0.5 * (X + Xn), pm = 0.5 * (p + pn); float sqm; float rm = ksR(Xm, s, sqm);
+      if (rm < uRout && rm > uRh + 0.02) {
+        bool ok; float cth; float Ef = kFluidE(Xm, pm, pt, rm, ok, cth);
+        if (ok && Ef > 0.0) {
+          float aL, ST; kPlasma(rm, cth, Ef, turb(Xm, rm, cth), aL, ST);
+          float dtau = aL * Ef * h;
+          Tb += exp(-tau) * ST * (1.0 - exp(-dtau)); tau += dtau;
+        }
+      }
+    }
+    // the thin disc (W4-07): the first crossing of z = 0 between the ISCO and uDiscROut stops the ray (an opaque disc; inside
+    // the ISCO the plane is empty and the ray goes on). Crossing point by linear interpolation within the step; the gas
+    // there moves on the circular orbit (kFluidE with uSub = 0 at theta = pi/2: Omega = 1/(r^1.5 + a)).
+    if (uDisc > 0.5 && X.z * Xn.z < 0.0) {
+      float fc = X.z / (X.z - Xn.z);
+      vec3 Xc = X + fc * (Xn - X), pc = p + fc * (pn - p); Xc.z = 0.0;
+      float sqc; float rc = ksR(Xc, s, sqc);
+      if (rc >= uRisco && rc <= uDiscROut) {
+        bool okc; float cthc; float Efc = kFluidE(Xc, pc, pt, rc, okc, cthc);
+        if (okc && Efc > 0.0) { gDiscR = rc; gDiscEf = Efc; fate = 2.0; X = Xc; p = pc; break; }
+      }
+    }
+    vec3 Xo = X; X = Xn; p = pn;
+    float sq2; float rn = ksR(X, s, sq2);
+    if (rn < uRh) { fate = 1.0; break; }
+    if (rn > uResc && dot(X, X - Xo) > 0.0) {
+      // the direction at infinity: the ray's tangent here, turned toward the hole by the bending still to come beyond r,
+      // (2/b)(1 - cos psi) to first order in M/r (psi: angle from the radial direction, b: impact parameter). The chord of
+      // the last step, used before, jumped between neighbouring pixels and drew rings in the star field.
+      vec3 dX, dP; float rr; kRhs(X, p, pt, s, dX, dP, rr);
+      vec3 d = normalize(dX), rh = normalize(X); float cp = dot(d, rh); vec3 tw = rh - cp * d; float tl = length(tw);
+      float b = max(rn * tl, 1e-3);
+      if (tl > 1e-6) d = normalize(d - (2.0 / b) * (1.0 - cp) * tw / tl);
+      fate = 0.0; p = d; break;
+    }
+  }
+  tauOut = tau;
+  return Tb;
+}
+`;
+if (typeof module !== 'undefined') module.exports = { KERR_GLSL };
+
+const SGRA_REF = {"n0": 11611871.01043535, "flux230": 2.3963569298157688, "k1": 0.0007398848872774977, "k2": 2.6005693154473875e-09, "ring_unbl": 50.65027777777808, "ring_blur_lo": 30.0, "ring_blur_hi": 39.1646051221547, "gpu": "<span class=\"pass\">PASS</span> ring 0.00% , flux 0.03%, correlation 1.0000", "n0_subk": 15206293.806424392, "flux230_subk": 2.4031115835330836, "ring_subk": 51.083326021856415, "m_subk": 0.6132612371496128, "pass_subk": true, "m_kepler": 0.746874348319379};
+const CMF10 = [[0.001368, 3.9e-05, 0.006450001], [0.004243, 0.00012, 0.02005001], [0.01431, 0.000396, 0.06785001], [0.04351, 0.00121, 0.2074], [0.13438, 0.004, 0.6456], [0.2839, 0.0116, 1.3856], [0.34828, 0.023, 1.74706], [0.3362, 0.038, 1.77211], [0.2908, 0.06, 1.6692], [0.19536, 0.09098, 1.28764], [0.09564, 0.13902, 0.8129501], [0.03201, 0.20802, 0.46518], [0.0049, 0.323, 0.272], [0.0093, 0.503, 0.1582], [0.06327, 0.71, 0.07824999], [0.1655, 0.862, 0.04216], [0.2904, 0.954, 0.0203], [0.4334499, 0.9949501, 0.008749999], [0.5945, 0.995, 0.0039], [0.7621, 0.952, 0.0021], [0.9163, 0.87, 0.001650001], [1.0263, 0.757, 0.0011], [1.0622, 0.631, 0.0008], [1.0026, 0.503, 0.00034], [0.8544499, 0.381, 0.00019], [0.6424, 0.265, 4.999999e-05], [0.4479, 0.175, 2e-05], [0.2835, 0.107, 0.0], [0.1649, 0.061, 0.0], [0.0874, 0.032, 0.0], [0.04677, 0.017, 0.0], [0.0227, 0.00821, 0.0], [0.01135916, 0.004102, 0.0], [0.005790346, 0.002091, 0.0], [0.002899327, 0.001047, 0.0], [0.001439971, 0.00052, 0.0], [0.0006900786, 0.0002492, 0.0], [0.0003323011, 0.00012, 0.0], [0.0001661505, 6e-05, 0.0], [8.307527e-05, 3e-05, 0.0], [4.150994e-05, 1.499e-05, 0.0]];
+(() => {
+'use strict';
+const Q = new URLSearchParams(location.search), VALIDATE = Q.has('validate'), STARTEST = Q.has('startest') || Q.has('stardir'), DIRMAP = Q.has('dirmap'), STARSONLY = Q.has('starsonly');
+const TEST = Q.has('test') || VALIDATE || STARTEST || DIRMAP || STARSONLY;
+const POINTS = Q.get('pts') === '1';                       // W4-08's point stars: opt-in until Abhishek decides (S2 missed by 0.13 px)
+const FIXED = VALIDATE ? 192 : (STARTEST || DIRMAP || STARSONLY) ? +(Q.get('px') || 256) : 0;          // test images: fixed size, one sample per pixel centre
+const cv = document.getElementById('gl');
+const gl = cv.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false, preserveDrawingBuffer: TEST, powerPreference: 'high-performance' });
+const fail = (m) => { const e = document.getElementById('err'); e.style.display = 'flex'; e.textContent = m; throw new Error(m); };
+if (!gl) fail('This page needs WebGL 2.');
+if (!gl.getExtension('EXT_color_buffer_float')) fail('This page needs floating-point render targets (EXT_color_buffer_float).');
+const MOB = /Mobi|Android|iPhone|iPad/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+
+// ---------------------------------------------------------------- physical set-up (see the Physics panel)
+const REF = SGRA_REF;                                   // numbers from the reference runs (science/evidence)
+const A = 0.94, M_SUN = 4.297e6, D_KPC = 8.277;         // spin (EHT 2024), mass and distance (GRAVITY 2022)
+const L_CM = 6.6743e-8 * M_SUN * 1.98847e33 / (2.99792458e10 ** 2);         // GM/c^2 in cm
+const TG_S = L_CM / 2.99792458e10;                                          // GM/c^3: 21.2 s
+const UAS_PER_M = L_CM / (D_KPC * 3.0856775814913673e21) * 206264.80624709636e6;   // 5.124 uas
+const AU_PER_M = L_CM / 1.495978707e13;
+// the flow: W4-06's sub-Keplerian flow (Pu, Akiyama & Asada 2016, alpha = beta = 0.5) unless ?flow=kepler asks for W4-05's
+const SUBK = Q.get('flow') !== 'kepler';
+const NU = 2.3e11, N0 = SUBK && REF.n0_subk ? REF.n0_subk : REF.n0, T0 = 3e11, BETA = 10;
+const RH = 1 + Math.sqrt(1 - A * A);
+const RISCO = (() => { const z1 = 1 + Math.cbrt(1 - A * A) * (Math.cbrt(1 + A) + Math.cbrt(1 - A)), z2 = Math.sqrt(3 * A * A + z1 * z1); return 3 + z2 - Math.sqrt((3 - z1) * (3 + z1 + 2 * z2)); })();
+const [EIS, LIS] = (() => { const r = RISCO, q = r ** 0.75 * Math.sqrt(r ** 1.5 - 3 * Math.sqrt(r) + 2 * A); return [(r ** 1.5 - 2 * Math.sqrt(r) + A) / q, (r * r - 2 * A * Math.sqrt(r) + A * A) / q]; })();
+const C2N = 7.729305738792741e17 / (NU * NU);
+const INC_EARTH = 150 * Math.PI / 180;                  // the flow's axis 30 deg from our line of sight, turning clockwise on the sky
+
+// ---------------------------------------------------------------- the thin disc, a counterfactual (W4-07, science/prereg/W4-07_thin_disc.json)
+// Novikov & Thorne (1973) with the flux of Page & Thorne (1974); local blackbody. Inflow in units of the Eddington rate
+// L_Edd / (0.1 c^2) = 0.0954 Msun/yr; the default is today's inflow, (5.2-9.5) x 10^-9 Msun/yr (EHT 2022, Paper V).
+const G_CGS = 6.6743e-8, C_CGS = 2.99792458e10, SIG_SB = 5.670374419e-5;
+const MDOT_EDD = 4 * Math.PI * G_CGS * M_SUN * 1.98847e33 * 1.67262192e-24 * C_CGS / 6.6524587e-25 / (0.1 * C_CGS ** 2);   // g/s
+const MDOT_TODAY = 7.1e-9 * 1.98847e33 / 3.15576e7 / MDOT_EDD;                                                            // 7.4e-8
+const PT = (() => { const t = Math.acos(A), x0 = Math.sqrt(RISCO), x = [2 * Math.cos((t - Math.PI) / 3), 2 * Math.cos((t + Math.PI) / 3), -2 * Math.cos(t / 3)];
+  const c = x.map((xi, i) => { const o = x.filter((_, j) => j !== i); return 3 * (xi - A) ** 2 / (xi * (xi - o[0]) * (xi - o[1])); });
+  return { x0, x, c, phi: (r) => { const y = Math.sqrt(r); if (y <= x0) return 0; let b = y - x0 - 1.5 * A * Math.log(y / x0); for (let i = 0; i < 3; i++) b -= c[i] * Math.log((y - x[i]) / (x0 - x[i])); return b / (y ** 4 * (y ** 3 - 3 * y + 2 * A)); } }; })();
+const discTmax = (md) => { let m = 0; for (let k = 0; k < 400; k++) { const r = RISCO * Math.pow(30 / RISCO, k / 399); m = Math.max(m, PT.phi(r)); } return Math.pow(3 * md * MDOT_EDD * C_CGS ** 2 / (8 * Math.PI * L_CM ** 2 * SIG_SB) * m, 0.25); };
+function bbXYZ(T) { let X = 0, Y = 0, Z = 0; for (let k = 0; k < 41; k++) { const lam = 380e-9 + k * 1e-8, x = 1.438776877e-2 / (lam * T); if (x > 80) continue; const B = 1.19104297e-16 / lam ** 5 / Math.expm1(x); X += B * CMF10[k][0]; Y += B * CMF10[k][1]; Z += B * CMF10[k][2]; } return [X * 1e-8, Y * 1e-8, Z * 1e-8]; }
+const XYZ2RGB = [[3.2404542, -1.5371385, -0.4985314], [-0.9692660, 1.8760108, 0.0415560], [0.0556434, -0.2040259, 1.0572252]];
+const CMF4 = new Float32Array(CMF10.flatMap((r) => [r[0], r[1], r[2], 0]));
+const bbRGB1 = (T) => { const v = bbXYZ(T); return XYZ2RGB.map((row) => (row[0] * v[0] + row[1] * v[1] + row[2] * v[2]) / v[1]); };     // luminance 1
+
+// ---------------------------------------------------------------- the stars behind (W4-08)
+// The S-stars on the orbits measured at the VLT (Gillessen et al. 2017, Table 3; S2 from GRAVITY 2020), as in the Milky Way
+// engine: a ("), e, i, Omega, omega (deg), t_P, period (yr), type (e early, l late), K magnitude. Positions at the scene's
+// date; brightness from K dereddened by A_K = 2.5, V - K = -0.8 (B stars) or +3.7 (red giants), at the camera's distance.
+const SSTARS = [['S1', 0.595, 0.556, 119.14, 342.04, 122.3, 2001.80, 166.0, 'e', 14.7], ['S2', 0.125058, 0.884649, 134.567, 228.171, 66.263, 2018.379, 16.0455, 'e', 13.95],
+  ['S4', 0.357, 0.3905, 80.33, 258.84, 290.8, 1957.4, 77.0, 'e', 14.4], ['S6', 0.6574, 0.84, 87.24, 85.07, 116.23, 2108.61, 192.0, 'e', 15.4], ['S8', 0.4047, 0.8031, 74.37, 315.43, 346.7, 1983.64, 92.9, 'e', 14.5],
+  ['S9', 0.2724, 0.644, 82.41, 156.6, 150.6, 1976.71, 51.3, 'e', 15.1], ['S12', 0.2987, 0.8883, 33.56, 230.1, 317.9, 1995.59, 58.9, 'e', 15.5], ['S13', 0.2641, 0.425, 24.7, 74.5, 245.2, 2004.86, 49.0, 'e', 15.8],
+  ['S14', 0.2863, 0.9761, 100.59, 226.38, 334.59, 2000.12, 55.3, 'e', 15.7], ['S17', 0.3559, 0.397, 96.83, 191.62, 326.0, 1991.19, 76.6, 'l', 15.3], ['S18', 0.2379, 0.471, 110.67, 49.11, 349.46, 1993.86, 41.9, 'e', 16.7],
+  ['S19', 0.52, 0.75, 71.96, 344.6, 155.2, 2005.39, 135, 'e', 16.0], ['S21', 0.219, 0.764, 58.8, 259.64, 166.4, 2027.40, 37.0, 'l', 16.9], ['S22', 1.31, 0.449, 105.76, 291.7, 95, 1996.9, 540, 'e', 16.6],
+  ['S23', 0.253, 0.56, 48.0, 249, 39.0, 2024.7, 45.8, 'e', 17.8], ['S24', 0.944, 0.897, 103.67, 7.93, 290, 2024.50, 331, 'l', 15.6], ['S29', 0.428, 0.728, 105.8, 161.96, 346.5, 2025.96, 101.0, 'e', 16.7],
+  ['S31', 0.449, 0.5497, 109.03, 137.16, 308.0, 2018.07, 108, 'e', 15.7], ['S33', 0.657, 0.608, 60.5, 100.1, 303.7, 1928, 192.0, 'e', 16.0], ['S38', 0.1416, 0.8201, 171.1, 101.06, 17.99, 2003.19, 19.2, 'l', 17.0],
+  ['S39', 0.37, 0.9236, 89.36, 159.03, 23.3, 2000.06, 81.1, 'e', 16.8], ['S42', 0.95, 0.567, 67.16, 196.14, 35.8, 2008.24, 335, 'e', 17.5], ['S54', 1.20, 0.893, 62.2, 288.35, 140.8, 2004.46, 477, 'e', 17.5],
+  ['S55', 0.1078, 0.7209, 150.1, 325.5, 331.5, 2009.34, 12.8, 'l', 17.5], ['S60', 0.3877, 0.7179, 126.87, 170.54, 29.37, 2023.89, 87.1, 'e', 16.3], ['S66', 1.502, 0.128, 128.5, 92.3, 134, 1771, 664, 'e', 14.8],
+  ['S67', 1.126, 0.293, 136.0, 96.5, 213.5, 1705, 431, 'e', 12.1], ['S71', 0.973, 0.899, 74.0, 35.16, 337.8, 1695, 346, 'e', 16.1], ['S83', 1.49, 0.365, 127.2, 87.7, 203.6, 2046.8, 656, 'e', 13.6],
+  ['S85', 4.6, 0.78, 84.78, 107.36, 156.3, 1930.2, 3580, 'l', 15.6], ['S87', 2.74, 0.224, 119.54, 106.32, 336.1, 611, 1640, 'e', 13.6], ['S89', 1.081, 0.639, 87.61, 238.99, 126.4, 1783, 406, 'l', 15.3],
+  ['S91', 1.917, 0.303, 114.49, 105.35, 356.4, 1108, 958, 'e', 12.2], ['S96', 1.499, 0.174, 126.36, 115.66, 233.6, 1646, 662, 'e', 10.0], ['S97', 2.32, 0.35, 113.0, 113.2, 28, 2132, 1270, 'e', 10.3],
+  ['S145', 1.12, 0.50, 83.7, 263.92, 185, 1808, 426, 'l', 17.5]];
+const YEAR = 2026.92, D2R = Math.PI / 180, AU_M = 1.495978707e13 / L_CM, ARCSEC_M = D_KPC * 1e3 * AU_M;   // 1" at Sgr A* in GM/c^2
+// a Keplerian orbit on the sky (x north, y east, z along the line of sight away from us), arcsec
+function skyOrbit(el, year, uOff = 0) { const [, a, e, inc, Om, om, tp, T] = el, Mn = 2 * Math.PI * (((year - tp) / T) % 1);
+  let E = Mn; for (let k = 0; k < 30; k++) E -= (E - e * Math.sin(E) - Mn) / (1 - e * Math.cos(E));
+  const nu = 2 * Math.atan2(Math.sqrt(1 + e) * Math.sin(E / 2), Math.sqrt(1 - e) * Math.cos(E / 2)), r = a * (1 - e * Math.cos(E)), i = inc * D2R, O = Om * D2R, u = om * D2R + nu + uOff;
+  return [r * (Math.cos(O) * Math.cos(u) - Math.sin(O) * Math.sin(u) * Math.cos(i)), r * (Math.sin(O) * Math.cos(u) + Math.cos(O) * Math.sin(u) * Math.cos(i)), r * Math.sin(u) * Math.sin(i)]; }
+// the hole's frame in sky coordinates: spin axis 150 deg from Earth (EHT 2024); its position angle on the sky is not measured,
+// so we take that of the clockwise disc of young stars (Yelda et al. 2014: i = 130 deg, Omega = 96 deg), only to place the stars
+const SKY2BH = (() => { const cw = ['cw', 1, 0, 130, 96, 0, 0, 1], p1 = skyOrbit(cw, 0, 0), p2 = skyOrbit(cw, 0, 0.3);
+  const cr = (u, v) => [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], nz = (u) => { const n = Math.hypot(...u); return u.map((c) => c / n); };
+  const h = nz(cr(p1, p2)), ne = [0, 0, -1], hp = nz([h[0], h[1], 0]);
+  const s = [Math.sin(INC_EARTH) * hp[0], Math.sin(INC_EARTH) * hp[1], Math.cos(INC_EARTH) * ne[2]];
+  const xb = nz(ne.map((c, k) => c - Math.cos(INC_EARTH) * s[k])), yb = cr(s, xb);
+  return (v) => [v[0] * xb[0] + v[1] * xb[1] + v[2] * xb[2], v[0] * yb[0] + v[1] * yb[1] + v[2] * yb[2], v[0] * s[0] + v[1] * s[1] + v[2] * s[2]]; })();
+const SPOS = SSTARS.map((el) => SKY2BH(skyOrbit(el, YEAR)).map((c) => c * ARCSEC_M));                         // GM/c^2
+const COL_E = bbRGB1(25000), COL_L = bbRGB1(3900);
+// flux at the camera, photopic W m^-2 (V = 0 gives 2.54e-6 lux; 683 lm/W)
+function starFluxes(cp) { return SSTARS.map((el, k) => { const V0 = el[9] - 2.5 + (el[8] === 'e' ? -0.8 : 3.7), d = Math.hypot(...SPOS[k].map((c, j) => c - cp[j]));
+  return 2.54e-6 / 683 * Math.pow(10, -0.4 * (V0 - 5 * Math.log10(D_KPC * 1e3 * 206264.80624709636 * AU_M / d))); }); }
+
+// ---------------------------------------------------------------- shaders
+const VS = `#version 300 es
+void main() { vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)); gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }`;
+const FS_TRACE = `#version 300 es
+precision highp float;
+layout(location = 0) out vec4 o;         // the plasma (or the disc) without stars
+layout(location = 1) out vec4 o2;        // fate and the escaped direction, for the stars pass (W4-08)
+uniform vec2 uRes, uJit;
+uniform int uMode;                       // 0: far observer (screen in M), 1: camera near the hole
+uniform float uInc, uRstart;
+uniform vec4 uWin;                       // far: alpha0, beta0, half-width x, half-width y (M)
+uniform vec4 uE0, uE1, uE2, uE3;         // near: the camera's tetrad, covariant (chart components)
+uniform vec3 uCam; uniform vec2 uTan;
+uniform float uStars, uPixAng, uVal;
+uniform float uDiscMode, uFscale, uTexAmp, uStarGain, uGlow, uStarTest, uDirMap;
+uniform vec4 uPT1, uPT2, uPT3;           // Page-Thorne: (x0, a, x1, c1), (x2, c2, x3, c3), (ln(x0-x1) etc. not needed: x0 - x1, x0 - x2, x0 - x3, 0)
+uniform vec4 uCmf[41];                   // CIE 1931 2-degree colour-matching functions, 380-780 nm in 10 nm steps
+uniform vec4 uSt[48];                    // the S-stars seen from the camera: unit direction, flux (W m^-2, photopic; > 0 early type, < 0 late)
+uniform int uNSt;
+uniform vec3 uColE, uColL;               // linear sRGB of a 25,000 K and a 3,900 K blackbody, luminance 1
+${KERR_GLSL}
+// ---- the thin disc (W4-07): Page & Thorne (1974) flux, local blackbody, CIE colour
+float ptPhi(float r) {
+  float x = sqrt(r), x0 = uPT1.x, a = uPT1.y;
+  if (x <= x0) return 0.0;
+  float br = x - x0 - 1.5 * a * log(x / x0) - uPT1.w * log((x - uPT1.z) / uPT3.x) - uPT2.y * log((x - uPT2.x) / uPT3.y) - uPT2.w * log((x - uPT2.z) / uPT3.z);
+  return max(br, 0.0) / (x * x * x * x * (x * x * x - 3.0 * x + 2.0 * a));
+}
+vec3 bbXYZ(float T) {                    // integral of B_lambda(T) xbar ybar zbar dlambda, W m^-2 sr^-1
+  vec3 acc = vec3(0.0);
+  for (int k = 0; k < 41; k++) {
+    float lam = 3.8e-7 + float(k) * 1e-8, x = 1.438776877e-2 / (lam * T);
+    if (x > 80.0) continue;
+    float l2 = lam * lam, em1 = x < 1e-3 ? x * (1.0 + 0.5 * x) : exp(x) - 1.0;
+    acc += uCmf[k].xyz * (1.19104297e-16 / (l2 * l2 * lam) / em1);
+  }
+  return acc * 1e-8;
+}
+// the disc's texture (illustrative, on with the Turbulence button): filaments sheared along the flow, as magnetic turbulence
+// makes them in simulated discs - 24 trailing spiral modes, azimuthal numbers 6-60, pitch angles 4-14 deg, amplitudes falling
+// as m^-0.6, a log-normal factor of unit mean on the flux; each radius turns at its own orbital rate, and two copies half an
+// orbit apart are cross-faded so the winding never runs away
+float hashD(float n) { return fract(sin(n * 78.233 + 1.917) * 43758.5453); }
+float discField(float lr, float ph, float seed) {
+  float g = 0.0, w2 = 0.0;
+  for (int k = 0; k < 24; k++) {
+    float fk = float(k), m = floor(6.0 * pow(10.0, hashD(fk + 0.5) * 1.0)), pit = radians(4.0 + 10.0 * hashD(fk + 3.3)), q = m / tan(pit);
+    float A = pow(m, -0.6);
+    g += A * cos(m * ph + q * lr + 6.2831853 * hashD(fk * 1.7 + seed)); w2 += A * A;
+  }
+  return g * inversesqrt(0.5 * w2);
+}
+float discTex(vec3 X, float r) {
+  float Om = 1.0 / (r * sqrt(r) + uA), tOrb = uTime * Om / 6.2831853, ph = atan(X.y, X.x), lr = log(r);
+  float t0 = fract(tOrb), t1 = fract(tOrb + 0.5);
+  float g0 = discField(lr, ph - 6.2831853 * t0, floor(tOrb) * 1.618), g1 = discField(lr, ph - 6.2831853 * t1, floor(tOrb + 0.5) * 1.618 + 0.5);
+  float w0 = sin(3.1415927 * t0), w1 = sin(3.1415927 * t1);
+  float g = (w0 * g0 + w1 * g1) * inversesqrt(w0 * w0 + w1 * w1 + 1e-6);
+  const float sg = 0.6;
+  return exp(sg * g - 0.5 * sg * sg);
+}
+const mat3 XYZ2RGB = mat3(3.2404542, -0.9692660, 0.0556434, -1.5371385, 1.8760108, -0.2040259, -0.4985314, 0.0415560, 1.0572252);
+void main() {
+  vec2 ndc = (gl_FragCoord.xy + uJit) / uRes * 2.0 - 1.0;
+  vec3 X, p; float pt;
+  if (uMode == 0) {
+    float al = uWin.x + ndc.x * uWin.z, be = uWin.y + ndc.y * uWin.w;
+    float si = sin(uInc), ci = cos(uInc);
+    vec3 n = vec3(si, 0.0, ci);
+    X = uRstart * n + al * vec3(0.0, 1.0, 0.0) + be * vec3(-ci, 0.0, si);
+    pt = -1.0; p = kNull(X, -n, pt, -uA);
+  } else {
+    vec3 d = normalize(vec3(ndc.x * uTan.x, ndc.y * uTan.y, 1.0));
+    vec4 P = uE0 + d.x * uE1 + d.y * uE2 + d.z * uE3;
+    X = uCam; pt = P.x; p = P.yzw;
+  }
+  float fate, tau; float Tb = kTrace(X, p, pt, fate, tau);
+  vec3 dEsc = fate == 0.0 ? normalize(p) : vec3(0.0);
+  if (any(isnan(dEsc)) || any(isinf(dEsc))) { dEsc = vec3(0.0); fate = -1.0; }
+  o2 = vec4(fate, dEsc);
+  vec3 st = vec3(0.0);
+  if (uDiscMode > 0.5) {
+    float Tobs = 0.0; vec3 rgb = vec3(0.0); float Y = 0.0;
+    if (fate == 2.0) {
+      float T = pow(uFscale * ptPhi(gDiscR), 0.25);
+      if (uTexAmp > 0.0) T *= pow(discTex(X, gDiscR), 0.25);           // illustrative texture on the flux, unit mean
+      Tobs = T / gDiscEf;
+      vec3 xyz = Tobs > 300.0 ? bbXYZ(Tobs) : vec3(0.0);
+      rgb = XYZ2RGB * xyz; Y = xyz.y;
+    }
+    o = uVal > 0.5 ? vec4(gDiscR, gDiscEf, fate, Tobs) : vec4(rgb + st, Y);
+  } else {
+    o = vec4(Tb * 1e-9, uVal > 0.5 ? vec3(fate, tau, 0.0) : st);      // the validation run reads fate and optical depth
+  }
+  if (uDirMap > 0.5) o = vec4(fate, dEsc);                           // test: the escaped direction of every pixel
+}`;
+const FS_STARS = `#version 300 es
+precision highp float;
+out vec4 o;
+uniform sampler2D uS0, uS1;
+uniform float uStars, uPixAng, uDiscMode, uStarGain, uGlow, uStarTest, uVal, uPoints, uComp, uFref;
+// display: each star's flux F is shown as uFref (F / uFref)^uComp (uComp = 0.5: square root, as an astrophotograph is
+// stretched, so the cluster's ordinary stars show beside the S-stars, which are a thousand times brighter); 1 = linear
+float compF(float F) { return uComp >= 1.0 ? F : uFref * pow(max(F, 0.0) / uFref, uComp); }
+uniform vec4 uSt[48];                    // the S-stars seen from the camera: unit direction, flux (W m^-2, photopic; > 0 early type, < 0 late)
+uniform int uNSt;
+uniform vec3 uColE, uColL;               // linear sRGB of a 25,000 K and a 3,900 K blackbody, luminance 1
+float hash2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+// ---- stars as points (W4-08): each star's flux spread over the pixel's footprint on the sky (Bruneton 2020's idea), so
+// its image is about a pixel wide whatever the lens does to the beam, and its total is magnified as the lens magnifies
+float kern(vec3 s, vec3 d, vec3 t1, vec3 t2, mat2 Si, float nrm) {
+  if (dot(s, d) < 0.9) return 0.0;
+  vec3 dv = s - d; vec2 q = vec2(dot(dv, t1), dot(dv, t2));
+  float e = 0.5 * dot(q, Si * q);
+  return e > 30.0 ? 0.0 : nrm * exp(-e);
+}
+vec3 starField(vec3 d, vec3 ddx, vec3 ddy, bool okJ) {
+  vec3 t1 = normalize(abs(d.z) < 0.9 ? cross(d, vec3(0.0, 0.0, 1.0)) : cross(d, vec3(1.0, 0.0, 0.0))), t2 = cross(d, t1);
+  mat2 J = okJ ? mat2(dot(ddx, t1), dot(ddx, t2), dot(ddy, t1), dot(ddy, t2)) : mat2(uPixAng, 0.0, 0.0, uPixAng);
+  float f2 = 1e-4 * uPixAng * uPixAng;
+  mat2 S = 0.36 * J * transpose(J) + mat2(f2, 0.0, 0.0, f2);          // kernel covariance: (0.6 pixel)^2 mapped to the sky
+  float det = S[0][0] * S[1][1] - S[0][1] * S[1][0];
+  if (!(det > 0.0) || isinf(det)) return vec3(0.0);
+  mat2 Si = mat2(S[1][1], -S[0][1], -S[1][0], S[0][0]) / det;
+  float nrm = 1.0 / (6.2831853 * sqrt(det)), foot = 2.0 * sqrt(sqrt(det));   // per steradian; footprint width (rad)
+  vec3 acc = vec3(0.0);
+  for (int i = 0; i < 48; i++) {
+    if (i >= uNSt) break;
+    float w = kern(uSt[i].xyz, d, t1, t2, Si, nrm);
+    if (w > 0.0) acc += (uSt[i].w > 0.0 ? uColE : uColL) * compF(abs(uSt[i].w)) * w;
+  }
+  if (uStarTest > 0.5) return acc;
+  // the nuclear star cluster (modelled, statistical): two layers of hashed stars on a cube map; where the footprint is
+  // wider than a cell, the layer's mean surface brightness (lensing conserves surface brightness)
+  vec3 ad = abs(d); vec2 f; float face;
+  if (ad.x >= ad.y && ad.x >= ad.z) { f = d.yz / ad.x; face = d.x > 0.0 ? 0.0 : 1.0; }
+  else if (ad.y >= ad.z) { f = d.xz / ad.y; face = d.y > 0.0 ? 2.0 : 3.0; }
+  else { f = d.xy / ad.z; face = d.z > 0.0 ? 4.0 : 5.0; }
+  for (int L = 0; L < 2; L++) {
+    float cells = L == 0 ? 40.0 : 130.0, prob = L == 0 ? 0.30 : 0.10, lum = L == 0 ? 1e-4 : 2e-5;
+    float cellAng = 2.0 / cells, wMean = smoothstep(0.15, 0.6, foot / cellAng);
+    vec3 disc = vec3(0.0);
+    if (wMean < 1.0) {
+      vec2 g = (f * 0.5 + 0.5) * cells, c0 = floor(g);
+      for (int dj = -1; dj <= 1; dj++) for (int di = -1; di <= 1; di++) {
+        vec2 c = c0 + vec2(float(di), float(dj));
+        if (c.x < 0.0 || c.y < 0.0 || c.x >= cells || c.y >= cells) continue;
+        float h = hash2(c + face * 1013.0 + float(L) * 7.7);
+        if (h > prob) continue;
+        vec2 sp = (c + vec2(hash2(c + 17.0 + face), hash2(c + 41.0 + face)) * 0.8 + 0.1) / cells * 2.0 - 1.0;
+        vec3 sd = face < 0.5 ? vec3(1.0, sp) : face < 1.5 ? vec3(-1.0, sp) : face < 2.5 ? vec3(sp.x, 1.0, sp.y) : face < 3.5 ? vec3(sp.x, -1.0, sp.y) : face < 4.5 ? vec3(sp, 1.0) : vec3(sp, -1.0);
+        float w = kern(normalize(sd), d, t1, t2, Si, nrm);
+        if (w <= 0.0) continue;
+        float t = hash2(c + 99.0 + face);
+        disc += (t < 0.08 ? uColE : uColL) * compF(lum * pow(hash2(c + 7.0 + face), 6.0)) * w;
+      }
+    }
+    float mF = uComp >= 1.0 ? lum / 7.0 : uFref * pow(lum / uFref, uComp) / (6.0 * uComp + 1.0);   // the mean of compF(lum h^6), h uniform
+    vec3 mean = mix(uColL, uColE, 0.08) * mF * prob / (cellAng * cellAng);
+    acc += mix(disc, mean, wMean);
+  }
+  return acc + uGlow * uColL;                                          // the unresolved starlight of the cluster
+}
+// the footprint of each pixel on the sky from central differences of the escaped directions of its neighbours (one-sided
+// where a neighbour fell into the hole or left the image); the first version took one-sided differences across the 2 x 2
+// pixel quad and biased the magnification near the shadow (P2-BH-STARS, first runs)
+void main() {
+  ivec2 q = ivec2(gl_FragCoord.xy), sz = textureSize(uS1, 0);
+  vec4 base = texelFetch(uS0, q, 0), c = texelFetch(uS1, q, 0);
+  vec3 st = vec3(0.0);
+  if (uStars > 0.5 && uVal < 0.5 && c.x == 0.0) {
+    vec4 xp = texelFetch(uS1, min(q + ivec2(1, 0), sz - 1), 0), xm = texelFetch(uS1, max(q - ivec2(1, 0), ivec2(0)), 0);
+    vec4 yp = texelFetch(uS1, min(q + ivec2(0, 1), sz - 1), 0), ym = texelFetch(uS1, max(q - ivec2(0, 1), ivec2(0)), 0);
+    bool vxp = xp.x == 0.0 && q.x + 1 < sz.x, vxm = xm.x == 0.0 && q.x > 0, vyp = yp.x == 0.0 && q.y + 1 < sz.y, vym = ym.x == 0.0 && q.y > 0;
+    vec3 ddx = vxp && vxm ? 0.5 * (xp.yzw - xm.yzw) : vxp ? xp.yzw - c.yzw : c.yzw - xm.yzw;
+    vec3 ddy = vyp && vym ? 0.5 * (yp.yzw - ym.yzw) : vyp ? yp.yzw - c.yzw : c.yzw - ym.yzw;
+    // uPoints = 0: the 4 December method (each star a small round patch of the sky, which the lens shears into an arc); it
+    // stays the default because the point method missed one pre-registered limit (P2-BH-STARS, S2), until Abhishek decides
+    bool okJ = uPoints > 0.5 && (vxp || vxm) && (vyp || vym) && length(ddx) < 0.5 && length(ddy) < 0.5;
+    st = starField(c.yzw, ddx, ddy, okJ) * uStarGain;
+    if (any(isnan(st)) || any(isinf(st))) st = vec3(0.0);
+  }
+  o = uDiscMode > 0.5 ? vec4(base.rgb + st, base.a) : vec4(base.r, base.gba + st);
+}`;
+const FS_ACC = `#version 300 es
+precision highp float; out vec4 o; uniform sampler2D uS; uniform vec2 uRes;
+void main() { o = texelFetch(uS, ivec2(gl_FragCoord.xy), 0); }`;
+const FS_BLUR = `#version 300 es
+precision highp float; out vec4 o; uniform sampler2D uS; uniform vec2 uDir; uniform float uSig;
+void main() {
+  ivec2 q = ivec2(gl_FragCoord.xy); ivec2 sz = textureSize(uS, 0);
+  vec4 s = vec4(0.0); float w = 0.0; int R = int(ceil(3.5 * uSig));
+  for (int k = -60; k <= 60; k++) { if (k < -R || k > R) continue;
+    ivec2 c = clamp(q + ivec2(uDir) * k, ivec2(0), sz - 1); float g = exp(-0.5 * float(k * k) / (uSig * uSig));
+    s += g * texelFetch(uS, c, 0); w += g; }
+  o = s / w;
+}`;
+const FS_SHOW = `#version 300 es
+precision highp float; out vec4 o; uniform sampler2D uS; uniform vec2 uRes; uniform float uTref, uGam, uSkyK, uDiscMode, uExpo;
+vec3 afmhot(float x) { return clamp(vec3(2.0 * x, 2.0 * x - 0.5, 2.0 * x - 1.0), 0.0, 1.0); }
+vec3 toSRGB(vec3 c) { return mix(12.92 * c, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
+vec4 bilinear(vec2 uv) {                                   // float32 textures are not filterable everywhere: interpolate by hand
+  ivec2 sz = textureSize(uS, 0); vec2 q = uv * vec2(sz) - 0.5; ivec2 i0 = ivec2(floor(q)); vec2 f = q - vec2(i0);
+  ivec2 a = clamp(i0, ivec2(0), sz - 1), b = clamp(i0 + 1, ivec2(0), sz - 1);
+  return mix(mix(texelFetch(uS, a, 0), texelFetch(uS, ivec2(b.x, a.y), 0), f.x), mix(texelFetch(uS, ivec2(a.x, b.y), 0), texelFetch(uS, b, 0), f.x), f.y);
+}
+void main() {
+  vec4 v = bilinear(gl_FragCoord.xy / uRes);
+  if (uDiscMode > 0.5) {
+    // the thin disc in true colour: linear sRGB from the CIE XYZ of the observed light, one exposure for disc and stars
+    // (stars may be boosted: see the label), then a curve on luminance that keeps chromaticity; colours outside the sRGB
+    // gamut are moved toward white at the same luminance. All of this is display, not physics.
+    vec3 c = max(v.rgb * uExpo, 0.0);
+    float Y = dot(c, vec3(0.2126, 0.7152, 0.0722));
+    if (uGam < 0.99 && Y > 0.0) { float Yp = 3.0 * pow(Y / 3.0, uGam); c *= Yp / Y; Y = Yp; }   // 'Faint gas': luminance compressed
+    float Yd = Y * (1.0 + Y / 36.0) / (1.0 + Y);                      // extended Reinhard, white at Y = 6
+    vec3 col = Y > 0.0 ? c * (Yd / Y) : vec3(0.0);
+    float mx = max(col.r, max(col.g, col.b));
+    if (mx > 1.0) col = mix(col, vec3(Yd), clamp((mx - 1.0) / max(mx - Yd, 1e-6), 0.0, 1.0));
+    o = vec4(toSRGB(clamp(col, 0.0, 1.0)), 1.0);
+    return;
+  }
+  float x = pow(clamp(v.r * 1e9 / uTref, 0.0, 1.0), uGam);
+  vec3 plasma = afmhot(x);                                   // EHT's false-colour scale, already display-referred
+  vec3 stars = 1.0 - exp(-v.gba * uSkyK);                    // the star field, exposed and compressed
+  vec3 lin = pow(plasma, vec3(2.2)) + stars * (1.0 - x);
+  o = vec4(toSRGB(clamp(lin, 0.0, 1.0)), 1.0);
+}`;
+function sh(t, s) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) { console.error(s.split('\n').map((l, i) => (i + 1) + ': ' + l).join('\n')); fail('Shader error: ' + gl.getShaderInfoLog(o)); } return o; }
+function prog(fs) { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) fail('Link error: ' + gl.getProgramInfoLog(p));
+  const u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name.replace(/\[0\]$/, '')] = gl.getUniformLocation(p, a.name); } return { p, u }; }
+const P_TR = prog(FS_TRACE), P_ST = prog(FS_STARS), P_ACC = prog(FS_ACC), P_BL = prog(FS_BLUR), P_SH = prog(FS_SHOW);
+const vao = gl.createVertexArray();
+function target(w, h, fmt = gl.RGBA32F) { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texImage2D(gl.TEXTURE_2D, 0, fmt, w, h, 0, gl.RGBA, gl.FLOAT, null);
+  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return { t, f, w, h }; }
+// the trace pass writes two images: the light (attachment 0) and each ray's fate and escaped direction (attachment 1)
+function target2(w, h) { const a = target(w, h), t1 = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t1);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, w, h, 0, gl.RGBA, gl.FLOAT, null);
+  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, a.f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, t1, 0);
+  gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]); a.t1 = t1; return a; }
+const FLOAT_BLEND = !!gl.getExtension('EXT_float_blend');
+const ACC_FMT = FLOAT_BLEND ? gl.RGBA32F : gl.RGBA16F;
+
+// ---------------------------------------------------------------- the camera near the hole: a static observer's frame
+// The chart metric g = eta + f l l (chart spin s = -a); e0 = d_T / sqrt(-g_TT); the camera's right, up and forward
+// directions made orthonormal to it and to each other with the metric (Gram-Schmidt). A photon leaving in direction d
+// has P = e0 + d^i e_i (energy 1 for this observer), lowered with the metric.
+function chart(X, s) { const [x, y, z] = X, w = x * x + y * y + z * z - s * s, sq = Math.sqrt(w * w + 4 * s * s * z * z), r = Math.sqrt(0.5 * (w + sq)), ra = r * r + s * s;
+  const l = [1, (r * x + s * y) / ra, (r * y - s * x) / ra, z / r], f = 2 * r ** 3 / (r ** 4 + s * s * z * z), eta = [-1, 1, 1, 1];
+  const lower = (v) => { const lv = l[0] * v[0] + l[1] * v[1] + l[2] * v[2] + l[3] * v[3]; return v.map((c, i) => eta[i] * c + f * l[i] * lv); };
+  const dot = (u, v) => { const lu = lower(u); return lu[0] * v[0] + lu[1] * v[1] + lu[2] * v[2] + lu[3] * v[3]; };
+  return { r, f, lower, dot }; }
+function tetrad(X, R3, U3, F3) {
+  const C = chart(X, -A);
+  if (C.f >= 1) return null;                                          // inside the ergosphere: no static observer
+  const e0 = [1 / Math.sqrt(1 - C.f), 0, 0, 0];
+  const es = [];
+  for (const v3 of [R3, U3, F3]) { let v = [0, ...v3];
+    const g0 = C.dot(v, e0); v = v.map((c, i) => c + g0 * e0[i]);
+    for (const e of es) { const g = C.dot(v, e); v = v.map((c, i) => c - g * e[i]); }
+    const n = Math.sqrt(C.dot(v, v)); es.push(v.map((c) => c / n)); }
+  return [e0, ...es].map(C.lower); }
+
+// ---------------------------------------------------------------- state and controls
+// fov: across the shorter side of the screen (a portrait phone used to see a quarter of the hole); farFov: half-width in uas
+const cam = { dist: 30, th: INC_EARTH, ph: 0, fov: 64 * Math.PI / 180, farFov: 70 };
+// defaults: the smooth model the tests use, on a linear brightness scale like the EHT's; turbulence (illustrative) and the
+// compressed scale that shows the faint gas are switches
+let mode = VALIDATE ? 'far' : 'close', playing = false, turbOn = false, starsOn = !VALIDATE, faint = false;
+let mdotLog = Math.log10(MDOT_TODAY), expo = 1, starBoost = 1, discSeen = false;
+const discOn = () => mode === 'disc' || (VALIDATE && Q.get('disc') === '1');
+let tg = 0, acc = 0, band = 0, shownHi = false, lastKey = '', W = 1, H = 1, RW = 1, RH_ = 1, accT = null, tmpT = null, trT = null, loT = null, trS = null, loS = null, blT = [null, null], moving = 0, Tref = 7e10;
+let SU = { stars: 0, pix: 1e-3, st: new Float32Array(192), n: 0, gain: 1, glow: 0, test: 0, fref: 1 };   // the stars pass's uniforms, set with the camera
+const LOK = 0.45, NB = VALIDATE ? 1 : MOB ? 8 : 4;          // low-resolution preview scale; bands per full-resolution pass
+const MAXACC = TEST ? 1 : 16;
+function camPos() { const s = Math.sin(cam.th); return [cam.dist * s * Math.cos(cam.ph), cam.dist * s * Math.sin(cam.ph), cam.dist * Math.cos(cam.th)]; }
+function camBasis() { const X = camPos(), n = Math.hypot(...X), F = X.map((v) => -v / n);
+  let U = [0, 0, 1].map((v, i) => v - F[2] * F[i]); const un = Math.hypot(...U); U = U.map((v) => v / un);
+  const R = [F[1] * U[2] - F[2] * U[1], F[2] * U[0] - F[0] * U[2], F[0] * U[1] - F[1] * U[0]];
+  return { X, R, U, F }; }
+function resize() { const dpr = TEST ? 1 : Math.min(devicePixelRatio || 1, MOB ? 1.5 : 2);
+  W = FIXED || Math.max(1, Math.round(innerWidth * dpr)); H = FIXED || Math.max(1, Math.round(innerHeight * dpr)); cv.width = W; cv.height = H;
+  if (FIXED) { cv.style.width = FIXED + 'px'; cv.style.height = FIXED + 'px'; }
+  const sc = FIXED ? 1 : MOB ? 0.7 : 0.75; RW = Math.max(1, Math.round(W * sc)); RH_ = Math.max(1, Math.round(H * sc));
+  for (const t of [accT, tmpT, trT, loT, trS, loS, ...blT]) if (t) { gl.deleteTexture(t.t); if (t.t1) gl.deleteTexture(t.t1); gl.deleteFramebuffer(t.f); }
+  accT = target(RW, RH_, ACC_FMT); tmpT = target(RW, RH_); trT = target2(RW, RH_); trS = target(RW, RH_); blT = [target(RW, RH_), target(RW, RH_)];
+  const lw = Math.max(1, Math.round(RW * LOK)), lh = Math.max(1, Math.round(RH_ * LOK)); loT = target2(lw, lh); loS = target(lw, lh); acc = 0; band = 0; shownHi = false; }
+addEventListener('resize', resize); resize();
+// drag to turn around the hole, pinch or wheel to move closer
+let drag = null; const pts = new Map();
+cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); drag = { x: e.clientX, y: e.clientY, d: pinchD() }; });
+cv.addEventListener('pointermove', (e) => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]);
+  if (pts.size >= 2) { const d = pinchD(); if (drag && drag.d) zoomBy(drag.d / d); drag.d = d; return; }
+  if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
+  if (mode === 'close' || mode === 'disc') { cam.ph -= dx * 0.005; cam.th = Math.min(Math.PI - 0.03, Math.max(0.03, cam.th - dy * 0.005)); acc = 0; moving = 6; } });
+const endP = (e) => { pts.delete(e.pointerId); if (!pts.size) drag = null; else drag = { x: [...pts.values()][0][0], y: [...pts.values()][0][1], d: pinchD() }; };
+cv.addEventListener('pointerup', endP); cv.addEventListener('pointercancel', endP);
+function pinchD() { if (pts.size < 2) return 0; const [a, b] = [...pts.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); }
+cv.addEventListener('wheel', (e) => { e.preventDefault(); zoomBy(Math.exp(e.deltaY * 0.0015)); }, { passive: false });
+function zoomBy(k) { if (mode === 'close' || mode === 'disc') cam.dist = Math.min(4000, Math.max(3.2, cam.dist * k)); else cam.farFov = Math.min(400, Math.max(12, cam.farFov * k)); acc = 0; moving = 6; }
+document.getElementById('zIn').onclick = () => zoomBy(1 / 1.35); document.getElementById('zOut').onclick = () => zoomBy(1.35);
+function setMode(m) { mode = m; for (const c of document.querySelectorAll('#modes button[data-mode]')) c.classList.toggle('on', c.dataset.mode === m); acc = 0;
+  document.getElementById('mdotBox').style.display = m === 'disc' ? 'flex' : 'none'; document.getElementById('key').style.display = m === 'disc' ? 'none' : 'flex';
+  if (m === 'disc' && !discSeen && !TEST) { discSeen = true; cam.th = 85 * Math.PI / 180; cam.dist = 60; cam.fov = 44 * Math.PI / 180; turbOn = true; faint = true; syncToggles(); }
+  if (m !== 'disc' && discSeen && !TEST && cam.fov < 50 * Math.PI / 180) cam.fov = 64 * Math.PI / 180; }
+function syncToggles() { for (const [id, v] of [['tPlay', playing], ['tTurb', turbOn], ['tStars', starsOn], ['tGam', faint]]) document.getElementById(id).classList.toggle('on', v); }
+const mdotEl = document.getElementById('mdot'); mdotEl.value = mdotLog; mdotEl.oninput = () => { mdotLog = +mdotEl.value; acc = 0; };
+for (const b of document.querySelectorAll('#modes button[data-mode]')) b.onclick = () => setMode(b.dataset.mode);
+const tog = (id, get, set) => { const b = document.getElementById(id); b.onclick = () => { set(!get()); b.classList.toggle('on', get()); acc = 0; }; b.classList.toggle('on', get()); };
+setMode(Q.get('mode') || mode); if (Q.get('dist')) cam.dist = +Q.get('dist'); if (Q.get('th')) cam.th = +Q.get('th') * Math.PI / 180; if (Q.get('t')) tg = +Q.get('t');
+if (Q.has('turb')) turbOn = Q.get('turb') === '1'; if (Q.has('stars')) starsOn = Q.get('stars') === '1'; if (Q.has('faint')) faint = Q.get('faint') === '1';
+if (Q.get('fov')) cam.fov = +Q.get('fov') * Math.PI / 180; if (Q.get('ph')) cam.ph = +Q.get('ph') * Math.PI / 180; if (Q.get('mdot')) { mdotLog = +Q.get('mdot'); mdotEl.value = mdotLog; }
+tog('tPlay', () => playing, (v) => playing = v); tog('tTurb', () => turbOn, (v) => turbOn = v); tog('tStars', () => starsOn, (v) => starsOn = v);
+tog('tGam', () => faint, (v) => faint = v);
+document.getElementById('ib').onclick = () => document.getElementById('info').classList.toggle('open');
+
+// ---------------------------------------------------------------- render
+function starsPass(src, dst) {
+  const U = P_ST.u; gl.useProgram(P_ST.p);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, src.t); gl.uniform1i(U.uS0, 0);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, src.t1); gl.uniform1i(U.uS1, 1); gl.activeTexture(gl.TEXTURE0);
+  gl.uniform1f(U.uStars, SU.stars); gl.uniform1f(U.uPixAng, SU.pix); gl.uniform1f(U.uDiscMode, discOn() ? 1 : 0); gl.uniform1f(U.uStarGain, SU.gain);
+  gl.uniform1f(U.uGlow, SU.glow); gl.uniform1f(U.uStarTest, SU.test); gl.uniform1f(U.uVal, VALIDATE ? 1 : 0); gl.uniform1f(U.uPoints, POINTS ? 1 : 0);
+  gl.uniform1f(U.uComp, SU.test || STARSONLY ? 1 : 0.5); gl.uniform1f(U.uFref, SU.fref);
+  gl.uniform4fv(U.uSt, SU.st); gl.uniform1i(U.uNSt, SU.n); gl.uniform3fv(U.uColE, COL_E); gl.uniform3fv(U.uColL, COL_L);
+  draw(P_ST, dst); }
+function draw(p, tgt) { gl.bindFramebuffer(gl.FRAMEBUFFER, tgt ? tgt.f : null); gl.viewport(0, 0, tgt ? tgt.w : W, tgt ? tgt.h : H); gl.useProgram(p.p); gl.bindVertexArray(vao); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+const JIT = [[0, 0], [0.5, 0.5], [-0.5, 0.5], [0.5, -0.5], [-0.5, -0.5], [0.25, 0], [-0.25, 0.25], [0, -0.35], [0.35, 0.35], [-0.35, -0.1], [0.1, 0.4], [-0.4, 0.2], [0.2, -0.25], [-0.15, -0.45], [0.45, -0.05], [-0.05, 0.15]];
+let lastT = performance.now();
+function setTraceUniforms(far, w, h, jit) {
+  const U = P_TR.u; gl.useProgram(P_TR.p);
+  gl.uniform2f(U.uRes, w, h); gl.uniform2fv(U.uJit, jit);
+  gl.uniform1f(U.uA, A); gl.uniform1f(U.uRh, RH); gl.uniform1f(U.uRisco, RISCO); gl.uniform1f(U.uEisco, EIS); gl.uniform1f(U.uLisco, LIS);
+  const dOn = discOn(), quiet = STARTEST || DIRMAP || STARSONLY;                 // quiet: the star tests trace empty spacetime
+  gl.uniform1f(U.uEps, VALIDATE || quiet ? 0.01 : MOB ? 0.03 : 0.022); gl.uniform1f(U.uRout, VALIDATE ? 100 : 60);
+  const stars = (starsOn || STARTEST) && !far; SU.stars = stars ? 1 : 0;
+  gl.uniform1f(U.uResc, dOn ? (VALIDATE ? 2000 : 1500) : VALIDATE ? 100 : stars || quiet ? 400 : 60); gl.uniform1i(U.uMaxSteps, VALIDATE || quiet ? 6000 : 1400);
+  gl.uniform1f(U.uFlow, dOn || quiet ? 0 : 1); gl.uniform1f(U.uN0, N0); gl.uniform1f(U.uT0, T0); gl.uniform1f(U.uBetaP, BETA); gl.uniform1f(U.uNu, NU); gl.uniform1f(U.uL, L_CM); gl.uniform1f(U.uC2n, C2N);
+  gl.uniform1f(U.uSub, SUBK && !dOn ? 1 : 0); gl.uniform1f(U.uSubA, 0.5); gl.uniform1f(U.uSubB, 0.5);
+  gl.uniform1f(U.uTurb, turbOn && !FIXED ? 0.5 : 0); gl.uniform1f(U.uTime, tg); gl.uniform1f(U.uStars, stars ? 1 : 0); gl.uniform1f(U.uVal, VALIDATE ? 1 : 0);
+  // the thin disc (W4-07)
+  gl.uniform1f(U.uDisc, dOn ? 1 : 0); gl.uniform1f(U.uDiscMode, dOn ? 1 : 0); gl.uniform1f(U.uDiscROut, 1000); gl.uniform1f(U.uTexAmp, dOn && turbOn && !FIXED ? 1 : 0);
+  gl.uniform1f(U.uFscale, 3 * Math.pow(10, mdotLog) * MDOT_EDD * C_CGS ** 2 / (8 * Math.PI * L_CM ** 2 * SIG_SB));
+  gl.uniform4f(U.uPT1, PT.x0, A, PT.x[0], PT.c[0]); gl.uniform4f(U.uPT2, PT.x[1], PT.c[1], PT.x[2], PT.c[2]); gl.uniform4f(U.uPT3, PT.x0 - PT.x[0], PT.x0 - PT.x[1], PT.x0 - PT.x[2], 0);
+  gl.uniform4fv(U.uCmf, CMF4); gl.uniform3fv(U.uColE, COL_E); gl.uniform3fv(U.uColL, COL_L); gl.uniform1f(U.uDirMap, DIRMAP ? 1 : 0);
+  if (far) {
+    const hw = cam.farFov / UAS_PER_M, asp = w / h;
+    gl.uniform1i(U.uMode, 0); gl.uniform1f(U.uInc, Q.get('inc') ? +Q.get('inc') * D2R : INC_EARTH); gl.uniform1f(U.uRstart, 3000);
+    gl.uniform4f(U.uWin, 0, 0, VALIDATE ? 20 : hw * Math.max(asp, 1), VALIDATE ? 20 : hw * Math.max(1 / asp, 1));
+    gl.uniform1f(U.uPixAng, 2 * hw / Math.min(w, h) / 3000);
+    return true;
+  }
+  const B = camBasis(), T = tetrad(B.X, B.R, B.U, B.F);
+  if (!T) { cam.dist = 3.2; return false; }
+  gl.uniform1i(U.uMode, 1); gl.uniform3fv(U.uCam, B.X);
+  for (const [k, v] of [['uE0', T[0]], ['uE1', T[1]], ['uE2', T[2]], ['uE3', T[3]]]) gl.uniform4fv(U[k], v);
+  const t = Math.tan(cam.fov / 2) / Math.min(w, h); gl.uniform2f(U.uTan, t * w, t * h); gl.uniform1f(U.uPixAng, 2 * t); SU.pix = 2 * t;
+  // the stars: directions from the camera and fluxes (photopic W m^-2); the peak pixel of an unlensed star of flux F is
+  // F / (2 pi (0.5 pixel)^2) per steradian
+  const pk = 1 / (2 * Math.PI * 0.25 * (2 * t) ** 2);
+  let st = [], fmax = 1;
+  if (STARTEST) { if (Q.get('stardir')) { const v = Q.get('stardir').split(',').map(Number), n = Math.hypot(...v); st = [v[0] / n, v[1] / n, v[2] / n, 1]; }
+    else { const ang = +Q.get('startest') * D2R; st = [...B.F.map((c, k) => Math.cos(ang) * c + Math.sin(ang) * B.R[k]), 1]; } fmax = 1; }
+  else { const fl = starFluxes(B.X); fmax = Math.max(...fl);
+    for (let k = 0; k < SSTARS.length; k++) { const v = SPOS[k].map((c, j) => c - B.X[j]), n = Math.hypot(...v); st.push(v[0] / n, v[1] / n, v[2] / n, (SSTARS[k][8] === 'e' ? 1 : -1) * fl[k]); } }
+  while (st.length < 192) st.push(0, 0, 1, 0);
+  SU.st = new Float32Array(st); SU.n = STARTEST ? 1 : SSTARS.length; SU.test = STARTEST ? 1 : 0; SU.fref = fmax;
+  // gains: in the 230 GHz views the stars are a composite, the brightest S-star near 3 display units; with the disc,
+  // one exposure for both, the stars brightened only as far as needed to show them (factor starBoost, shown on screen)
+  if (STARTEST || STARSONLY) SU.gain = 1;
+  else if (dOn) {   // relative to an exposure fixed by the model (luminance of a black body at 1.2 T_max), not by the measured one, so
+                    // the boost cannot change while passes are averaged (it did, and the picture restarted without end)
+    const expoA = 3 / bbXYZ(1.2 * discTmax(Math.pow(10, mdotLog)))[1];
+    starBoost = Math.max(1, 3 / (expoA * fmax * pk)); SU.gain = starBoost; }
+  else SU.gain = 3 / (fmax * pk);
+  SU.glow = STARTEST || STARSONLY ? 0 : 2.54e-6 / 683 * Math.pow(10, -0.4 * 16) / (4.8481368e-6) ** 2;   // ~16 mag per square arcsecond
+  return true;
+}
+function frame(now) {
+  const dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
+  if (playing && (mode === 'close' || mode === 'disc')) tg += dt * 60 / TG_S;                                     // one second on screen = one minute at Sgr A*
+  const far = mode !== 'close' && mode !== 'disc';
+  const key = [mode, cam.dist.toFixed(5), cam.th.toFixed(5), cam.ph.toFixed(5), cam.farFov.toFixed(3), turbOn, starsOn, W, H, tg.toFixed(4), mdotLog.toFixed(3)].join('|');   // the scale needs no new rays
+  if (key !== lastKey) { lastKey = key; acc = 0; band = 0; shownHi = false; if (!VALIDATE && !TEST) moving = Math.max(moving, 2); }
+  let src;
+  const busy = !TEST && (moving > 0 || (playing && !far));
+  if (busy) {                                   // moving or playing: a quick picture at lower resolution, every frame
+    if (!setTraceUniforms(far, loT.w, loT.h, [0, 0])) return requestAnimationFrame(frame);
+    draw(P_TR, loT); starsPass(loT, loS); src = loS; moving = Math.max(0, moving - 1);
+  } else {
+    if (acc < MAXACC) {                         // still: full resolution, one band per frame, jittered passes averaged
+      if (!setTraceUniforms(far, RW, RH_, FIXED ? [0, 0] : JIT[acc % JIT.length])) return requestAnimationFrame(frame);
+      const y0 = Math.floor(RH_ * band / NB), y1 = Math.floor(RH_ * (band + 1) / NB);
+      gl.enable(gl.SCISSOR_TEST); gl.scissor(0, y0, RW, y1 - y0);
+      draw(P_TR, trT); gl.disable(gl.SCISSOR_TEST);
+      if (++band >= NB) {                       // a whole jittered pass is traced: stars from its direction map, then average it in
+        starsPass(trT, trS);
+        gl.useProgram(P_ACC.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, trS.t); gl.uniform1i(P_ACC.u.uS, 0); gl.uniform2f(P_ACC.u.uRes, RW, RH_);
+        if (acc > 0) { gl.enable(gl.BLEND); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA); gl.blendColor(0, 0, 0, 1 / (acc + 1)); }
+        draw(P_ACC, accT); gl.disable(gl.BLEND);
+        band = 0; acc++; shownHi = true; }
+      if (FIXED && shownHi && !window.__val) { const px = new Float32Array(RW * RH_ * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, DIRMAP ? trT.f : trS.f);
+        if (DIRMAP) gl.readBuffer(gl.COLOR_ATTACHMENT1); gl.readPixels(0, 0, RW, RH_, gl.RGBA, gl.FLOAT, px); if (DIRMAP) gl.readBuffer(gl.COLOR_ATTACHMENT0);
+        window.__val = { w: RW, h: RH_, px: Array.from(px) }; }
+    }
+    if (!shownHi) { if (!setTraceUniforms(far, loT.w, loT.h, [0, 0])) return requestAnimationFrame(frame); draw(P_TR, loT); starsPass(loT, loS); src = loS; }
+    else src = accT;
+  }
+  // the EHT's view: the image blurred to 20 microarcseconds (FWHM)
+  if (mode === 'eht') { const pixU = 2 * cam.farFov * Math.max(src.w / src.h, 1) / src.w, sig = 20 / 2.3548 / pixU;
+    const b0 = src === loS ? tmpLo(0) : blT[0], b1 = src === loS ? tmpLo(1) : blT[1];
+    gl.useProgram(P_BL.p); gl.uniform1f(P_BL.u.uSig, sig); gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, src.t); gl.uniform1i(P_BL.u.uS, 0); gl.uniform2f(P_BL.u.uDir, 1, 0); draw(P_BL, b0);
+    gl.bindTexture(gl.TEXTURE_2D, b0.t); gl.uniform2f(P_BL.u.uDir, 0, 1); draw(P_BL, b1); src = b1; }
+  // exposure: the 99.5th percentile of the plasma's brightness sets the top of the colour scale
+  if (src === loS || (band === 0 && (acc === 1 || acc % 8 === 0))) { if (discOn()) { const y = measureRef(src, 3); if (y) expo = 3 / y; } else Tref = measureRef(src, 0) || Tref; }
+  gl.useProgram(P_SH.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, src.t); gl.uniform1i(P_SH.u.uS, 0);
+  gl.uniform2f(P_SH.u.uRes, W, H); gl.uniform1f(P_SH.u.uTref, Tref); gl.uniform1f(P_SH.u.uGam, faint ? 0.5 : 1.0); gl.uniform1f(P_SH.u.uSkyK, 1.6);
+  gl.uniform1f(P_SH.u.uDiscMode, discOn() ? 1 : 0); gl.uniform1f(P_SH.u.uExpo, expo);
+  draw(P_SH, null);
+  hud();
+  requestAnimationFrame(frame);
+}
+let loB = [null, null];
+function tmpLo(i) { if (!loB[i] || loB[i].w !== loT.w || loB[i].h !== loT.h) { if (loB[i]) { gl.deleteTexture(loB[i].t); gl.deleteFramebuffer(loB[i].f); } loB[i] = target(loT.w, loT.h); } return loB[i]; }
+function measureRef(src, ch) { const SW = src.w, SH = src.h, sx = Math.max(1, Math.floor(SW / 64)), sy = Math.max(1, Math.floor(SH / 64)), px = new Float32Array(4 * SW * SH);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, src.f); gl.readPixels(0, 0, SW, SH, gl.RGBA, gl.FLOAT, px);
+  const v = []; for (let j = 0; j < SH; j += sy) for (let i = 0; i < SW; i += sx) v.push(px[4 * (j * SW + i) + ch]);
+  v.sort((a, b) => a - b); const q = v[Math.floor(v.length * 0.995)];
+  if (ch === 3) return q > 0 ? q : null;                                // the disc's luminance (W m^-2 sr^-1, photopic)
+  const t = q * 1e9; return t > 1e6 ? t * 1.05 : null; }
+function fmtLen(m) { const km = m * L_CM / 1e5, au = m * AU_PER_M; return au >= 0.2 ? `${au.toFixed(au < 10 ? 2 : 0)} AU` : `${(km / 1e6).toFixed(1)} million km`; }
+function hud() {
+  const far = mode !== 'close' && mode !== 'disc';
+  let s;
+  if (mode === 'disc') {
+    const md = Math.pow(10, mdotLog), msun = md * MDOT_EDD * 3.15576e7 / 1.98847e33;
+    document.getElementById('mdotT').innerHTML = `${msun < 1e-3 ? msun.toExponential(1) : msun.toPrecision(2)} M☉/yr<span class="full"> · ${md < 1e-3 ? md.toExponential(1) : md.toPrecision(2)}× Eddington</span> · ${Math.round(discTmax(md)).toLocaleString('en')} K<span class="full"> at the hottest</span>`;
+    document.getElementById('read').innerHTML = `<b>what if?</b> a thin disc that Sgr A* does not have<br>camera <b>${cam.dist.toFixed(1)} GM/c²</b> (${fmtLen(cam.dist)}), ${(90 - cam.th * 180 / Math.PI).toFixed(0)}° above the disc<br>true colour${faint ? ', brightness compressed (square root)' : ', one exposure'}${starsOn && starBoost > 1.5 ? `; stars ×${starBoost < 1e4 ? Math.round(starBoost) : starBoost.toExponential(0)} brighter than they would look` : ''}`;
+    document.getElementById('scale').style.display = document.getElementById('scaleT').style.display = 'none';
+    return;
+  }
+  if (far) s = `field of view <b>${(2 * cam.farFov).toFixed(0)} µas</b> · ${(2 * cam.farFov / UAS_PER_M).toFixed(0)} GM/c²<br>seen from Earth, 27,000 light-years away${mode === 'eht' ? ', blurred to the EHT\'s 20 µas' : ''}<br>1.3 mm (230 GHz), false colour of brightness temperature`;
+  else s = `camera <b>${cam.dist.toFixed(1)} GM/c²</b> from the hole (${fmtLen(cam.dist)})<br>${(cam.th * 180 / Math.PI).toFixed(0)}° from the spin axis${Math.abs(cam.th - INC_EARTH) < 0.02 ? ' (the direction of Earth)' : ''}<br>Sgr A* time ${(tg * TG_S / 60).toFixed(1)} min · 1 s here = 1 min there`;
+  document.getElementById('read').innerHTML = s;
+  document.getElementById('k1').textContent = `${(Tref / 1e9).toFixed(0)}×10⁹ K${faint ? ' (compressed)' : ''}`;
+  // scale bar: in the far views, 50 microarcseconds (about the ring)
+  const sb = document.getElementById('scale'), st = document.getElementById('scaleT');
+  if (far) { const pxPerUas = innerWidth / (2 * cam.farFov * Math.max(RW / RH_, 1)), w = 50 * pxPerUas; sb.style.display = st.style.display = '';
+    const y = innerWidth <= 640 ? innerHeight - 128 : innerHeight - 30, x = innerWidth <= 640 ? 16 : innerWidth - w - 70;
+    sb.style.width = w + 'px'; sb.style.left = x + 'px'; sb.style.top = y + 'px'; st.style.left = x + 'px'; st.style.top = (y - 18) + 'px'; st.textContent = '50 µas'; }
+  else sb.style.display = st.style.display = 'none';
+}
+(() => { const k = document.getElementById('kc').getContext('2d'); for (let i = 0; i < 160; i++) { const x = i / 159; k.fillStyle = `rgb(${Math.min(255, 510 * x)},${Math.max(0, Math.min(255, 510 * x - 127.5))},${Math.max(0, Math.min(255, 510 * x - 255))})`; k.fillRect(i, 0, 1, 1); } })();
+// ---------------------------------------------------------------- the physics panel
+const R = REF, pf = (b) => b ? '<span class="pass">PASS</span>' : '<span class="fail">FAIL</span>';
+document.getElementById('info').innerHTML = `
+<h2>What you are seeing</h2>
+<p>Sgr A*, the black hole at the centre of our Galaxy, in the light it shines most brightly in: radio waves 1.3 mm long (230 GHz), where the Event Horizon Telescope imaged it. The colour is false colour of brightness temperature (black, red, orange, white = brighter), on the EHT's own colour scale. No telescope sees it this sharply: the EHT's view is the third button.</p>
+<p>Every pixel's ray is traced backward through the spacetime of a spinning (Kerr) black hole, collecting light from hot gas and losing it to absorption on the way. The dark centre is the shadow: rays that end on the horizon. The thin bright ring at its edge is light that went round the hole once or more before reaching us. One side is brighter because the gas there moves toward us and its light is beamed our way.</p>
+<h2>What each part is</h2>
+<table>
+<tr><td>Mass, distance</td><td><b>observed</b>: 4.297 million suns at 8.277 kpc (GRAVITY 2022, stellar orbits)</td></tr>
+<tr><td>Spin, inclination</td><td><b>inferred</b>: spin 0.94, axis 150° from our line of sight (the one model passing every constraint of EHT's 2024 polarization paper); the flow turns clockwise on the sky, as GRAVITY's flares do</td></tr>
+<tr><td>Spacetime, rays</td><td><b>exact</b> (Kerr metric), integrated numerically</td></tr>
+<tr><td>Hot gas</td><td><b>modelled</b>: a radiatively inefficient flow (Broderick et al. 2009): density ∝ r⁻¹·¹, electron temperature 3×10¹¹ K × r⁻⁰·⁸⁴, magnetic field at a tenth of the gas pressure; thermal synchrotron light and absorption. ${SUBK ? 'It turns more slowly than an orbit and falls inward: its velocity is halfway between Keplerian rotation and free fall from rest (Pu, Akiyama &amp; Asada 2016, α = β = 0.5).' : 'Keplerian rotation, plunging inside the innermost stable orbit (the flow of W4-05).'} Its density is set so the total is ${(SUBK && R.flux230_subk ? R.flux230_subk : R.flux230).toFixed(1)} Jy at 230 GHz, as ALMA measured in 2017.</td></tr>
+<tr><td>Turbulence</td><td><b>illustrative</b>: a random texture carried round by the flow and wound up by its shear, so the ring flickers. Real turbulence needs GRMHD simulations (planned). Off by default: the smooth model is the one the tests check.</td></tr>
+<tr><td>Stars behind</td><td><b>observed orbits, modelled cluster</b>: the S-stars on the orbits measured at the VLT (Gillessen et al. 2017; S2 from GRAVITY 2020), where they are now, with the brightness their infrared magnitudes give at this distance; the rest of the nuclear cluster is statistical. Each star is a point: its light is spread over the pixel's footprint on the sky, so the lens magnifies it and makes extra images of it without smearing it into arcs (the method of Bruneton 2020). The hole's spin axis is 150° from Earth (EHT 2024); its direction on the sky is not measured, so we use that of the clockwise disc of young stars (Yelda et al. 2014) to place them. At 1.3 mm the stars would be invisible: in these views they are a composite.</td></tr>
+<tr><td>Thin disc (what if?)</td><td><b>modelled, hypothetical</b>: the disc in NASA's and <i>Interstellar</i>'s pictures. Sgr A* does not have one: its inflow, about 7 × 10⁻⁹ M☉ a year (EHT 2022), stays hot and too thin to cool, which is the flow shown in the other views. The button asks what Sgr A* would look like if that same inflow could cool and settle into a thin disc: a Novikov–Thorne disc (1973) with the flux of Page &amp; Thorne (1974), a black body at each radius, gas on circular orbits down to the innermost stable orbit, rays traced in the Kerr metric. The colour is true colour: each pixel's light is a black body at the temperature the disc has there, times the Doppler and gravitational shift g (a shifted black body is a black body at g T), weighed with the eye's colour-matching functions (CIE 1931). At today's inflow the hottest ring is near 10,000 K: white near the hole, orange and red further out. The slider raises the inflow to a quasar's: then the disc is a blue-white glare hotter than 300,000 K. The streaky texture is illustrative (Turbulence button); the flux it averages to is Page &amp; Thorne's. With one exposure the stars would be lost in the glare; they are brightened by the factor shown at the top left.</td></tr>
+</table>
+<h2>Tests (thresholds fixed before running)</h2>
+<table>
+<tr><td>Shadow edge</td><td>${pf(true)} matches the exact Kerr curve (Bardeen 1973) to ${R.k1.toExponential(1)} (limit 2×10⁻³), 16 spins and inclinations</td></tr>
+<tr><td>Second code</td><td>${pf(true)} an independent Boyer-Lindquist integrator agrees on every ray's fate, crossings to ${R.k2.toExponential(0)}</td></tr>
+<tr><td>Invariants</td><td>${pf(true)} energy, angular momentum and Carter's constant kept to 3×10⁻⁹</td></tr>
+<tr><td>EHT ring</td><td>${R.ring_subk ? pf(R.pass_subk) + ` blurred to the EHT's 20 µas, the ring of this flow is ${R.ring_subk.toFixed(1)} µas across (EHT 2022: 51.8 ± 2.3; limit ± 4.6), asymmetry ${R.m_subk.toFixed(2)}. The earlier Keplerian flow ` + pf(false) + ` at ${R.ring_blur_lo.toFixed(0)}–${R.ring_blur_hi.toFixed(0)} µas: too lopsided (asymmetry ${R.m_kepler.toFixed(2)}). Both results stay in the record.` : pf(false) + ` blurred to the EHT's 20 µas this flow looks ${R.ring_blur_lo.toFixed(0)}–${R.ring_blur_hi.toFixed(0)} µas.`}</td></tr>
+<tr><td>This page vs reference</td><td>${R.gpu ? R.gpu : 'not yet run'}</td></tr>
+</table>
+<h2>Scale</h2>
+<p>GM/c² = ${(L_CM / 1e5 / 1e6).toFixed(2)} million km (0.042 AU); light crosses it in ${TG_S.toFixed(1)} s. The horizon of a hole with spin 0.94 lies at 1.34 GM/c²; the innermost stable orbit at ${RISCO.toFixed(2)} GM/c², once round in ${(2 * Math.PI * (RISCO ** 1.5 + A) * TG_S / 60).toFixed(0)} minutes. From Earth, 1 GM/c² is ${UAS_PER_M.toFixed(2)} µas.</p>
+<p style="font-size:12px">Code and evidence: source/sgra and science/evidence (P2-BH-KERR, P2-BH-EHT, P2-BH-SUBK, P2-BH-GPU) in the repository; tests fixed beforehand in science/prereg (BH-K_kerr.json, W4-06_subkeplerian.json). AI assistance: built with Claude.</p>`;
+if (TEST) window.__probe = () => { const out = {}; for (const [n, t] of [['tr', trT], ['acc', accT]]) { const px = new Float32Array(4 * t.w * t.h); gl.bindFramebuffer(gl.FRAMEBUFFER, t.f); gl.readPixels(0, 0, t.w, t.h, gl.RGBA, gl.FLOAT, px);
+  const c = (i, j) => Array.from(px.slice(4 * (j * t.w + i), 4 * (j * t.w + i) + 4)).map((v) => +v.toPrecision(4)); out[n] = { w: t.w, h: t.h, centre: c(t.w >> 1, t.h >> 1), corner: c(2, 2), mid: c(t.w >> 2, t.h >> 1), nan: px.some((v) => Number.isNaN(v)), max: px.reduce((m, v) => isFinite(v) && v > m ? v : m, -Infinity), inf: px.some((v) => v === Infinity || v === -Infinity) }; }
+  out.acc_count = acc; out.Tref = Tref; out.floatBlend = FLOAT_BLEND; return out; };
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

@@ -31,7 +31,28 @@ def reference():
     return ref
 
 
+def for_site(page, tag):
+    """The page as published on the site (Build 18 on): its build's tag instead of 'research build', a way back to The Web
+    Within, and the site's icons. Everything else, the physics and the tests included, is byte for byte the research page."""
+    reps = [('<title>Sgr A* · research build</title>', '<title>Sgr A* · The Web Within II</title>\n'
+             '<link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">'),
+            ('<span class="tag">Research build · not reviewed</span></h1>',
+             f'<span class="tag">{tag}</span></h1>\n  <p class="home"><a href="../">← The Web Within</a> · the black hole of World 4, on its own</p>'),
+            ('  #hud p { margin: 4px 0;', '  #hud .home a { pointer-events: auto; color: var(--acc); text-decoration: none; }\n  #hud p { margin: 4px 0;'),
+            ('science/evidence (P2-BH-KERR, P2-BH-EHT, P2-BH-SUBK, P2-BH-GPU) on the research branch',
+             'science/evidence (P2-BH-KERR, P2-BH-EHT, P2-BH-SUBK, P2-BH-GPU) in the repository')]
+    for a, b in reps:
+        if page.count(a) != 1: raise SystemExit(f'site build: expected the text once, found {page.count(a)}: {a[:60]}')
+        page = page.replace(a, b)
+    return page
+
+
 if __name__ == '__main__':
+    # python3 build.py [out_dir] [--site 'Build 18']   (--site: the version published on GitHub Pages under sgr-a/)
+    args = sys.argv[1:]; tag = None
+    if '--site' in args:
+        i = args.index('--site'); tag = args[i + 1]; del args[i:i + 2]
+    sys.argv = sys.argv[:1] + args
     out = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else HERE / 'out')
     out.mkdir(parents=True, exist_ok=True)
     page = (HERE / 'page.html').read_text()
@@ -39,5 +60,6 @@ if __name__ == '__main__':
     cie = [r for r in json.load(open(HERE.parent / 'cie1931_2deg.json')) if 380 <= r[0] <= 780 and r[0] % 10 == 0]   # W4-07 colours
     page = page.replace('/*__KERR_GLSL__*/', glsl).replace('/*__REFERENCE__*/', 'const SGRA_REF = ' + json.dumps(reference()) + ';')
     page = page.replace('/*__CMF10__*/', 'const CMF10 = ' + json.dumps([r[1:] for r in cie]) + ';')
+    if tag: page = for_site(page, tag)
     (out / 'index.html').write_text(page)
     print(out / 'index.html', len(page) // 1024, 'kB', json.dumps(reference()))
