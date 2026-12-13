@@ -94,6 +94,14 @@
     "R3b_info": "INFO: the same statistic in the C ring and the Cassini Division; which phase bins each radial bin has."
    },
    "decision": "All three PASS: the empirical phase curves replace the power law on the research page (main still only after Abhishek's review). Any FAIL: the ring photometry is not shipped, and the decision rule's fallback stands (optical depth with a published constant albedo, labelled so). A FAIL stays in the register; no tolerance is changed after a result."
+  },
+  {
+   "written": "2026-12-14 02:04 IST",
+   "before": "any image of the new fit sets below has been downloaded; T3 was screened by geometry only (image values not used)",
+   "why": "Amendment 5's two low-phase fit sets have no usable ring pixels: all 21 frames of 2013-06-03 and 2013-06-27 target Saturn from about 1.04 million km, so the planet fills the wide-angle frame and the ring plane inside it lies behind the planet (usable count 0 in every frame, from the extraction's own geometric mask at 02:00 IST). OPUS's ring-radius range counts ring-plane points hidden behind the planet, so selecting by it (amendment 5) was not enough.",
+   "change": "The low-phase fit sets are replaced by all RED, GRN and BL1 wide-angle frames in OPUS with phase < 12 deg on the lit face on 2005-05-20 (Sun -21.7 deg, observer -23.5, phase 7.4-7.7) and 2013-01-07 (Sun +17.1, observer +13.6, phase 6.5). No fit frame lies within 30 days of T3 (2007-06-12) or within 5 deg of T3's solar elevation (-12.1), so T3 still tests the low-Sun geometry. A frame contributes only if its usable-pixel count from SPICE geometry alone (the extraction's mask: not behind or within 4 px of the planet, not in its shadow, 74,000-137,000 km, radial footprint < 500 km) is at least 1,000; this applies to every set, fit and held out. If neither new set has a usable frame, the fit has no knot below ~16 deg and ln A is held constant below its lowest knot, as amendment 5 says; T3 then tests exactly that.",
+   "screening_T3": "T3's frames screened by geometry alone: 9 of 12 usable (102,703-954,535 pixels); the last triplet (W1560355567, W1560355675, W1560355783) has 0 and drops out by the rule above.",
+   "unchanged": "Bins, the model, the three held-out tests, their tolerances and the decision rule."
   }
  ],
  "errata": [
