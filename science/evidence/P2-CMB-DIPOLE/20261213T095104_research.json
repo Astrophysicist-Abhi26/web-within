@@ -1,0 +1,149 @@
+{
+ "check": "P2-CMB-DIPOLE",
+ "tasks": [
+  "FEAT-01",
+  "W2-01",
+  "NUM-01"
+ ],
+ "verdict": "FAIL",
+ "summary": "D1 frames PASS (worst axis or dipole 0.0 deg, limit 0.1); D2 motion FAIL: predicted 413.6 km/s toward (l, b) = [347.535, 61.915], Planck 369.8 km/s toward (264.021, 48.253), angle 46.08 deg, chi2 8.2 (limit 7.81)",
+ "date_utc": "2026-12-13 09:51",
+ "commit": "2de99663d37e0b51c46577fd2117f07f390f5019 (with uncommitted changes)",
+ "command": "python3 cmb_dipole.py",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/home/claude/web-within/index.html": "353218da94b0989c0e0b2cba7ca3c12e5239e5b502c6264b051941f5cd3d2553",
+  "/home/claude/web-within/science/prereg/FEAT-01_cmb.json": "3526f3d7606738e643354920c0489c450be083624eaabc78980c4bdd997d91f5",
+  "/mnt/user-data/uploads/Cosmic_Web/data/02_laniakea/cosmicflows4/CF4_new_64-z008_velocity.fits": "3c536f327dc844d97a3dceeafded1d26f4ffb1b7f9b995d93146bd3add576948",
+  "/mnt/user-data/uploads/Cosmic_Web/data/02_laniakea/cosmicflows4/new_CF4pp_mean_std_grids.npz": "b2c8c695c522c286d330a81774334829a2f8b92544990c6978cd8b0d4d43bf3f",
+  "/home/claude/web-within/data/w3_orbits.json": "facdb363f6d33b75f9ae40edac8492daf137b1a938cd533df211d7b5624e329e",
+  "/home/claude/web-within/source/constants/galactic.json": "0b5db307b0c5de9d3947857f046bcc22f66377af1d627bb4cc75d11e32635a7a"
+ },
+ "tolerance": {
+  "D1_frames": "Planck's dipole direction (l, b) = (264.021, 48.253) is carried into World 2's frame and back by the page's own data: (a) into the 'lan' space with the inverse of the link matrix the page uses between World 2 and World 3 (index.html, M.links: the link whose mult is 1000 and whose door is at the Local Group) and compared with the same direction computed from the supergalactic definition above; (b) the page's 'gal' axes against the definition above. PASS if every direction agrees within 0.1 deg (numerical precision of the stored 9-digit matrices is ~1e-7 rad). FAIL means a world's frame is not what its text says: the layer is not shipped until it is fixed.",
+  "D2_motion": "Predicted velocity of the Sun relative to the CMB, v_pred = v_LG,CMB + v_MW,LG + v_sun,MW, all in Galactic Cartesian km/s: (1) v_LG,CMB: the Cosmicflows-4 64^3 velocity grid that World 2's flow lines use (data/02_laniakea/cosmicflows4/CF4_new_64-z008_velocity.fits, x 52 km/s per unit as the build reads it, index order [SGX, SGY, SGZ] as P2-CF4-FLOW found), trilinearly interpolated at the observer (the grid centre), rotated from supergalactic to Galactic with the definition above; (2) v_MW,LG: the Milky Way's velocity relative to the Local Group's barycentre from World 3's own model (masses and Andromeda's galactocentric velocity in data/w3.json / data/w3_orbits.json): v_MW,LG = -M31/(MW+M31) * v_M31,GC; (3) v_sun,MW = (U, V_tot, W) with U = 11.1, W = 7.25 km/s (Schoenrich et al. 2010) and V_tot = 4.74047 * |mu_l(Sgr A*)| * R0 = the frame constants (source/constants/galactic.json). Uncertainty per Galactic component i: sigma_i^2 = sigma_CF4,i^2 + 100^2 + 20^2 + 1.5^2 km^2/s^2, where sigma_CF4,i is the CF4++ posterior standard deviation at the observer (new_CF4pp_mean_std_grids.npz, the same interpolation; if the file holds no per-component std, its radial-velocity std is used for all three, stated in the record), 100 km/s the Local Group's motion relative to the grid's smoothed flow (the 64^3 grid's cells are 15.6 Mpc/h across): the radial velocity dispersion of nearby galaxies about a pure Hubble flow grows with radius, 88 +- 20 km/s x (R / 7 Mpc) (Tikhonov & Klypin 2009, as summarised in Gonzalez et al. 2014, appendix A) and ~25 km/s within 3 Mpc (Karachentsev et al. 2009); 100 km/s is that relation at R ~ 8 Mpc, half a cell, 20 km/s the Milky Way-barycentre term (mass ratio and Andromeda's transverse velocity), 1.5 km/s the solar terms. PASS if chi2 = sum_i ((v_pred,i - v_planck,i) / sigma_i)^2 <= 7.81 (95% for 3 degrees of freedom). Reported in every case: |v_pred|, the angle to Planck's direction, and the CF4++ mean field's value at the observer as INFO. D2 does not gate the map layer (the map is observed and independent of CF4); a FAIL opens an investigation of World 2's flow frame or of the reconstruction near us."
+ },
+ "results": {
+  "D1_frames": {
+   "reading": "column-major",
+   "sun_to_observer_residual_Mpc": {
+    "row-major": 0.007276977390070675,
+    "column-major": 6.356801826167426e-09
+   },
+   "deviation_deg": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0,
+    "dipole": 0.0
+   },
+   "max_deviation_deg": 0.0,
+   "orthonormality_max_err": 8.441791710112057e-10,
+   "dipole_in_SG_page": [
+    -0.39747,
+    0.80036,
+    -0.44882
+   ],
+   "dipole_in_SG_definition": [
+    -0.39747,
+    0.80036,
+    -0.44882
+   ],
+   "dipole_SGL_SGB_definition_deg": [
+    116.409,
+    -26.668
+   ],
+   "pass": true
+  },
+  "D2_motion": {
+   "v_LG_CMB_CF4_SG_kms": [
+    -402.4,
+    360.2,
+    -102.6
+   ],
+   "v_LG_CMB_CF4_gal_kms": [
+    200.2,
+    -376.7,
+    346.8
+   ],
+   "|v_LG_CF4|": 549.8,
+   "v_LG_CF4_lb_deg": [
+    297.986,
+    39.106
+   ],
+   "CF4pp_std_at_observer_SG_kms": [
+    39.0,
+    24.3,
+    33.4
+   ],
+   "sigma_CF4_gal_kms": [
+    36.5,
+    36.0,
+    24.4
+   ],
+   "CF4pp_mean_at_observer_SG_kms_INFO": [
+    -330.1,
+    380.3,
+    -138.1
+   ],
+   "CF4pp_mean_lb_deg_INFO": [
+    288.88,
+    44.005
+   ],
+   "|CF4pp_mean|_INFO": 522.1,
+   "M31_fraction": 0.6707,
+   "v_MW_LG_gal_kms": [
+    -21.2,
+    83.1,
+    10.9
+   ],
+   "|v_MW_LG|": 86.5,
+   "v_sun_MW_gal_kms": [
+    11.1,
+    251.5,
+    7.2
+   ],
+   "v_pred_gal_kms": [
+    190.1,
+    -42.0,
+    364.9
+   ],
+   "|v_pred|": 413.6,
+   "v_pred_lb_deg": [
+    347.535,
+    61.915
+   ],
+   "v_planck_gal_kms": [
+    -25.6,
+    -244.9,
+    275.9
+   ],
+   "|v_planck|": 369.82,
+   "angle_pred_planck_deg": 46.08,
+   "sigma_i_kms": [
+    108.3,
+    108.2,
+    104.9
+   ],
+   "residual_over_sigma": [
+    1.99,
+    1.88,
+    0.85
+   ],
+   "chi2": 8.2,
+   "chi2_limit_95": 7.81,
+   "pass": false
+  }
+ },
+ "limitations": [
+  "D2 is not blind: the CF4 velocity at the observer was printed during World 2's build (cf4_vel_check.py, cf4_flows.py), not recorded",
+  "the 100 km/s term for the Local Group's motion relative to the smoothed flow is an estimate from the local Hubble flow's dispersion, not measured for this grid",
+  "World 3's masses (MW 7.4e11, M31 1.5e12) set the barycentre term; the published Milky Way-barycentre speed is 62.6 +- 2.6 km/s (Makarov et al. 2025), INFO"
+ ],
+ "notes": [
+  "first-order Doppler: v = c A / T0"
+ ],
+ "label": "research"
+}

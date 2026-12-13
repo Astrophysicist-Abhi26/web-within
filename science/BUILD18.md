@@ -48,4 +48,15 @@ runs are kept there. Build 17 stays recoverable: `git checkout cad9dde`.
 
 ## Results of the pre-push tests
 
-(filled in by the run of 13 December 2026)
+Run on 13 December 2026, 15:10-15:30 IST, headless Chromium with SwiftShader (no real GPU), on the built files:
+
+| Test | Result |
+|---|---|
+| P2-R0 | PASS: R0 = 8.277 kpc in 11 consumers, all agree; 57 files scanned, 8 documented exceptions, 0 undocumented |
+| W4-05-ENGINE | INFO: six views of the built Milky Way page (Sgr A*, the S-stars, the nuclear cluster, the Galactic centre, face-on, the bar), 0 page errors |
+| `sgr-a/` smoke test | default and thin-disc views render, 0 page errors, 0 failed requests; the tag reads "Build 18"; the link back to The Web Within and the icons resolve (HTTP 200) |
+| Research smoke test (`research18.js`) | World 2: 4,586 lines + the Local Group's, coded by basin, R0 8.277, the World 2 to 3 door at the Galactic centre; Worlds 2 and 3 render; World 4 hands over to the Milky Way engine and back; World 6 runs in the Solar System engine; both stand-alone engines load. Only failures: Google Fonts (403 from the test machine's network, not from the site) |
+| Sheets (opened by the test) | Solar System: the "Moon accuracy" row is there; Milky Way Physics sheet: R0 8.277, the Kerr text and the link to `sgr-a/` are there; 0 page errors |
+
+Not tested here: a real GPU, phones and iPads (the pages were tested at phone size on 4 December, W4-05-PHONE). After
+the push: the live site is loaded once more from GitHub Pages (below).

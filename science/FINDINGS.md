@@ -424,6 +424,39 @@ which is why our default view is the RIAF at 230 GHz. So the disc was built as a
 - **Not shown and not claimed:** that Sgr A* ever had such a disc; limb darkening, colour correction, returning
   radiation; the true positions of the cluster's faint stars.
 
+## Twelfth round: Build 18, and the CMB dipole against our frames (13 December 2026, afternoon)
+
+Abhishek's decisions of 13 December are in `DECISIONS.md` (D7-D13): Build 18 approved, the CMB brought forward past
+rule 7, the Sun's date left to Claude (12 Aug 2026 eclipse to validate, 24 Nov 2026 for the scene), point stars and
+pilot B's amendment 1 explained and not yet decided.
+
+**Build 18** (release notes in `BUILD18.md`). The black hole's research page is published as `sgr-a/`, byte for byte
+except its tag, title, a link back and one sentence. The app's file table had gone stale for `milky-way/index.html`
+since W4-05 (installed copies would have kept the old engine): `refresh_tables.py` recomputes it from the repository.
+P2-R0 re-run: PASS. W4-05-ENGINE re-run on the built page: INFO, six views, no page errors.
+
+**P2-CMB-DIPOLE** (pre-registered in `prereg/FEAT-01_cmb.json` before the code; not blind for D2, as disclosed there):
+
+- **D1, frames: PASS, exactly.** The page's link between World 2 (supergalactic) and Worlds 3-4 (Galactic) agrees with
+  the supergalactic definition to better than 10⁻⁵ degrees on every axis, and Planck's dipole carried through it lands
+  where the definition puts it (SGL 116.41°, SGB -26.67°). The Sun lands on World 2's observer to 6×10⁻⁹ Mpc.
+- **D2, our motion: FAIL (chi2 8.2 against a limit of 7.81).** The Cosmicflows-4 field World 2 draws gives the Local
+  Group 550 km/s toward (l, b) = (298°, 39°) at the observer; adding the Milky Way's motion about the Local Group's
+  barycentre in World 3's model (87 km/s) and the Sun's orbit (252 km/s) predicts 414 km/s toward (348°, 62°), 46°
+  from Planck's 369.8 km/s toward (264.0°, 48.3°). The components miss by 1.99σ, 1.88σ and 0.85σ.
+- **Where the miss is (looked at after the verdict; a hypothesis, not a finding).** The Local Group velocity that
+  Planck's dipole requires, given our local motions, is 634 km/s toward (268.5°, 24.0°), 9° from the classic 627 km/s
+  toward (276°, 30°). The CF4 field's value differs from it by 309 km/s, almost all of it toward the supergalactic south
+  pole (SG components 21, -56, -303 km/s). That is 19° from the 259 km/s motion of the Local Sheet away from the Local
+  Void that Tully et al. (2008, ApJ 676, 184) measured toward SGL 11°, SGB -72°. The likely reading: a 64³ grid with
+  cells 15.6 Mpc/h across cannot carry the Local Sheet's motion away from the void, which begins at about 7 Mpc; the
+  pre-registered allowance of 100 km/s for our motion relative to the smoothed flow was too small in that one direction.
+  The allowance is not changed after the fact; the FAIL stays. A test of the hypothesis: the same check on the CF4++
+  128³ grid (7.8 Mpc/h cells, INFO here: 522 km/s toward 289°, 44°) and on the grouped CF4gp field.
+- **What it means for the pages.** Nothing in World 2's display changes: its flow lines show the published field as
+  published. The CMB layer is not gated by D2 (the map is observed), but its text will say that the field's value at our
+  position misses the motion away from the Local Void.
+
 ## Changed on the research branch
 
 1. `source/milky-way/physics.py`, `src/08_ui.js`: component curves keep their sign.
@@ -455,3 +488,7 @@ which is why our default view is the RIAF at 230 GHz. So the disc was built as a
 26. `source/datasets/viirs_trim.py` (new), `pilot_b_fetch.py` (`viirs`: trimmed yearly tiles; on a redirect the token goes only to nasa.gov hosts), `get_pilot_b.sh` (finds a Python with h5py, keeps the Mac awake, runs the manifest), `pilot_b_manifest.sh` (hashes the trimmed tiles), `tests/test_viirs.py` and `tests/fake_h5py/` (new); `science/pilot_B/VIIRS_PLAN.md` (new); `science/checks/pilot_b_data.py` (reads `viirs/index.csv`); `DATASETS.md`.
 27. `source/sgra/web/page.html`, `kerr_glsl.js`: field of view, defaults, star field, escape direction, turbulence texture, phone layout; `science/checks/bh_phone.py` (W4-05-PHONE, new).
 28. `science/prereg/W4-06_subkeplerian.json`, `science/checks/bh_subk.py` (P2-BH-SUBK, new), `bh_gpu.py` (FLOW), `bh_engine.py` (stamped screenshots); `source/sgra/kerr.py`, `riaf.py` (the sub-Keplerian flow), `web/kerr_glsl.js`, `page.html`, `build.py`; `source/milky-way/src/11_gc.js`, `sheet.html` and the patched built pages (W4-06).
+29. `science/DECISIONS.md` (D7-D13); `science/BUILD18.md` (new); `sgr-a/index.html` (new, `source/sgra/web/build.py --site`);
+    `source/milky-way/src/sheet.html` and the built pages (patched): a pointer to the black hole's page; `sw.js`,
+    `index.html`: the file table refreshed and version 18.0 (`source/web-within/build/refresh_tables.py`, new); `README.md`.
+30. `science/prereg/FEAT-01_cmb.json`, `science/checks/cmb_dipole.py` (P2-CMB-DIPOLE, new).

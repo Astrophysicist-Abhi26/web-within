@@ -132,7 +132,7 @@
   "area": "World 4 Sgr A*",
   "action": "The thin disc of NASA's and Interstellar's pictures as a labelled counterfactual: Novikov-Thorne disc with the Page-Thorne flux, local blackbody, CIE 1931 true colour, Kerr rays; inflow slider from today's (7.1e-9 Msun/yr) to a quasar's.",
   "accept": "P2-BH-DISC (energy identity, closed-form redshift, illuminant A) and P2-BH-DISC-GPU (GPU vs CPU) pass; science/prereg/W4-07_thin_disc.json.",
-  "status": "done on research (5 Dec 2026): P2-BH-DISC PASS (after one FAIL on a wrong Newtonian-limit expectation, amended), P2-BH-DISC-GPU PASS (r to 8e-5, T to 5e-5); awaiting Abhishek's review"
+  "status": "on main in Build 18 (13 Dec 2026, D8) as the stand-alone page sgr-a/, mode \"Thin disc (what if?)\""
  },
  {
   "id": "W4-08",
@@ -140,7 +140,7 @@
   "area": "World 4 Sgr A*",
   "action": "Stars behind the hole as points, magnified as the lens magnifies them (footprint of each pixel on the sky from central differences of the escaped directions), with the S-stars on their measured orbits.",
   "accept": "P2-BH-STARS S1 (total flux) and S2 (no isolated image longer than 3 px), science/prereg/W4-07_thin_disc.json.",
-  "status": "S1 PASS; S2 FAIL by 0.13 px (one image 1 deg from the shadow's edge; the 4 Dec method fails it at 6.8 px and S1 at +384%). By the pre-registered rule the old star field stays the default; point stars behind ?pts=1. Abhishek to decide"
+  "status": "S1 PASS; S2 FAIL by 0.13 px (one image 1 deg from the shadow's edge; the 4 Dec method fails it at 6.8 px and S1 at +384%). By the pre-registered rule the old star field stays the default; point stars behind ?pts=1. Abhishek to decide; 13 Dec: both rendered side by side for Abhishek (D7 pending); on main in Build 18 behind ?pts=1"
  },
  {
   "id": "W4-09",
@@ -546,7 +546,8 @@
   "p": "P3",
   "area": "All worlds",
   "action": "CMB sphere (Planck maps, HEALPix) with an on/off button: raw, dipole removed, Galaxy masked.",
-  "accept": "Orientation tested on the dipole direction; observed label; data credit (plans/NEW_FEATURES.md)."
+  "accept": "Orientation tested on the dipole direction; observed label; data credit (plans/NEW_FEATURES.md).",
+  "status": "brought forward by D9 (13 Dec 2026); tests pre-registered (prereg/FEAT-01_cmb.json); P2-CMB-DIPOLE run; the map layer (P2-CMB-MAP) next"
  },
  {
   "id": "FEAT-02",
@@ -574,7 +575,8 @@
   "p": "P1",
   "area": "Worlds 2-5 frame",
   "action": "Predict the Sun's velocity relative to the CMB from the frame constants and the CF4 Local Group velocity; compare with Planck's dipole (3362.08 +- 0.99 uK, l = 264.021, b = 48.253).",
-  "accept": "Direction and speed within tolerances fixed before the comparison; can run now."
+  "accept": "Direction and speed within tolerances fixed before the comparison; can run now.",
+  "status": "run 13 Dec 2026: D1 frames PASS (exact); D2 motion FAIL (chi2 8.2 > 7.81): the CF4 64^3 field at the observer misses ~300 km/s toward the supergalactic south pole, 19 deg from the Local Sheet's motion away from the Local Void (Tully et al. 2008); hypothesis to test on the 128^3 and grouped fields"
  },
  {
   "id": "DATA-04",

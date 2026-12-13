@@ -216,6 +216,16 @@ acceptance criterion declared yet; BLOCKED = could not run (missing input). `bas
   Limitation: Volumes compare the displayed envelope with the watershed voxels of one CF4 reconstruction; no posterior spread.  
   Limitation: The field 'vol' copied from the paper's table is shown as stored; its units are not stated in the build.  
 
+## P2-CMB-DIPOLE
+- **FAIL** · 2026-12-13 09:51 UTC · research · tasks FEAT-01, W2-01, NUM-01 · `evidence/P2-CMB-DIPOLE/20261213T095104_research.json`  
+  D1 frames PASS (worst axis or dipole 0.0 deg, limit 0.1); D2 motion FAIL: predicted 413.6 km/s toward (l, b) = [347.535, 61.915], Planck 369.8 km/s toward (264.021, 48.253), angle 46.08 deg, chi2 8.2 (limit 7.81)  
+  Tolerance: {'D1_frames': "Planck's dipole direction (l, b) = (264.021, 48.253) is carried into World 2's frame and back by the page's own data: (a) into the 'lan' space with the inverse of the link matrix the page uses between World 2 and World 3 (index.html, M.links: the link whose mult is 1000 and whose door is at the Local Group) and compared with the same direction computed from the supergalactic definition above; (b) the page's 'gal' axes against the definition above. PASS if every direction agrees within 0.1 deg (numerical precision of the stored 9-digit matrices is ~1e-7 rad). FAIL means a world's frame is not what its text says: the layer is not shipped until it is fixed.", 'D2_motion': "Predicted velocity of the Sun relative to the CMB, v_pred = v_LG,CMB + v_MW,LG + v_sun,MW, all in Galactic Cartesian km/s: (1) v_LG,CMB: the Cosmicflows-4 64^3 velocity grid that World 2's flow lines use (data/02_laniakea/cosmicflows4/CF4_new_64-z008_velocity.fits, x 52 km/s per unit as the build reads it, index order [SGX, SGY, SGZ] as P2-CF4-FLOW found), trilinearly interpolated at the observer (the grid centre), rotated from supergalactic to Galactic with the definition above; (2) v_MW,LG: the Milky Way's velocity relative to the Local Group's barycentre from World 3's own model (masses and Andromeda's galactocentric velocity in data/w3.json / data/w3_orbits.json): v_MW,LG = -M31/(MW+M31) * v_M31,GC; (3) v_sun,MW = (U, V_tot, W) with U = 11.1, W = 7.25 km/s (Schoenrich et al. 2010) and V_tot = 4.74047 * |mu_l(Sgr A*)| * R0 = the frame constants (source/constants/galactic.json). Uncertainty per Galactic component i: sigma_i^2 = sigma_CF4,i^2 + 100^2 + 20^2 + 1.5^2 km^2/s^2, where sigma_CF4,i is the CF4++ posterior standard deviation at the observer (new_CF4pp_mean_std_grids.npz, the same interpolation; if the file holds no per-component std, its radial-velocity std is used for all three, stated in the record), 100 km/s the Local Group's motion relative to the grid's smoothed flow (the 64^3 grid's cells are 15.6 Mpc/h across): the radial velocity dispersion of nearby galaxies about a pure Hubble flow grows with radius, 88 +- 20 km/s x (R / 7 Mpc) (Tikhonov & Klypin 2009, as summarised in Gonzalez et al. 2014, appendix A) and ~25 km/s within 3 Mpc (Karachentsev et al. 2009); 100 km/s is that relation at R ~ 8 Mpc, half a cell, 20 km/s the Milky Way-barycentre term (mass ratio and Andromeda's transverse velocity), 1.5 km/s the solar terms. PASS if chi2 = sum_i ((v_pred,i - v_planck,i) / sigma_i)^2 <= 7.81 (95% for 3 degrees of freedom). Reported in every case: |v_pred|, the angle to Planck's direction, and the CF4++ mean field's value at the observer as INFO. D2 does not gate the map layer (the map is observed and independent of CF4); a FAIL opens an investigation of World 2's flow frame or of the reconstruction near us."}  
+  Commit: `2de99663d37e0b51c46577fd2117f07f390f5019 (with uncommitted changes)` · command: `python3 cmb_dipole.py`  
+  Note: first-order Doppler: v = c A / T0  
+  Limitation: D2 is not blind: the CF4 velocity at the observer was printed during World 2's build (cf4_vel_check.py, cf4_flows.py), not recorded  
+  Limitation: the 100 km/s term for the Local Group's motion relative to the smoothed flow is an estimate from the local Hubble flow's dispersion, not measured for this grid  
+  Limitation: World 3's masses (MW 7.4e11, M31 1.5e12) set the barycentre term; the published Milky Way-barycentre speed is 62.6 +- 2.6 km/s (Makarov et al. 2025), INFO  
+
 ## P2-LG-POT
 - **FAIL** · 2026-12-03 01:05 UTC · research · tasks W3-04, W3-03 · `evidence/P2-LG-POT/20261203T010513_research.json`  
   v_c of the orbit potential within 2.9% (4-30 kpc) and 3.0% (1-4 kpc) of the mass model, v_c(R0) 233.6 vs 239.31 (FAIL); enclosed mass pass; DOP853 vs leapfrog: 99% of objects within tolerance (pass)  
@@ -491,6 +501,13 @@ acceptance criterion declared yet; BLOCKED = could not run (missing input). `bas
   Limitation: The scan looks for typical R0 values only; another hard-coded Sun position written differently would be missed.  
   Limitation: ESA's map and Reid et al.'s arms are scaled uniformly about the centre; the true change is not uniform (heliocentric distances measured by parallax do not scale), at most 0.9% (map) and 1.6% (arms) of a distance.  
   Limitation: World 3's subhalo positions (w3.json 'subs') were not moved: they are defined about the Milky Way's centre.  
+- **PASS** · 2026-12-13 09:40 UTC · research · tasks NUM-01, W4-02, W3-01 · `evidence/P2-R0/20261213T094010_research.json`  
+  R0 = 8.277 kpc in 11 consumers; all agree; source scan of 57 files: 8 documented exceptions, 0 undocumented  
+  Tolerance: exact agreement with the constants file (1e-6 kpc; doors 1e-7 Mpc); no undocumented R0-like literal in executable code  
+  Commit: `23b767fc96d79814b0f5b1bd91498b0a83b9e12b (with uncommitted changes)` · command: `python3 r0_consistency.py`  
+  Limitation: The scan looks for typical R0 values only; another hard-coded Sun position written differently would be missed.  
+  Limitation: ESA's map and Reid et al.'s arms are scaled uniformly about the centre; the true change is not uniform (heliocentric distances measured by parallax do not scale), at most 0.9% (map) and 1.6% (arms) of a distance.  
+  Limitation: World 3's subhalo positions (w3.json 'subs') were not moved: they are defined about the Milky Way's centre.  
 
 ## P2-RETINA
 - **PASS** · 2026-12-02 19:57 UTC · baseline · tasks BIO-02 · `evidence/P2-RETINA/20261202T195703_baseline.json`  
@@ -535,6 +552,12 @@ acceptance criterion declared yet; BLOCKED = could not run (missing input). `bas
   six views of the patched engine rendered headless; 0 page errors  
   Commit: `866c8b6a380f814277579b235086c3f249b39253 (with uncommitted changes)` · command: `python3 bh_engine.py`  
   Note: Screenshot files renamed with this run's stamp after the run (their SHA-256 unchanged), so that the earlier run's images keep their names.  
+  Limitation: Screenshots for review, not a test: no pass mark was declared. SwiftShader, not a real GPU; the iPad must be checked by eye.  
+  Limitation: Near the hole the sky behind it is a sky map built from the engine's Galactic-centre particles plus a statistical star field (illustrative), not the engine's rendered scene.  
+  Limitation: Escaping rays leave the integration at 400 M; the outgoing chart's azimuth differs from the asymptotic one by about a/r = 0.002 rad there (up to ~2 pixels in the lensed background).  
+- **INFO** · 2026-12-13 09:45 UTC · research · tasks W4-05 · `evidence/W4-05-ENGINE/20261213T094553_research.json`  
+  six views of the patched engine rendered headless; 0 page errors  
+  Commit: `be0b29b783cb335522b29e5eaf1e9acdae265868 (with uncommitted changes)` · command: `python3 bh_engine.py`  
   Limitation: Screenshots for review, not a test: no pass mark was declared. SwiftShader, not a real GPU; the iPad must be checked by eye.  
   Limitation: Near the hole the sky behind it is a sky map built from the engine's Galactic-centre particles plus a statistical star field (illustrative), not the engine's rendered scene.  
   Limitation: Escaping rays leave the integration at 400 M; the outgoing chart's azimuth differs from the asymptotic one by about a/r = 0.002 rad there (up to ~2 pixels in the lensed background).  
