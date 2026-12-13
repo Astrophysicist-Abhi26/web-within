@@ -587,5 +587,13 @@
   "action": "Download and checksum Globe at Night, TESS-W and VIIRS for pilot B; split by the pre-registered rule; seal T1.",
   "accept": "Hashes in P2-PILOTB-DATA; T1 sealed before any fit.",
   "status": "DONE on 13 Dec 2026: every data set present and checksummed (P2-PILOTB-DATA PASS: VIIRS 850 of 850 tile-years, the test years through the IDA files, Zenodo intact); split by the rule and T1 sealed before any fit (P2-PILOTB-SEAL PASS: 765 IDA files of 26 held-out names in pilot_B/sealed/)."
+ },
+ {
+  "id": "W6-SAT",
+  "p": "P0",
+  "area": "World 6 Solar System",
+  "action": "Saturn from data only (D18): the north-polar hexagon from Cassini ISS 2017 images, the globe from Hubble OPAL, the rings' structure from the UVIS stellar occultation, their brightness and colour from calibrated Cassini images; every generated layer removed.",
+  "accept": "Pre-registered tests in prereg/W6-SAT_saturn_data.json (S1-S5, N1-N2, R1-R4, R2b, R3b) recorded in P2-SAT-HEX and P2-SAT-RINGS; failures kept; Abhishek's review before main.",
+  "status": "In progress (14 Dec 2026): review page published; S3, N1, R2b PASS; S1, S2 (polar5), R1, R2, R3 FAIL (kept, explained in FINDINGS sixteenth round); R3b running."
  }
 ]
