@@ -26,7 +26,12 @@
   .seg button.on { background: var(--acc); color: #000; }
   #key { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; align-items: center; gap: 9px; font: 12px ui-monospace, Menlo, monospace; color: var(--fg); background: rgba(0,0,0,.55); padding: 6px 11px; border-radius: 8px; }
   #kc { width: 240px; height: 11px; border-radius: 2px; }
-  #info { position: fixed; right: 14px; top: 62px; width: min(480px, calc(100vw - 28px)); max-height: calc(100vh - 140px); overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; font-size: 13.5px; display: none; }
+  #info { position: fixed; z-index: 5; right: 14px; top: 62px; width: min(480px, calc(100vw - 28px)); max-height: calc(100vh - 140px); overflow: auto; background: rgb(14,13,12); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; font-size: 13.5px; display: none; }
+  #spec canvas { width: 100%; height: 430px; display: block; cursor: crosshair; }
+  #splg { font-size: 11.5px; color: var(--dim); margin-top: 3px; }
+  #sprd { font: 12px/1.5 ui-monospace, Menlo, monospace; color: var(--fg); min-height: 36px; margin: 4px 0 6px; }
+  #bandbar { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; font-size: 12.5px; color: var(--dim); }
+  #bandbar button { font-size: 12px; padding: 5px 9px; }
   #info.open { display: block; } #info h3 { font-size: 14px; margin: 14px 0 4px; color: var(--acc); } #info p { margin: 6px 0; color: #ddd7cd; }
   #info .pass { color: #8fd18f; } #info .fail { color: #ff8f7a; } #info .blk { color: #c9c08a; }
   .lbl { position: fixed; font: 12px/1.3 -apple-system, Inter, sans-serif; color: #fff; text-shadow: 0 1px 2px #000; pointer-events: none; white-space: nowrap; transform: translate(9px, -50%); background: rgba(0,0,0,.6); padding: 2px 7px; border-radius: 5px; }
@@ -53,6 +58,7 @@
 </div>
 <div id="toggles" class="bar">
   <div class="seg" id="ver"><button data-v="i" class="on">Planck’s inpainted map</button><button data-v="m">As measured</button></div>
+  <button id="tPol">Polarization (5°)</button>
   <button id="tFill">Show what Planck filled</button>
   <button id="tDip">Our motion (dipole)</button>
   <button id="tMask">Hide the Galaxy</button>
@@ -61,11 +67,13 @@
 </div>
 <div id="key"><span id="k0"></span><canvas id="kc" width="256" height="1"></canvas><span id="k1"></span></div>
 <div id="note"></div>
-<div id="info"></div>
+<div id="info"><div id="spec"><h3>The sky's sound waves: Planck's power spectra</h3><canvas id="sp"></canvas><div id="splg"><span style="color:#7fc8ff">● Planck 2018, measured</span> · <span style="color:#d9d2c5">— best-fit ΛCDM</span> · <span style="color:#ffb46b">- - this page’s map (approximate)</span></div><div id="sprd">Move over the plot: each multipole l is a size on the sky, about 180°/l.</div>
+<div id="bandbar"><span>See the sky through one band:</span></div></div><div id="infotext"></div></div>
 <div id="err"></div>
 <script>
 /*__CMB_META__*/
 /*__CMB_INFO__*/
+/*__CMB_SPECTRA__*/
 (() => {
 'use strict';
 const Q = new URLSearchParams(location.search), TEST = Q.has('test');
@@ -93,9 +101,10 @@ void main() { vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2
 const FS = `#version 300 es
 precision highp float; precision highp int; precision highp usampler2D; precision highp isampler2D; precision highp sampler2D;
 out vec4 o;
-uniform usampler2D uAtlas; uniform isampler2D uPT; uniform sampler2D uLut, uMask, uFill, uDirs;
+uniform usampler2D uAtlas; uniform isampler2D uPT; uniform sampler2D uLut, uMask, uFill, uDirs, uPol, uPfill, uPmask;
 uniform int uSPR, uMaxLevel;
 uniform float uDip, uMaskOn, uFillOn, uScale, uView, uRawOut, uFov, uAspect, uCamD, uMollZ, uTestCol;
+uniform float uPolOn, uPolDirOut, uNoiseK, uP95, uT5Scale;
 uniform vec2 uRes, uMollC; uniform vec3 uF, uR, uU, uDhat;
 // atan2 to single precision (Cephes atanf, Moshier 1989; abs error < 3e-7 rad): a GPU's own atan may be 4096 ulp off,
 // a whole pixel at Nside 2048 (P2-CMB-REDO, R2's first runs)
@@ -146,6 +155,38 @@ float sampleT(vec3 q, out float lv) {
   if (level(q, 512, 0, T)) { lv = 512.0; return T; }
   lv = 0.0; return 0.0;
 }
+// ---- polarization (FEAT-01 L3): T, Q, U smoothed to 5 degrees on a 0.5-degree grid in Galactic (l, b), row 0 at
+// b = +90 (build_pol.py); Q and U in the COSMO convention, relative to each texel's own north and east
+vec3 polAt(vec3 d) {
+  float l = atan2p(d.y, d.x), b = asin(clamp(d.z, -1.0, 1.0));
+  return texture(uPol, vec2(l * 0.15915494309189535, (1.5707963267948966 - b) * 0.3183098861837907)).rgb;
+}
+// the polarization direction at d: angle psi = 1/2 atan2(-U, Q) from north towards east (the IAU sense; U_IAU = -U_COSMO),
+// as a unit tangent vector; headless (psi and psi + 180 deg are the same direction). R7 reads it back (polDirs)
+vec3 polDir(vec3 d) {
+  vec3 qu = polAt(d); float psi = 0.5 * atan2p(-qu.b, qu.g);
+  vec3 e = vec3(-d.y, d.x, 0.0); float ce = length(e); e = ce > 1e-7 ? e / ce : vec3(0.0, 1.0, 0.0);
+  vec3 nn = cross(d, e);                                                      // north: (-sin b cos l, -sin b sin l, cos b)
+  return cos(psi) * nn + sin(psi) * e;
+}
+// line-integral convolution (Cabral & Leedom 1993): white noise on the sphere averaged along the direction field, so
+// the streaks follow the polarization; the noise is illustrative, the direction is the data
+uvec3 pcg3(uvec3 v) { v = v * 1664525u + 1013904223u; v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y; v ^= v >> 16u;
+  v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y; return v; }
+float noiseAt(vec3 p) { ivec3 c = ivec3(floor(p * uNoiseK)) + 1048576; return float(pcg3(uvec3(c)).x >> 8u) / 16777216.0; }
+float lic(vec3 d) {
+  float s = noiseAt(d), ws = 1.0, h = 1.0 / uNoiseK;
+  for (int side = 0; side < 2; side++) {
+    vec3 p = d, prev = polDir(d) * (side == 0 ? 1.0 : -1.0);
+    for (int i = 1; i <= 14; i++) {
+      vec3 t = polDir(p); if (dot(t, prev) < 0.0) t = -t;
+      p = normalize(p + t * h); prev = t;
+      float w = 0.5 + 0.5 * cos(3.141592653589793 * float(i) / 15.0);
+      s += w * noiseAt(p); ws += w;
+    }
+  }
+  return s / ws;
+}
 float maskAt(sampler2D m, vec3 q, float n) { vec2 ip = clamp(floor(q.xy * n), vec2(0.0), vec2(n - 1.0)); return texelFetch(m, ivec2(vec2(mod(q.z, 4.0), floor(q.z / 4.0)) * n + ip), 0).r; }
 void main() {
   vec2 p = gl_FragCoord.xy / uRes * 2.0 - 1.0;
@@ -167,6 +208,18 @@ void main() {
   } else {                                             // tests: one direction per pixel from a texture
     d = normalize(texelFetch(uDirs, ivec2(gl_FragCoord.xy), 0).xyz);
   }
+  if (uPolDirOut > 0.5) { o = vec4(polDir(d), 1.0); return; }                  // tests: the drawing direction (R7)
+  if (uPolOn > 0.5) {                                  // the polarization layer: texture over T smoothed to 5 degrees
+    vec3 q5 = hp(d), tqu = polAt(d);
+    float u5 = clamp(tqu.r / uT5Scale, -1.0, 1.0) * 0.5 + 0.5;
+    vec3 c5 = texture(uLut, vec2(u5 * 255.0 / 256.0 + 0.5 / 256.0, 0.5)).rgb;
+    float L = clamp(0.5 + (lic(d) - 0.5) * 3.6, 0.0, 1.0), k = 0.35 + 0.65 * clamp(length(tqu.gb) / uP95, 0.0, 1.0);
+    vec3 col = c5 * mix(1.0, 0.3 + 1.25 * L, k);
+    if (uFillOn > 0.5 && maskAt(uPfill, q5, 512.0) < 0.5) { float s = mod(gl_FragCoord.x + gl_FragCoord.y, 7.0) < 2.0 ? 1.0 : 0.0; col = mix(col, vec3(0.05), 0.55 * s + 0.25); }
+    if (uMaskOn > 0.5 && maskAt(uPmask, q5, 512.0) < 0.5) col = vec3(0.27);
+    if (uView > 1.5 && uView < 2.5) { vec3 ro = -uF * uCamD; float mu = abs(dot(normalize(d - ro), d)); col *= 0.78 + 0.2 * pow(mu, 0.35); }
+    o = vec4(min(col, vec3(1.0)), 1.0); return;
+  }
   vec3 q = hp(d); float lv; float T = sampleT(q, lv);
   if (uDip > 0.5) T += ${DIP.A.toFixed(2)} * dot(d, uDhat);
   if (uTestCol > 0.5) { T = texelFetch(uDirs, ivec2(gl_FragCoord.xy), 0).w; lv = 512.0; }      // tests: colour of a given T
@@ -184,7 +237,8 @@ void main() {
 function sh(t, s) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; }
 const prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
 if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { err(gl.getProgramInfoLog(prog)); return; }
-const U = {}; for (const n of ['uAtlas', 'uPT', 'uLut', 'uMask', 'uFill', 'uDirs', 'uSPR', 'uMaxLevel', 'uDip', 'uMaskOn', 'uFillOn', 'uScale', 'uView', 'uRawOut', 'uFov', 'uAspect', 'uCamD', 'uMollZ', 'uRes', 'uMollC', 'uF', 'uR', 'uU', 'uDhat', 'uTestCol']) U[n] = gl.getUniformLocation(prog, n);
+const U = {}; for (const n of ['uAtlas', 'uPT', 'uLut', 'uMask', 'uFill', 'uDirs', 'uSPR', 'uMaxLevel', 'uDip', 'uMaskOn', 'uFillOn', 'uScale', 'uView', 'uRawOut', 'uFov', 'uAspect', 'uCamD', 'uMollZ', 'uRes', 'uMollC', 'uF', 'uR', 'uU', 'uDhat', 'uTestCol',
+  'uPol', 'uPfill', 'uPmask', 'uPolOn', 'uPolDirOut', 'uNoiseK', 'uP95', 'uT5Scale']) U[n] = gl.getUniformLocation(prog, n);
 const vao = gl.createVertexArray();
 
 // ---- PNG, decoded here byte for byte (a browser's own decoding may apply colour management, which would change the
@@ -196,7 +250,7 @@ async function png(url) {
     if (type === 'IHDR') { w = d.getUint32(p + 8); h = d.getUint32(p + 12); bd = d.getUint8(p + 16); ct = d.getUint8(p + 17); if (d.getUint8(p + 20) !== 0) throw new Error(url + ': interlaced'); }
     else if (type === 'IDAT') parts.push(new Uint8Array(buf, p + 8, len)); else if (type === 'IEND') break;
     p += 12 + len; }
-  const ch = { 0: 1, 2: 3, 4: 2, 6: 4 }[ct]; if (!ch || !(bd === 8 || (bd === 16 && ct === 0))) throw new Error(url + ': colour type ' + ct + ', depth ' + bd);
+  const ch = { 0: 1, 2: 3, 4: 2, 6: 4 }[ct]; if (!ch || !(bd === 8 || (bd === 16 && (ct === 0 || ct === 2)))) throw new Error(url + ': colour type ' + ct + ', depth ' + bd);
   const bpp = ch * bd / 8, raw = new Uint8Array(await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
   const st = w * bpp, out = new Uint8Array(h * st);
   for (let y = 0; y < h; y++) { const f = raw[y * (st + 1)], ri = y * (st + 1) + 1, o = y * st, u = o - st;
@@ -204,7 +258,7 @@ async function png(url) {
       let q; if (f === 0) q = v; else if (f === 1) q = v + a; else if (f === 2) q = v + b; else if (f === 3) q = v + ((a + b) >> 1);
       else { const pp = a + b - c, pa = Math.abs(pp - a), pb = Math.abs(pp - b), pc = Math.abs(pp - c); q = v + (pa <= pb && pa <= pc ? a : pb <= pc ? b : c); }
       out[o + x] = q & 255; } }
-  if (bd === 16) { const v = new Uint16Array(w * h); for (let i = 0; i < w * h; i++) v[i] = (out[2 * i] << 8) | out[2 * i + 1]; return { w, h, ch, bd, data: v }; }
+  if (bd === 16) { const n = w * h * ch, v = new Uint16Array(n); for (let i = 0; i < n; i++) v[i] = (out[2 * i] << 8) | out[2 * i + 1]; return { w, h, ch, bd, data: v }; }
   return { w, h, ch, bd, data: out };
 }
 const setTex = (k, v) => { for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, v], [gl.TEXTURE_MAG_FILTER, v], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b); };
@@ -222,15 +276,16 @@ const tPT = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tPT); gl.texStorag
 const PT = new Int16Array(1024).fill(-1), slotKey = new Array(NSLOT).fill(null), slotUse = new Float64Array(NSLOT), keySlot = new Map(), cpu = new Map(), pending = new Map();
 let clock = 0, inflight = 0; const queue = [];
 const S = { view: Q.get('view') || 'moll', v: Q.get('v') === 'm' ? 'm' : 'i', dip: Q.get('raw') === '1', mask: false, fill: false, labels: true,
-  yaw: 0, pitch: 0, fov: 70 * D2R, mz: 1, mc: [0, 0], outD: 2.6, outYaw: 0.9, outPitch: 0.35, ready: false, forceLevel: 0 };
+  yaw: 0, pitch: 0, fov: 70 * D2R, mz: 1, mc: [0, 0], outD: 2.6, outYaw: 0.9, outPitch: 0.35, ready: false, forceLevel: 0, pol: Q.get('pol') === '1' };
 const vmax = (v) => Math.max(...TI.versions[v]);
+const BANDS = CMB_META.bands, bandOf = (v) => BANDS.find(b => b.key === v) || null;
 const ptIndex = (N, f, tx, ty) => BASE[N] + f * (N / 256) ** 2 + ty * (N / 256) + tx;
 const key = (v, N, f, tx, ty) => `${v}/${N}/${f}_${tx}_${ty}`;
 function uploadPT() { gl.bindTexture(gl.TEXTURE_2D, tPT); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 2); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 64, 16, gl.RED_INTEGER, gl.SHORT, PT); }
 function rebuildPT() { PT.fill(-1); for (const [k, s] of keySlot) { const [v, N, rest] = k.split('/'); if (v !== S.v) continue; const [f, tx, ty] = rest.split('_').map(Number); PT[ptIndex(+N, f, tx, ty)] = s; } uploadPT(); }
 function freeSlot(protect) {
   let best = -1, bt = Infinity;
-  for (let s = 0; s < NSLOT; s++) { if (slotKey[s] === null) return s; const k = slotKey[s]; if (protect.has(k) || k.includes('/512/')) continue; if (slotUse[s] < bt) { bt = slotUse[s]; best = s; } }
+  for (let s = 0; s < NSLOT; s++) { if (slotKey[s] === null) return s; const k = slotKey[s]; if (protect.has(k) || k.startsWith(S.v + '/512/')) continue; if (slotUse[s] < bt) { bt = slotUse[s]; best = s; } }
   return best;
 }
 let protectSet = new Set();
@@ -283,7 +338,8 @@ function wantLevel() {
   return Math.min(L, vmax(S.v));
 }
 function request() {
-  if (!S.ready || S.hold) return;                        // tests that load their own tiles hold the view's requests
+  if (!S.ready || S.hold || S.pol) return;              // tests that load their own tiles hold the view's requests; the
+                                                         // polarization layer draws T smoothed to 5 degrees, not the tiles
   const L = wantLevel(); if (L === 512) { protectSet = new Set(); return; }
   const want = new Map(), step = Math.max(16, Math.round(Math.min(W, H) / 24));
   for (let py = step / 2; py < H; py += step) for (let px = step / 2; px < W; px += step) {
@@ -312,6 +368,27 @@ Promise.all([loadBase(S.v), png('data/' + CMB_META.files.mask).then(im => tMask 
   .then(() => { S.ready = true; loadMsg = ''; dirty = true; request(); })
   .catch(e => err('Could not load the map: ' + e.message));
 
+// ---- the polarization layer's data (build_pol.py): 720 x 360 x (T, Q, U) in uK, as 16-bit PNG with scales in CMB_META.pol
+const PM = CMB_META.pol, T5S = PM.t5_scale, P95 = PM.P_percentiles_uK['95'];
+let tPol = null, tPfill = null, tPmask = null, polCPU = null, polLoading = null;
+function uploadPol(f) { if (!tPol) { tPol = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tPol); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA16F, 720, 360);
+    for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.REPEAT], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b); }
+  gl.bindTexture(gl.TEXTURE_2D, tPol); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 720, 360, gl.RGBA, gl.FLOAT, f); dirty = true; }
+function loadPol() {
+  if (!polLoading) polLoading = Promise.all([png('data/' + PM.file), png('data/' + PM.fill), png('data/' + PM.mask)]).then(([im, fi, ma]) => {
+    if (im.w !== 720 || im.h !== 360 || im.ch !== 3) throw new Error('unexpected polarization data');
+    const c = ['T', 'Q', 'U'].map(k => PM.channels[k]), f = new Float32Array(4 * 720 * 360);
+    for (let i = 0; i < 720 * 360; i++) for (let j = 0; j < 3; j++) f[4 * i + j] = im.data[3 * i + j] * c[j].step + c[j].offset;
+    polCPU = f; uploadPol(f); tPfill = tex8(fi); tPmask = tex8(ma); dirty = true; });
+  return polLoading;
+}
+// T, Q, U at a direction from the CPU copy, bilinear as the texture filter (for the read-out)
+function polAtJ(d) { if (!polCPU) return null; const [l, b] = lbOf(d), x = l / 0.5 - 0.5, y = (90 - b) / 0.5 - 0.5;
+  const x0 = Math.floor(x), y0 = Math.max(0, Math.min(359, Math.floor(y))), y1 = Math.max(0, Math.min(359, y0 + 1)), fx = x - x0, fy = Math.max(0, Math.min(1, y - Math.floor(y)));
+  const at = (xx, yy, j) => polCPU[4 * (yy * 720 + ((xx % 720) + 720) % 720) + j];
+  return [0, 1, 2].map(j => (at(x0, y0, j) * (1 - fx) + at(x0 + 1, y0, j) * fx) * (1 - fy) + (at(x0, y1, j) * (1 - fx) + at(x0 + 1, y1, j) * fx) * fy); }
+if (S.pol) loadPol().catch(e => err('Could not load the polarization map: ' + e.message));
+
 // ---- the camera: Galactic frame (x toward l = 0, y toward l = 90, z toward the north Galactic pole)
 function basis(yaw, pitch) {
   const F = [Math.cos(pitch) * Math.cos(yaw), Math.cos(pitch) * Math.sin(yaw), Math.sin(pitch)];
@@ -327,15 +404,20 @@ function camera() {
   if (S.view === 'out') { const b = basis(S.outYaw, S.outPitch); return { ...b, fov: 46 * D2R, camD: S.outD }; }
   const b = basis(S.yaw, S.pitch); return { ...b, fov: S.fov, camD: 0 };
 }
+let polDirOut = false;
 function draw(rawOut, list, testCol) {
   if (!S.ready) return;
   const c = camera(), w = list ? list.w : W, h = list ? list.h : H;
   gl.useProgram(prog); gl.bindVertexArray(vao); gl.viewport(0, 0, w, h);
   const bind = (unitN, t, name) => { gl.activeTexture(gl.TEXTURE0 + unitN); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(U[name], unitN); };
   bind(0, tAtlas, 'uAtlas'); bind(1, tPT, 'uPT'); bind(2, tLut, 'uLut'); bind(3, tMask, 'uMask'); bind(4, tFill, 'uFill'); bind(5, tDirs, 'uDirs');
+  bind(6, tPol || tDirs, 'uPol'); bind(7, tPfill || tFill, 'uPfill'); bind(8, tPmask || tMask, 'uPmask');
+  const pix = S.view === 'sky' ? S.fov / H : S.view === 'moll' ? Math.PI / (Math.min(H, W / 2) * S.mz) : 46 * D2R / H * (camera().camD + 1);
+  gl.uniform1f(U.uPolOn, S.pol && tPol && !rawOut && !testCol ? 1 : 0); gl.uniform1f(U.uPolDirOut, polDirOut ? 1 : 0);
+  gl.uniform1f(U.uNoiseK, 1 / (1.4 * pix)); gl.uniform1f(U.uP95, P95); gl.uniform1f(U.uT5Scale, T5S);
   gl.uniform1i(U.uSPR, SPR); gl.uniform1i(U.uMaxLevel, S.forceLevel ? Math.min(S.forceLevel, vmax(S.v)) : vmax(S.v));
-  gl.uniform1f(U.uDip, S.dip ? 1 : 0); gl.uniform1f(U.uMaskOn, S.mask ? 1 : 0); gl.uniform1f(U.uFillOn, S.fill && S.v === 'i' ? 1 : 0);
-  gl.uniform1f(U.uScale, S.dip ? 3500 : 300); gl.uniform1f(U.uView, list ? 3 : { sky: 0, moll: 1, out: 2 }[S.view]); gl.uniform1f(U.uRawOut, rawOut ? 1 : 0);
+  gl.uniform1f(U.uDip, S.dip && !bandOf(S.v) ? 1 : 0); gl.uniform1f(U.uMaskOn, S.mask ? 1 : 0); gl.uniform1f(U.uFillOn, S.fill && (S.v !== 'm' || S.pol) ? 1 : 0);
+  const bd = bandOf(S.v); gl.uniform1f(U.uScale, bd ? bd.scale_uK : S.dip ? 3500 : 300); gl.uniform1f(U.uView, list ? 3 : { sky: 0, moll: 1, out: 2 }[S.view]); gl.uniform1f(U.uRawOut, rawOut ? 1 : 0);
   gl.uniform1f(U.uFov, c.fov); gl.uniform1f(U.uAspect, W / H); gl.uniform1f(U.uCamD, c.camD); gl.uniform1f(U.uMollZ, S.mz); gl.uniform2f(U.uMollC, S.mc[0], S.mc[1]);
   gl.uniform1f(U.uTestCol, testCol ? 1 : 0); gl.uniform2f(U.uRes, W, H); gl.uniform3fv(U.uF, c.F); gl.uniform3fv(U.uR, c.R); gl.uniform3fv(U.uU, c.U); gl.uniform3fv(U.uDhat, DHAT);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -375,7 +457,9 @@ function labels() {
   for (const [, e] of LBL) e.forEach(x => x.style.display = 'none');
   ctx2.clearRect(0, 0, W, H);
   if (!S.labels || !S.ready) return;
+  const avoid = ['note', 'hud', 'toggles', 'views', 'key', 'info'].map(id => document.getElementById(id)).filter(e => e && e.getClientRects().length).map(e => e.getBoundingClientRect());
   const put = (k, pt, name, sub) => { if (!pt || pt[0] < -40 || pt[1] < -40 || pt[0] > W + 40 || pt[1] > H + 40) return;
+    const bx = pt[0] / dpr, by = pt[1] / dpr; if (avoid.some(r => bx + 230 > r.left && bx - 6 < r.right && by + 22 > r.top && by - 22 < r.bottom)) return;   // never under the panels
     if (!LBL.has(k)) { const d = document.createElement('div'); d.className = 'dot'; const l = document.createElement('div'); l.className = 'lbl'; document.body.append(d, l); LBL.set(k, [d, l]); }
     const [d, l] = LBL.get(k); d.style.display = l.style.display = ''; d.style.left = l.style.left = pt[0] / dpr + 'px'; d.style.top = l.style.top = pt[1] / dpr + 'px';
     l.innerHTML = name + (sub ? '<i>' + sub + '</i>' : ''); };
@@ -393,9 +477,10 @@ function labels() {
 // ---- the colour key: Planck's table
 function drawKey() { const k = document.getElementById('kc'), c = k.getContext('2d'), im = c.createImageData(256, 1);
   for (let i = 0; i < 256; i++) { for (let ch = 0; ch < 3; ch++) im.data[4 * i + ch] = LUT[i][ch]; im.data[4 * i + 3] = 255; }
-  c.putImageData(im, 0, 0); const s = S.dip ? 3500 : 300; document.getElementById('k0').textContent = '−' + s + ' µK'; document.getElementById('k1').textContent = '+' + s + ' µK'; }
+  c.putImageData(im, 0, 0); const bd = bandOf(S.v), s = S.pol ? T5S : bd ? bd.scale_uK : S.dip ? 3500 : 300; document.getElementById('k0').textContent = '−' + s + ' µK'; document.getElementById('k1').textContent = '+' + s + ' µK'; }
 const NOTE = { i: 'Planck’s inpainted map (SMICA, 2018): the Galaxy’s band and bright point sources, 1.5% of the sky, are filled with a statistical estimate, and the finest details (below about 10′) are slightly smoother than in the measured map.',
-  m: 'As measured (SMICA, 2018) at Planck’s full resolution: 1.7′ pixels and a 5′ beam. Along the Galaxy’s plane the map keeps leftovers of the Milky Way’s own microwave glow.' };
+  m: 'As measured (SMICA, 2018) at Planck’s full resolution: 1.7′ pixels and a 5′ beam. Along the Galaxy’s plane the map keeps leftovers of the Milky Way’s own microwave glow.',
+  p: 'Polarization (SMICA 2018, Planck’s inpainted Q and U) smoothed to 5°: the streaks follow the direction in which the light is polarized (data); their fine grain is drawn noise (illustrative), and they are stronger where the polarization is. Colours: the temperature smoothed to the same 5°. “Show what Planck filled” marks the 4% of the sky where Planck filled the polarization.' };
 let mx = -1, my = -1;
 function readout() {
   const r = document.getElementById('read'), viewName = { sky: 'the sky around you', moll: 'the whole sky (Mollweide, Galactic)', out: 'last scattering, seen from outside' }[S.view];
@@ -403,8 +488,11 @@ function readout() {
   const lvTxt = { 512: '6.9′ pixels', 1024: '3.4′ pixels', 2048: '1.7′ pixels (full resolution)' };
   if (S.view === 'out') s += `World 1: 742 Mpc · last scattering: ${(DM / 1000).toFixed(2)} Gpc (comoving)<br>`;
   if (queue.length || inflight) s += `sharpening: ${queue.length + inflight} pieces to load<br>`;
-  if (mx >= 0 && S.ready) { const d = dirAt(mx * dpr, my * dpr); if (d) { const [l, b] = lbOf(d), t = tAt(d); s += `pointer l ${l.toFixed(2)}° b ${b.toFixed(2)}°` + (t ? ` · <b>${t[0] >= 0 ? '+' : '−'}${Math.abs(t[0]).toFixed(1)} µK</b> (${lvTxt[t[1]]})` : ''); } }
-  r.innerHTML = s; document.getElementById('note').textContent = NOTE[S.v];
+  if (S.pol && !tPol) s += 'loading the polarization map …<br>';
+  if (mx >= 0 && S.ready) { const d = dirAt(mx * dpr, my * dpr); if (d) { const [l, b] = lbOf(d);
+    if (S.pol) { const p = polAtJ(d); s += `pointer l ${l.toFixed(2)}° b ${b.toFixed(2)}°` + (p ? ` · 5°: <b>${p[0] >= 0 ? '+' : '−'}${Math.abs(p[0]).toFixed(1)} µK</b>, polarized <b>${Math.hypot(p[1], p[2]).toFixed(2)} µK</b> at ${(((0.5 * Math.atan2(-p[2], p[1]) * R2D) % 180 + 180) % 180).toFixed(0)}° from north` : ''); }
+    else { const t = tAt(d); s += `pointer l ${l.toFixed(2)}° b ${b.toFixed(2)}°` + (t ? ` · <b>${t[0] >= 0 ? '+' : '−'}${Math.abs(t[0]).toFixed(1)} µK</b> (${lvTxt[t[1]]})` : ''); } } }
+  r.innerHTML = s; const bd = bandOf(S.v); document.getElementById('note').textContent = S.pol ? NOTE.p : bd ? bandNote(bd) : NOTE[S.v];
 }
 let lastReq = 0;
 function frame(t) { if (dirty) { draw(false); labels(); drawKey(); readout(); if (t - lastReq > 120) { request(); lastReq = t; } dirty = false; } requestAnimationFrame(frame); }
@@ -434,21 +522,82 @@ function zoom(f) {
 cv.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(e.deltaY * 0.001)); }, { passive: false });
 const setView = (v) => { S.view = v; document.querySelectorAll('#views [data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === v)); dirty = true; };
 document.querySelectorAll('#views [data-view]').forEach(b => b.onclick = () => setView(b.dataset.view));
-const setVer = (v) => { if (v === S.v) return; S.v = v; document.querySelectorAll('#ver button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); rebuildPT(); loadBase(v).then(() => { loadMsg = ''; dirty = true; }); dirty = true; };
+const setVer = (v) => { if (v === S.v) return; S.v = v; document.querySelectorAll('#ver button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  document.querySelectorAll('#bandbar button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); rebuildPT(); loadBase(v).then(() => { loadMsg = ''; dirty = true; }); dirty = true; if (typeof drawSpec === 'function') drawSpec(); };
 document.querySelectorAll('#ver button').forEach(b => b.onclick = () => setVer(b.dataset.v));
 document.querySelectorAll('#ver button').forEach(b => b.classList.toggle('on', b.dataset.v === S.v));
 const tg = (id, k) => { const b = document.getElementById(id); b.classList.toggle('on', S[k]); b.onclick = () => { S[k] = !S[k]; b.classList.toggle('on', S[k]); dirty = true; }; };
 tg('tDip', 'dip'); tg('tMask', 'mask'); tg('tLbl', 'labels'); tg('tFill', 'fill');
+{ const b = document.getElementById('tPol'); b.classList.toggle('on', S.pol);
+  b.onclick = () => { S.pol = !S.pol; b.classList.toggle('on', S.pol); if (S.pol) loadPol().catch(e => err('Could not load the polarization map: ' + e.message)); else request(); dirty = true; }; }
 const lookGc = () => { setView('sky'); S.yaw = 0; S.pitch = 0; dirty = true; };
 document.getElementById('tGc').onclick = lookGc;
 setView(S.view);
 const info = document.getElementById('info');
-document.getElementById('ib').onclick = () => { info.classList.toggle('open'); };
-info.innerHTML = CMB_INFO;
+// ---- the physics panel (FEAT-01 L4): Planck 2018's TT, TE and EE spectra as released (CMB_SPECTRA, the files' own
+// values: R9), the spectrum of this page's own map (approximate), and the six bands the sky can be seen through (R8)
+const SPEC = CMB_SPECTRA, sp = document.getElementById('sp'), spx = sp.getContext('2d'), sprd = document.getElementById('sprd');
+const LX = 30, LMAXP = 2500, FR = 0.2;                     // l axis: logarithmic below 30, linear above (as Planck plots it)
+const PANELS = [{ k: 'TT', f: 0.46, lmax: 2500, lo: 0, hi: 6600, ticks: [0, 2000, 4000, 6000] }, { k: 'TE', f: 0.27, lmax: 2000, lo: -170, hi: 150, ticks: [-100, 0, 100] },
+  { k: 'EE', f: 0.27, lmax: 2000, lo: 0, hi: 50, ticks: [0, 20, 40] }];
+const BANDTXT = { b1: 'the largest scales: light climbing out of the primordial gravitational wells (the Sachs–Wolfe plateau)',
+  b2: 'the rise toward the first sound wave', b3: 'the first acoustic peak (l ≈ 220): sound waves caught at their first compression, the sound horizon seen across the sky',
+  b4: 'the second peak (l ≈ 540): waves caught rebounding, lower because the baryons weigh the compressions down',
+  b5: 'the third peak (l ≈ 810), whose height measures the dark matter', b6: 'the damping tail: the smallest waves, washed out as photons diffused through the plasma (Silk damping)' };
+const deg = (l) => 180 / l, fmtDeg = (x) => x >= 1 ? x.toFixed(1) + '°' : (x * 60).toFixed(0) + '′';
+const bandNote = (b) => `Planck’s inpainted map through the band l = ${b.l1}–${b.l2} (half-cosine edges): only features about ${fmtDeg(deg(b.l2))}–${fmtDeg(deg(b.l1))} across, ${BANDTXT[b.key]}. Colours ±${b.scale_uK} µK.`;
+let spGeo = null, hoverL = 0;
+function xOf(l, x0, w) { return l < LX ? x0 + w * FR * Math.log(l / 2) / Math.log(LX / 2) : x0 + w * (FR + (1 - FR) * (l - LX) / (LMAXP - LX)); }
+function lOf(x, x0, w) { const u = (x - x0) / w; return u < FR ? 2 * Math.pow(LX / 2, u / FR) : LX + (u - FR) / (1 - FR) * (LMAXP - LX); }
+function drawSpec() {
+  if (!info.classList.contains('open')) return;
+  const r = devicePixelRatio || 1, cw = sp.clientWidth, ch = 430; sp.width = Math.round(cw * r); sp.height = Math.round(ch * r);
+  const c = spx; c.setTransform(r, 0, 0, r, 0, 0); c.clearRect(0, 0, cw, ch); c.font = '10.5px ui-monospace, Menlo, monospace';
+  const x0 = 44, w = cw - x0 - 6, gap = 16, top = 4, H0 = ch - top - 2 * gap - 22; let y = top; spGeo = { x0, w, panels: [] };
+  for (const P of PANELS) {
+    const h = H0 * P.f, d = SPEC[P.k], mv = d.model.D, lo = P.lo, hi = P.hi;
+    const Y = (v) => y + h - (v - lo) / (hi - lo) * h; spGeo.panels.push({ k: P.k, y, h, lo, hi });
+    c.save(); c.beginPath(); c.rect(x0, y, w, h); c.clip();
+    if (P.k === 'TT') for (const b of BANDS) { const a = xOf(Math.max(b.l1, 2), x0, w), e = xOf(b.l2, x0, w);
+      c.fillStyle = S.v === b.key ? 'rgba(255,180,107,.30)' : 'rgba(255,255,255,.06)'; c.fillRect(a, y, e - a, h);
+      c.fillStyle = 'rgba(255,255,255,.55)'; c.fillText(b.key.slice(1), (a + e) / 2 - 3, y + 11); }
+    if (lo < 0) { c.strokeStyle = 'rgba(255,255,255,.25)'; c.beginPath(); c.moveTo(x0, Y(0)); c.lineTo(x0 + w, Y(0)); c.stroke(); }
+    c.strokeStyle = '#d9d2c5'; c.lineWidth = 1.3; c.beginPath();
+    d.model.l.forEach((l, i) => { if (l > P.lmax) return; const X = xOf(l, x0, w), V = Y(mv[i]); i ? c.lineTo(X, V) : c.moveTo(X, V); }); c.stroke();
+    if (P.k === 'TT' && SPEC.page) { c.strokeStyle = '#ffb46b'; c.setLineDash([4, 3]); c.lineWidth = 1.4; c.beginPath();
+      SPEC.page.l.forEach((l, i) => { const X = xOf(l, x0, w), V = Y(SPEC.page.D[i]); i ? c.lineTo(X, V) : c.moveTo(X, V); }); c.stroke(); c.setLineDash([]); }
+    for (const [set, col] of [[d.low, '#7fc8ff'], [d.bin, '#7fc8ff']]) {
+      c.strokeStyle = col; c.fillStyle = col; c.lineWidth = 1;
+      set.l.forEach((l, i) => { if (l > P.lmax) return; const X = xOf(l, x0, w); c.beginPath(); c.moveTo(X, Y(set.D[i] - set.lo[i])); c.lineTo(X, Y(set.D[i] + set.hi[i])); c.stroke();
+        c.beginPath(); c.arc(X, Y(set.D[i]), 1.7, 0, 2 * Math.PI); c.fill(); }); }
+    if (hoverL) { const X = xOf(hoverL, x0, w); c.strokeStyle = 'rgba(255,255,255,.5)'; c.beginPath(); c.moveTo(X, y); c.lineTo(X, y + h); c.stroke(); }
+    c.restore();
+    c.strokeStyle = 'rgba(255,255,255,.3)'; c.strokeRect(x0 + .5, y + .5, w - 1, h - 1);
+    c.fillStyle = '#ddd7cd'; c.fillText(P.k, x0 + 5, y + h - 6);
+    for (const t of P.ticks) { c.fillText(String(t), 2, Y(t) + 3); c.strokeStyle = 'rgba(255,255,255,.12)'; c.beginPath(); c.moveTo(x0, Y(t)); c.lineTo(x0 + 4, Y(t)); c.stroke(); }
+    y += h + gap;
+  }
+  c.fillStyle = '#ddd7cd'; for (const l of [2, 10, 30, 500, 1000, 1500, 2000, 2500]) { const t = String(l), tw = c.measureText(t).width; c.fillText(t, Math.min(xOf(l, x0, w) - tw / 2, x0 + w - tw), y + 4); }
+  c.fillText('multipole l   ·   D_l = l(l+1)C_l/2π in µK²', x0 + w * 0.28, y + 17);
+}
+const nearest = (arr, l) => { let b = 0; arr.forEach((v, i) => { if (Math.abs(v - l) < Math.abs(arr[b] - l)) b = i; }); return b; };
+sp.addEventListener('mousemove', e => { if (!spGeo) return; const rc = sp.getBoundingClientRect(), x = e.clientX - rc.left; const l = lOf(x, spGeo.x0, spGeo.w);
+  if (l < 2 || l > LMAXP) { hoverL = 0; drawSpec(); return; } hoverL = Math.round(l); const i = nearest(SPEC.TT.model.l, hoverL), b = BANDS.find(b => hoverL >= b.l1 && hoverL <= b.l2);
+  sprd.innerHTML = `l = ${hoverL} · features about <b>${fmtDeg(deg(hoverL))}</b> across · Planck’s best fit: TT ${SPEC.TT.model.D[i].toFixed(0)} µK², TE ${SPEC.TE.model.D[Math.min(i, SPEC.TE.model.D.length - 1)].toFixed(1)}, EE ${SPEC.EE.model.D[Math.min(i, SPEC.EE.model.D.length - 1)].toFixed(2)}` + (b ? `<br>band ${b.key.slice(1)}: ${BANDTXT[b.key]} (click to see it on the sky)` : '');
+  drawSpec(); });
+sp.addEventListener('click', () => { const b = BANDS.find(b => hoverL >= b.l1 && hoverL <= b.l2); if (b) chooseBand(b.key); });
+function chooseBand(v) { if (S.pol) { S.pol = false; document.getElementById('tPol').classList.remove('on'); } setVer(v); }
+{ const bar = document.getElementById('bandbar');
+  for (const b of BANDS) { const k = document.createElement('button'); k.dataset.v = b.key; k.textContent = `${b.key.slice(1)}: l ${b.l1}–${b.l2}`; k.onclick = () => chooseBand(b.key); bar.append(k); }
+  const f = document.createElement('button'); f.textContent = 'the whole map'; f.onclick = () => setVer('i'); bar.append(f); }
+document.getElementById('ib').onclick = () => { info.classList.toggle('open'); drawSpec(); };
+addEventListener('resize', () => drawSpec());
+document.getElementById('infotext').innerHTML = CMB_INFO;
 // ---- tests (?test): what the page renders, as numbers
+if (Q.has('panel')) { info.classList.add('open'); requestAnimationFrame(() => drawSpec()); }
 if (TEST) window.__cmb = {
   ready: () => S.ready,
-  set: (o) => { if (o.view) setView(o.view); if ('raw' in o) S.dip = !!o.raw; if ('mask' in o) S.mask = !!o.mask; if (o.gc) lookGc(); if (o.version) setVer(o.version);
+  set: (o) => { if (o.view) setView(o.view); if ('raw' in o) S.dip = !!o.raw; if ('pol' in o) { S.pol = !!o.pol; if (S.pol) loadPol(); } if ('mask' in o) S.mask = !!o.mask; if (o.gc) lookGc(); if (o.version) setVer(o.version);
     if ('level' in o) S.forceLevel = o.level; if ('hold' in o) { S.hold = !!o.hold; if (S.hold) { queue.length = 0; } }
     for (const k of ['yaw', 'pitch', 'fov', 'mz']) if (k in o) S[k] = o[k]; if (o.mc) S.mc = o.mc; dirty = true; },
   state: () => ({ view: S.view, v: S.v, level: wantLevel(), loaded: keySlot.size, queue: queue.length, inflight, slots: NSLOT }),
@@ -471,6 +620,19 @@ if (TEST) window.__cmb = {
     draw(true, { w: n, h: 1 }); const px = new Float32Array(4 * n); gl.readPixels(0, 0, n, 1, gl.RGBA, gl.FLOAT, px);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb); gl.deleteTexture(t); dirty = true;
     return { T: Array.from({ length: n }, (_, i) => px[4 * i]), level: Array.from({ length: n }, (_, i) => px[4 * i + 2]) }; },
+  // R7: replace Q and U of the polarization texture by a test field (rows from b = +90, columns from l = 0.25 deg)
+  polField: async (Qa, Ua) => { await loadPol(); const f = new Float32Array(polCPU); for (let i = 0; i < 720 * 360; i++) { f[4 * i + 1] = Qa[i]; f[4 * i + 2] = Ua[i]; } uploadPol(f); return true; },
+  polRestore: async () => { await loadPol(); uploadPol(polCPU); return true; },
+  // the unit vector the texture's streaks follow at each direction, as the shader computes it (polDir)
+  polDirs: (dirs) => { if (!FLOATRT) return { error: 'no float render targets' };
+    const n = dirs.length, data = new Float32Array(4 * n); dirs.forEach((d, i) => data.set([d[0], d[1], d[2], 0], 4 * i));
+    gl.bindTexture(gl.TEXTURE_2D, tDirs); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, n, 1, 0, gl.RGBA, gl.FLOAT, data);
+    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, n, 1, 0, gl.RGBA, gl.FLOAT, null);
+    const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+    polDirOut = true; draw(true, { w: n, h: 1 }); polDirOut = false; const px = new Float32Array(4 * n); gl.readPixels(0, 0, n, 1, gl.RGBA, gl.FLOAT, px);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb); gl.deleteTexture(t); dirty = true;
+    return Array.from({ length: n }, (_, i) => [px[4 * i], px[4 * i + 1], px[4 * i + 2]]); },
+  panelData: () => SPEC,
   lut: () => LUT,
   // the colours the shader gives to temperatures Ts (uK): rendered through the same path, read back as 8-bit RGB
   colors: (Ts) => { const n = Ts.length, data = new Float32Array(4 * n); Ts.forEach((t, i) => data.set([1, 0, 0, t], 4 * i));

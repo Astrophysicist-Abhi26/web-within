@@ -4,8 +4,11 @@ children, as healpy's ud_grade does), smoothed to 5 degrees FWHM in harmonic spa
 beam, T with the scalar one; sht.gauss_beam), and synthesised at the centres of a 0.5-degree grid in Galactic
 longitude and latitude: 720 x 360, column k at l = (k + 0.5) x 0.5 deg, row j at b = 90 - (j + 0.5) x 0.5 deg.
 
-Writes OUT/pol5.png (16-bit RGB: T, Q, U; value = round((x - offset) / step)) and OUT/pol5.json (offsets, steps, ranges,
-the inputs' sha256). The smoothing functions here are the ones R6 tests (science/checks/cmb_redo.py, PART=3).
+Writes OUT/pol5.png (16-bit RGB: T, Q, U; value = round((x - offset) / step)), OUT/pol5.json (offsets, steps, ranges,
+the inputs' sha256) and OUT/smica_pmaskinp_n512.png (Planck's polarization inpainting mask at Nside 512 as a 4 x 3 face
+atlas, 255 where all 16 children were measured, 0 where any was filled) and OUT/smica_pmask_n512.png (its confidence
+mask for polarization, PMASK, the same way). The smoothing functions here are the ones R6
+tests (science/checks/cmb_redo.py, PART=3).
 Usage: python3 build_pol.py OUT [DERIVED]"""
 import hashlib, io, json, pathlib, sys
 import numpy as np
@@ -77,6 +80,11 @@ def main():
         meta['inputs_sha256'][v] = hashlib.sha256((src / v).read_bytes()).hexdigest()
     meta['png_sha256'] = hashlib.sha256(png).hexdigest()
     (out / 'pol5.json').write_text(json.dumps(meta, indent=1))
+    from healpix_nest import atlas
+    keep = np.load(src / 'smica_PMASKINP_nside2048_nest.npy').reshape(-1, 16).min(1) == 1
+    Image.fromarray(atlas(NSIDE, np.where(keep, 255, 0).astype(np.uint8))).save(out / 'smica_pmaskinp_n512.png', optimize=True)
+    conf = np.load(src / 'smica_PMASK_nside2048_nest.npy').reshape(-1, 16).min(1) == 1
+    Image.fromarray(atlas(NSIDE, np.where(conf, 255, 0).astype(np.uint8))).save(out / 'smica_pmask_n512.png', optimize=True)
     print(json.dumps({k: meta[k] for k in ('channels', 'P_percentiles_uK')}, indent=1))
 
 

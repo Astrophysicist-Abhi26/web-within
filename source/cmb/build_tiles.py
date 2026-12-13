@@ -69,5 +69,24 @@ def main():
     (out / 't' / 'index.json').write_text(json.dumps(index))
 
 
+def read_map(tiles, v, N):
+    """a whole NESTED map back from the shipped PNGs (PIL), each tile's 256 x 256 interior: for the checks (R8) and the
+    page's own spectrum"""
+    idx = json.loads((pathlib.Path(tiles) / 't' / 'index.json').read_text()); sh = idx.get('sheet', 1); W = T + 2
+    out = np.full(12 * N * N, np.nan); nt = N // T
+    ii = np.arange(T); IXl, IYl = np.meshgrid(ii, ii)
+    for f in range(12):
+        for sy in range(nt // sh):
+            for sx in range(nt // sh):
+                a = np.array(Image.open(pathlib.Path(tiles) / 't' / v / str(N) / f'{f}_{sx}_{sy}.png')).astype(np.float64) * STEP - OFF
+                for ay in range(sh):
+                    for ax in range(sh):
+                        tx, ty = sh * sx + ax, sh * sy + ay
+                        blk = a[ay * W + 1:ay * W + 1 + T, ax * W + 1:ax * W + 1 + T]
+                        out[xyf2pix(N, IXl + T * tx, IYl + T * ty, np.full(IXl.shape, f))] = blk
+    assert not np.isnan(out).any()
+    return out
+
+
 if __name__ == '__main__':
     main()

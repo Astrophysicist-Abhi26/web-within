@@ -1,0 +1,49 @@
+{
+ "grid": {
+  "nlon": 720,
+  "nlat": 360,
+  "lon_deg": "column k at (k + 0.5) x 0.5",
+  "lat_deg": "row j at 90 - (j + 0.5) x 0.5"
+ },
+ "fwhm_deg": 5.0,
+ "lmax_analysis": 383,
+ "lmax_grid": 359,
+ "nside_input": 512,
+ "units": "uK_CMB",
+ "polconv": "COSMO",
+ "channels": {
+  "T": {
+   "offset": -173.13141250394617,
+   "step": 0.00528363202880739,
+   "min": -171.7180409362402,
+   "max": 149.72261307334836,
+   "rms": 39.5829947585706
+  },
+  "Q": {
+   "offset": -1.0497748930877175,
+   "step": 3.203707616045525e-05,
+   "min": -1.0412049752147958,
+   "max": 0.8090334921728304,
+   "rms": 0.2777122112680923
+  },
+  "U": {
+   "offset": -1.2715176195119036,
+   "step": 3.8804230396334894e-05,
+   "min": -0.8242656092213863,
+   "max": 1.261137487880884,
+   "rms": 0.3066244154421146
+  }
+ },
+ "inputs_sha256": {
+  "smica_I_STOKES_INP_nside2048_nest.npy": "8e1b941465efdaef4143018bab86847efbced934b576a4ba0576eafeac99d4bc",
+  "smica_Q_STOKES_INP_nside2048_nest.npy": "568e131fd7c7e16a509ad2f05e3e625f721fe036def2b7d4d8342de68156ceed",
+  "smica_U_STOKES_INP_nside2048_nest.npy": "28ef27c05afdbe70224f615c889ed94599ed5f0b29e4bd534548beed5300831b"
+ },
+ "P_percentiles_uK": {
+  "5": 0.08687414884438467,
+  "50": 0.33333008002592734,
+  "95": 0.7428830367980994,
+  "99": 0.9453243462312378
+ },
+ "png_sha256": "d5e6f85a736773fc3c2752318c0839c4ade75402598bbd8eb8d09af8136110b0"
+}

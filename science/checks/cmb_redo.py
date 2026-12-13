@@ -6,7 +6,7 @@ versions. The polarization and panel tests (R5-R9) follow in later parts.
 Inputs: CW_CMB_DERIVED (the Nside 2048 SMICA arrays, extracted on the Mac) and CW_CMB_TILES (build_tiles.py's output).
 Since 13 Dec 2026 (after part 2's fourth run) each PNG holds 2 x 2 tiles: an artifact version holds at most 512 files and
 the single tiles were 1,248. R1 and R2 are re-run on the packed files; the tests and limits are unchanged."""
-import functools, json, os, pathlib, sys
+import functools, glob, json, os, pathlib, sys
 import numpy as np
 from PIL import Image
 from common import REPO, record, run
@@ -438,7 +438,7 @@ def main_part3():
 
 
 # ---------------------------------------------------------------------------------------------------- part 4: R7
-def r7_and_download_INFO():
+def r7_and_download_INFO(want_panel=False):
     """R7 (amendment 6): the direction the page's texture follows, read back off the graphics card, on two test fields;
     INFO (amendment 3): the bytes a first visit loads, and the files a standard zoom fetches"""
     import asyncio, functools, http.server, shutil, socket, subprocess, tempfile, threading
@@ -500,6 +500,7 @@ def r7_and_download_INFO():
                 await pg.evaluate('([q, u]) => window.__cmb.polField(q, u)', [Qf.ravel().tolist(), Uf.ravel().tolist()])
                 res[k] = await pg.evaluate('(d) => window.__cmb.polDirs(d)', pts.tolist())
             await pg.evaluate('() => window.__cmb.polRestore()')
+            res['panel'] = await pg.evaluate('() => window.__cmb.panelData()')
             res['page_errors'] = errs
             await b.close()
         return res
@@ -513,7 +514,7 @@ def r7_and_download_INFO():
                             'norm_range': [float(nrm.min()), float(nrm.max())], 'max_radial_component': float(tang)}
     r7['limit_deg'] = 1.0; r7['page_errors'] = res['page_errors']
     r7['pass'] = bool(max(r7['field_A']['max_err_deg'], r7['field_B']['max_err_deg']) <= 1.0 and not res['page_errors'])
-    return r7, res['download_INFO']
+    return (r7, res['download_INFO'], res.get('panel')) if want_panel else (r7, res['download_INFO'])
 
 
 def main_part4():
@@ -593,4 +594,79 @@ def main_part5():
                         'Three noiseless simulations give the leakage\'s mean, not its scatter with Planck\'s noise; the limit is a physical one (a 0.5-deg angle offset), not a statistical one.'])
 
 
-run('P2-CMB-REDO', ['FEAT-01'], {'2': main_part2, '3': main_part3, '4': main_part4, '5': main_part5}.get(os.environ.get('PART', ''), main_part1))
+# -------------------------------------------------- the final run: every test of the redo on the page as it will be shown
+def r8():
+    """amendment 7: each band map's finest level, decoded from the shipped PNGs (PIL), analysed again to 3 Nside - 1"""
+    sys.path.insert(0, str(REPO / 'source' / 'cmb')); from build_tiles import read_map
+    bands = json.loads((TILES.parent / 'bands.json').read_text())['bands']; out = []
+    for b in bands:
+        N = b['nside']; m = read_map(TILES.parent, b['key'], N); L = 3 * N - 1
+        cl = sht.cl_from_alm(sht.map2alm(sht.Rings(N), m, L)); l = np.arange(L + 1); P = (2 * l + 1) * cl
+        out.append({'key': b['key'], 'l1': b['l1'], 'l2': b['l2'], 'nside': N, 'lmax_analysis': L, 'fraction_in_band': float(P[b['l1']:b['l2'] + 1].sum() / P.sum()),
+                    'rms_uK': float(m.std())})
+        print('R8', out[-1], flush=True)
+    return {'bands': out, 'limit': 0.97, 'pass': bool(all(x['fraction_in_band'] >= 0.97 for x in out))}
+
+
+def r9(panel):
+    """amendment 7: the panel's arrays (read from the page) against the released files, value by value, and the files' sha256"""
+    import hashlib, re
+    D = REPO / 'source' / 'cmb' / 'web' / 'data' / 'planck'
+    pre = json.load(open(PRE)); want = json.loads(re.search(r'(\{.*?\})', pre['amendments'][6]['R9_details']).group(1))
+    sha_ok = {f: hashlib.sha256((D / f).read_bytes()).hexdigest() == h for f, h in want.items()}
+    files = {'TT': ('COM_PowerSpect_CMB-TT-full_R3.01.txt', 'COM_PowerSpect_CMB-TT-binned_R3.01.txt', 2500, 1),
+             'TE': ('COM_PowerSpect_CMB-TE-full_R3.01.txt', 'COM_PowerSpect_CMB-TE-binned_R3.02.txt', 2000, 2),
+             'EE': ('COM_PowerSpect_CMB-EE-full_R3.01.txt', 'COM_PowerSpect_CMB-EE-binned_R3.02.txt', 2000, 3)}
+    th = np.loadtxt(D / 'COM_PowerSpect_CMB-base-plikHM-TTTEEE-lowl-lowE-lensing-minimum-theory_R3.01.txt')
+    n = 0; worst = 0.0; shape_ok = True
+    def cmp(a, b):
+        nonlocal n, worst, shape_ok
+        a = np.asarray(a, float); b = np.asarray(b, float)
+        if a.shape != b.shape: shape_ok = False; return
+        n += a.size; worst = max(worst, float((np.abs(a - b) / np.maximum(np.abs(b), 1e-300)).max()) if a.size else 0.0)
+    for k, (full, binned, lmax, col) in files.items():
+        f = np.loadtxt(D / full); b = np.loadtxt(D / binned); lo = f[(f[:, 0] >= 2) & (f[:, 0] <= 29)]; m = th[th[:, 0] <= lmax]
+        P = panel[k]
+        for key, c in (('l', 0), ('D', 1), ('lo', 2), ('hi', 3)): cmp(P['low'][key], lo[:, c]); cmp(P['bin'][key], b[:, c])
+        cmp(P['bin']['fit'], b[:, 4]); cmp(P['model']['l'], m[:, 0]); cmp(P['model']['D'], m[:, col])
+    ok = all(sha_ok.values()) and shape_ok and worst <= 1e-9
+    return {'files_sha256_match': sha_ok, 'values_checked': n, 'max_rel_diff': worst, 'shapes_match': shape_ok, 'limit_rel': 1e-9, 'pass': bool(ok)}
+
+
+def main_final():
+    m = np.load(SRC / 'smica_I_nside2048_nest.npy').astype(np.float64) * 1e6
+    i = np.load(SRC / 'smica_I_STOKES_INP_nside2048_nest.npy').astype(np.float64) * 1e6
+    tm = np.load(SRC / 'smica_TMASK_nside2048_nest.npy'); idx = json.loads((TILES / 'index.json').read_text())
+    r1, r1ok = r1_v2(m, i, tm, idx); print('R1', r1ok, flush=True)
+    pt = page_tests(m, i); print('R2/R4/M2 done', flush=True); del m, i, tm
+    r7, dl, panel = r7_and_download_INFO(want_panel=True); print('R7', r7['pass'], dl, flush=True)
+    res = {'part': 'final', 'R1_tiles': r1, 'R1_pass': r1ok, **pt, 'R7': r7, 'download_INFO': dl}
+    res['R3b']['pass'] = bool(r1ok and pt['R2_m']['pass'] and pt['R2_i']['pass'] and pt['R3b']['inpainted_note_says_filled_and_smoother'])
+    res['R8'] = r8(); res['R9'] = r9(panel); print('R8', res['R8']['pass'], 'R9', res['R9']['pass'], flush=True)
+    # R5 and R6 are offline and unchanged since their runs (parts 3 and 5): quoted here by record
+    prev = {}
+    for f in sorted(glob.glob(str(REPO / 'science' / 'evidence' / 'P2-CMB-REDO' / '*_research.json'))):
+        r = json.load(open(f))['results']
+        for k in ('R5a', 'R5b', 'R6', 'R5c_again'):
+            if isinstance(r.get(k), dict): prev[k] = {'record': pathlib.Path(f).name, 'pass': r[k]['pass']}
+    res['R5_R6_by_record'] = prev
+    checks = {'R1': r1ok, 'R2': pt['R2_m']['pass'] and pt['R2_i']['pass'], 'R3b': res['R3b']['pass'], 'R4': pt['R4']['pass'],
+              'M2_again': pt['M2_again_m']['pass'] and pt['M2_again_i']['pass'], 'R7': r7['pass'], 'R8': res['R8']['pass'], 'R9': res['R9']['pass'],
+              'R5a': prev.get('R5a', {}).get('pass', False), 'R5b': prev.get('R5b', {}).get('pass', False), 'R5c (amendment 8)': prev.get('R5c_again', {}).get('pass', False),
+              'R6': prev.get('R6', {}).get('pass', False)}
+    res['all'] = {k: bool(v) for k, v in checks.items()}; ok = all(checks.values())
+    summary = (f"final run on the page to be shown: {'all PASS' if ok else 'not all PASS: ' + ', '.join(k for k, v in checks.items() if not v)}. "
+               f"R1 {max(v['max_abs_diff_uK'] for v in r1.values()):.3f} uK; R2 {pt['R2_m']['max_abs_diff_uK']:.3f}/{pt['R2_i']['max_abs_diff_uK']:.3f} uK; R4 table exact; "
+               f"M2 {pt['M2_again_m']['angle_to_planck_deg']:.3f}/{pt['M2_again_i']['angle_to_planck_deg']:.3f} deg; R7 {max(r7['field_A']['max_err_deg'], r7['field_B']['max_err_deg']):.3f} deg; "
+               f"R8 min {100 * min(b['fraction_in_band'] for b in res['R8']['bands']):.2f}% in band; R9 {res['R9']['values_checked']} values, max rel diff {res['R9']['max_rel_diff']:.1e}; "
+               f"R5a, R5b, R5c (amendment 8), R6 by their records. First visit {dl['first_visit_MB']} MB")
+    pre = json.load(open(PRE))
+    record('P2-CMB-REDO', ['FEAT-01'], 'PASS' if ok else 'FAIL', summary, res,
+           inputs=[SRC / 'smica_I_nside2048_nest.npy', SRC / 'smica_I_STOKES_INP_nside2048_nest.npy', SRC / 'smica_TMASK_nside2048_nest.npy', TILES / 'index.json',
+                   TILES.parent / 'bands.json', REPO / 'source' / 'cmb' / 'build_tiles.py', REPO / 'source' / 'cmb' / 'build_bands.py', REPO / 'source' / 'cmb' / 'web' / 'page.html',
+                   REPO / 'source' / 'cmb' / 'web' / 'build.py', REPO / 'source' / 'cmb' / 'web' / 'data' / 'pol5.png'] + sorted((REPO / 'source' / 'cmb' / 'web' / 'data' / 'planck').glob('*.txt')),
+           tolerance={'amendment_3_tests': pre['amendments'][2]['tests'], 'amendment_5': pre['amendments'][4]['what'], 'amendment_7': {k: pre['amendments'][6][k] for k in ('R8_details', 'R9_details')}},
+           limitations=['Headless Chromium with SwiftShader (single precision).', 'R5 and R6 are offline tests of the transform and the smoothing, quoted by record; they do not depend on the page.'])
+
+
+run('P2-CMB-REDO', ['FEAT-01'], {'2': main_part2, '3': main_part3, '4': main_part4, '5': main_part5, 'final': main_final}.get(os.environ.get('PART', ''), main_part1))
