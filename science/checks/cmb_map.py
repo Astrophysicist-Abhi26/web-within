@@ -55,18 +55,74 @@ def m1():
             'pass': ratio <= 0.01}
 
 
+def m2():
+    """the page as built (source/cmb/web/build.py), headless: a monopole + dipole fitted to the rendered raw-sky values of
+    the whole-sky view (Mollweide is equal-area, so every rendered pixel has the same weight), and the page's own
+    directions at the centre of the whole-sky view and of the sky view after 'look at the Galactic centre'."""
+    import asyncio, base64, functools, http.server, shutil, socket, subprocess, tempfile, threading
+    from playwright.async_api import async_playwright
+    out = pathlib.Path(tempfile.mkdtemp(prefix='cmb_page_'))
+    subprocess.run([sys.executable, str(REPO / 'source' / 'cmb' / 'web' / 'build.py'), str(out)], check=True, capture_output=True)
+    s = socket.socket(); s.bind(('127.0.0.1', 0)); port = s.getsockname()[1]; s.close()
+    h = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(out)); h.log_message = lambda *a, **k: None
+    srv = http.server.ThreadingHTTPServer(('127.0.0.1', port), h); threading.Thread(target=srv.serve_forever, daemon=True).start()
+    chrome = os.environ.get('CHROME', '/usr/bin/google-chrome')
+    async def go():
+        async with async_playwright() as p:
+            b = await p.chromium.launch(executable_path=chrome, args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'])
+            pg = await b.new_page(viewport={'width': 1440, 'height': 720}); errs = []
+            pg.on('pageerror', lambda e: errs.append(str(e)[:300]))
+            await pg.goto(f'http://127.0.0.1:{port}/index.html?test&view=moll&raw=1', wait_until='load')
+            for _ in range(120):
+                if await pg.evaluate('() => !!(window.__cmb && window.__cmb.ready())'): break
+                await pg.wait_for_timeout(500)
+            await pg.wait_for_timeout(1000)
+            r = await pg.evaluate('() => window.__cmb.readT()')
+            W, H = await pg.evaluate('() => window.__cmb.size()')
+            c_moll = await pg.evaluate(f'() => window.__cmb.dirAt({W / 2 - 0.5}, {H / 2 - 0.5})')
+            await pg.evaluate('() => window.__cmb.set({gc: true})'); await pg.wait_for_timeout(500)
+            c_sky = await pg.evaluate(f'() => window.__cmb.dirAt({W / 2 - 0.5}, {H / 2 - 0.5})')
+            await b.close()
+            return r, c_moll, c_sky, errs
+    r, c_moll, c_sky, errs = asyncio.run(go())
+    srv.shutdown(); shutil.rmtree(out, ignore_errors=True)
+    if 'error' in r: raise Blocked('page: ' + r['error'])
+    W, H = r['W'], r['H']
+    T = np.frombuffer(base64.b64decode(r['T']), '<f4').reshape(H, W); A = np.frombuffer(base64.b64decode(r['A']), np.uint8).reshape(H, W)
+    yy, xx = np.mgrid[0:H, 0:W]                                   # GL rows: row 0 at the bottom
+    x = (xx + 0.5) / W * 2 - 1; y = (yy + 0.5) / H * 2 - 1
+    a = W / H; X = x * 2 * np.sqrt(2) * (a / 2 if a >= 2 else 1); Y = y * np.sqrt(2) * (1 if a >= 2 else 2 / a)
+    inside = (X ** 2 / 8 + Y ** 2 / 2 <= 1) & (A > 0)
+    th = np.arcsin(np.clip(Y / np.sqrt(2), -1, 1)); lat = np.arcsin(np.clip((2 * th + np.sin(2 * th)) / np.pi, -1, 1))
+    lon = -np.pi * X / (2 * np.sqrt(2) * np.cos(th))
+    n = np.stack([np.cos(lat) * np.cos(lon), np.cos(lat) * np.sin(lon), np.sin(lat)], -1)[inside]
+    t = T[inside].astype(np.float64)
+    G = np.column_stack([np.ones(len(t)), n]); coef, *_ = np.linalg.lstsq(G, t, rcond=None)
+    amp = float(np.linalg.norm(coef[1:])); d = coef[1:] / amp
+    l_fit = float(np.degrees(np.arctan2(d[1], d[0])) % 360); b_fit = float(np.degrees(np.arcsin(d[2])))
+    ref = np.array([np.cos(np.radians(48.253)) * np.cos(np.radians(264.021)), np.cos(np.radians(48.253)) * np.sin(np.radians(264.021)), np.sin(np.radians(48.253))])
+    ang = float(np.degrees(np.arccos(np.clip(d @ ref, -1, 1))))
+    def off(c): return float(np.hypot(((c[0] + 180) % 360) - 180, c[1])) if c else None
+    res = {'pixels_fitted': int(inside.sum()), 'fit_monopole_uK': float(coef[0]), 'fit_amplitude_uK': amp, 'fit_l_b_deg': [round(l_fit, 4), round(b_fit, 4)],
+           'angle_to_planck_deg': ang, 'amplitude_rel_dev': amp / 3362.08 - 1, 'centre_whole_sky_l_b': c_moll, 'centre_sky_view_after_gc_l_b': c_sky,
+           'centre_offsets_deg': [off(c_moll), off(c_sky)], 'page_errors': errs}
+    res['pass'] = bool(ang <= 1.0 and abs(res['amplitude_rel_dev']) <= 0.01 and max(res['centre_offsets_deg']) <= 0.1 and not errs)
+    return res
+
+
 def main():
     for p in (SRC / f'smica_I_nside{NS}_nest.npy', DATA / f'smica_I_n{NS}.f16'):
         if not p.exists(): raise Blocked(f'missing {p}')
-    g = selftests(); a = m1()
+    g = selftests(); a = m1(); b = m2()
     meta = json.load(open(DATA / 'cmb_meta.json'))
     summary = (f"M1 {'PASS' if a['pass'] else 'FAIL'}: shipped map against the source, RMS difference {a['rms_diff_uK']:.3f} uK = "
                f"{100 * a['ratio']:.3f}% of the map's {a['rms_source_uK']:.1f} uK (limit 1%); texel lookup {a['texel_is_the_pixels_own']}; "
-               f"M2 not run (the page is not built yet), M3 BLOCKED (no spherical-harmonic transform here); self-tests: round trips "
+               f"M2 {'PASS' if b['pass'] else 'FAIL'}: dipole fitted to the rendered raw sky {b['fit_amplitude_uK']:.1f} uK toward ({b['fit_l_b_deg'][0]:.2f}, {b['fit_l_b_deg'][1]:.2f}), {b['angle_to_planck_deg']:.3f} deg from Planck's, amplitude {100 * b['amplitude_rel_dev']:+.3f}%, view centres {b['centre_offsets_deg']} deg; "
+               f"M3 BLOCKED (no spherical-harmonic transform here); self-tests: round trips "
                f"{g['G2_round_trip_mismatches']}, equal-area chi2/dof {g['G3_equal_area_chi2_per_dof']}, mask median |b| "
                f"{g['G4_mask_along_plane']['median_abs_b_of_masked_deg']:.1f} deg")
-    verdict = 'BLOCKED' if a['pass'] else 'FAIL'
-    record('P2-CMB-MAP', ['FEAT-01'], verdict, summary, {'M1_fidelity': a, 'M2_orientation': 'not run: the layer page does not exist yet',
+    verdict = 'BLOCKED' if (a['pass'] and b['pass']) else 'FAIL'
+    record('P2-CMB-MAP', ['FEAT-01'], verdict, summary, {'M1_fidelity': a, 'M2_orientation': b,
            'M3_spectrum': 'BLOCKED: no spherical-harmonic transform available (healpy is not installed; installs are off)', 'selftests_INFO': g},
            inputs=[SRC / f'smica_I_nside{NS}_nest.npy', SRC / f'smica_TMASK_nside{NS}_nest.npy', DATA / f'smica_I_n{NS}.f16', DATA / f'smica_tmask_n{NS}.u8'],
            tolerance={k: json.load(open(REPO / 'science' / 'prereg' / 'FEAT-01_cmb.json'))['tests'][k] for k in ('M1_fidelity', 'M2_orientation', 'M3_spectrum')},

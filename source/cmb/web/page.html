@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The cosmic microwave background · research build</title>
+<style>
+  :root { --fg: #f2efe9; --dim: #b9b3a8; --acc: #ffb46b; --bg: #000; --panel: rgba(18,16,14,.86); --line: rgba(255,255,255,.14); }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; overflow: hidden; }
+  #gl, #ov { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
+  #ov { pointer-events: none; }
+  #hud { position: fixed; left: 12px; top: 12px; max-width: min(470px, 62vw); pointer-events: none; text-shadow: 0 1px 3px #000; background: rgba(0,0,0,.58); border-radius: 10px; padding: 10px 13px; backdrop-filter: blur(3px); }
+  #hud h1 { font-size: 22px; margin: 0 0 2px; font-weight: 650; }
+  #hud .tag { display: inline-block; font-size: 11px; color: #000; background: var(--acc); border-radius: 3px; padding: 1px 6px; margin-left: 6px; vertical-align: 3px; }
+  #hud p { margin: 4px 0; color: var(--dim); font-size: 13.5px; }
+  #hud .mono { font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--fg); }
+  #hud .mono b { color: var(--acc); font-weight: 500; }
+  .bar { position: fixed; display: flex; gap: 6px; flex-wrap: wrap; }
+  #views { top: 12px; right: 12px; justify-content: flex-end; max-width: 52vw; }
+  #toggles { left: 12px; bottom: 12px; flex-direction: column; align-items: flex-start; }
+  button { font: 13.5px/1 inherit; font-family: inherit; color: var(--fg); background: rgba(20,20,20,.78); border: 1px solid var(--line); border-radius: 999px; padding: 8px 13px; cursor: pointer; }
+  button.on { background: var(--acc); color: #000; border-color: var(--acc); }
+  #key { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; font: 12px ui-monospace, Menlo, monospace; color: var(--fg); background: rgba(0,0,0,.62); padding: 5px 10px; border-radius: 7px; }
+  #kc { width: 200px; height: 10px; border-radius: 2px; }
+  #info { position: fixed; right: 12px; top: 60px; width: min(470px, calc(100vw - 24px)); max-height: calc(100vh - 130px); overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; font-size: 13.5px; display: none; }
+  #info.open { display: block; } #info h3 { font-size: 14px; margin: 14px 0 4px; color: var(--acc); } #info p { margin: 6px 0; color: #ddd7cd; }
+  #info .pass { color: #8fd18f; } #info .fail { color: #ff8f7a; } #info .blk { color: #c9c08a; }
+  .lbl { position: fixed; font: 12px/1.3 -apple-system, Inter, sans-serif; color: #fff; text-shadow: 0 1px 2px #000; pointer-events: none; white-space: nowrap; transform: translate(9px, -50%); background: rgba(0,0,0,.6); padding: 2px 7px; border-radius: 5px; }
+  .lbl:empty { display: none !important; }
+  .lbl i { font-style: normal; color: var(--acc); font: 11px ui-monospace, Menlo, monospace; display: block; }
+  .dot { position: fixed; width: 7px; height: 7px; margin: -4px 0 0 -4px; border: 1.5px solid #fff; border-radius: 50%; pointer-events: none; }
+  #err { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 30px; color: #fff; }
+  @media (max-width: 640px) { button { font-size: 12.5px; padding: 7px 10px; } #views { max-width: 70vw; } #key { bottom: 64px; } }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas><canvas id="ov"></canvas>
+<div id="hud">
+  <h1>The cosmic microwave background<span class="tag">Research build · not reviewed</span></h1>
+  <p id="sub">The oldest light, set free 380,000 years after the Big Bang when the Universe became transparent, now 2.72548 K cold. This is Planck's map of our own sky (observed): the colours are differences of a few hundred millionths of a degree.</p>
+  <div class="mono" id="read"></div>
+</div>
+<div id="views" class="bar">
+  <button data-view="sky" class="on">Sky around you</button>
+  <button data-view="moll">Whole sky</button>
+  <button data-view="out">Last scattering</button>
+  <button id="ib">Physics and tests</button>
+</div>
+<div id="toggles" class="bar">
+  <button id="tDip">Our motion (dipole)</button>
+  <button id="tMask">Hide the Galaxy</button>
+  <button id="tGc">Look at the Galactic centre</button>
+  <button id="tLbl" class="on">Labels</button>
+</div>
+<div id="key"><span id="k0"></span><canvas id="kc" width="200" height="1"></canvas><span id="k1"></span></div>
+<div id="info"></div>
+<div id="err"></div>
+<script>
+/*__CMB_META__*/
+/*__CMB_INFO__*/
+(() => {
+'use strict';
+const Q = new URLSearchParams(location.search), TEST = Q.has('test');
+const cv = document.getElementById('gl'), ov = document.getElementById('ov'), ctx2 = ov.getContext('2d');
+const gl = cv.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: TEST });
+const err = (m) => { const e = document.getElementById('err'); e.style.display = 'flex'; e.textContent = m; };
+if (!gl) { err('This page needs WebGL 2.'); return; }
+const FLOATRT = !!gl.getExtension('EXT_color_buffer_float');
+const N = CMB_META.nside, AW = CMB_META.atlas[0], AH = CMB_META.atlas[1];
+const D2R = Math.PI / 180, R2D = 180 / Math.PI;
+// Planck 2018 I (A&A 641, A1): the solar dipole, 3362.08 +- 0.99 uK toward (l, b) = (264.021, 48.253); T0 = 2.72548 K
+const DIP = { A: 3362.08, l: 264.021, b: 48.253, v: 299792.458 * 3362.08e-6 / 2.72548 };
+const unit = (l, b) => [Math.cos(b * D2R) * Math.cos(l * D2R), Math.cos(b * D2R) * Math.sin(l * D2R), Math.sin(b * D2R)];
+const lbOf = (d) => { const r = Math.hypot(d[0], d[1], d[2]); return [((Math.atan2(d[1], d[0]) * R2D) % 360 + 360) % 360, Math.asin(d[2] / r) * R2D]; };
+const DHAT = unit(DIP.l, DIP.b);
+// distances (Planck 2018 VI, TT,TE,EE+lowE+lensing): D_M = r* / theta* = 144.43 Mpc / 0.0104109
+const DM = 144.43 / 0.0104109, W1 = 742.0;            // Mpc; World 1's box: 500 Mpc/h with h = 0.674 (as built)
+
+const VS = `#version 300 es
+void main() { vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)); gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }`;
+const FS = `#version 300 es
+precision highp float; precision highp sampler2D;
+out vec4 o;
+uniform sampler2D uMap, uMask; uniform float uN, uDip, uMaskOn, uScale, uView, uRawOut, uFov, uAspect, uCamD;
+uniform vec2 uRes; uniform vec3 uF, uR, uU, uDhat;
+// HEALPix NESTED: continuous face coordinates (Gorski et al. 2005; ang2pix_nest), as source/cmb/healpix_nest.py
+vec3 hp(vec3 d) {
+  float z = clamp(d.z, -1.0, 1.0), phi = atan(d.y, d.x), za = abs(z), tt = mod(phi * 0.6366197723675814, 4.0), x, y, f;
+  if (za <= 2.0 / 3.0) {
+    float t1 = uN * (0.5 + tt), t2 = uN * z * 0.75, jp = t1 - t2, jm = t1 + t2, ifp = floor(jp / uN), ifm = floor(jm / uN);
+    f = (ifp == ifm) ? (ifp >= 4.0 ? 4.0 : ifp + 4.0) : ((ifp < ifm) ? ifp : ifm + 8.0);
+    x = jm - ifm * uN; y = uN - (jp - ifp * uN);
+  } else {
+    float ntt = min(3.0, floor(tt)), tp = tt - ntt, tmp = uN * sqrt(3.0 * (1.0 - za));
+    float jp = min(tp * tmp, uN), jm = min((1.0 - tp) * tmp, uN);
+    if (z > 0.0) { f = ntt; x = uN - jm; y = uN - jp; } else { f = ntt + 8.0; x = jp; y = jm; }
+  }
+  return vec3(x, y, f);
+}
+float atlas(sampler2D s, vec3 q) {
+  vec2 c = clamp(q.xy, vec2(0.5), vec2(uN - 0.5)), tile = vec2(mod(q.z, 4.0), floor(q.z / 4.0));
+  return texture(s, (tile * uN + c) / vec2(4.0 * uN, 3.0 * uN)).r;
+}
+vec3 cmap(float t) {                                   // diverging: cold blue - pale - warm red, t in [-1, 1]
+  t = clamp(t, -1.0, 1.0);
+  vec3 c0 = vec3(0.02, 0.06, 0.30), c1 = vec3(0.12, 0.42, 0.88), c2 = vec3(0.97, 0.95, 0.86), c3 = vec3(1.0, 0.58, 0.14), c4 = vec3(0.55, 0.04, 0.02);
+  if (t < -0.5) return mix(c0, c1, (t + 1.0) * 2.0);
+  if (t < 0.0) return mix(c1, c2, (t + 0.5) * 2.0);
+  if (t < 0.5) return mix(c2, c3, t * 2.0);
+  return mix(c3, c4, (t - 0.5) * 2.0);
+}
+void main() {
+  vec2 p = gl_FragCoord.xy / uRes * 2.0 - 1.0;
+  vec3 d; bool hit = true;
+  if (uView < 0.5) {                                   // the sky around you: a pinhole camera at the centre
+    d = normalize(uF + p.x * tan(uFov / 2.0) * uAspect * uR + p.y * tan(uFov / 2.0) * uU);
+  } else if (uView < 1.5) {                            // the whole sky, Mollweide, Galactic centre in the middle, l to the left
+    float X = p.x * 2.0 * sqrt(2.0), Y = p.y * sqrt(2.0);
+    if (uAspect >= 2.0) X *= uAspect / 2.0; else Y *= 2.0 / uAspect;
+    if (X * X / 8.0 + Y * Y / 2.0 > 1.0) { o = vec4(0.0); return; }
+    float th = asin(Y / sqrt(2.0)), lat = asin((2.0 * th + sin(2.0 * th)) / 3.141592653589793), lon = -3.141592653589793 * X / (2.0 * sqrt(2.0) * cos(th));
+    d = vec3(cos(lat) * cos(lon), cos(lat) * sin(lon), sin(lat));
+  } else {                                             // last scattering from outside: the far half of the shell, seen through the cut-away near half
+    vec3 ro = -uF * uCamD, rd = normalize(uF + p.x * tan(uFov / 2.0) * uAspect * uR + p.y * tan(uFov / 2.0) * uU);
+    float b = dot(ro, rd), c = dot(ro, ro) - 1.0, h = b * b - c;
+    if (h < 0.0) { o = vec4(0.0); return; }
+    vec3 P = ro + rd * (-b + sqrt(h)); d = normalize(P);
+  }
+  float T = atlas(uMap, hp(d));
+  if (uDip > 0.5) T += ${DIP.A.toFixed(2)} * dot(d, uDhat);
+  float m = atlas(uMask, hp(d));
+  if (uRawOut > 0.5) { o = vec4(T, m, 0.0, 1.0); return; }
+  vec3 col = cmap(T / uScale);
+  if (uMaskOn > 0.5 && m < 0.5) col = vec3(0.30);
+  if (uView > 1.5) col *= 0.92;
+  o = vec4(pow(col, vec3(1.0)), 1.0);
+}`;
+function sh(t, s) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; }
+const prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
+if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { err(gl.getProgramInfoLog(prog)); return; }
+const U = {}; for (const n of ['uMap', 'uMask', 'uN', 'uDip', 'uMaskOn', 'uScale', 'uView', 'uRawOut', 'uFov', 'uAspect', 'uCamD', 'uRes', 'uF', 'uR', 'uU', 'uDhat']) U[n] = gl.getUniformLocation(prog, n);
+const vao = gl.createVertexArray();
+
+const S = { view: Q.get('view') || 'sky', dip: Q.get('raw') === '1', mask: false, labels: true, yaw: 0, pitch: 0, fov: 70 * D2R, outD: 2.6, outYaw: 0.9, outPitch: 0.35, ready: false };
+const tex = (fmt, type, ifmt, data) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  gl.texImage2D(gl.TEXTURE_2D, 0, ifmt, AW, AH, 0, fmt, type, data);
+  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  return t; };
+let tMap = null, tMask = null;
+Promise.all([fetch('data/' + CMB_META.files.map).then(r => { if (!r.ok) throw new Error('map ' + r.status); return r.arrayBuffer(); }),
+             fetch('data/' + CMB_META.files.mask).then(r => { if (!r.ok) throw new Error('mask ' + r.status); return r.arrayBuffer(); })])
+  .then(([a, b]) => { tMap = tex(gl.RED, gl.HALF_FLOAT, gl.R16F, new Uint16Array(a)); tMask = tex(gl.RED, gl.UNSIGNED_BYTE, gl.R8, new Uint8Array(b)); S.ready = true; dirty = true; })
+  .catch(e => err('Could not load the map: ' + e.message));
+
+// the camera: Galactic frame (x toward l = 0, y toward l = 90, z toward the north Galactic pole)
+function basis(yaw, pitch) {
+  const F = [Math.cos(pitch) * Math.cos(yaw), Math.cos(pitch) * Math.sin(yaw), Math.sin(pitch)];
+  let R = [Math.sin(yaw), -Math.cos(yaw), 0];          // to the right of F with north up: toward decreasing l
+  const Uv = [R[1] * F[2] - R[2] * F[1], R[2] * F[0] - R[0] * F[2], R[0] * F[1] - R[1] * F[0]];
+  return { F, R, U: Uv };
+}
+let W = 0, H = 0, dpr = 1, dirty = true;
+function resize() { dpr = TEST ? 1 : Math.min(devicePixelRatio || 1, 2); W = Math.round(innerWidth * dpr); H = Math.round(innerHeight * dpr);
+  for (const c of [cv, ov]) { c.width = W; c.height = H; } dirty = true; }
+addEventListener('resize', resize); resize();
+function camera() {
+  if (S.view === 'out') { const b = basis(S.outYaw, S.outPitch); return { ...b, fov: 46 * D2R, camD: S.outD }; }
+  const b = basis(S.yaw, S.pitch); return { ...b, fov: S.fov, camD: 0 };
+}
+function draw(rawOut) {
+  if (!S.ready) return;
+  const c = camera();
+  gl.useProgram(prog); gl.bindVertexArray(vao); gl.viewport(0, 0, W, H);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tMap); gl.uniform1i(U.uMap, 0);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tMask); gl.uniform1i(U.uMask, 1);
+  gl.uniform1f(U.uN, N); gl.uniform1f(U.uDip, S.dip ? 1 : 0); gl.uniform1f(U.uMaskOn, S.mask ? 1 : 0);
+  gl.uniform1f(U.uScale, S.dip ? 3500 : 300); gl.uniform1f(U.uView, { sky: 0, moll: 1, out: 2 }[S.view]); gl.uniform1f(U.uRawOut, rawOut ? 1 : 0);
+  gl.uniform1f(U.uFov, c.fov); gl.uniform1f(U.uAspect, W / H); gl.uniform1f(U.uCamD, c.camD); gl.uniform2f(U.uRes, W, H);
+  gl.uniform3fv(U.uF, c.F); gl.uniform3fv(U.uR, c.R); gl.uniform3fv(U.uU, c.U); gl.uniform3fv(U.uDhat, DHAT);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+// screen <-> sky, the same mappings as the shader (labels, the cursor read-out and the tests)
+function dirAt(px, py) {                                   // px, py in canvas pixels, y down
+  const x = (px + 0.5) / W * 2 - 1, y = 1 - (py + 0.5) / H * 2, a = W / H, c = camera();
+  if (S.view === 'moll') { let X = x * 2 * Math.SQRT2, Y = y * Math.SQRT2; if (a >= 2) X = x * 2 * Math.SQRT2 * (a / 2); else Y = y * Math.SQRT2 * (2 / a);
+    if (X * X / 8 + Y * Y / 2 > 1) return null; const th = Math.asin(Y / Math.SQRT2), lat = Math.asin((2 * th + Math.sin(2 * th)) / Math.PI), lon = -Math.PI * X / (2 * Math.SQRT2 * Math.cos(th));
+    return [Math.cos(lat) * Math.cos(lon), Math.cos(lat) * Math.sin(lon), Math.sin(lat)]; }
+  const t = Math.tan(c.fov / 2), d = [0, 1, 2].map(i => c.F[i] + x * t * a * c.R[i] + y * t * c.U[i]);
+  if (S.view === 'sky') { const n = Math.hypot(...d); return d.map(v => v / n); }
+  const n = Math.hypot(...d), rd = d.map(v => v / n), ro = c.F.map(v => -v * c.camD), b = ro[0] * rd[0] + ro[1] * rd[1] + ro[2] * rd[2], cc = ro[0] ** 2 + ro[1] ** 2 + ro[2] ** 2 - 1, h = b * b - cc;
+  if (h < 0) return null; const s = -b + Math.sqrt(h), P = ro.map((v, i) => v + rd[i] * s), m = Math.hypot(...P); return P.map(v => v / m);
+}
+function toScreen(dvec) {                                   // world direction (or point, for 'out') -> canvas pixels
+  const a = W / H, c = camera();
+  if (S.view === 'moll') { const [l, b] = lbOf(dvec); let lon = -(((l + 180) % 360) - 180) * D2R; const lat = b * D2R;
+    let th = lat; for (let k = 0; k < 30; k++) { const f = 2 * th + Math.sin(2 * th) - Math.PI * Math.sin(lat); th -= f / (2 + 2 * Math.cos(2 * th) + 1e-12); }
+    let X = 2 * Math.SQRT2 / Math.PI * lon * Math.cos(th), Y = Math.SQRT2 * Math.sin(th);
+    let x = X / (2 * Math.SQRT2), y = Y / Math.SQRT2; if (a >= 2) x /= (a / 2); else y /= (2 / a);
+    return [(x + 1) / 2 * W, (1 - y) / 2 * H]; }
+  const p = S.view === 'out' ? dvec.map((v, i) => v + c.F[i] * c.camD) : dvec;
+  const z = p[0] * c.F[0] + p[1] * c.F[1] + p[2] * c.F[2]; if (z <= 1e-6) return null;
+  const t = Math.tan(c.fov / 2), x = (p[0] * c.R[0] + p[1] * c.R[1] + p[2] * c.R[2]) / z / (t * a), y = (p[0] * c.U[0] + p[1] * c.U[1] + p[2] * c.U[2]) / z / t;
+  return [(x + 1) / 2 * W, (1 - y) / 2 * H];
+}
+// labels: places on our sky (observed), and in the last-scattering view the scale of World 1
+const PLACES = [['gc', 0, 0, 'Galactic centre', 'the Milky Way’s disc glows here'],
+  ['dip', DIP.l, DIP.b, 'Our motion: 370 km/s this way', 'the dipole, +3,362 µK (Planck 2018)'],
+  ['anti', (DIP.l + 180) % 360, -DIP.b, 'and away from here', '−3,362 µK'],
+  ['cold', 209, -57, 'The Cold Spot', 'a large cold region (Cruz et al. 2005)'],
+  ['lmc', 280.5, -32.9, 'Large Magellanic Cloud', 'masked: its own microwave glow']];
+const LBL = new Map();
+function labels() {
+  for (const [, e] of LBL) e.forEach(x => x.style.display = 'none');
+  ctx2.clearRect(0, 0, W, H);
+  if (!S.labels || !S.ready) return;
+  const put = (key, pt, name, sub) => { if (!pt || pt[0] < -40 || pt[1] < -40 || pt[0] > W + 40 || pt[1] > H + 40) return;
+    if (!LBL.has(key)) { const d = document.createElement('div'); d.className = 'dot'; const l = document.createElement('div'); l.className = 'lbl'; document.body.append(d, l); LBL.set(key, [d, l]); }
+    const [d, l] = LBL.get(key); d.style.display = l.style.display = ''; d.style.left = l.style.left = pt[0] / dpr + 'px'; d.style.top = l.style.top = pt[1] / dpr + 'px';
+    l.innerHTML = name + (sub ? '<i>' + sub + '</i>' : ''); };
+  if (S.view !== 'out') { for (const [k, l, b, n, s] of PLACES) { if (k === 'anti' && !S.dip) continue; if (k === 'dip' && !S.dip) { put(k, toScreen(unit(l, b)), 'We move this way at 370 km/s', 'switch on “Our motion” to see it'); continue; } put(k, toScreen(unit(l, b)), n, s); } return; }
+  // World 1's box at the centre, drawn to scale (742 Mpc) inside the last-scattering sphere (radius 13.9 Gpc, comoving)
+  const h = W1 / 2 / DM, cn = []; for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) cn.push([sx * h, sy * h, sz * h]);
+  ctx2.beginPath();
+  for (let i = 0; i < 8; i++) for (let j = i + 1; j < 8; j++) { const d = cn[i].reduce((s, v, k) => s + (v !== cn[j][k] ? 1 : 0), 0); if (d !== 1) continue;
+    const a = toScreen(cn[i]), b = toScreen(cn[j]); if (a && b) { ctx2.moveTo(a[0], a[1]); ctx2.lineTo(b[0], b[1]); } }
+  ctx2.strokeStyle = 'rgba(0,0,0,.85)'; ctx2.lineWidth = 5 * dpr; ctx2.stroke(); ctx2.strokeStyle = 'rgb(255,200,130)'; ctx2.lineWidth = 2 * dpr; ctx2.stroke();
+  const c0 = toScreen([0, 0, 0]), c1 = toScreen([h, h, h]);
+  if (c0 && c1) { const r = Math.max(26 * dpr, 2.4 * Math.hypot(c1[0] - c0[0], c1[1] - c0[1])); ctx2.beginPath(); ctx2.arc(c0[0], c0[1], r, 0, 2 * Math.PI); ctx2.setLineDash([5 * dpr, 4 * dpr]); ctx2.strokeStyle = 'rgba(0,0,0,.85)'; ctx2.lineWidth = 4 * dpr; ctx2.stroke(); ctx2.strokeStyle = 'rgb(255,200,130)'; ctx2.lineWidth = 1.6 * dpr; ctx2.stroke(); ctx2.setLineDash([]); }
+  put('w1', c1 && c0 ? [c0[0] + 34 * dpr, c0[1] - 26 * dpr] : null, 'World 1, the cosmic web: 742 Mpc across', 'a simulated universe, drawn to scale (in the dashed circle)');
+  const cam = camera(), rim = toScreen(cam.R.map(v => -v * 1.0)); put('ls', rim ? [rim[0] - 10 * dpr, rim[1] + 40 * dpr] : null, 'Last scattering, 13.9 billion parsecs from us', 'our sky as Planck measured it; World 1 would fit 19 times across its radius');
+}
+// colour key
+function key() { const k = document.getElementById('kc'), c = k.getContext('2d'), im = c.createImageData(200, 1);
+  const stops = [[0.02, 0.06, 0.30], [0.12, 0.42, 0.88], [0.97, 0.95, 0.86], [1.0, 0.58, 0.14], [0.55, 0.04, 0.02]];
+  for (let i = 0; i < 200; i++) { const t = i / 199 * 4, j = Math.min(3, Math.floor(t)), f = t - j; for (let ch = 0; ch < 3; ch++) im.data[4 * i + ch] = 255 * (stops[j][ch] * (1 - f) + stops[j + 1][ch] * f); im.data[4 * i + 3] = 255; }
+  c.putImageData(im, 0, 0); const s = S.dip ? 3500 : 300; document.getElementById('k0').textContent = '−' + s + ' µK'; document.getElementById('k1').textContent = '+' + s + ' µK'; }
+// read-out under the pointer
+let mx = -1, my = -1;
+function readout() {
+  const r = document.getElementById('read'), viewName = { sky: 'the sky around you', moll: 'the whole sky (Mollweide, Galactic)', out: 'last scattering, seen from outside' }[S.view];
+  let s = `view <b>${viewName}</b><br>`;
+  if (S.view === 'out') s += `World 1: 742 Mpc · last scattering: ${(DM / 1000).toFixed(2)} Gpc (comoving)`;
+  if (mx >= 0 && S.ready) { const d = dirAt(mx * dpr, my * dpr); if (d) { const [l, b] = lbOf(d); s += `pointer l ${l.toFixed(2)}° b ${b.toFixed(2)}°`; } }
+  r.innerHTML = s;
+}
+function frame() { if (dirty) { draw(false); labels(); key(); readout(); dirty = false; } requestAnimationFrame(frame); }
+requestAnimationFrame(frame);
+// controls
+let drag = null;
+cv.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY, S.yaw, S.pitch, S.outYaw, S.outPitch]; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY;
+  if (drag) { const dx = (e.clientX - drag[0]) / innerHeight, dy = (e.clientY - drag[1]) / innerHeight;
+    if (S.view === 'sky') { S.yaw = drag[2] + dx * S.fov; S.pitch = Math.max(-1.55, Math.min(1.55, drag[3] + dy * S.fov)); }
+    if (S.view === 'out') { S.outYaw = drag[4] - dx * 3; S.outPitch = Math.max(-1.4, Math.min(1.4, drag[5] + dy * 3)); } }
+  dirty = true; });
+addEventListener('pointerup', () => drag = null);
+cv.addEventListener('wheel', e => { e.preventDefault(); if (S.view === 'sky') S.fov = Math.max(5 * D2R, Math.min(140 * D2R, S.fov * Math.exp(e.deltaY * 0.001)));
+  if (S.view === 'out') S.outD = Math.max(1.02, Math.min(8, S.outD * Math.exp(e.deltaY * 0.001))); dirty = true; }, { passive: false });
+const setView = (v) => { S.view = v; document.querySelectorAll('#views [data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === v)); dirty = true; };
+document.querySelectorAll('#views [data-view]').forEach(b => b.onclick = () => setView(b.dataset.view));
+const tg = (id, k) => { const b = document.getElementById(id); b.classList.toggle('on', S[k]); b.onclick = () => { S[k] = !S[k]; b.classList.toggle('on', S[k]); dirty = true; }; };
+tg('tDip', 'dip'); tg('tMask', 'mask'); tg('tLbl', 'labels');
+const lookGc = () => { setView('sky'); S.yaw = 0; S.pitch = 0; dirty = true; };
+document.getElementById('tGc').onclick = lookGc;
+setView(S.view);
+// physics and tests
+const info = document.getElementById('info');
+document.getElementById('ib').onclick = () => { info.classList.toggle('open'); };
+info.innerHTML = CMB_INFO;
+// tests (?test): what the page renders, as numbers
+if (TEST) window.__cmb = {
+  ready: () => S.ready,
+  set: (o) => { if (o.view) setView(o.view); if ('raw' in o) S.dip = !!o.raw; if ('mask' in o) S.mask = !!o.mask; if (o.gc) lookGc(); dirty = true; },
+  dirAt: (px, py) => { const d = dirAt(px, py); return d ? lbOf(d) : null; },
+  size: () => [W, H],
+  readT: () => {                                              // the float values before colouring (T in uK, mask fraction)
+    if (!FLOATRT) return { error: 'no float render targets' };
+    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, W, H, 0, gl.RGBA, gl.FLOAT, null);
+    const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+    draw(true); const px = new Float32Array(4 * W * H); gl.readPixels(0, 0, W, H, gl.RGBA, gl.FLOAT, px);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb); gl.deleteTexture(t); dirty = true;
+    const T = new Float32Array(W * H), M = new Float32Array(W * H), A = new Uint8Array(W * H);
+    for (let i = 0; i < W * H; i++) { T[i] = px[4 * i]; M[i] = px[4 * i + 1]; A[i] = px[4 * i + 3] > 0.5 ? 1 : 0; }
+    const b64 = (a) => { const u = new Uint8Array(a.buffer); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+    return { W, H, T: b64(T), M: b64(M), A: b64(A) };   // rows from the bottom (GL order)
+  }
+};
+})();
+</script>
+</body>
+</html>
