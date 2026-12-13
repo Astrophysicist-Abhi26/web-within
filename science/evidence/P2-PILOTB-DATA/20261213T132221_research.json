@@ -1,0 +1,147 @@
+{
+ "check": "P2-PILOTB-DATA",
+ "tasks": [
+  "DATA-04",
+  "NOV-02",
+  "NOV-03"
+ ],
+ "verdict": "PASS",
+ "summary": "42/42 TESS-W files identical to Zenodo after decompression; 923 files hashed; 107 of 111 months present; 211 stations (10 moved more than 1 km), 18 names without coordinates",
+ "date_utc": "2026-12-13 13:22",
+ "commit": "d107083cdff9d5e589485a6fc1cb0d33c5dfa9b0 (with uncommitted changes)",
+ "command": "python3 pilot_b_data.py",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/mnt/user-data/uploads/pilot_B/tess_w/md5_uncompressed.tsv": "2210b44f1523ea7d571fde80cd3459de520d58277ef468fa200f1988ebd077e0",
+  "/mnt/user-data/uploads/pilot_B/SHA256SUMS.txt": "19ef1977802145077baf0194ea27f133678d169fd601c1dec7ba2af910926d7e",
+  "/mnt/user-data/uploads/pilot_B/tess_w/index.tsv": "464c95d253e6f5a3240c462198393254f8063544f670304d27e5e9b59d142b2d",
+  "/mnt/user-data/uploads/pilot_B/stations.csv": "df96659a7639e2c73a02b7c7324357e3ff74e5948d8d799aeabdb4473b4758d2",
+  "/mnt/user-data/uploads/pilot_B/stations_without_coordinates.csv": "9f8d8da89bd05c4e2e69297c3335c087c5399655775c1bc5292567189740bba4",
+  "/mnt/user-data/uploads/pilot_B/viirs/index.csv": "44b3e3f7a3661e00ab89a6884196d31b6703b75d6ff1c4c284dc01dfa4df5648",
+  "/mnt/user-data/uploads/pilot_B/viirs/archive_listing.json": "8406b4afd21ed8cf6fe11ae0d49463849c8e05dbe9574077cd89353c291c392c",
+  "/mnt/user-data/uploads/pilot_B/viirs_plan.json": "1c38c154b372d5c0e00a657f759661f33fbdc3b4acbf954fa136916a3b56cdf6",
+  "/mnt/user-data/uploads/pilot_B/tess_ida/index.tsv": "43e5157da294a535ca8c76e62d37ae8230d28542df06e06dea0eddac46ed0b8b",
+  "/home/claude/web-within/science/pilot_B/PREREGISTRATION.md": "bc189d9cbd02c650d5bc912e309f3a2d774781257ba49516a1bc9beb6f7d7485"
+ },
+ "tolerance": "every TESS-W file identical to Zenodo's published md5; every pre-registered data set present",
+ "results": {
+  "T1_tess_w_integrity": {
+   "zenodo_records": 49,
+   "csv_files": 42,
+   "md5_match": 42,
+   "md5_mismatch": [],
+   "records_that_are_not_csv": [
+    "STARS4ALL/STARS4ALL-social-dashboard-1.0.zip",
+    "STARS4ALL/dashboards-1.0.zip",
+    "STARS4ALL/gwap-enabler-1.0.zip",
+    "STARS4ALL/gwap-enabler-tutorial-1.0.zip",
+    "STARS4ALL/photometer-api-2.0.zip",
+    "STARS4ALL/photometer-portal-1.0.zip",
+    "STARS4ALL/tess-adapter-1.0.zip"
+   ]
+  },
+  "T2_checksums": {
+   "files_hashed": 923,
+   "tess_w": 50,
+   "globe_at_night": 20,
+   "viirs": 853
+  },
+  "T3_months": {
+   "expected_oct2016_to_dec2025": 111,
+   "present": 107,
+   "missing_in_fitting_years": [
+    "2017-08",
+    "2018-08",
+    "2020-05",
+    "2020-06"
+   ],
+   "missing_in_test_years": 0,
+   "zenodo_months": 42,
+   "ida_months": 65,
+   "ida_files_per_test_year": {
+    "2022": 828,
+    "2023": 727,
+    "2024": 593,
+    "2025": 515
+   },
+   "fewest_ida_files_in_a_test_month": 39
+  },
+  "T4_stations": {
+   "stations": 211,
+   "archive_names_with_coordinates": 200,
+   "moved_more_than_1km": [
+    "stars11",
+    "stars18",
+    "stars215",
+    "stars47",
+    "stars60",
+    "stars73",
+    "stars84",
+    "stars86",
+    "stars90",
+    "stars92"
+   ],
+   "names_without_coordinates": 18,
+   "readings_without_coordinates": 436510
+  },
+  "T5_viirs": {
+   "plan_tiles": 88,
+   "tile_years_in_archive": 850,
+   "absent_from_archive": 30,
+   "trimmed": 850,
+   "not_trimmed": [],
+   "trimmed_without_sha256_in_manifest": [],
+   "source_bytes": 80205924683,
+   "trim_bytes": 1752740067,
+   "years": [
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "tiles": 85
+  },
+  "globe_at_night_years": [
+   2006,
+   2007,
+   2008,
+   2009,
+   2010,
+   2011,
+   2012,
+   2013,
+   2014,
+   2015,
+   2016,
+   2017,
+   2018,
+   2019,
+   2020,
+   2021,
+   2022,
+   2023,
+   2024,
+   2025
+  ]
+ },
+ "limitations": [
+  "The md5 is taken on the decompressed stream, because the files are kept gzipped; SHA256SUMS.txt freezes them as stored.",
+  "Coordinates come only from the readings' own latitude and longitude columns, which 34 of the 42 Zenodo files carry.",
+  "A photometer moved without its coordinates being updated in the archive cannot be detected here.",
+  "VIIRS tiles are kept trimmed (science/pilot_B/VIIRS_PLAN.md): full resolution within 100 km of a station, 2-arc-minute block sums to 300 km; the full source tiles are deleted after a bit-for-bit read-back, their SHA-256 kept in viirs/index.csv."
+ ],
+ "notes": [
+  "Produced on the Mac by scripts/pilot_b_manifest.sh and scripts/pilot_b_stations.py (source/datasets/ in the repository).",
+  "The IDA files' integrity is P2-PILOTB-IDA's test (10 Dec 2026: 4,389 of 4,389 re-read on the Mac, size and SHA-256 match); here they count only towards the months present."
+ ],
+ "label": "research"
+}

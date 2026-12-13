@@ -501,6 +501,16 @@ acceptance criterion declared yet; BLOCKED = could not run (missing input). `bas
   Limitation: Coordinates come only from the readings' own latitude and longitude columns, which 34 of the 42 Zenodo files carry.  
   Limitation: A photometer moved without its coordinates being updated in the archive cannot be detected here.  
   Limitation: The station list gives the Black Marble tile holding each station; the emission model needs light within a few hundred km, so neighbouring tiles must be added before the VIIRS download.  
+- **PASS** · 2026-12-13 13:22 UTC · research · tasks DATA-04, NOV-02, NOV-03 · `evidence/P2-PILOTB-DATA/20261213T132221_research.json`  
+  42/42 TESS-W files identical to Zenodo after decompression; 923 files hashed; 107 of 111 months present; 211 stations (10 moved more than 1 km), 18 names without coordinates  
+  Tolerance: every TESS-W file identical to Zenodo's published md5; every pre-registered data set present  
+  Commit: `d107083cdff9d5e589485a6fc1cb0d33c5dfa9b0 (with uncommitted changes)` · command: `python3 pilot_b_data.py`  
+  Note: Produced on the Mac by scripts/pilot_b_manifest.sh and scripts/pilot_b_stations.py (source/datasets/ in the repository).  
+  Note: The IDA files' integrity is P2-PILOTB-IDA's test (10 Dec 2026: 4,389 of 4,389 re-read on the Mac, size and SHA-256 match); here they count only towards the months present.  
+  Limitation: The md5 is taken on the decompressed stream, because the files are kept gzipped; SHA256SUMS.txt freezes them as stored.  
+  Limitation: Coordinates come only from the readings' own latitude and longitude columns, which 34 of the 42 Zenodo files carry.  
+  Limitation: A photometer moved without its coordinates being updated in the archive cannot be detected here.  
+  Limitation: VIIRS tiles are kept trimmed (science/pilot_B/VIIRS_PLAN.md): full resolution within 100 km of a station, 2-arc-minute block sums to 300 km; the full source tiles are deleted after a bit-for-bit read-back, their SHA-256 kept in viirs/index.csv.  
 
 ## P2-PILOTB-FREEZE
 - **PASS** · 2026-12-02 22:13 UTC · research · tasks NOV-02, W4-02, W6-02 · `evidence/P2-PILOTB-FREEZE/20261202T221341_research.json`  

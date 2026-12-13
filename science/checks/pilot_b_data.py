@@ -6,7 +6,11 @@ of every decompressed TESS-W file against the md5 Zenodo publishes, and the stat
 brightness value.
 
 Verdict: FAIL if any TESS-W file differs from what Zenodo publishes; BLOCKED while a pre-registered data set is missing
-(the VIIRS tiles; the TESS-W test years); PASS when everything is present and intact."""
+(the VIIRS tiles; the TESS-W test years); PASS when everything is present and intact.
+
+Since 13 Dec 2026 the months count the GUAIX archive's per-photometer IDA files (tess_ida/index.tsv, the pre-registration's
+second TESS-W source, fetched 10 Dec and verified file by file by P2-PILOTB-IDA) as well as Zenodo's monthly files, which
+end before the test years."""
 import collections
 import csv
 import json
@@ -37,7 +41,13 @@ def main():
     rows = list(csv.DictReader(open(files['md5']), delimiter='\t'))
     mismatch = [r['file'] for r in rows if r['result'] == 'MISMATCH']
     csvs = [r for r in rows if r['result'] in ('match', 'MISMATCH')]
-    have = {month_of(r['file']) for r in csvs} - {None}
+    zenodo = {month_of(r['file']) for r in csvs} - {None}
+    ida_index = P / 'tess_ida' / 'index.tsv'; ida = collections.Counter()
+    if ida_index.exists():
+        for r in csv.DictReader(open(ida_index), delimiter='\t'):
+            mm = re.search(r'_(\d{4})-(\d{2})\.dat$', r['path'])
+            if mm: ida[(int(mm.group(1)), int(mm.group(2)))] += 1
+    have = zenodo | set(ida)
     expected = [(y, m) for y in range(2016, 2026) for m in range(1, 13) if (y, m) >= (2016, 10)]   # Oct 2016 .. Dec 2025
     missing = [f'{y}-{m:02d}' for y, m in expected if (y, m) not in have]
     fit_missing = [m for m in missing if m < '2022-01']; test_missing = [m for m in missing if m >= '2022-01']
@@ -63,7 +73,9 @@ def main():
         'T2_checksums': {'files_hashed': len(hashed), 'tess_w': sum(p.startswith('tess_w/') for p in hashed), 'globe_at_night': len(gan),
                          'viirs': len(hashed_viirs)},
         'T3_months': {'expected_oct2016_to_dec2025': len(expected), 'present': len(have), 'missing_in_fitting_years': fit_missing,
-                      'missing_in_test_years': len(test_missing)},
+                      'missing_in_test_years': len(test_missing), 'zenodo_months': len(zenodo), 'ida_months': len(ida),
+                      'ida_files_per_test_year': {y: sum(n for (yy, m), n in ida.items() if yy == y) for y in range(2022, 2026)},
+                      'fewest_ida_files_in_a_test_month': min([n for (y, m), n in ida.items() if y >= 2022] or [0])},
         'T4_stations': {'stations': len(stations), 'archive_names_with_coordinates': len({s['archive_name'] for s in stations}),
                         'moved_more_than_1km': moved, 'names_without_coordinates': len(noc),
                         'readings_without_coordinates': sum(int(r['readings']) for r in noc)},
@@ -87,14 +99,15 @@ def main():
                f"{len(have)} of {len(expected)} months present; {len(stations)} stations ({len(moved)} moved more than 1 km), "
                f"{len(noc)} names without coordinates" + (f"; missing: {'; '.join(blocked)}" if blocked else ''))
     record('P2-PILOTB-DATA', ['DATA-04', 'NOV-02', 'NOV-03'], verdict, summary, res,
-           inputs=list(files.values()) + [f for f in (vx, vl, vp) if f.exists()] + [REPO / 'science/pilot_B/PREREGISTRATION.md'],
+           inputs=list(files.values()) + [f for f in (vx, vl, vp, ida_index) if f.exists()] + [REPO / 'science/pilot_B/PREREGISTRATION.md'],
            tolerance='every TESS-W file identical to Zenodo\'s published md5; every pre-registered data set present',
            limitations=['The md5 is taken on the decompressed stream, because the files are kept gzipped; SHA256SUMS.txt freezes them as stored.',
                         'Coordinates come only from the readings\' own latitude and longitude columns, which 34 of the 42 Zenodo files carry.',
                         'A photometer moved without its coordinates being updated in the archive cannot be detected here.',
                         'VIIRS tiles are kept trimmed (science/pilot_B/VIIRS_PLAN.md): full resolution within 100 km of a station, 2-arc-minute '
                         'block sums to 300 km; the full source tiles are deleted after a bit-for-bit read-back, their SHA-256 kept in viirs/index.csv.'],
-           notes=['Produced on the Mac by scripts/pilot_b_manifest.sh and scripts/pilot_b_stations.py (source/datasets/ in the repository).'])
+           notes=['Produced on the Mac by scripts/pilot_b_manifest.sh and scripts/pilot_b_stations.py (source/datasets/ in the repository).',
+                  'The IDA files\' integrity is P2-PILOTB-IDA\'s test (10 Dec 2026: 4,389 of 4,389 re-read on the Mac, size and SHA-256 match); here they count only towards the months present.'])
 
 
 run('P2-PILOTB-DATA', ['DATA-04', 'NOV-02', 'NOV-03'], main)
