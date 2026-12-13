@@ -25,6 +25,7 @@ def band_profile(A, lats, lo_g, hi_g, ch=1):
     rows = A[m, :, ch].astype(float)
     good = np.isfinite(rows).mean(1) > 0.95
     rows = rows[good]
+    if rows.shape[0] == 0: return None, 0, 1.0
     prof = np.nanmean(rows, 0)
     bad = ~np.isfinite(prof)
     if bad.any():                                     # short gaps: linear in longitude (reported)
@@ -44,17 +45,25 @@ def s2(D):
                   'S2 along planetographic 77-79 N the strongest wavenumber of 2-12 is m = %d; m = 6 power is %.1f x the median of m = 2..12' % (top, ratio),
                   dict(test='S2', strongest_m=top, m6_over_median=ratio, power_m1_12=[float(x) for x in Pm], rows=nrows, longitude_gap_fraction=gap),
                   inputs=[f, mf], tolerance='m = 6 strongest of m = 2..12 and >= 5 x their median power')
+
+def s3(D):
+    f = os.path.join(D, 'polar2_A.npy'); mf = os.path.join(D, 'polar2_meta.json')
+    A = np.load(f); meta = json.load(open(mf)); la0, la1, dla = meta['lats']; lats = la0 + dla * np.arange(A.shape[0])
+    lo0, lo1, dlo = meta['lons']
+    prof, nrows, gap = band_profile(A, lats, 77, 79)
+    P, F = spectrum(prof)
     # S3
-    scan = []
+    scan = []; skipped = []
     for c in np.arange(70.5, 85.6, 0.5):
         p, n, g = band_profile(A, lats, c - 0.5, c + 0.5)
-        if n == 0: continue
+        if n == 0: skipped.append(float(c)); continue
         Q, _ = spectrum(p); rel = float(Q[6] / Q[1:13].sum()); scan.append((float(c), rel, n))
     best = max(scan, key=lambda x: x[1])
     common.record('P2-SAT-HEX', TASKS, 'PASS' if 76 <= best[0] <= 80 else 'FAIL',
                   'S3 the m = 6 pattern is relatively strongest at planetographic %.1f N (reference 78 N, Fletcher et al. 2018)' % best[0],
-                  dict(test='S3', best_band_centre_planetographic=best[0], best_relative_power=best[1], scan=scan), inputs=[f, mf],
-                  tolerance='band centre within 76-80 N planetographic')
+                  dict(test='S3', best_band_centre_planetographic=best[0], best_relative_power=best[1], scan=scan, skipped_no_full_coverage=skipped), inputs=[f, mf],
+                  tolerance='band centre within 76-80 N planetographic',
+                  limitations=['bands without a row covering at least 95 per cent of longitudes were skipped (the mosaic stops near 68-70 N): ' + ', '.join('%.1f' % x for x in skipped)] if skipped else [])
     # S4: vertices = longitudes of the m = 6 maxima of the darkness (the dark interior reaching out at the corners)
     ph = np.angle(F[6]); lon_e_max = (-ph / 6) % (2 * np.pi)          # cos(6 lambda + ph) is largest at 6 lambda = -ph
     peaks_e = np.degrees((lon_e_max + np.arange(6) * 2 * np.pi / 6) % (2 * np.pi)) + lo0
@@ -80,4 +89,4 @@ def s5(D):
                   d | dict(test='S5'), inputs=[f], notes=['nine years and a season apart; no tolerance'])
 
 D = sys.argv[1]; what = sys.argv[2] if len(sys.argv) > 2 else 's2'
-common.run('P2-SAT-HEX', TASKS, {'s1': lambda: s1(D), 's2': lambda: s2(D), 's5': lambda: s5(D)}[what])
+common.run('P2-SAT-HEX', TASKS, {'s1': lambda: s1(D), 's2': lambda: s2(D), 's3': lambda: s3(D), 's5': lambda: s5(D)}[what])

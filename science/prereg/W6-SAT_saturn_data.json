@@ -59,6 +59,12 @@
    "after": "R2 had been computed (FAIL: C-ring ratio 0.50)",
    "item": "tests.R2_independent_instrument",
    "text": "R2's ratio tolerance (0.7-1.4) ignored a known physical difference: a radio occultation's 'normal optical depth' is the extinction of the coherent signal, about twice the geometric optical depth for particles large compared with the 3.6 cm wavelength (diffraction removes as much energy from the direct beam as the particles block: extinction efficiency ~2; Marouf et al. 1986; Cuzzi et al. 2009), whereas a stellar occultation's detector collects the narrow diffraction lobe (efficiency ~1). A C-ring ratio of 0.50 is what that predicts. R2's FAIL stays. The proper independent check of the same physics is another stellar occultation with another instrument: amendment 1 (R2b)."
+  },
+  {
+   "written": "2026-12-14 00:47 IST",
+   "after": "S2 had been computed (FAIL: m = 2 strongest of m = 2..12; recorded twice, identically, because the script crashed in S3 after recording S2 and was re-run)",
+   "item": "tests.S2_hexagon_wavenumber",
+   "text": "S2 compared m = 6 with m = 2..12. In reflected light, a mosaic made at one time sees each longitude at a different local solar time, so any error in the illumination correction (the Minnaert exponent) leaves a brightness pattern in longitude of wavenumber 1 and 2; Fletcher et al.'s test, on thermal emission, has no such term. The test should have compared m = 6 with m >= 3 only. The FAIL stays. As a post-hoc reading (INFO, not a pass): m = 1 and m = 2 hold 91 per cent of the power, and of m = 3..12 the strongest is m = 6."
   }
  ]
 }

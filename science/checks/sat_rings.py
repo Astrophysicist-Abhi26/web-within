@@ -108,6 +108,19 @@ def keeler_posthoc():
                   dict(test='R1-posthoc', measured_km=x, reference_km=136522, diff_km=x - 136522), inputs=[up],
                   notes=['not a pass of R1: the reference was corrected after R1 was computed (see the prereg errata)'])
 
-if len(sys.argv) > 1 and sys.argv[1] == 'r2b': common.run('P2-SAT-RINGS', TASKS, main_r2b)
+def r3(path):
+    """R3: held-out photometry, computed on the GPU workstation (SPICE geometry) by check_r3.py; its output is the input"""
+    d = json.load(open(path)); ok = True; parts = []
+    for f in ('RED', 'GRN', 'BL1'):
+        e = d[f]; ok &= e['A_ring'] is not None and e['B_ring'] is not None and e['A_ring'] <= 0.15 and e['B_ring'] <= 0.15
+        parts.append('%s A %.3f B %.3f (C %s, CD %s)' % (f, e['A_ring'], e['B_ring'], 'n/a' if e['C_ring'] is None else '%.3f' % e['C_ring'], 'n/a' if e['Cassini_div'] is None else '%.3f' % e['Cassini_div']))
+    common.record('P2-SAT-RINGS', TASKS, 'PASS' if ok else 'FAIL',
+                  'R3 held-out photometry (28 Mar 2016, phase ~62 deg), median |predicted/observed - 1| in 500-km bins: ' + '; '.join(parts),
+                  {f: {k: v for k, v in d[f].items() if k != 'bins'} for f in d} | dict(test='R3'), inputs=[path],
+                  tolerance='median |pred/obs - 1| <= 0.15 in the A ring and the B ring, each filter',
+                  notes=['computed on the GPU workstation (SPICE, NAIF Cassini kernels, ring navigation) by check_r3.py; per-bin values in the input file'])
+
+if len(sys.argv) > 2 and sys.argv[1] == 'r3': r3(sys.argv[2])
+elif len(sys.argv) > 1 and sys.argv[1] == 'r2b': common.run('P2-SAT-RINGS', TASKS, main_r2b)
 elif len(sys.argv) > 1 and sys.argv[1] == 'keeler': common.run('P2-SAT-RINGS', TASKS, keeler_posthoc)
 else: common.run('P2-SAT-RINGS', TASKS, main)

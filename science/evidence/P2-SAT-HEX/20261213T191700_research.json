@@ -1,0 +1,45 @@
+{
+ "check": "P2-SAT-HEX",
+ "tasks": [
+  "W6-SAT"
+ ],
+ "verdict": "INFO",
+ "summary": "S4 m = 6 extremes along 77-79 N on 26 Apr 2017 (System III west): brightest at 320.2, 260.2, 200.2, 140.2, 80.2, 20.2; darkest at 350.2, 290.2, 230.2, 170.2, 110.2, 50.2",
+ "date_utc": "2026-12-13 19:17",
+ "commit": "d5dc0cc5ebe7ccd9deaa54569cd39c90a3fe8aab (with uncommitted changes)",
+ "command": "python3 sat_hex.py /mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/hex/out s3",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/hex/out/polar2_A.npy": "c88ba46033c1469a2994a648cdb554a6546ab7bae683bf24cc242961d14d6459",
+  "/mnt/user-data/uploads/GPU_Workstation/home/user/web_within_tmp/saturn/hex/out/polar2_meta.json": "fdbfba4507ffd0847484665ff6c49b603a600306540e4239758851793a216702"
+ },
+ "tolerance": null,
+ "results": {
+  "test": "S4",
+  "brightest_west": [
+   20.185476934904216,
+   80.18547693490427,
+   140.1854769349042,
+   200.18547693490422,
+   260.1854769349043,
+   320.1854769349042
+  ],
+  "darkest_west": [
+   50.18547693490427,
+   110.18547693490419,
+   170.18547693490422,
+   230.18547693490424,
+   290.1854769349043,
+   350.1854769349042
+  ],
+  "amplitude_fraction": 0.01998794242856023
+ },
+ "limitations": [],
+ "notes": [
+  "which extreme marks a corner depends on whether the band lies inside or outside the hexagon's edge there; for the record only"
+ ],
+ "label": "research"
+}
