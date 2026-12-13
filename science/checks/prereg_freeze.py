@@ -1,8 +1,10 @@
 """P2-PILOTB-FREEZE (task NOV-02): record the SHA-256 of every pre-registration before any fit that depends on it.
 
 Run right after the commit that adds or amends a pre-registration; the evidence file then names that commit.
-A later run that finds a different hash for a frozen file is a FAIL unless the file lists a dated amendment."""
-import hashlib, json, glob, re
+A later run that finds a different hash for a frozen file is a FAIL unless the file lists a dated amendment (a Markdown
+file under '## Amendments'; a JSON file in its 'amendments' or 'errata' list, each with 'written'). Each file's first commit
+is recorded too, since git dates the text independently of this check."""
+import hashlib, json, glob, re, subprocess
 from common import record, run, REPO
 
 S = REPO / 'science'
@@ -16,9 +18,14 @@ def main():
     files = {}
     for f in FILES:
         rel = str(f.relative_to(REPO)); h = hashlib.sha256(f.read_bytes()).hexdigest()
-        amended = bool(re.search(r'^## Amendments\s+(?!None\.)\S', f.read_text(), re.M)) if f.suffix == '.md' else False
+        if f.suffix == '.md':
+            amended = bool(re.search(r'^## Amendments\s+(?!None\.)\S', f.read_text(), re.M))
+        else:                                                    # JSON pre-registrations list dated amendments and errata in the file
+            j = json.loads(f.read_text()); amended = any(isinstance(a, dict) and a.get('written') for a in j.get('amendments', []) + j.get('errata', []))
         same = earlier.get(rel) in (None, h)
-        files[rel] = {'sha256': h, 'first_frozen_sha256': earlier.get(rel, h), 'unchanged_since_first_freeze': same, 'lists_amendment': amended}
+        first = subprocess.run(['git', '-C', str(REPO), 'log', '--diff-filter=A', '--format=%h %cI', '--', rel], capture_output=True, text=True).stdout.strip().splitlines()
+        files[rel] = {'sha256': h, 'first_frozen_sha256': earlier.get(rel, h), 'unchanged_since_first_freeze': same, 'lists_amendment': amended,
+                      'first_commit': first[-1] if first else None}
         ok &= same or amended
     res['files'] = files
     changed = [k for k, v in files.items() if not v['unchanged_since_first_freeze']]

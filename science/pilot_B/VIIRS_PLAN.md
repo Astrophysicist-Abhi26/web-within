@@ -59,3 +59,5 @@ are added (the UCM files for 2020-2025, NOV-03), a rerun fetches only the tiles 
 The pre-registration's data table (section 3) lists VNP46A2 and VNP46A3. Proposed amendment 1, to be added to the
 pre-registration with your approval: "4 December 2026: H1 uses the VNP46A4 yearly composites only (VIIRS_PLAN.md);
 VNP46A2 and VNP46A3 are not downloaded because whole tiles would be 0.5-several TB. Baselines unchanged."
+
+**Decided 13 December 2026 (D15):** approved by Abhishek ("Approve amendment 1."); now amendment 1 of `PREREGISTRATION.md`.

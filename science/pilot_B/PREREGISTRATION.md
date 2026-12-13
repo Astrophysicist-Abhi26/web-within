@@ -118,4 +118,11 @@ would not show that the model explains the Globe at Night trend (that is H2), no
 
 ## Amendments
 
-None.
+**Amendment 1 · 13 December 2026** (proposed on 4 December 2026 in `VIIRS_PLAN.md`, before any VIIRS file was
+downloaded; approved by Abhishek Choudhary on 13 December 2026, decision D15 in `science/DECISIONS.md`).
+H1 uses the VIIRS Black Marble yearly composites (VNP46A4, Collection 2) only, for every year's emission. The daily
+(VNP46A2) and monthly (VNP46A3) composites listed in section 3 are not downloaded: LAADS serves whole tiles only, and
+for the stations' tiles over 2016-2025 they would be about half a terabyte (monthly) to several terabytes (daily).
+Reason: storage and transfer, not results. The baselines (section 5) are unchanged; they use annual composites already.
+The change narrows what our model may use, so it cannot favour our model. Made before any fit, and before any
+photometer brightness has been used for anything.
