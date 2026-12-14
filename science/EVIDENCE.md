@@ -794,6 +794,12 @@ acceptance criterion declared yet; BLOCKED = could not run (missing input). `bas
   Commit: `4fd10523cb95b6c83231d6e6cab2b09965433ac8 (with uncommitted changes)` · command: `python3 science/checks/sat_hex.py /home/claude/hexcmp nasa`  
   Limitation: Post hoc and not pre-registered.  
   Limitation: NASA's processing (stretch, colour balance, illumination correction) is not documented in the release; frames 25 Apr vs ours 26 Apr 01:31-05:41 UTC, so small storms moved.  
+- **INFO** · 2026-12-14 07:31 UTC · research · tasks W6-SAT · `evidence/P2-SAT-HEX/20261214T073108_research.json`  
+  colour fringes, 60-78 N planetocentric (colour-only high-pass |c|, sigma 0.5 deg): measured globe before/after the limb weights: 99.9th percentile 0.0521 / 0.0121, pixels above 0.04 0.165% / 0.001%; in 270-300 E (the comb) 0.1043 / 0.0119; "As NASA published" globe 0.0550 / 0.0343, above 0.04 0.226% / 0.052%, in 270-300 E 0.1046 / 0.0343  
+  Commit: `bccf6f0c6b018746ee4d872e7f5ceb7d9a30dfd5 (with uncommitted changes)` · command: `python3 science/checks/sat_hex.py source/solar-system/prep/saturn_gpu/hex/qa fringe`  
+  Limitation: Post hoc and not pre-registered: a measure of a rendering defect Abhishek saw, not a test of the data.  
+  Limitation: Real clouds with colour (the small orange storms) also count; they are the same in both versions except where the source of a pixel changed.  
+  Limitation: The "As NASA published" globe of 13-14 Dec was made by make_pub_cap.py in the cloud container (OpenCV bicubic); the new one by pub_cap.py (scipy cubic spline).  
 
 ## P2-SAT-RINGS
 - **INFO** · 2026-12-13 19:02 UTC · research · tasks W6-SAT · `evidence/P2-SAT-RINGS/20261213T190254_research.json`  

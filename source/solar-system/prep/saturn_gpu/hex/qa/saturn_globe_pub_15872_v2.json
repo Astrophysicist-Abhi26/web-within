@@ -1,0 +1,46 @@
+{
+ "nasa_radius_km": 15500.0,
+ "feather_km": 1000.0,
+ "fade_km": [
+  16000.0,
+  21000.0
+ ],
+ "fit_km": [
+  3000.0,
+  15500.0
+ ],
+ "rings": 50,
+ "colour_fit_linear": [
+  [
+   2.5179489816386837,
+   -1.07779196969003
+  ],
+  [
+   2.6535405214128764,
+   -0.9720084350721658
+  ],
+  [
+   2.413083138842606,
+   -0.5305013113464775
+  ]
+ ],
+ "colour_fit_rms": [
+  0.006116821431140523,
+  0.007619650617000912,
+  0.0041577180227378215
+ ],
+ "registration": {
+  "score": 0.7576444745063782,
+  "cx": 508.0,
+  "cy": 511.5,
+  "km_per_px": 31.500000000000007,
+  "mirror": 1,
+  "rot_deg": 270.0,
+  "proj": "equidistant"
+ },
+ "note": "NASA panel = PIA21611 right half (columns 1026-2047 of the 2048 x 1024 TIFF); only the Cassini cap is mapped",
+ "scale": 1.0297932624816895,
+ "limb": "teeth",
+ "base": "saturn_globe_15872.png",
+ "polar": "polar5"
+}

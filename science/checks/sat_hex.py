@@ -135,5 +135,25 @@ def n2(D):
                   dict(test='N2', mosaic=M, lat_planetocentric=latc, lat_planetographic=latg, lon_west=lon, deg_from_pole_planetographic=90 - latg, km_from_pole=float(km)), inputs=[f, mf],
                   limitations=['The 3x3 smoothing is in the map grid (0.025 deg latitude x 0.05 deg longitude), so near the pole it is narrower in longitude than in latitude.'])
 
+def fringe(D):
+    """INFO, not pre-registered (14 Dec 2026, after Abhishek's review): colour fringes where Hubble's map ends and the Cassini
+    cap takes over, before and after compose_globe.py's limb weights (fringe_metric.py; v1 = the globe of 13-14 Dec)"""
+    files = [os.path.join(D, f) for f in ('fringe_metric.json', 'fringe_v1pub.json') if os.path.exists(os.path.join(D, f))]
+    d = {}
+    for f in files: d.update(json.load(open(f)))
+    m1, m2 = d['v1_saturn_globe_15872.png'], d['saturn_globe_15872.png']
+    p1, p2 = d.get('globe_pub_15872.png'), d.get('saturn_globe_pub_15872.png')
+    s = lambda x, k='270-300 E': x['sectors'][k]['p999']
+    txt = ('colour fringes, 60-78 N planetocentric (colour-only high-pass |c|, sigma 0.5 deg): measured globe before/after the '
+           'limb weights: 99.9th percentile %.4f / %.4f, pixels above 0.04 %.3f%% / %.3f%%; in 270-300 E (the comb) %.4f / %.4f'
+           % (m1['p999'], m2['p999'], 100 * m1['f_gt_004'], 100 * m2['f_gt_004'], s(m1), s(m2)))
+    if p1 and p2:
+        txt += ('; "As NASA published" globe %.4f / %.4f, above 0.04 %.3f%% / %.3f%%, in 270-300 E %.4f / %.4f'
+                % (p1['p999'], p2['p999'], 100 * p1['f_gt_004'], 100 * p2['f_gt_004'], s(p1), s(p2)))
+    common.record('P2-SAT-HEX', TASKS, 'INFO', txt, d | dict(test='FRINGE'), inputs=files,
+                  limitations=['Post hoc and not pre-registered: a measure of a rendering defect Abhishek saw, not a test of the data.',
+                               'Real clouds with colour (the small orange storms) also count; they are the same in both versions except where the source of a pixel changed.',
+                               'The "As NASA published" globe of 13-14 Dec was made by make_pub_cap.py in the cloud container (OpenCV bicubic); the new one by pub_cap.py (scipy cubic spline).'])
+
 D = sys.argv[1]; what = sys.argv[2] if len(sys.argv) > 2 else 's2'
-common.run('P2-SAT-HEX', TASKS, {'s1': lambda: s1(D), 's2': lambda: s2(D), 's3': lambda: s3(D), 's5': lambda: s5(D), 's2post': lambda: s2post(D), 'n1': lambda: n1(D), 'nasa': lambda: nasa(D), 'n2': lambda: n2(D)}[what])
+common.run('P2-SAT-HEX', TASKS, {'s1': lambda: s1(D), 's2': lambda: s2(D), 's3': lambda: s3(D), 's5': lambda: s5(D), 's2post': lambda: s2post(D), 'n1': lambda: n1(D), 'nasa': lambda: nasa(D), 'n2': lambda: n2(D), 'fringe': lambda: fringe(D)}[what])

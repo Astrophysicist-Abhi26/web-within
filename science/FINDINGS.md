@@ -682,6 +682,37 @@ records, distinct seconds), `moon_drift.py` to two folders.
 **Not drawn, for want of data in hand.** The D, E and G rings. The F ring and the faint dusty rings are drawn with
 main-ring photometry, so their forward scattering is missing.
 
+## Seventeenth round: the comb and the fur around the hexagon (14 December 2026, 12:32-13:01 IST, read from the clock)
+
+**What was wrong.** In the close view of the hexagon the page showed a comb of dark blue and orange teeth near the top
+edge, and a hairy fringe around the bright collar. Reproduced in polar views of the globe (`saturn_gpu/hex/diag/`):
+- Hubble's OPAL maps end in the north in saw-teeth, one per Hubble frame (each frame's limb lands at its own longitude).
+  Toward the tips the values fall steeply (to ~25-36% of the value 3 deg further south, 2 deg north of the teeth's bases)
+  and differently in each filter, whose teeth sit at slightly different longitudes, so in natural colour they turn blue and
+  orange. The edge, measured per longitude: median 74.7 N planetographic in both rotations; the bases of the teeth at a
+  median 74.1 N, and down to 69 N where 2026a's view dips (270-300 E). There 2026a's teeth also trail streaks of colour
+  3-4 deg further south. The globe used these values: the comb is 2026a's dip (64-66 N planetocentric, ~288 E), the hair
+  is the teeth where the Cassini cap takes over (~70-72 N).
+- The "As NASA published" globe stretched the finished globe (contrast x2.3-2.6) out to ~72 N, Hubble's map in the
+  hand-over included, so the teeth were stretched too.
+- OPAL 2026b has a moon's colour-split streak at 85-95 E, 64-73 N planetocentric (found when a first fix mixed 2026b in
+  more widely, `diag/streak95.png`).
+
+**The fix (`compose_globe.py`, `LIMB=teeth`; `pub_cap.py`).** North of 40 N, each OPAL rotation is used only south of the
+bases of its own teeth, rising to full weight over 3 deg; 2026b fills in 2026a's dip, where its view reaches further
+north, and nowhere else; the Cassini cap takes over near the teeth. No value is changed, only which source a pixel comes
+from. In the "As NASA published" globe only the Cassini cap is put in NASA's colours, never Hubble's map.
+- Colour fringes in 60-78 N (INFO, post hoc, P2-SAT-HEX FRINGE: colour-only high-pass, sigma 0.5 deg): the measured
+  globe's 99.9th percentile 0.052 before, 0.012 after; pixels above 0.04: 0.165%, then 0.001%; at the comb (270-300 E)
+  0.104, then 0.012. The "As NASA published" globe: 0.055, then 0.034 (its stretched cap and NASA's map have real
+  coloured storms).
+- The page's close view no longer shows the comb or the hair (renders on the review page, 14 Dec).
+
+**Still there.** The Cassini mosaic's outer frames (62-72 N) still differ in brightness from frame to frame; their
+straight edges show faintly around the collar, more in "As NASA published" (stretched). The fix is the photometric
+self-calibration planned for S2 (a new amendment). The band behind the rings (0-16 N; OPAL 2025 and 2024) still switches
+sources without blending; not yet checked.
+
 ## Changed on the research branch
 
 1. `source/milky-way/physics.py`, `src/08_ui.js`: component curves keep their sign.
@@ -743,3 +774,6 @@ main-ring photometry, so their forward scattering is missing.
     published"), `tools/review_build.py` (DEFAULTQ); `prep/saturn_gpu/hex/code/compose_globe.py` (OPAL's limb switch
     smoothed; 15,872 px); `science/checks/sat_hex.py` (nasa), `sat_rings.py` (r3b); `ss/data/vt/699_albedo*`,
     `rings_saturn.json`, `rings_saturn_phase.b64.txt`, `textures.json`.
+37. `source/solar-system/prep/saturn_gpu/hex/code/compose_globe.py` (OPAL's northern teeth kept out, `LIMB=teeth`; `PUB=`),
+    `pub_cap.py`, `fringe_metric.py`, `diag/`, `qa/`; `../saturn_vt.py` (note); `science/checks/sat_hex.py` (mode fringe);
+    `ss/data/vt/699_albedo*`, `textures.json` (the globes of 14 Dec, 12:52-12:53 IST).

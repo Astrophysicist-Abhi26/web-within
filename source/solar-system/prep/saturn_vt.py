@@ -14,8 +14,9 @@ Nothing is filled, smoothed in or generated; replaces giants_vt.py's Saturn (zon
 
 usage: python3 saturn_vt.py saturn_globe_15872.png [albedo|albedo_pub]
   albedo      the measured globe (natural colour as calibrated)
-  albedo_pub  the same globe with the hexagon region as NASA published it (saturn_pia/make_pub_cap.py), for the page's
-              "As NASA published" view"""
+  albedo_pub  the same globe with the hexagon region as NASA published it, for the page's "As NASA published" view:
+              saturn_globe_pub_15872.png from compose_globe.py with PUB=... (saturn_gpu/hex/code/pub_cap.py; the first version,
+              13-14 Dec, came from saturn_pia/make_pub_cap.py)"""
 import sys
 sys.path.insert(0, '/home/claude/solar/prep')
 from vtlib import *

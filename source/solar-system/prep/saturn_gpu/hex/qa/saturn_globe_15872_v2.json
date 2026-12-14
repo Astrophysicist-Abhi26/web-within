@@ -1,0 +1,44 @@
+{
+ "gap_fill": {
+  "closed_pixels": 79360,
+  "closed_fraction": 0.0006300403225806451,
+  "runs_too_large": 0
+ },
+ "W": 15872,
+ "H": 7936,
+ "missing_fraction": 0.0,
+ "moon_pixels_replaced": 7401,
+ "fill_2025_pixels": 80725,
+ "fill_2024_pixels": 34457,
+ "sources": {
+  "opal_2026a": 0.8110730015400421,
+  "opal_2026b": 0.008531528754735465,
+  "opal_2025a": 0.04095536786733383,
+  "cassini_2017": 0.12143346050155275,
+  "opal_2024a": 0.017376601013755204
+ },
+ "missing_rows_north": [],
+ "missing_rows_south": [],
+ "scale": 1.0297932624816895,
+ "limb": "teeth",
+ "opal_north_edge_planetographic": {
+  "2026a": {
+   "edge_median": 74.7,
+   "edge_min": 69.1,
+   "teeth_base_median": 74.1,
+   "teeth_base_min": 69.1
+  },
+  "2026b": {
+   "edge_median": 74.7,
+   "edge_min": 68.9,
+   "teeth_base_median": 74.1,
+   "teeth_base_min": 68.9
+  }
+ },
+ "teeth_window_deg": 2.0,
+ "teeth_ramp_deg": 3.0,
+ "teeth_pref_deg": [
+  2.0,
+  4.0
+ ]
+}

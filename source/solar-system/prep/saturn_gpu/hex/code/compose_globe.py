@@ -9,7 +9,25 @@
   - north of 70 N planetocentric (OPAL.s view ends near there), blended over 66-72 N: the Cassini ISS mosaic of 25-26 Apr 2017 (polar2.py)
 Natural colour: natcol.py (piecewise-linear reflectance through the filters, CIE 1931 2-deg x D65 -> linear sRGB).
 Output: equirectangular, planetocentric latitude, east longitude with 0 E at the left edge, W x W/2, 8-bit sRGB PNG, plus
-a mask PNG of the sources (1 OPAL 2026a, 2 OPAL 2026b, 3 OPAL 2025a, 4 Cassini 2017)."""
+a mask PNG of the sources (1 OPAL 2026a, 2 OPAL 2026b, 3 OPAL 2025a, 4 Cassini 2017).
+
+OPAL's northern edge (14 Dec 2026, after Abhishek's review; LIMB=teeth, the default; LIMB=none gives the earlier globe):
+each OPAL map ends in the north in saw-teeth, one tooth per Hubble frame (each frame's limb lands at its own longitude).
+Inside the teeth the values fall steeply toward the tips (to ~25-36% of the value 3 deg further south, 2 deg north of the
+teeth's bases), and differently in each filter, whose teeth also sit at slightly different longitudes: in natural colour
+this drew a comb of blue and orange teeth (64-66 N planetocentric, 270-300 E, where 2026a's edge dips to 69 N
+planetographic) and hairy streaks where the Cassini cap takes over (~70-72 N). Measured in diag/opal_edge.py: the edge
+per longitude column (median 74.7 N planetographic, 69 N at the dip) and its lower envelope, the teeth's bases (minimum over
++-TEETH_W deg of longitude; median 74 N). At 2026a's dip its teeth also trail streaks of colour 3-4 deg further south
+(diag/comb_sources.py), where 2026b is clean. So, north of 40 N only (elsewhere unchanged): 2026a is used, except within
+TEETH_PREF_FROM + TEETH_PREF (2 + 4) deg of its teeth at longitudes where 2026b's view reaches clearly further north (its
+teeth's bases 0.5-1.5 deg or more beyond 2026a's), where 2026b takes over in proportion (2026b is not mixed in elsewhere: it carries a moon's
+colour-split streak at 85-95 E); and the Cassini cap takes over where the OPAL value used comes from within TEETH_RAMP (3) deg
+of its teeth. No pixel value is changed, only which source is used.
+
+PUB=PIA21611_full.png:register_equi.json also writes saturn_globe_pub_W.png, the page's 'As NASA published' globe:
+pub_cap.py's polar cap (NASA's map within 15,500 km of the pole, our Cassini cap in NASA's colours outside it, fading
+back) in place of the Cassini cap, with the same hand-over to Hubble's map as the measured globe."""
 import sys, os, json, numpy as np
 from astropy.io import fits
 from scipy.ndimage import map_coordinates, binary_dilation, label, gaussian_filter
@@ -39,12 +57,46 @@ d = np.where(ok26 & okb, A26[..., 2] - B26[..., 2], 0.0)
 s = 1.4826 * np.median(np.abs(d[ok26 & okb])); spot = np.abs(d) > 6 * s
 lab, n = label(binary_dilation(spot, iterations=2)); sizes = np.bincount(lab.ravel()); small = (sizes < 400); small[0] = False
 moon = small[lab] & okb
-src = np.zeros((Hm, Wm), np.uint8); src[ok26] = 1
-rgb = np.where(ok26[..., None], rgb26, 0.0)
-rgb[moon] = rgb26b[moon]; src[moon] = 2
-rot2 = ~ok26 & okb                                   # where rotation 1 saw nothing (its edges) but rotation 2 did: the same day
-rgb[rot2] = rgb26b[rot2]; src[rot2] = 2
 latg = 90 - (np.arange(Hm) + 0.5) * 180 / Hm
+LIMB = os.environ.get('LIMB', 'teeth'); TW = float(os.environ.get('TEETH_W', '2.0'))
+TR = float(os.environ.get('TEETH_RAMP', '3.0')); TP = float(os.environ.get('TEETH_PREF', '4.0')); TO = float(os.environ.get('TEETH_PREF_FROM', '2.0'))
+from scipy.ndimage import gaussian_filter1d, minimum_filter1d
+def teeth_base(ok):
+    """the latitude (planetographic) of the bases of the map's northern saw-teeth, per map column, and the edge itself"""
+    dl = 180.0 / Hm; i40 = int(round((90 - 40) / dl)); edge = np.empty(Wm)
+    for x in range(Wm):
+        col = ok[:i40, x][::-1]                      # from 40 N going north
+        bad = np.nonzero(~col)[0]; n = bad[0] if len(bad) else i40
+        edge[x] = latg[i40 - n] if n > 0 else 40.0    # the northernmost valid row of the unbroken run from 40 N
+    base = minimum_filter1d(edge, 2 * int(round(TW / (360.0 / Wm))) + 1, mode='wrap')
+    return np.minimum(base, gaussian_filter1d(base, 1.0 / (360.0 / Wm), mode='wrap')), edge
+def trust(ok, base, ramp, start=0.0):
+    """0 north of 'start' deg south of the teeth's bases, rising to 1 'ramp' deg further south; 1 (where valid) south of 40 N"""
+    w = np.clip((base[None, :] - latg[:, None] - start) / ramp, 0, 1)
+    return np.where((latg > 40)[:, None], w, 1.0) * ok
+src = np.zeros((Hm, Wm), np.uint8)
+if LIMB == 'teeth':
+    base_a, edge_a = teeth_base(ok26); base_b, edge_b = teeth_base(okb)
+    wa, wb = trust(ok26, base_a, TR), trust(okb, base_b, TR)          # for the hand-over to the Cassini cap
+    # 2026a or 2026b: near 2026a's teeth (within TEETH_PREF deg) 2026b is used only where its own view reaches clearly further
+    # north (its teeth's bases 1-2 deg or more beyond 2026a's: 2026a's dip at 270-300 E, whose teeth trail streaks of colour
+    # 3-4 deg south; diag/comb_sources.py). Elsewhere 2026b is not mixed in: it has a moon's colour-split streak at
+    # 85-95 E, 64-73 N planetocentric (diag/streak95.png) that a wider mixing put into the globe.
+    pa = trust(ok26, base_a, TP, TO); g = np.clip((base_b - base_a - 0.5) / 1.0, 0, 1)[None, :]
+    both = ok26 & okb
+    sa = np.where(both, 1 - g * (1 - pa), ok26.astype(float))       # 2026a's share
+    sa[moon] = 0.0
+    ra, rb = np.where(ok26[..., None], rgb26, 0.0), np.where(okb[..., None], rgb26b, 0.0)    # (no NaN from outside a map)
+    rgb = np.where((ok26 | okb)[..., None], sa[..., None] * ra + (1 - sa[..., None]) * rb, 0.0)
+    src[ok26 & (sa >= 0.5)] = 1; src[okb & (sa < 0.5)] = 2
+    wO = sa * wa + (1 - sa) * wb                       # how far inside Hubble's view the OPAL value used comes from
+else:                                                # the earlier globe (13-14 Dec): hard switches
+    src[ok26] = 1
+    rgb = np.where(ok26[..., None], rgb26, 0.0)
+    rgb[moon] = rgb26b[moon]; src[moon] = 2
+    rot2 = ~ok26 & okb                               # where rotation 1 saw nothing (its edges) but rotation 2 did: the same day
+    rgb[rot2] = rgb26b[rot2]; src[rot2] = 2
+    wO = None
 band = (latg > -1) & (latg < 16)
 fill = (~ok26 & ~okb & ok25) & band[:, None]
 rgb[fill] = rgb25[fill]; src[fill] = 3
@@ -81,9 +133,12 @@ wcap = np.clip((latc_o[sel] - 66.0) / 6.0, 0, 1)[:, None] * wedge      # a hand-
 sub = out[sel]; vs = valid[sel]
 # where OPAL has nothing, the cap alone - but OPAL's limb is ragged pixel by pixel (its map ends where Hubble's view grazed
 # the planet), and switching on that ragged edge drew saw-teeth: the switch uses OPAL's validity smoothed over ~1 deg
-vsm = gaussian_filter1d(vs.astype(float), sig, axis=0, mode='nearest')
-for i, la in enumerate(latc_o[sel]): vsm[i] = gaussian_filter1d(vsm[i], min(sig / max(np.cos(np.radians(la)), 1e-3), W / 6.0), mode='wrap')
-vsm = np.clip(2.0 * vsm - 1.0, 0, 1) * vs
+if wO is None:
+    vsm = gaussian_filter1d(vs.astype(float), sig, axis=0, mode='nearest')
+    for i, la in enumerate(latc_o[sel]): vsm[i] = gaussian_filter1d(vsm[i], min(sig / max(np.cos(np.radians(la)), 1e-3), W / 6.0), mode='wrap')
+    vsm = np.clip(2.0 * vsm - 1.0, 0, 1) * vs
+else:                                                # LIMB=teeth: OPAL's weight (see the top), on the output grid
+    vsm = np.clip(map_coordinates(wO, [Y[sel], X[sel]], order=1, mode='wrap'), 0, 1) * vs
 wcap = np.where(capok, 1.0 - (1.0 - wcap) * vsm, 0.0)
 sub = sub * (1 - wcap[..., None]) + cap * wcap[..., None]
 out[sel] = sub; s2 = srco[sel]; s2[wcap > 0.5] = 4; srco[sel] = s2
@@ -120,5 +175,19 @@ img[miss] = 0      # only gaps too large to close (expected none)
 Image.fromarray(img).save(H + 'saturn_globe_%d.png' % W)
 Image.fromarray(srco * 60).save(H + 'saturn_globe_sources_%d.png' % W)
 np.save(H + 'saturn_globe_missing_%d.npy' % W, miss)
-rep['scale'] = float(scale)
+rep['scale'] = float(scale); rep['limb'] = LIMB
+if LIMB == 'teeth':
+    rep['opal_north_edge_planetographic'] = {ep: dict(edge_median=float(np.median(e)), edge_min=float(e.min()), teeth_base_median=float(np.median(b)), teeth_base_min=float(b.min()))
+                                             for ep, e, b in (('2026a', edge_a, base_a), ('2026b', edge_b, base_b))}
+    rep['teeth_window_deg'] = TW; rep['teeth_ramp_deg'] = TR; rep['teeth_pref_deg'] = [TO, TP]
 json.dump(rep, open(H + 'saturn_globe_%d.json' % W, 'w'), indent=1); print(json.dumps(rep, indent=1))
+if os.environ.get('PUB'):                            # the 'As NASA published' globe: the Cassini cap replaced, nothing else
+    import pub_cap
+    pia, regj = os.environ['PUB'].split(':')
+    capd = (cap * scale).astype(np.float32)          # display-linear, as in the measured globe's PNG
+    cpub, prep_ = pub_cap.pub_cap(capd, capok, latc_o[sel], W, pia, regj)
+    osel = out[sel] * np.float32(scale) + wcap[..., None].astype(np.float32) * (cpub - capd)
+    imgp = img.copy(); imgp[sel] = np.clip(natcol.encode(osel) * 255 + 0.5, 0, 255).astype(np.uint8); imgp[miss] = 0
+    Image.fromarray(imgp).save(H + 'saturn_globe_pub_%d.png' % W)
+    prep_.update(scale=float(scale), limb=LIMB, base='saturn_globe_%d.png' % W, polar=PP)
+    json.dump(prep_, open(H + 'saturn_globe_pub_%d.json' % W, 'w'), indent=1); print(json.dumps(prep_, indent=1)[:1500])

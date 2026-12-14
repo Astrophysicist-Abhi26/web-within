@@ -31,6 +31,7 @@ from data), **open** (not yet data; listed for Abhishek, with the data that coul
 | Saturn's band 4-12 N (behind the rings from Earth in 2026) | zonal-mean fill | Hubble OPAL 29 Aug 2025 |
 | Saturn's colours | OPAL colour preview recoloured toward a target, contrast x0.35 | natural colour from OPAL's calibrated per-filter maps (five filters 395-763 nm, CIE 1931, D65) |
 | Saturn's moons in transit | painted out along latitude | taken from OPAL's second rotation of the same day |
+| Saturn's 62-75 N, where Hubble's view ends (OPAL's saw-toothed edge and its colour trails) | used as delivered (a comb of blue and orange teeth at ~288 E, hair around the hexagon's collar) | each OPAL rotation used only south of the bases of its own teeth; 2026b in 2026a's dip; Cassini 2017 elsewhere near the teeth (14 Dec 2026, `compose_globe.py LIMB=teeth`; FRINGE INFO) |
 | Saturn's ring structure | literature bands + generated noise + computed density waves | Cassini UVIS beta Cen occultation, 1-km bins (PDS COUVIS_8001); checked against VIMS (PASS) |
 | Saturn's ring colours and phase behaviour | hand-picked colours, w0 = 0.55, ad hoc phase function | particle albedo, colour and phase-function exponent per radius from calibrated Cassini ISS images at two phase angles |
 

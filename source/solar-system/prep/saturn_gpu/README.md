@@ -19,7 +19,17 @@ Inputs come from public archives. Each script names its own sources.
 - `minnaert_bands.py` (amendment 3), `check_s1.py`, `limb_h.py` (amendment 2), `nav_map.py` (amendment 4; N1 uses
   `REF=polar5 APPLY=nav.json NAVOUT=nav_N1.json`): inputs to the S and N checks in `science/checks/sat_hex.py`.
 - `compose_globe.py` (`POLAR=polar5`): OPAL 2026, 2025 and 2024 plus the Cassini cap, handed over at 66-72 N. Its output,
-  `saturn_globe_7936.png`, is the input of `../saturn_vt.py`.
+  `saturn_globe_15872.png`, is the input of `../saturn_vt.py`. Since 14 Dec 2026 (after Abhishek's review, `LIMB=teeth`, the
+  default) it keeps OPAL's northern saw-teeth, and the colour trails that run south of them, out of the globe: each OPAL
+  rotation is used only south of the bases of its own teeth (measured per longitude), 2026b fills 2026a's dip at 270-300 E,
+  and the Cassini cap takes over near the teeth. With `PUB=PIA21611_full.png:register_equi.json` it also writes
+  `saturn_globe_pub_15872.png` ("As NASA published") with `pub_cap.py`, which replaces `../saturn_pia/make_pub_cap.py`:
+  only the Cassini cap is put in NASA's colours, not Hubble's map. `LIMB=none` gives the globe of 13-14 Dec.
+- `fringe_metric.py`: colour-only small-scale structure in 60-78 N (an INFO measurement; `qa/fringe_metric.json`,
+  `qa/fringe_v1pub.json`; check `science/checks/sat_hex.py fringe`).
+- `diag/`: the diagnostics behind the 14 Dec fix: `polar_diag.py` (polar views with the sources map), `polar5_view.py`
+  (the Cassini mosaic stretched), `opal_crop.py` and `opal_edge.py` (OPAL's teeth per filter, and the edge measured per
+  longitude: `qa/opal_edge.json`), `comb_sources.py` (one place in the globe and in each source alone).
 - `natcol.py`: natural colour from filter reflectances (CIE 1931 2-degree observer, D65, linear sRGB).
 
 ## The rings (`rings/code/`)
