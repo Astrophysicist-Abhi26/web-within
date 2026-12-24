@@ -140,7 +140,7 @@
   "area": "World 4 Sgr A*",
   "action": "Stars behind the hole as points, magnified as the lens magnifies them (footprint of each pixel on the sky from central differences of the escaped directions), with the S-stars on their measured orbits.",
   "accept": "P2-BH-STARS S1 (total flux) and S2 (no isolated image longer than 3 px), science/prereg/W4-07_thin_disc.json.",
-  "status": "S1 PASS; S2 FAIL by 0.13 px (one image 1 deg from the shadow's edge; the 4 Dec method fails it at 6.8 px and S1 at +384%). By the pre-registered rule the old star field stays the default; point stars behind ?pts=1. Abhishek to decide; 13 Dec: both rendered side by side for Abhishek (D7 pending); on main in Build 18 behind ?pts=1"
+  "status": "S1 PASS; S2 FAIL by 0.13 px (one image 1 deg from the shadow's edge; the 4 Dec method fails it at 6.8 px and S1 at +384%). By the pre-registered rule the old star field stays the default; point stars behind ?pts=1. Abhishek to decide; 13 Dec: both rendered side by side for Abhishek (D7 pending); on main in Build 18 behind ?pts=1 13 Dec 2026 19:33 IST (D14, option b): the 0.13 px miss fixed and S2 re-run with the 3 px limit unchanged: P2-BH-STARS PASS (S2 2.58 px); point stars are the default on research (commit 49b86bd), ?pts=0 keeps the 4 Dec field; main changes only with a build he approves."
  },
  {
   "id": "W4-09",
@@ -414,7 +414,7 @@
   "area": "Novelty",
   "action": "Feasibility pilot for ONE candidate; pre-register baselines, hypothesis, metrics and stop rule.",
   "accept": "Decision memo with measurable gap, independent datasets, positive/negative results; no scope expansion if no gap.",
-  "status": "Pilot B (stargazer's sky) week 1 under way: data PASS, T1 sealed, E-A analytic single-scattering test PASS (13 Dec 2026). Next: the F station-night table with its selection flags; the B0 and B2 inputs. No fit before amendment 1 (D11) is decided."
+  "status": "Pilot B (stargazer's sky) week 1: data PASS, T1 sealed (13 Dec 13:25:58 UTC), E-A analytic single-scattering test PASS; amendment 1 (yearly VIIRS composites only) approved 13 Dec (D15), so fits may start, on F only. Next: the F station-night table with its selection flags; the B0 and B2 inputs; B1 (Falchi 2016 atlas, 2.9 GB) and aerosols (MERRA-2 or CAMS) still to download."
  },
  {
   "id": "NOV-03",
