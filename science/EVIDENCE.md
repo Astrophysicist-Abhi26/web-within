@@ -589,6 +589,17 @@ acceptance criterion declared yet; BLOCKED = could not run (missing input). `bas
   Limitation: Earth's curvature, stratified profiles, aerosol phase functions, the near field inside a lamp's own pixel and multiple scattering: they have no exact solution in this form and get their own tests later (against published models, not against this code).  
   Limitation: A1, A2 and A4 switch the transmission off (scattering without extinction) to reach their exact forms.  
 
+## P2-PILOTB-EPH
+- **PASS** · 2026-12-30 14:40 UTC · research · tasks NOV-02 · `evidence/P2-PILOTB-EPH/20261230T144039_research.json`  
+  Sun and Moon altitudes from our Astronomy Engine grid against JPL Horizons at 120 instants on 12 fitting stations, 2016-2021: Sun median |diff| 0.00033 deg, max 0.00125; Moon median 0.00021, max 0.00183 (tolerance 0.05 deg); cut disagreements: Sun 0, Moon 0  
+  Tolerance: |altitude_ours - elevation_Horizons| <= 0.05 deg for every one of the 240 comparisons (pre-registered)  
+  Commit: `47ef25210b11ef116f6a91388c9b8078ed3e1eeb (with uncommitted changes)` · command: `python3 pilot_b_eph.py`  
+  Note: Internal consistency (not validation): at five test points the grid interpolation agreed with Astronomy Engine's own Horizon() to 1e-5 deg.  
+  Limitation: Station heights set to 0 km in both computations.  
+  Limitation: UTC used as UT1 in our code (under 0.9 s); Horizons is given the instants in UT.  
+  Limitation: Geometric altitudes (no refraction): right for the -18 and -5 deg cuts, not for altitudes near the horizon.  
+  Limitation: The sample covers 12 of the fitting stations; the method is the same for every station.  
+
 ## P2-PILOTB-FREEZE
 - **PASS** · 2026-12-02 22:13 UTC · research · tasks NOV-02, W4-02, W6-02 · `evidence/P2-PILOTB-FREEZE/20261202T221341_research.json`  
   3 pre-registrations hashed; none changed since first frozen  
@@ -615,6 +626,16 @@ acceptance criterion declared yet; BLOCKED = could not run (missing input). `bas
   Tolerance: a frozen file keeps its first hash, or lists a dated amendment  
   Commit: `aed9ced9c21f1a0bd97bc55d71bce39753f3133f` · command: `python3 prereg_freeze.py`  
   Limitation: A hash proves the text did not change after this commit; it cannot prove what was looked at before it.  
+
+## P2-PILOTB-FTABLE
+- **PASS** · 2026-12-30 23:54 UTC · research · tasks NOV-02 · `evidence/P2-PILOTB-FTABLE/20261230T235430_research.json`  
+  F table: 30127 clear, moonless, dark station-nights at 129 fitting stations, 115 of them with at least 30 nights (the pre-registered entry rule); every rule re-checked from the outputs: no violation; nothing sealed and no non-F IDA file opened; 7,367,076 of 75,223,291 fitting readings pass the selection  
+  Tolerance: every row: fitting station (SHA-256 mod 3 in {1, 2}), year 2016-2021, at least 10 readings, one row per station and night, readings inside their night; station table consistent (enters F at 30 nights); no sealed or non-F IDA file opened (pre-registration, section 4)  
+  Commit: `47ef25210b11ef116f6a91388c9b8078ed3e1eeb (with uncommitted changes)` · command: `python3 pilot_b_ftable.py`  
+  Note: Fits may start on F only (decision D15); T1 stays sealed.  
+  Limitation: The selection itself (Sun, Moon, clear sky, faulty readings) is applied by the build script; this check verifies its outputs and the altitudes are validated separately (P2-PILOTB-EPH), but it does not re-read the raw readings.  
+  Limitation: Zenodo rows without a usable position are kept only inside a station's known first/last-seen dates; the files of Oct 2016 to May 2017 carry no positions, so their rows are dropped (counted in build_counts_INFO).  
+  Limitation: Nights are noon to noon in local mean solar time; a night of 31 Dec 2021 loses its readings after midnight UTC, which lie in a test-year file.  
 
 ## P2-PILOTB-IDA
 - **PASS** · 2026-12-10 14:40 UTC · research · tasks NOV-03, PILOT-B · `evidence/P2-PILOTB-IDA/20261210T144032_research.json`  

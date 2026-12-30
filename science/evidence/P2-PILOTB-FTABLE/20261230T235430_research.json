@@ -1,0 +1,94 @@
+{
+ "check": "P2-PILOTB-FTABLE",
+ "tasks": [
+  "NOV-02"
+ ],
+ "verdict": "PASS",
+ "summary": "F table: 30127 clear, moonless, dark station-nights at 129 fitting stations, 115 of them with at least 30 nights (the pre-registered entry rule); every rule re-checked from the outputs: no violation; nothing sealed and no non-F IDA file opened; 7,367,076 of 75,223,291 fitting readings pass the selection",
+ "date_utc": "2026-12-30 23:54",
+ "commit": "47ef25210b11ef116f6a91388c9b8078ed3e1eeb (with uncommitted changes)",
+ "command": "python3 pilot_b_ftable.py",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/home/claude/data/pilot_B/derived/F_station_nights.csv": "25883fdef931dc6af4917dab0fd781f139bfbadd29ce0b6002291462083ea795",
+  "/home/claude/data/pilot_B/derived/F_stations.csv": "cd1e89b3034af6938e15e596a2bdb72bdf8b2273a44465d71c9eab3c19e184fd",
+  "/home/claude/data/pilot_B/derived/F_report.json": "268b8ed6c2af73a0f6a79d4f116134f5b05e90134a7bab4aa6a602d05ad04617",
+  "/home/claude/data/pilot_B/split_ida.tsv": "e5a91f337189da022b6f8938bf5c8dda6c9249efec130d0db1807012bd6f72a4",
+  "/home/claude/data/pilot_B/stations.csv": "df96659a7639e2c73a02b7c7324357e3ff74e5948d8d799aeabdb4473b4758d2",
+  "/home/claude/web-within/source/pilot_b/ftable.py": "1be073e831aac3e833cca1e8bb726fab453e4e298be1ce09b2160902ae65d301",
+  "/home/claude/web-within/source/pilot_b/ephem.py": "3504e3dce15fdb04dc37a5d0ed7b93ab6f4b82517f371839b991e2b06a6d5f7d",
+  "/home/claude/web-within/science/pilot_B/PREREGISTRATION.md": "c8846ab16acb85c5d26f0d045126407546928cedb8a7f98f808abd39ad8340e6"
+ },
+ "tolerance": "every row: fitting station (SHA-256 mod 3 in {1, 2}), year 2016-2021, at least 10 readings, one row per station and night, readings inside their night; station table consistent (enters F at 30 nights); no sealed or non-F IDA file opened (pre-registration, section 4)",
+ "results": {
+  "station_nights": 30127,
+  "stations": 129,
+  "stations_entering_F": 115,
+  "nights_by_year_INFO": {
+   "2017": 1433,
+   "2018": 3461,
+   "2019": 6189,
+   "2020": 10485,
+   "2021": 8559
+  },
+  "nights_by_source_INFO": {
+   "zenodo": 17282,
+   "ida": 12845
+  },
+  "readings_per_night_median_INFO": 198,
+  "violations": {},
+  "station_table_mismatches": [],
+  "audit": {
+   "files_opened": 1297,
+   "sealed_opened": [],
+   "ida_files_opened": 1241,
+   "ida_opened_not_F": [],
+   "zenodo_files_opened": 42
+  },
+  "outputs_match_report_sha256": true,
+  "build_counts_INFO": {
+   "readings_ida": 25867315,
+   "fail_faulty": 29749851,
+   "fail_ir_missing": 2000929,
+   "fail_cloudy": 33438077,
+   "fail_sun_above_-18": 43228432,
+   "fail_moon_above_-5": 40103227,
+   "fail_outside_years": 0,
+   "pass": 7367076,
+   "zenodo_rows_heldout_dropped": 26382332,
+   "zenodo_rows_unplaced": 1925117,
+   "zenodo_rows_name_without_station": 436510,
+   "zenodo_bad_lines": 150464,
+   "readings_zenodo": 49355976,
+   "duplicates_dropped": 35861,
+   "nights_below_10_readings": 2103
+  },
+  "build_seconds_INFO": 19.0,
+  "build_environment_INFO": {
+   "python": "3.10.12",
+   "numpy": "2.2.6",
+   "pandas": "2.3.3"
+  },
+  "grid_INFO": {
+   "start_utc": "2016-01-01T00:00:00.000Z",
+   "end_utc": "2022-01-02T00:00:00.000Z",
+   "step_minutes": 30,
+   "rows": 105265,
+   "library_sha256": "d1b3ab4b86aa409f78c0f0d95162a847496cba7e938eb6f4712cf9c1c45f4a2e",
+   "f64_sha256": "69cf4195b3ed7bc56c75e82b7c8848786aacda72c90db9e32f777944ae58311f"
+  },
+  "script_sha256_INFO": "1be073e831aac3e833cca1e8bb726fab453e4e298be1ce09b2160902ae65d301"
+ },
+ "limitations": [
+  "The selection itself (Sun, Moon, clear sky, faulty readings) is applied by the build script; this check verifies its outputs and the altitudes are validated separately (P2-PILOTB-EPH), but it does not re-read the raw readings.",
+  "Zenodo rows without a usable position are kept only inside a station's known first/last-seen dates; the files of Oct 2016 to May 2017 carry no positions, so their rows are dropped (counted in build_counts_INFO).",
+  "Nights are noon to noon in local mean solar time; a night of 31 Dec 2021 loses its readings after midnight UTC, which lie in a test-year file."
+ ],
+ "notes": [
+  "Fits may start on F only (decision D15); T1 stays sealed."
+ ],
+ "label": "research"
+}

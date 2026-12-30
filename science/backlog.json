@@ -414,7 +414,7 @@
   "area": "Novelty",
   "action": "Feasibility pilot for ONE candidate; pre-register baselines, hypothesis, metrics and stop rule.",
   "accept": "Decision memo with measurable gap, independent datasets, positive/negative results; no scope expansion if no gap.",
-  "status": "Pilot B (stargazer's sky) week 1: data PASS, T1 sealed (13 Dec 13:25:58 UTC), E-A analytic single-scattering test PASS; amendment 1 (yearly VIIRS composites only) approved 13 Dec (D15), so fits may start, on F only. Next: the F station-night table with its selection flags; the B0 and B2 inputs; B1 (Falchi 2016 atlas, 2.9 GB) and aerosols (MERRA-2 or CAMS) still to download."
+  "status": "Pilot B: data PASS, T1 sealed (13 Dec), E-A PASS; fits allowed on F only since D15. 30-31 Dec: Sun and Moon altitudes validated against JPL Horizons (P2-PILOTB-EPH PASS, largest difference 0.0018 deg against 0.05); the F table built by the pre-registered selection (P2-PILOTB-FTABLE PASS: 30,127 station-nights at 129 fitting stations, 115 with at least 30 nights; nothing sealed or outside F opened). Next: the B0 (VIIRS radiance within 1, 5, 25, 100 km) and B2 (Duriscoe 2018) inputs at these stations and the zero-point fits on F; B1 (Falchi 2016 atlas, 2.9 GB) and aerosols (MERRA-2 or CAMS) still to download."
  },
  {
   "id": "NOV-03",
@@ -485,7 +485,8 @@
   "p": "P1",
   "area": "World 6 Sun",
   "action": "Surface layer: HMI continuum of the chosen date with Neckel & Labs (1994) limb darkening; granulation from MURaM or Bifrost intensity, tiled statistically and labelled simulated.",
-  "accept": "Limb darkening at several wavelengths, granule size and contrast at matched resolution, sunspot areas against HMI; thresholds pre-registered (plans/SUN_PLAN.md)."
+  "accept": "Limb darkening at several wavelengths, granule size and contrast at matched resolution, sunspot areas against HMI; thresholds pre-registered (plans/SUN_PLAN.md).",
+  "status": "30 Dec 2026: inventory of every operating solar mission and ground observatory, the 18 data needs matched to primary and independent datasets, and a 1 GB download plan in four tiers for 12 Aug and 24 Nov 2026 (Claude Doc 'The Sun: every observatory, every dataset, and what our Sun needs'). Nothing downloaded: Tier 1 (no account, ~200 MB) and a JSOC e-mail registration (Tier 2) wait for Abhishek."
  },
  {
   "id": "SUN-06",
@@ -520,7 +521,8 @@
   "p": "P1",
   "area": "World 4 Sgr A*",
   "action": "ipole images at 230 GHz of the Illinois v3 KHARMA MAD +0.94 (i = 150 and 30 deg) and +0.5 runs, R_high = 160, as a time series; blurred to EHT resolution beside the EHT image.",
-  "accept": "Reproduce the library's published images; 230 GHz flux and sigma/mu against 2017 light curves; computable Paper V constraints; GYOTO cross-check (plans/SGRA_PLAN.md)."
+  "accept": "Reproduce the library's published images; 230 GHz flux and sigma/mu against 2017 light curves; computable Paper V constraints; GYOTO cross-check (plans/SGRA_PLAN.md).",
+  "status": "Inputs downloaded 30 Dec 2026: every 10th dump (5000-6000) of the Illinois v3 MAD a=+0.94 and a=+0.5 runs, 202 files, 29 GB on the Elements disk (GPU workstation), sizes and HDF5 signatures checked, a SHA256SUMS line each. Next: the BH-01 pre-registration, then ipole."
  },
  {
   "id": "BH-02",

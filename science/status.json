@@ -32,8 +32,8 @@
   "note": "both parts run; no tolerance was declared in advance, so the verdict is INFO; tolerance and valid interval are a decision for Abhishek (see W6-03)"
  },
  "NOV-02": {
-  "state": "APPROVED (D6); pre-registration frozen",
-  "note": "pilot_B/PREREGISTRATION.md frozen at commit 914c092 (P2-PILOTB-FREEZE records its SHA-256); literature matrix of 41 sources (pilot_B/LITERATURE_MATRIX.md; all read at summary level so far; the baselines and Buhler et al. 2025 to be read in full in week 1); download scripts ready (Globe at Night in datasets.tsv; TESS-W and VIIRS in get_pilot_b.sh, VIIRS needs an Earthdata token). 3 Dec: Buhler et al. 2025 read in full: no station or year held out, no MAE/RMSE/bias, no interval coverage, composite maps rather than nights; the gap H1 tests stays open against the nearest work. Its 139-site clear-sky data (Zenodo) could be a second test set (amendment needed before the primary test). Falchi atlas data: 2.9 GB GeoTIFF (GFZ doi:10.5880/GFZ.1.4.2016.001), direct link still to be confirmed. 3 Dec afternoon: the TESS-W files on Zenodo stop in July 2020 (77 records, 49 files, 5.3 GB). The later months, including the pre-registered test years 2022-2025, are served by STARS4ALL as monthly per-photometer IDA files (ODbL 1.0) from a NextCloud server at UCM whose address its team gives on request (TESS-IDA-TOOLS); until it is obtained, H1 is BLOCKED on data. The Zenodo files are now kept gzipped (the Mac has 18 GB free); get_pilot_b.sh asks once for the Earthdata token and keeps it in ~/.earthdata_token (mode 600); VIIRS also waits for the station list, which comes from the TESS-W files."
+  "state": "IN PROGRESS: pilot B week 3; F table built (P2-PILOTB-FTABLE PASS); fits on F next",
+  "note": "pilot_B/PREREGISTRATION.md frozen at commit 914c092 (P2-PILOTB-FREEZE records its SHA-256); literature matrix of 41 sources (pilot_B/LITERATURE_MATRIX.md; all read at summary level so far; the baselines and Buhler et al. 2025 to be read in full in week 1); download scripts ready (Globe at Night in datasets.tsv; TESS-W and VIIRS in get_pilot_b.sh, VIIRS needs an Earthdata token). 3 Dec: Buhler et al. 2025 read in full: no station or year held out, no MAE/RMSE/bias, no interval coverage, composite maps rather than nights; the gap H1 tests stays open against the nearest work. Its 139-site clear-sky data (Zenodo) could be a second test set (amendment needed before the primary test). Falchi atlas data: 2.9 GB GeoTIFF (GFZ doi:10.5880/GFZ.1.4.2016.001), direct link still to be confirmed. 3 Dec afternoon: the TESS-W files on Zenodo stop in July 2020 (77 records, 49 files, 5.3 GB). The later months, including the pre-registered test years 2022-2025, are served by STARS4ALL as monthly per-photometer IDA files (ODbL 1.0) from a NextCloud server at UCM whose address its team gives on request (TESS-IDA-TOOLS); until it is obtained, H1 is BLOCKED on data. The Zenodo files are now kept gzipped (the Mac has 18 GB free); get_pilot_b.sh asks once for the Earthdata token and keeps it in ~/.earthdata_token (mode 600); VIIRS also waits for the station list, which comes from the TESS-W files. 30-31 Dec: P2-PILOTB-EPH PASS (Sun and Moon altitudes from Astronomy Engine vs JPL Horizons, max 0.0018 deg, tolerance 0.05); P2-PILOTB-FTABLE PASS (30,127 station-nights, 129 fitting stations, 115 entering F; built in parts on the Mac, source/pilot_b/ftable.py)."
  },
  "W3-01": {
   "state": "OPEN (finding 3 Dec)",
@@ -49,7 +49,7 @@
  },
  "SUN-05": {
   "state": "PLANNED (rule 7: after the foundations)",
-  "note": "plans/SUN_PLAN.md"
+  "note": "plans/SUN_PLAN.md; 30 Dec 2026: data inventory and download plan (Claude Doc), downloads wait for approval"
  },
  "SUN-06": {
   "state": "PLANNED (rule 7: after the foundations)",
@@ -64,7 +64,7 @@
   "note": "plans/SUN_PLAN.md"
  },
  "BH-01": {
-  "state": "PLANNED (rule 7: after the foundations)",
+  "state": "INPUTS READY: 202 GRMHD dumps on Elements (30 Dec); pre-registration next",
   "note": "plans/SGRA_PLAN.md"
  },
  "BH-02": {

@@ -713,6 +713,67 @@ straight edges show faintly around the collar, more in "As NASA published" (stre
 self-calibration planned for S2 (a new amendment). The band behind the rings (0-16 N; OPAL 2025 and 2024) still switches
 sources without blending; not yet checked.
 
+## Eighteenth round: the Sun's data inventory, the black-hole library, pilot B's night table (30 December 2026 19:38 IST to 31 December 05:25 IST, read from the clock)
+
+**The Sun: what exists and what we would download.** A Claude Doc, *The Sun: every observatory, every dataset, and what
+our Sun needs* (claude.ai/artifact/4doncdGtBTFYCbuqhJJV6M), lists 22 space missions and the main ground observatories as
+they stand in December 2026, matches each of the 18 data needs to a primary dataset and an independent check, and
+proposes about 1 GB of downloads in four tiers for our two moments (12 Aug 2026 18:27 UT, the eclipse; 24 Nov 2026
+14:30 UT). Viewpoints from JPL Horizons and the STEREO Science Center, both queried on 30 Dec: on 12 Aug Solar Orbiter was
+at 0.327 AU and 16.3 deg south, its view centred 95 deg east of Earth's; STEREO-A was 67 deg west. Earth's Carrington
+rotation numbers 2314.376 and 2318.183 (Horizons' central longitudes 224.565 and 294.258 deg agree with the STEREO tool;
+the simple formula used in round 0 was 0.004 rotation, 1.4 deg, off because it ignores Earth's orbital eccentricity).
+Sizes were read from the archives' folder listings where they exist (HMI synoptic maps 20.7 MB, polar-filled 4.5 MB;
+GONG hourly maps 238 KB; ADAPT 3.0 MB per 12 realizations; PHI low-latency maps 4.6-5.1 MB; AIA 1k synoptic sets 8.8 MB).
+Nothing has been downloaded; the decisions (Tier 1, a JSOC e-mail registration, how to use PSI's model) are Abhishek's.
+
+**Black-hole library (BH-01 inputs).** Every 10th dump (5000-6000) of the Illinois v3 MAD a=+0.94 and a=+0.5 runs
+(Dhruv et al. 2025, CC BY 4.0), 202 files of 151,038,200 bytes, downloading to the Elements disk on the GPU workstation
+with a SHA256SUMS line per file. One transfer stalled at 84 MB for 4 minutes (19:48 IST); the fetch script now aborts any
+transfer that stays below 200 kB/s for 60 s and resumes it (`--speed-limit`, `--retry-all-errors`, `-C -`). After the
+restart (19:52) no transfer needed a retry; the last file arrived at 20:34:33 IST: 202 of 202 files, 29 GB, each with the
+published size and the HDF5 signature at its start, one checksum line each. The archive publishes no checksums, so the
+files' content is tested only when the ray tracer reads them (BH-01, to be pre-registered first).
+
+**P2-PILOTB-EPH: PASS** (`20261230T144039`; pre-registered in `prereg/PB-EPH_sun_moon_altitudes.json` at 20:05 IST,
+before the code and before any fetch). The night selection's Sun and Moon altitudes come from Astronomy Engine (the
+library of our Solar System engine, `ae.js`, sha256 `d1b3ab4b…`): geocentric apparent vectors in the true equator of
+date and the apparent sidereal time on a 30-minute grid (`source/pilot_b/ephem_grid.js`), interpolated and turned into
+topocentric geometric altitudes on the WGS84 ellipsoid (`source/pilot_b/ephem.py`). Against JPL Horizons (apparent,
+airless) at 120 random instants on 12 fitting stations, 2016-2021: Sun median |difference| 0.00033 deg, largest 0.00125;
+Moon 0.00021 and 0.00183; tolerance 0.05 deg; no disagreement about the -18 deg or -5 deg cuts. (The largest difference,
+0.0018 deg, is the size expected from using UTC for UT1.) At five points the grid also agrees with Astronomy Engine's own
+Horizon() to 1e-5 deg (consistency, not validation).
+
+**The F table builder** (`source/pilot_b/ftable.py`) applies the pre-registered selection (Sun below -18 deg, Moon below
+-5 deg, ambient minus sky at least 20 C, faulty readings out, at least 10 readings per night, F = fitting names x
+2016-2021, entry at 30 nights). Choices fixed before any brightness value was read, none depending on one: nights from
+local noon to local noon in mean solar time, named by the evening date; a brightness of 0 (Zenodo `mag`, IDA `MSAS`) or
+an IDA frequency of 0 marks a faulty reading; an ambient and a sky temperature both exactly 0 mark a missing infrared
+reading (a sky temperature of exactly 0 alone occurs where the series crosses zero and is kept: checked on fitting rows of
+October 2017); Zenodo rows without a position are kept only inside a station's known first/last-seen dates. The Zenodo
+files of October 2016 to May 2017 carry no positions at all, so their rows are dropped: photometers were often run
+elsewhere before they were installed. Held-out names are dropped on the name (and, for a station that moved, its
+position) before any other field is converted; nothing under `sealed/` and no non-F IDA file can be opened. Tested end to
+end on synthetic files (parts and merge), and on a quick subset of the real data (2 Zenodo months, 20 IDA files: 929
+station-nights, a test of the code, not a result). The Mac's shell ends background jobs with the call, so the build runs
+in parts that each fit in one call (three of 14 Zenodo months, two of IDA files: 54-84 s each) and a merge that checks
+that the parts cover every input exactly once (`--part`, `--merge`; run 31 Dec, 05:19-05:24 IST).
+
+**P2-PILOTB-FTABLE: PASS** (`20261230T235430`, UTC). F holds **30,127 station-nights at 129 fitting stations; 115
+stations have at least 30 nights** and so enter F. By year: 2017 1,433; 2018 3,461; 2019 6,189; 2020 10,485; 2021 8,559;
+17,282 nights from Zenodo and 12,845 from IDA; a median night has 198 readings. Of 75,223,291 fitting readings,
+7,367,076 pass every cut (each reading can fail several: Sun above -18 deg 43.2 M, Moon above -5 deg 40.1 M, cloudy
+33.4 M, faulty 29.7 M, infrared missing 2.0 M); 2,103 nights had fewer than 10 passing readings. Zenodo rows dropped before
+any value was read: 26.4 M of held-out names, 1.9 M without a placeable position (most from the position-less months),
+0.44 M of names that never carry a position, 0.15 M malformed lines. The check recomputed from the outputs every
+station's group, every night's year and reading count, uniqueness, that each night's first and last readings fall inside
+that night, the quantiles' order and the 30-night entry, and read from the build report that nothing sealed and no non-F
+IDA file was opened (none) and that the outputs are the files the report hashes. Limitation: stations.csv dates each
+position to the month (first/last seen are month ends), so a row without a position in a station's first or last month
+can be dropped; rows with positions are placed by position. Next for pilot B: the B0 and B2 inputs at these stations,
+then the zero-point fits on F.
+
 ## Changed on the research branch
 
 1. `source/milky-way/physics.py`, `src/08_ui.js`: component curves keep their sign.
@@ -777,3 +838,9 @@ sources without blending; not yet checked.
 37. `source/solar-system/prep/saturn_gpu/hex/code/compose_globe.py` (OPAL's northern teeth kept out, `LIMB=teeth`; `PUB=`),
     `pub_cap.py`, `fringe_metric.py`, `diag/`, `qa/`; `../saturn_vt.py` (note); `science/checks/sat_hex.py` (mode fringe);
     `ss/data/vt/699_albedo*`, `textures.json` (the globes of 14 Dec, 12:52-12:53 IST).
+38. `science/prereg/PB-EPH_sun_moon_altitudes.json`, `source/pilot_b/ephem_grid.js`, `ephem.py`, `horizons_fetch.py`
+    (new), `science/checks/pilot_b_eph.py` (P2-PILOTB-EPH, new); `source/pilot_b/ftable.py` and
+    `science/checks/pilot_b_ftable.py` (P2-PILOTB-FTABLE, new). On the Mac: `scripts/pilot_b/ftable.py`, `ephem.py`;
+    `data/pilot_B/derived/` (new): `ephem_2016_2021_30min.*`, `eph_sample.tsv`, `horizons_eph_ref.tsv`, `F_parts/`,
+    `F_station_nights.csv`, `F_stations.csv`, `F_report.json` (and `quick/`, the test run). On the GPU
+    workstation: `Elements/web_within/grmhd_v3/fetch_v3.sh` (stall guard), `pilot_b_eph/`.

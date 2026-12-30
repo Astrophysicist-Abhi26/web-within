@@ -1,0 +1,96 @@
+{
+ "check": "P2-PILOTB-EPH",
+ "tasks": [
+  "NOV-02"
+ ],
+ "verdict": "PASS",
+ "summary": "Sun and Moon altitudes from our Astronomy Engine grid against JPL Horizons at 120 instants on 12 fitting stations, 2016-2021: Sun median |diff| 0.00033 deg, max 0.00125; Moon median 0.00021, max 0.00183 (tolerance 0.05 deg); cut disagreements: Sun 0, Moon 0",
+ "date_utc": "2026-12-30 14:40",
+ "commit": "47ef25210b11ef116f6a91388c9b8078ed3e1eeb (with uncommitted changes)",
+ "command": "python3 pilot_b_eph.py",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39"
+ },
+ "inputs": {
+  "/home/claude/data/pilot_B/derived/horizons_eph_ref.tsv": "ecc919fc3a7178694fcdb7d82663f0677bedc2842c163d317f4ce12a96c279fc",
+  "/home/claude/data/pilot_B/derived/eph_sample.tsv": "f9d9078910670050b43ac0643ded3b8c6dffba11c53809be1fd5cade9cc60766",
+  "/home/claude/data/pilot_B/derived/ephem_2016_2021_30min.f64": "69cf4195b3ed7bc56c75e82b7c8848786aacda72c90db9e32f777944ae58311f",
+  "/home/claude/data/pilot_B/derived/ephem_2016_2021_30min.json": "a791270b309a63fde68de815fb297e33e09d55ba313283a6d3eef9972bd5028c",
+  "/home/claude/data/pilot_B/stations.csv": "df96659a7639e2c73a02b7c7324357e3ff74e5948d8d799aeabdb4473b4758d2",
+  "/home/claude/web-within/source/pilot_b/ephem.py": "3504e3dce15fdb04dc37a5d0ed7b93ab6f4b82517f371839b991e2b06a6d5f7d",
+  "/home/claude/web-within/source/pilot_b/ephem_grid.js": "f7688760d56cb939c3da538cc533c9a0171b1296df5706900c0ffad70f8baeaa",
+  "/home/claude/web-within/source/pilot_b/horizons_fetch.py": "5aa37aca5fa2e31f174d45c425e23bc72c140d55cb88a860cca6f30d61b2c14a",
+  "/home/claude/web-within/source/solar-system/test/verify/ae.js": "d1b3ab4b86aa409f78c0f0d95162a847496cba7e938eb6f4712cf9c1c45f4a2e",
+  "/home/claude/web-within/science/prereg/PB-EPH_sun_moon_altitudes.json": "1d9d0c8c88d3196fea96745a9a2e68347559d37aad248b1cd66f666fcf352a2b"
+ },
+ "tolerance": "|altitude_ours - elevation_Horizons| <= 0.05 deg for every one of the 240 comparisons (pre-registered)",
+ "results": {
+  "sun": {
+   "n": 120,
+   "median_abs_deg": 0.00032899970251776267,
+   "max_abs_deg": 0.0012527806985360712,
+   "mean_deg": 1.0086737527102244e-05,
+   "within_tolerance": 120,
+   "cut_deg": -18.0,
+   "cut_disagreements": 0,
+   "altitude_range_deg": [
+    -66.014467,
+    74.131049
+   ]
+  },
+  "moon": {
+   "n": 120,
+   "median_abs_deg": 0.00020582523811008002,
+   "max_abs_deg": 0.00182798852422561,
+   "mean_deg": -1.3334377466141707e-05,
+   "within_tolerance": 120,
+   "cut_deg": -5.0,
+   "cut_disagreements": 0,
+   "altitude_range_deg": [
+    -74.337612,
+    75.747596
+   ]
+  },
+  "worst": {
+   "station": "stars336",
+   "utc": "2017-02-04T01:15:30Z",
+   "body": "moon",
+   "el_deg": "-7.906965",
+   "ours_deg": -7.905137011475774
+  },
+  "grid": {
+   "start_utc": "2016-01-01T00:00:00.000Z",
+   "end_utc": "2022-01-02T00:00:00.000Z",
+   "step_minutes": 30,
+   "rows": 105265,
+   "library_sha256": "d1b3ab4b86aa409f78c0f0d95162a847496cba7e938eb6f4712cf9c1c45f4a2e",
+   "node": "v22.23.5",
+   "f64_sha256": "69cf4195b3ed7bc56c75e82b7c8848786aacda72c90db9e32f777944ae58311f"
+  },
+  "stations": [
+   "stars22",
+   "stars220",
+   "stars249",
+   "stars254",
+   "stars331",
+   "stars336",
+   "stars398",
+   "stars47@2018-09-30",
+   "stars54",
+   "stars56",
+   "stars57",
+   "stars59"
+  ]
+ },
+ "limitations": [
+  "Station heights set to 0 km in both computations.",
+  "UTC used as UT1 in our code (under 0.9 s); Horizons is given the instants in UT.",
+  "Geometric altitudes (no refraction): right for the -18 and -5 deg cuts, not for altitudes near the horizon.",
+  "The sample covers 12 of the fitting stations; the method is the same for every station."
+ ],
+ "notes": [
+  "Internal consistency (not validation): at five test points the grid interpolation agreed with Astronomy Engine's own Horizon() to 1e-5 deg."
+ ],
+ "label": "research"
+}
